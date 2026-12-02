@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineIdle — Melvor-Style Minecraft Incremental</title>
+  <title>MineIdle — Idle Crafting, Skilling & Combat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,7 @@
           <div id="brand-logo" class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-inner"></div>
           <div>
             <h1 class="font-extrabold text-white text-lg leading-none tracking-tight">Mine<span class="text-emerald-400">Idle</span></h1>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">v1.0 • SANDBOX IDLE</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">v2.0 • SKILLING IDLE</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -156,7 +156,17 @@
 
       <!-- Navigation Links -->
       <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-1 pb-1">Sanctuary & Storage</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-1 pb-1">Progress</div>
+        <button onclick="switchTab('journey')" data-tab="journey" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#f2b84b"></span>
+            <span>Journey</span>
+            
+          </span>
+          <span id="nav-journey-count" class="text-xs font-mono text-slate-400"></span>
+        </button>
+
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1">Sanctuary & Storage</div>
         <button onclick="switchTab('base')" data-tab="base" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-base"></span>
@@ -170,6 +180,7 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-wood"></span>
             <span>Woodcutting</span>
+            <span id="nav-lvl-woodcutting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-woodcutting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Active</span>
         </button>
@@ -178,8 +189,18 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-mine"></span>
             <span>Mining</span>
+            <span id="nav-lvl-mining" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-mining" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400">Active</span>
+        </button>
+
+        <button onclick="switchTab('combat')" data-tab="combat" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#e25555"></span>
+            <span>Combat</span>
+            <span id="nav-lvl-combat" class="text-[10px] font-mono text-slate-500"></span>
+          </span>
+          
         </button>
 
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1">Base Stations</div>
@@ -187,6 +208,7 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-craft"></span>
             <span>Crafting Table</span>
+            <span id="nav-lvl-crafting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-crafting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">Queue</span>
         </button>
@@ -195,6 +217,7 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-smelt"></span>
             <span>Furnace</span>
+            <span id="nav-lvl-smelting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-smelting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">Lit</span>
         </button>
@@ -203,6 +226,7 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-farm"></span>
             <span>Farming Plots</span>
+            <span id="nav-lvl-farming" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-farming" class="text-xs font-mono text-slate-400">0/2</span>
         </button>
@@ -211,8 +235,35 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span>Livestock Pens</span>
+            <span id="nav-lvl-ranching" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-pens" class="text-xs font-mono text-slate-400">0/1</span>
+        </button>
+
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1">Add-ons</div>
+        <button onclick="switchTab('grove')" data-tab="grove" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#3ea35d"></span>
+            <span>Sky Grove</span>
+            
+          </span>
+          
+        </button>
+        <button onclick="switchTab('workshop')" data-tab="workshop" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#e0a336"></span>
+            <span>Workshop</span>
+            
+          </span>
+          
+        </button>
+        <button onclick="switchTab('packs')" data-tab="packs" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#64748b"></span>
+            <span>Add-on Packs</span>
+            
+          </span>
+          
         </button>
       </nav>
 
@@ -366,6 +417,9 @@ function playSfx(type) {
 // 2. SVG PIXEL-ART ICON GENERATOR
 // ----------------------------------------------------------------------------
 function getItemSvg(iconKey, size = 28) {
+  const _meta = ITEMS[iconKey];
+  if (_meta && _meta.ico) return shapeSvg(_meta.ico, size);
+  if (_meta && _meta.icon && _meta.icon !== iconKey) return getItemSvg(_meta.icon, size);
   const s = `width="${size}" height="${size}" viewBox="0 0 16 16" class="pixel-icon shrink-0"`;
   const icons = {
     oak_log: `<svg ${s}><rect x="2" y="2" width="12" height="12" rx="1" fill="#6b4423"/><rect x="3" y="3" width="10" height="10" fill="#b8945f"/><rect x="5" y="5" width="6" height="6" fill="#9c7a48"/><rect x="7" y="7" width="2" height="2" fill="#6b4423"/></svg>`,
@@ -419,15 +473,15 @@ function getItemSvg(iconKey, size = 28) {
   };
 
   if (iconKey.endsWith('_axe')) {
-    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'] }[iconKey.split('_')[0]];
+    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'], golden: ['#f7c825','#fff078'], netherite: ['#4a3f44','#7a6a72'] }[iconKey.split('_')[0]];
     return icons.axe(pal[0], pal[1]);
   }
   if (iconKey.endsWith('_pickaxe')) {
-    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'] }[iconKey.split('_')[0]];
+    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'], golden: ['#f7c825','#fff078'], netherite: ['#4a3f44','#7a6a72'] }[iconKey.split('_')[0]];
     return icons.pickaxe(pal[0], pal[1]);
   }
   if (iconKey.endsWith('_hoe')) {
-    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'] }[iconKey.split('_')[0]];
+    const pal = { wooden: ['#b8945f','#cfa972'], stone: ['#8c8c8c','#a8a8a8'], iron: ['#d4d4d4','#ffffff'], diamond: ['#3de0d2','#9efaf2'], golden: ['#f7c825','#fff078'], netherite: ['#4a3f44','#7a6a72'] }[iconKey.split('_')[0]];
     return icons.hoe(pal[0], pal[1]);
   }
   return icons[iconKey] || icons.cobblestone;
@@ -955,9 +1009,9 @@ function createDefaultState() {
       sound: true
     },
     lastTickAt: Date.now(),
-    activeTab: 'woodcutting',
+    activeTab: 'journey',
     logs: [
-      'Welcome to MineIdle! Start by chopping an Oak Grove or digging in the Surface Quarry.'
+      'Welcome to MineIdle! Open the Journey tab for your path, then chop the Oak Grove or dig the Surface Quarry.'
     ]
   };
 }
@@ -1027,11 +1081,11 @@ function getStorageCap() {
 }
 
 function getMaxPens() {
-  return Math.min(7, getBaseInfo().maxPens + getExtLevel('barn_wing'));
+  return Math.min(8, getBaseInfo().maxPens + getExtLevel('barn_wing'));
 }
 
 function getTravelSpeedMult() {
-  return 1 + getBaseInfo().travelBonus + getExtLevel('watchtower') * 0.10;
+  return (1 + getBaseInfo().travelBonus + getExtLevel('watchtower') * 0.10) * ((state.bank.elytra || 0) > 0 ? 1.25 : 1);
 }
 
 function getSmeltSpeedMult() {
@@ -1039,7 +1093,7 @@ function getSmeltSpeedMult() {
 }
 
 function getPouchCapacity() {
-  return 24 + getExtLevel('pantry') * 4;
+  return 24 + getExtLevel('pantry') * 4 + Math.min(4, state.bank.shulker_box || 0) * 8;
 }
 
 function getRanchYieldMult() {
@@ -1055,6 +1109,7 @@ function addToBank(itemId, qty, showPopup = true) {
 
   if (actual > 0) {
     state.bank[itemId] = (state.bank[itemId] || 0) + actual;
+    if (state.gained) state.gained[itemId] = (state.gained[itemId] || 0) + actual;
     if (showPopup && !isCatchingUp) {
       spawnFloatingText(`+${actual} ${ITEMS[itemId]?.name || itemId}`, 'emerald');
     }
@@ -1257,7 +1312,7 @@ function resolveCraftingPlan(targetRecipeId, batchQty = 1) {
     // Find candidate recipes that produce itemId
     const candidates = preferredRecipeId
       ? RECIPES.filter(r => r.id === preferredRecipeId)
-      : RECIPES.filter(r => r.out === itemId);
+      : RECIPES.filter(r => r.out === itemId && avail(r));
 
     for (const cand of candidates) {
       const bankSnapshot = { ...simBank };
@@ -1348,10 +1403,8 @@ function initiateProportionalReturn(nextTask = null) {
 function startWoodcutting(zoneId) {
   const zone = WOODCUTTING_ZONES.find(z => z.id === zoneId);
   if (!zone) return;
-  if (getToolTier('axe') < zone.reqAxeTier) {
-    showToast(`Requires a Tier ${zone.reqAxeTier}+ Axe!`, 'rose');
-    return;
-  }
+  const lockW = lockReason(zone, 'wood');
+  if (lockW) { showToast(lockW, 'rose'); return; }
 
   const newTask = {
     type: 'woodcutting',
@@ -1381,10 +1434,8 @@ function startWoodcutting(zoneId) {
 function startMining(layerId) {
   const layer = MINING_LAYERS.find(l => l.id === layerId);
   if (!layer) return;
-  if (getToolTier('pickaxe') < layer.reqPickTier) {
-    showToast(`Requires a Tier ${layer.reqPickTier}+ Pickaxe!`, 'rose');
-    return;
-  }
+  const lockM = lockReason(layer, 'mine');
+  if (lockM) { showToast(lockM, 'rose'); return; }
 
   const newTask = {
     type: 'mining',
@@ -1578,7 +1629,8 @@ const FUEL_BURN_TIMES = {
   birch_log: 12,
   spruce_log: 12,
   dark_oak_log: 12,
-  planks: 8
+  planks: 8,
+  blaze_rod: 120
 };
 
 function setFuelBatch(itemId, qty) {
@@ -1656,6 +1708,7 @@ function harvestPlot(plotIndex, replant = false) {
   const yieldQty = randInt(crop.yieldMin, crop.yieldMax) + hoeBonus + pantryBonus;
   addToBank(crop.yieldItem, yieldQty, true);
   state.stats.cropsHarvested++;
+  addXp('farming', crop.xp ?? Math.round(crop.growTime * 0.6));
 
   if (crop.seedReturn[1] > 0) {
     const seedsBack = randInt(crop.seedReturn[0], crop.seedReturn[1]);
@@ -1741,6 +1794,7 @@ function breedAnimalsInPen(penIndex) {
     return;
   }
   pen.count++;
+  addXp('ranching', 10);
   playSfx('loot');
   spawnFloatingText(`❤️ Baby ${spec.name} Born!`, 'amber');
   addLog(`❤️ Bred ${spec.name}s in Pen #${penIndex + 1} with ${spec.breedCost}x ${ITEMS[spec.breedFood].name}! Herd: ${pen.count}/8.`);
@@ -1788,8 +1842,13 @@ function simulateStep(dt) {
       tickTending(task, dt);
     } else if (task.type === 'building') {
       tickBuilding(task, dt);
+    } else if (task.type === 'combat') {
+      tickCombat(task, dt);
     }
   }
+  tickHpRegen(dt);
+  tickMachines(dt);
+  tickGrove(dt);
 
   // 2. Update Background Furnace
   tickFurnace(dt, base);
@@ -1882,6 +1941,7 @@ function tickWoodcutting(task, dt, base) {
           removeFromBank(luredWith, 1);
           task.pouch[wildId] = (task.pouch[wildId] || 0) + 1;
           state.stats.animalsCaptured++;
+          addXp('ranching', 15);
           playSfx('loot');
           spawnFloatingText(`🐾 Lured wild ${spec.name}!`, 'amber');
           addLog(`🐾 Encountered a wild ${spec.name} and lured it with 1x ${ITEMS[luredWith].name}!`);
@@ -1890,7 +1950,7 @@ function tickWoodcutting(task, dt, base) {
     }
   } else if (task.phase === 'chopping') {
     task.distanceRatio = 1;
-    const chopDuration = zone.chopTime / axeMult;
+    const chopDuration = zone.chopTime / (axeMult * skillSpeed('woodcutting'));
     task.progress += dt / chopDuration;
     if (task.progress >= 1) {
       task.progress = 0;
@@ -1909,6 +1969,10 @@ function tickWoodcutting(task, dt, base) {
 
         if (Math.random() < zone.saplingChance) {
           task.pouch[zone.saplingItem] = (task.pouch[zone.saplingItem] || 0) + 1;
+        }
+        addXp('woodcutting', zone.xp || 8);
+        for (const bd of zone.bonusDrops || []) {
+          if (avail(bd) && Math.random() < bd.chance) task.pouch[bd.item] = (task.pouch[bd.item] || 0) + randInt(bd.min, bd.max);
         }
 
         if (zone.forageItem && Math.random() < zone.forageChance && getPouchTotal(task.pouch) < pouchCap) {
@@ -1991,7 +2055,7 @@ function tickMining(task, dt, base) {
     }
   } else if (task.phase === 'mining') {
     task.distanceRatio = 1;
-    const duration = layer.mineTime / pickMult;
+    const duration = layer.mineTime / (pickMult * skillSpeed('mining'));
     task.progress += dt / duration;
     if (task.progress >= 1) {
       task.progress = 0;
@@ -1999,7 +2063,7 @@ function tickMining(task, dt, base) {
       consumeToolDurability('pickaxe', 1);
 
       // Roll weighted loot table filtered by current Pickaxe Tier
-      const validDrops = layer.lootTable.filter(d => pickTier >= d.reqTier);
+      const validDrops = layer.lootTable.filter(d => pickTier >= d.reqTier && avail(d));
       if (validDrops.length > 0) {
         const totalWeight = validDrops.reduce((s, d) => s + d.weight, 0);
         let roll = Math.random() * totalWeight;
@@ -2014,6 +2078,7 @@ function tickMining(task, dt, base) {
         spawnFloatingText(`+${qty} ${ITEMS[chosen.item].name}`, 'blue');
       }
 
+      addXp('mining', layer.xp || 6);
       task.veinsMined++;
       // Return to base after mining 6 veins in this expedition
       if (task.veinsMined >= 6 || getPouchTotal(task.pouch) >= pouchCap) {
@@ -2070,7 +2135,7 @@ function tickCrafting(task, dt) {
     return;
   }
 
-  task.progress += dt / stage.recipe.time;
+  task.progress += dt * skillSpeed('crafting') / stage.recipe.time;
   if (task.progress >= 1) {
     task.progress = 0;
 
@@ -2090,6 +2155,7 @@ function tickCrafting(task, dt) {
     // Produce stage output
     addToBank(stage.recipe.out, stage.recipe.count, true);
     state.stats.itemsCrafted += stage.recipe.count;
+    addXp('crafting', recipeXp(stage.recipe));
     playSfx('craft');
 
     task.currentCraftCount++;
@@ -2123,6 +2189,12 @@ function tickBuilding(task, dt) {
       playSfx('loot');
       spawnFloatingText(`🏰 Rebuilt: ${newBase.name}!`, 'amber');
       addLog(`🏰 Finished rebuilding Home Base into ${newBase.name}! Storage Cap: ${getStorageCap()}.`);
+    } else if (task.buildKind === 'wonder') {
+      const w = WONDERS.find(x => x.id === task.wonderId);
+      state.flags[w.flag] = true;
+      playSfx('loot');
+      spawnFloatingText(`🌀 ${w.name} complete!`, 'amber');
+      addLog(`🌀 The ${w.name} is ready! ${FLAG_LABELS[w.flag]}.`);
     } else if (task.buildKind === 'extension') {
       state.extensions[task.extId] = task.targetLevel;
       const ext = BASE_EXTENSIONS.find(e => e.id === task.extId);
@@ -2176,7 +2248,7 @@ function tickFurnace(dt, base) {
   }
 
   const recipe = SMELTING_RECIPES.find(r => r.id === f.targetRecipeId);
-  if (!recipe) return;
+  if (!recipe || !avail(recipe)) return;
 
   const haveInput = (state.bank[recipe.inItem] || 0) >= 1;
   if (!haveInput) {
@@ -2203,12 +2275,13 @@ function tickFurnace(dt, base) {
     }
   }
 
-  f.progress += (dt * smeltMult) / recipe.time;
+  f.progress += (dt * smeltMult * skillSpeed('smelting')) / recipe.time;
   if (f.progress >= 1) {
     f.progress = 0;
     if (removeFromBank(recipe.inItem, 1)) {
       addToBank(recipe.outItem, recipe.count, true);
       state.stats.itemsSmelted += recipe.count;
+      addXp('smelting', smeltXp(recipe));
       playSfx('loot');
     }
   }
@@ -2217,7 +2290,7 @@ function tickFurnace(dt, base) {
 function tickFarming(dt) {
   const unlockedPlots = getBaseInfo().farmPlots;
   const hoeMult = getToolSpeedMult('hoe');
-  const tendingBonus = state.activeTask?.type === 'tending' ? 1.5 * hoeMult : 1.0;
+  const tendingBonus = (state.activeTask?.type === 'tending' ? 1.5 * hoeMult : 1.0) * skillSpeed('farming');
 
   for (let i = 0; i < unlockedPlots; i++) {
     const plot = state.plots[i];
@@ -2244,13 +2317,14 @@ function tickLivestockPens(dt) {
     // More animals in a pen speed up production cycle
     const herdSpeed = 1 + (pen.count - 1) * 0.35;
     const shearSpeed = (pen.species === 'sheep' && hasShears) ? 1.35 : 1.0;
-    pen.progress += (dt * herdSpeed * shearSpeed) / spec.cycleTime;
+    pen.progress += (dt * herdSpeed * shearSpeed * skillSpeed('ranching')) / spec.cycleTime;
 
     if (pen.progress >= 1) {
       pen.progress = 0;
       let qty = Math.max(1, Math.round(randInt(spec.produceMin, spec.produceMax) * yieldMult));
       if (pen.species === 'sheep' && hasShears) qty *= 2;
       addToBank(spec.produceItem, qty, false);
+      addXp('ranching', 3 + pen.count);
 
       if (spec.bonusItem && Math.random() < spec.bonusChance) {
         addToBank(spec.bonusItem, 1, false);
@@ -2403,6 +2477,8 @@ function updateLiveUI() {
       bRetBtn.classList.add('hidden');
       bStopBtn.textContent = 'Stop';
 
+    } else if (task.type === 'combat') {
+      updateCombatBanner(task, { cat: bCat, title: bTitle, phase: bPhase, icon: bIcon, prog: bProg, pouch: bPouchPill, ret: bRetBtn, stop: bStopBtn });
     } else if (task.type === 'building') {
       bCat.textContent = 'Construction';
       bCat.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300';
@@ -2419,6 +2495,7 @@ function updateLiveUI() {
   // Update live progress bars inside the currently open tab without full DOM rebuild
   renderSidebarTools();
   updateActiveTabProgress();
+  updateExpansionLive();
 }
 
 function updateActiveTabProgress() {
@@ -2631,7 +2708,7 @@ function renderSidebarTools() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') + sidebarCombatHtml();
 }
 
 function renderAll() {
@@ -2643,6 +2720,7 @@ function renderAll() {
       : 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-melvor-card/50 transition';
   });
 
+  syncNavVisibility();
   renderSidebarTools();
   renderLogDrawer();
 
@@ -2654,6 +2732,11 @@ function renderAll() {
   else if (state.activeTab === 'smelting') main.innerHTML = renderSmeltingTab();
   else if (state.activeTab === 'farming') main.innerHTML = renderFarmingTab();
   else if (state.activeTab === 'pens') main.innerHTML = renderPensTab();
+  else if (state.activeTab === 'journey') main.innerHTML = renderJourneyTab();
+  else if (state.activeTab === 'combat') main.innerHTML = renderCombatTab();
+  else if (state.activeTab === 'grove') main.innerHTML = renderGroveTab();
+  else if (state.activeTab === 'workshop') main.innerHTML = renderWorkshopTab();
+  else if (state.activeTab === 'packs') main.innerHTML = renderPacksTab();
 
   updateLiveUI();
 }
@@ -2768,6 +2851,7 @@ function renderBaseTab() {
     if (filter === 'resources') return cat === 'resource' || cat === 'material';
     if (filter === 'tools') return cat === 'tool';
     if (filter === 'farm') return cat === 'seed' || cat === 'crop' || cat === 'food' || cat === 'livestock';
+    if (filter === 'combat') return cat === 'weapon' || cat === 'armour' || cat === 'ammo' || cat === 'food';
     return true;
   });
 
@@ -2789,6 +2873,7 @@ function renderBaseTab() {
               <div class="text-[10px] text-slate-400 capitalize mt-0.5">${isTool ? `Tier ${item.tier} • ${item.maxDurability} Dur` : item.category}</div>
             </div>
             ${isTool ? `<button onclick="event.stopPropagation(); equipToolFromBank('${itemId}')" class="mt-2 w-full py-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-[11px] font-semibold transition">Equip</button>` : ''}
+            ${['weapon', 'armour', 'ammo'].includes(item.category) ? `<button onclick="event.stopPropagation(); equipCombatItem('${itemId}')" class="mt-2 w-full py-1 rounded-md bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-[11px] font-semibold transition">${item.category === 'ammo' ? 'Load' : 'Equip'}</button>` : ''}
           </div>
         `;
       }).join('');
@@ -2834,6 +2919,8 @@ function renderBaseTab() {
       </div>
     </section>
 
+    ${renderWondersSection()}
+
     <!-- Bank Chest Grid -->
     <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-5 shadow-lg">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -2842,7 +2929,7 @@ function renderBaseTab() {
           <p class="text-xs text-slate-400">Click any item to inspect, equip, or discard excess stacks.</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
-          ${['all', 'resources', 'tools', 'farm'].map(f => `
+          ${['all', 'resources', 'tools', 'farm', 'combat'].map(f => `
             <button onclick="state.bankFilter='${f}'; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${filter === f ? 'bg-emerald-600 text-white' : 'bg-melvor-card text-slate-300 hover:bg-melvor-cardHover border border-melvor-border'}">${f === 'farm' ? 'Farm & Ranch' : f}</button>
           `).join('')}
         </div>
@@ -2893,8 +2980,9 @@ function renderWoodcuttingTab() {
     </div>
   ` : '';
 
-  const zoneCards = WOODCUTTING_ZONES.map(z => {
-    const unlocked = axeTier >= z.reqAxeTier;
+  const zoneCards = WOODCUTTING_ZONES.filter(z => avail(z)).map(z => {
+    const lock = lockReason(z, 'wood');
+    const unlocked = !lock;
     const isRunning = task?.zoneId === z.id;
     const walkSec = (z.walkTime / travelMult).toFixed(1);
     const treeSec = ((z.chopsPerTree * z.chopTime) / axeMult).toFixed(1);
@@ -2910,7 +2998,7 @@ function renderWoodcuttingTab() {
               <div>
                 <h3 class="font-bold text-white text-base">${z.name}</h3>
                 <span class="inline-block mt-0.5 text-[11px] font-mono px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
-                  ${z.reqAxeTier === 0 ? 'No Axe Required' : `Requires Tier ${z.reqAxeTier}+ Axe`}
+                  ${z.reqAxeTier === 0 ? 'No Axe' : `Tier ${z.reqAxeTier}+ Axe`} • Lv ${z.reqLevel || 1} • ${z.xp || 8} XP/tree
                 </span>
               </div>
             </div>
@@ -2939,7 +3027,7 @@ function renderWoodcuttingTab() {
         </div>
 
         <button onclick="startWoodcutting('${z.id}')" ${unlocked ? '' : 'disabled'} class="mt-4 w-full py-2.5 rounded-xl text-xs font-bold transition ${isRunning ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50' : unlocked ? 'bg-melvor-wood hover:bg-emerald-500 text-white shadow' : 'bg-melvor-bg text-slate-500 border border-melvor-border cursor-not-allowed'}">
-          ${isRunning ? '🌲 Expedition Active' : unlocked ? 'Start Woodcutting Expedition' : `Locked (Craft Tier ${z.reqAxeTier} Axe)`}
+          ${isRunning ? '🌲 Expedition Active' : unlocked ? 'Start Woodcutting Expedition' : `🔒 ${lock}`}
         </button>
       </div>
     `;
@@ -2999,13 +3087,14 @@ function renderMiningTab() {
     </div>
   ` : '';
 
-  const layerCards = MINING_LAYERS.map(l => {
-    const unlocked = pickTier >= l.reqPickTier;
+  const layerCards = MINING_LAYERS.filter(l => avail(l)).map(l => {
+    const lock = lockReason(l, 'mine');
+    const unlocked = !lock;
     const isRunning = task?.layerId === l.id;
     const descSec = (l.descendTime / travelMult).toFixed(1);
     const mineSec = (l.mineTime / pickMult).toFixed(1);
 
-    const lootBadges = l.lootTable.map(d => {
+    const lootBadges = l.lootTable.filter(d => avail(d)).map(d => {
       const canMine = pickTier >= d.reqTier;
       return `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] ${canMine ? 'bg-melvor-bg border-melvor-border text-slate-200' : 'bg-melvor-bg/40 border-rose-900/40 text-slate-500 line-through'}" title="${canMine ? ITEMS[d.item].name : `Requires Tier ${d.reqTier} Pickaxe`}">
@@ -3022,7 +3111,7 @@ function renderMiningTab() {
             <div>
               <h3 class="font-bold text-white text-base">${l.name}</h3>
               <span class="inline-block mt-1 text-[11px] font-mono px-2 py-0.5 rounded ${unlocked ? 'bg-blue-500/15 text-blue-300' : 'bg-rose-500/15 text-rose-300'}">
-                ${l.reqPickTier === 0 ? 'Hand Digging Allowed' : `Requires Tier ${l.reqPickTier}+ Pickaxe`}
+                ${l.reqPickTier === 0 ? 'Hand digging' : `Tier ${l.reqPickTier}+ Pickaxe`} • Lv ${l.reqLevel || 1} • ${l.xp || 6} XP/vein
               </span>
             </div>
             <span class="text-xs font-mono text-slate-400">Descend: ${descSec}s</span>
@@ -3035,7 +3124,7 @@ function renderMiningTab() {
         </div>
 
         <button onclick="startMining('${l.id}')" ${unlocked ? '' : 'disabled'} class="mt-4 w-full py-2.5 rounded-xl text-xs font-bold transition ${isRunning ? 'bg-blue-600/30 text-blue-300 border border-blue-500/50' : unlocked ? 'bg-melvor-mine hover:bg-blue-500 text-white shadow' : 'bg-melvor-bg text-slate-500 border border-melvor-border cursor-not-allowed'}">
-          ${isRunning ? '⛏️ Mining Expedition Active' : unlocked ? 'Descend & Mine Layer' : `Locked (Craft Tier ${l.reqPickTier} Pickaxe)`}
+          ${isRunning ? '⛏️ Mining Expedition Active' : unlocked ? 'Descend & Mine Layer' : `🔒 ${lock}`}
         </button>
       </div>
     `;
@@ -3060,10 +3149,16 @@ function renderMiningTab() {
 // TAB 4: MULTI-STAGE CRAFTING TABLE
 // ----------------------------------------------------------------------------
 function renderCraftingTab() {
-  const categories = ['Materials', 'Wooden Tools', 'Stone Tools', 'Iron Tools', 'Diamond Tools'];
+  const order = ['Materials', 'Wooden Tools', 'Stone Tools', 'Iron Tools', 'Diamond Tools', 'Weapons', 'Armour', 'Nether & End', 'Netherite Smithing', 'Sky Grove', 'Kinetic', 'Voltage'];
+  const categories = order.filter(cat => RECIPES.some(r => r.category === cat && avail(r)));
+  if (!state.craftOpen) state.craftOpen = { Materials: true, 'Wooden Tools': true, 'Stone Tools': true };
 
   const sections = categories.map(cat => {
-    const catRecipes = RECIPES.filter(r => r.category === cat);
+    const catRecipes = RECIPES.filter(r => r.category === cat && avail(r));
+    if (!state.craftOpen[cat]) return `
+      <button onclick="state.craftOpen['${cat}']=true; renderAll();" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-melvor-panel border border-melvor-border text-left hover:border-slate-500">
+        <span class="text-sm font-bold uppercase tracking-wider text-amber-400">${cat}</span><span class="text-xs text-slate-400">${catRecipes.length} recipes ▸</span>
+      </button>`;
     const cards = catRecipes.map(r => {
       const outItem = ITEMS[r.out];
       const maxBatch = getMaxCraftableBatch(r.id);
@@ -3133,7 +3228,7 @@ function renderCraftingTab() {
 
     return `
       <div>
-        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">${cat}</h3>
+        <button onclick="state.craftOpen['${cat}']=false; renderAll();" class="w-full flex items-center justify-between mb-3 text-left"><h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">${cat}</h3><span class="text-xs text-slate-400">hide ▾</span></button>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${cards}</div>
       </div>
     `;
@@ -3157,7 +3252,7 @@ function renderSmeltingTab() {
   const smeltMult = getSmeltSpeedMult();
   const fuelQueue = Array.isArray(f.fuelQueue) ? f.fuelQueue : [];
 
-  const fuels = ['coal', 'charcoal', 'oak_log', 'planks'].map(id => {
+  const fuels = ['coal', 'charcoal', 'oak_log', 'planks', 'blaze_rod'].filter(id => id !== 'blaze_rod' || (state.bank.blaze_rod || 0) > 0).map(id => {
     const qty = state.bank[id] || 0;
     const burn = FUEL_BURN_TIMES[id];
     const selBatch = Math.max(1, Math.min(state.fuelBatchSelection?.[id] || 1, Math.max(1, qty)));
@@ -3198,7 +3293,7 @@ function renderSmeltingTab() {
         </div>
       `).join('')}</div>`;
 
-  const recipeCards = SMELTING_RECIPES.map(r => {
+  const recipeCards = SMELTING_RECIPES.filter(r => avail(r)).map(r => {
     const isSelected = f.targetRecipeId === r.id;
     const haveIn = state.bank[r.inItem] || 0;
     const haveOut = state.bank[r.outItem] || 0;
@@ -3536,10 +3631,13 @@ function openItemModal(itemId) {
       <div>
         <div class="text-xs uppercase font-bold text-slate-400">${item.category}</div>
         <div class="text-xs text-slate-300 mt-0.5">${item.desc}</div>
+        ${item.heal ? `<div class="text-[11px] text-rose-300 mt-0.5">Heals ${item.heal} HP in combat</div>` : ''}
+        ${item.req ? `<div class="text-[11px] text-amber-300 mt-0.5">Requires ${Object.entries(item.req).map(([k, v]) => `${SKILLS[k].name} ${v}`).join(', ')}</div>` : ''}
       </div>
     </div>
     <div class="flex flex-wrap gap-2 pt-2">
       ${isTool ? `<button onclick="equipToolFromBank('${itemId}'); closeModal();" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Equip Tool</button>` : ''}
+      ${['weapon', 'armour', 'ammo', 'food'].includes(item.category) ? `<button onclick="equipCombatItem('${itemId}'); closeModal();" class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">${item.category === 'food' ? 'Pack as Combat Food' : item.category === 'ammo' ? 'Load Quiver' : 'Equip'}</button>` : ''}
       <button onclick="dropItem('${itemId}', 1)" class="flex-1 py-2 rounded-lg bg-melvor-card hover:bg-melvor-cardHover border border-melvor-border text-slate-200 text-xs font-semibold">Drop 1</button>
       ${qty >= 10 ? `<button onclick="dropItem('${itemId}', 10)" class="flex-1 py-2 rounded-lg bg-melvor-card hover:bg-melvor-cardHover border border-melvor-border text-slate-200 text-xs font-semibold">Drop 10</button>` : ''}
       <button onclick="dropItem('${itemId}', ${qty})" class="flex-1 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-700/50 text-rose-200 text-xs font-semibold">Drop All (${qty})</button>
@@ -3594,7 +3692,7 @@ function importSaveString() {
     const raw = document.getElementById('save-data-box').value.trim();
     const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
     if (!decoded || typeof decoded !== 'object' || !decoded.bank) throw new Error('Invalid');
-    state = { ...createDefaultState(), ...decoded };
+    state = migrateState({ ...createDefaultState(), ...decoded });
     saveState(true);
     closeModal();
     renderAll();
@@ -3618,7 +3716,7 @@ function confirmResetModal() {
 }
 
 function executeReset() {
-  state = createDefaultState();
+  state = migrateState(createDefaultState());
   saveState(true);
   closeModal();
   renderAll();
@@ -3628,6 +3726,1888 @@ function executeReset() {
 function closeModal() {
   document.getElementById('modal-backdrop').classList.add('hidden');
   document.getElementById('modal-backdrop').classList.remove('flex');
+}
+
+// ============================================================================
+// 13. EXPANSION (v2): FULL PROGRESSION, SKILLS, COMBAT, ADD-ON PACKS, JOURNEY
+// ============================================================================
+// Everything below extends the v1 data tables in place, so v1 saves keep
+// working. New state lives in fields that migrateState() adds to old saves.
+
+const SAVE_VERSION = 2;
+
+// ---------------------------------------------------------------------------
+// 13a. Procedural pixel icons (original art, drawn from simple shapes)
+// ---------------------------------------------------------------------------
+function shadeHex(hex, amt) {
+  const h = (hex || '#888888').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function shapeSvg(ico, size) {
+  const s = `width="${size}" height="${size}" viewBox="0 0 16 16" class="pixel-icon shrink-0"`;
+  const c = ico.c || '#999999', d = ico.c2 || shadeHex(c, -0.35), l = shadeHex(c, 0.4);
+  const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  let b = '';
+  switch (ico.s) {
+    case 'ingot': b = `<path d="M4 5h8l2 4v3H2V9l2-4z" fill="${c}"/><path d="M4 5h8l1 2H3l1-2z" fill="${l}"/><path d="M2 9h12v3H2z" fill="${d}"/>`; break;
+    case 'gem': b = `<path d="M5 3h6l3 4-6 6-6-6 3-4z" fill="${c}"/><path d="M5 3h6l1 3H4z" fill="${l}"/><path d="M8 6l4 1-4 6z" fill="${d}"/>`; break;
+    case 'dust': b = R(5, 4, 3, 2, c) + R(9, 6, 3, 3, d) + R(4, 8, 4, 3, c) + R(8, 10, 3, 2, l) + R(6, 6, 2, 2, l) + R(10, 4, 2, 1, c); break;
+    case 'block': b = `<rect x="2" y="2" width="12" height="12" rx="1" fill="${c}"/>` + R(4, 4, 3, 3, l) + R(9, 8, 3, 3, d) + R(5, 10, 2, 2, d); break;
+    case 'log': b = `<rect x="2" y="2" width="12" height="12" rx="1" fill="${d}"/>` + R(3, 3, 10, 10, c) + R(5, 5, 6, 6, l) + R(7, 7, 2, 2, d); break;
+    case 'raw': b = `<rect x="3" y="4" width="10" height="8" rx="2" fill="${c}"/>` + R(4, 5, 4, 3, l) + R(9, 7, 3, 3, d); break;
+    case 'orb': b = `<circle cx="8" cy="8" r="5" fill="${c}"/><circle cx="6.5" cy="6.5" r="2" fill="${l}"/>`; break;
+    case 'rod': b = `<path d="M4 12l8-8" stroke="${c}" stroke-width="2.5"/><path d="M10 3.5h2.5V6" stroke="${l}" stroke-width="1.2" fill="none"/>`; break;
+    case 'bone': b = `<path d="M4 12l8-8" stroke="${c}" stroke-width="2"/><circle cx="3.5" cy="12.5" r="1.7" fill="${c}"/><circle cx="12.5" cy="3.5" r="1.7" fill="${c}"/>`; break;
+    case 'string': b = `<path d="M3 4c3 0 3 3 5 3s2 3 5 3" stroke="${c}" stroke-width="1.3" fill="none"/><path d="M3 9c2 0 3 3 6 3" stroke="${d}" stroke-width="1" fill="none"/>`; break;
+    case 'feather': b = `<path d="M12 3C7 4 4 8 4 13h1c1-4 4-7 7-10z" fill="${c}"/><path d="M5 12l6-8" stroke="${d}" stroke-width="0.8"/>`; break;
+    case 'star': b = `<path d="M8 2l1.8 4 4.2.4-3.2 2.8 1 4.3L8 11.2 4.2 13.5l1-4.3L2 6.4l4.2-.4z" fill="${c}"/><circle cx="8" cy="8" r="1.5" fill="${l}"/>`; break;
+    case 'egg': b = `<ellipse cx="8" cy="9" rx="4.5" ry="5.5" fill="${c}"/>` + R(6, 6, 2, 2, l) + R(9, 10, 2, 2, d); break;
+    case 'shell': b = `<path d="M3 11c0-5 2-8 5-8s5 3 5 8z" fill="${c}"/>` + R(3, 11, 10, 2, d) + `<path d="M8 3v8M5 5l1.5 6M11 5l-1.5 6" stroke="${d}" stroke-width="0.8"/>`; break;
+    case 'sword': b = `<path d="M12 2h2v2l-7 7-2-2z" fill="${c}"/><path d="M12 2h2v1l-7 7-1-1z" fill="${l}"/><path d="M3 9l4 4-1 1-4-4z" fill="${d}"/><path d="M2 13l2-2 1 1-2 2z" fill="#6b4423"/>`; break;
+    case 'bow': b = `<path d="M4 2c6 1 9 4 10 10" stroke="${c}" stroke-width="2" fill="none"/><path d="M4 2L14 12" stroke="#e8e8e8" stroke-width="0.8"/>`; break;
+    case 'crossbow': b = `<path d="M3 6c3-3 7-3 10 0" stroke="${c}" stroke-width="2" fill="none"/><path d="M8 4v10" stroke="#6b4423" stroke-width="2"/><path d="M3 6l5 3 5-3" stroke="#e8e8e8" stroke-width="0.8" fill="none"/>`; break;
+    case 'trident': b = `<path d="M3 13l8-8" stroke="${c}" stroke-width="1.6"/><path d="M8.5 3.5l1.5 3 3 1.5M11 2v3h3" stroke="${l}" stroke-width="1.4" fill="none"/>`; break;
+    case 'mace': b = `<path d="M3 13l6-6" stroke="#6b4423" stroke-width="2"/><rect x="8" y="3" width="5" height="5" rx="1" fill="${c}"/>` + R(9, 4, 2, 2, l); break;
+    case 'arrow': b = `<path d="M3 13l9-9" stroke="#9c7a48" stroke-width="1.4"/><path d="M10 3h3v3z" fill="${c}"/><path d="M3 10v3h3" stroke="${d}" stroke-width="1.6" fill="none"/>`; break;
+    case 'helmet': b = `<path d="M3 10V6c0-2 2-3 5-3s5 1 5 3v4h-2V7H5v3z" fill="${c}"/>` + R(4, 5, 8, 1, l); break;
+    case 'chest': b = `<path d="M3 3h3l2 2 2-2h3v4h-1v6H4V7H3z" fill="${c}"/>` + R(5, 8, 6, 1, d) + R(4, 4, 2, 1, l); break;
+    case 'legs': b = `<path d="M4 3h8v10H9V7H7v6H4z" fill="${c}"/>` + R(4, 3, 8, 2, d); break;
+    case 'boots': b = R(3, 6, 4, 5, c) + R(9, 6, 4, 5, c) + R(2, 10, 5, 2, d) + R(9, 10, 5, 2, d); break;
+    case 'shield': b = `<path d="M3 3h10v5c0 3-2 5-5 6-3-1-5-3-5-6z" fill="${c}"/><path d="M8 3v11" stroke="${d}" stroke-width="1.2"/>` + R(4, 4, 3, 2, l); break;
+    case 'food': b = `<rect x="3" y="5" width="10" height="6" rx="2" fill="${c}"/>` + R(5, 6, 5, 3, l); break;
+    case 'apple': b = `<circle cx="8" cy="9" r="4.5" fill="${c}"/>` + R(7.5, 2.5, 1, 3, '#6b4423') + R(8.5, 3, 3, 2, '#469e38') + R(5, 7, 2, 2, l); break;
+    case 'sapling': b = R(7, 9, 2, 5, '#7d5c32') + `<rect x="4" y="4" width="8" height="5" rx="1" fill="${c}"/>` + R(6, 2, 4, 3, l) + (ico.dot ? `<circle cx="8" cy="6" r="1.6" fill="${ico.dot}"/>` : ''); break;
+    case 'fungus': b = R(7, 8, 2, 6, '#d8cfa0') + `<path d="M3 8c0-3 2-5 5-5s5 2 5 5z" fill="${c}"/>` + R(5, 5, 2, 1, l) + R(9, 6, 2, 1, l); break;
+    case 'leaves': b = `<path d="M8 2c4 2 5 6 3 11-1 1-5 1-6 0C3 8 4 4 8 2z" fill="${c}"/><path d="M8 4v9" stroke="${d}" stroke-width="0.8"/>` + R(6, 6, 1, 1, l) + R(9, 8, 1, 1, l) + R(7, 10, 1, 1, l); break;
+    case 'pot': b = `<path d="M3 9h10l-1.5 5h-7z" fill="${c}"/>` + R(2, 8, 12, 2, d) + R(7, 4, 2, 4, '#7d5c32') + `<circle cx="8" cy="4.5" r="3" fill="#4caf50"/>`; break;
+    case 'gear': b = `<circle cx="8" cy="8" r="4.5" fill="${c}"/>` + R(7, 1, 2, 3, c) + R(7, 12, 2, 3, c) + R(1, 7, 3, 2, c) + R(12, 7, 3, 2, c) + `<circle cx="8" cy="8" r="1.6" fill="${d}"/>`; break;
+    case 'circuit': b = `<rect x="2" y="4" width="12" height="8" rx="1" fill="${c}"/>` + R(5, 6, 6, 4, '#222222') + R(3, 3, 1, 1, '#d4af37') + R(6, 3, 1, 1, '#d4af37') + R(9, 3, 1, 1, '#d4af37') + R(12, 3, 1, 1, '#d4af37') + R(3, 12, 1, 1, '#d4af37') + R(12, 12, 1, 1, '#d4af37'); break;
+    case 'plate': b = R(3, 3, 10, 10, c) + R(3, 3, 10, 2, l) + R(3, 11, 10, 2, d); break;
+    case 'wire': b = `<path d="M2 12c3-8 5 0 7-6s3-2 5-3" stroke="${c}" stroke-width="1.6" fill="none"/>`; break;
+    case 'casing': b = R(2, 2, 12, 12, d) + R(3, 3, 10, 10, c) + R(5, 5, 6, 6, d) + R(6, 6, 4, 4, l); break;
+    case 'bottle': b = `<path d="M6 2h4v3l2 3v5H4V8l2-3z" fill="${c}" fill-opacity="0.85"/>` + R(6, 2, 4, 1, '#dddddd') + R(5, 9, 2, 2, l); break;
+    case 'eye': b = `<circle cx="8" cy="8" r="5" fill="${c}"/><circle cx="8" cy="8" r="2.5" fill="${d}"/><circle cx="7" cy="7" r="1" fill="${l}"/>`; break;
+    case 'skull': b = `<rect x="3" y="3" width="10" height="9" rx="2" fill="${c}"/>` + R(5, 6, 2, 2, d) + R(9, 6, 2, 2, d) + R(5, 12, 6, 2, c) + R(6, 12, 1, 1, d) + R(9, 12, 1, 1, d); break;
+    case 'module': b = `<rect x="3" y="2" width="10" height="12" rx="1" fill="${c}"/>` + R(5, 4, 6, 1, l) + R(5, 7, 6, 1, l) + R(5, 10, 4, 1, l); break;
+    case 'key': b = `<circle cx="5" cy="6" r="3" fill="none" stroke="${c}" stroke-width="2"/><path d="M7 8l6 6M11 12l1-1M12 13l1-1" stroke="${c}" stroke-width="1.6"/>`; break;
+    case 'wings': b = `<path d="M8 3L3 6l1 8 4-4z" fill="${c}"/><path d="M8 3l5 3-1 8-4-4z" fill="${d}"/>`; break;
+    case 'beacon': b = `<rect x="2" y="2" width="12" height="12" rx="1" fill="#a8e6ef" fill-opacity="0.4" stroke="#d4f1f9"/>` + R(5, 5, 6, 6, c) + R(7, 1, 2, 4, l); break;
+    case 'chunk': b = `<path d="M4 4h6l3 3v5l-3 2H5l-2-3V6z" fill="${c}"/>` + R(5, 5, 3, 2, l) + R(9, 9, 2, 3, d); break;
+    case 'flesh': b = `<path d="M4 5h7l2 3-2 4H5L3 8z" fill="${c}"/>` + R(5, 6, 2, 2, d) + R(8, 8, 2, 2, l); break;
+    case 'mesh': b = `<rect x="2" y="2" width="12" height="12" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M2 6h12M2 10h12M6 2v12M10 2v12" stroke="${c}" stroke-width="0.8"/>`; break;
+    case 'machine': b = `<rect x="2" y="3" width="12" height="11" rx="1" fill="${d}"/>` + R(3, 4, 10, 6, c) + `<circle cx="8" cy="7" r="2" fill="${l}"/>` + R(4, 11, 8, 2, '#222222'); break;
+    case 'flint': b = `<path d="M5 3h5l3 4-2 6H5L3 8z" fill="${c}"/>` + R(5, 4, 3, 2, l) + R(8, 9, 3, 2, d); break;
+    default: b = `<rect x="2" y="2" width="12" height="12" rx="2" fill="${c}"/>`;
+  }
+  return `<svg ${s}>${b}</svg>`;
+}
+
+// ---------------------------------------------------------------------------
+// 13b. Add-on packs
+// ---------------------------------------------------------------------------
+const PACKS = {
+  bonsai: {
+    name: 'Sky Grove',
+    tag: 'Trees for everything',
+    style: 'Sky-block style tree progression',
+    color: 'emerald',
+    desc: 'Start by clicking a tree, then pot saplings in Bonsai Pots, upgrade them to Hopping Pots that harvest themselves, and infuse Resource Saplings that grow coal, ores, gems and even netherite. Pick soils and modules for each pot and choose how to process the essence they drop.'
+  },
+  kinetic: {
+    name: 'Kinetic Engineering',
+    tag: 'Rotational power & contraptions',
+    style: 'Create-style mechanical tech',
+    color: 'amber',
+    desc: 'Andesite, Brass and Precision ages. Water wheels and windmills turn saws, millstones, presses and crushing wheels; brass mixers and deployer lines lead to automatic mining drills.'
+  },
+  voltage: {
+    name: 'Voltage Ages',
+    tag: 'Steam → LV → MV → HV',
+    style: 'GregTech-style tiered tech',
+    color: 'sky',
+    desc: 'Bronze steam machines, then electric tiers powered by fuelled generators. Ore doubling, circuits of rising grades, steel from the blast furnace and an ore drilling plant at the top.'
+  }
+};
+
+function packOn(p) {
+  if (!p) return true;
+  const list = Array.isArray(p) ? p : [p];
+  return list.some(x => !!(state.packs && state.packs[x]));
+}
+function avail(x) { return !!x && packOn(x.pack); }
+function flagOn(f) { return !f || !!(state.flags && state.flags[f]); }
+
+const FLAG_LABELS = {
+  nether: 'Nether Portal lit',
+  end: 'End Portal found (clear the Stronghold)',
+  dragon: 'Ender Dragon defeated',
+  wither: 'Wither defeated'
+};
+
+// ---------------------------------------------------------------------------
+// 13c. New items
+// ---------------------------------------------------------------------------
+function defItem(id, name, category, value, desc, ico, extra = {}) {
+  ITEMS[id] = { name, category, value, desc, ...(ico ? { ico } : {}), ...extra };
+}
+
+// Rename a couple of v1 descriptions/stats for the longer progression
+ITEMS.oak_sapling.desc = 'Plant in a farm plot or a Bonsai Pot to grow Oak.';
+ITEMS.birch_sapling.desc = 'Plant in a farm plot or a Bonsai Pot to grow Birch.';
+ITEMS.bread.heal = 35; ITEMS.cooked_porkchop.heal = 60; ITEMS.steak.heal = 60; ITEMS.cooked_mutton.heal = 45;
+ITEMS.carrot.heal = 12; ITEMS.potato.heal = 8; ITEMS.raw_porkchop.heal = 10; ITEMS.raw_beef.heal = 10; ITEMS.raw_mutton.heal = 8;
+ITEMS.diamond_pickaxe.desc = 'Mines Obsidian and Ancient Debris.';
+
+// Basic resources
+defItem('dirt', 'Dirt', 'resource', 1, 'Plain earth. Soil for Bonsai Pots and compost.', { s: 'block', c: '#8b5a2b' });
+defItem('rich_soil', 'Rich Soil', 'material', 4, 'Dirt worked with bone meal. Most saplings grow faster in it.', { s: 'block', c: '#5b3a1e', c2: '#3a2412' });
+defItem('gravel', 'Gravel', 'resource', 1, 'Loose stone. A soil some resource saplings like.', { s: 'block', c: '#8a8580' });
+defItem('flint', 'Flint', 'resource', 3, 'Sharp stone from gravel beds. Arrows and Flint and Steel.', { s: 'flint', c: '#3d3d3d' });
+defItem('clay_ball', 'Clay Ball', 'resource', 2, 'Riverbank clay. Fires into Bricks.', { s: 'orb', c: '#a4a8b8' });
+defItem('brick', 'Brick', 'material', 4, 'Fired clay. Used for Bonsai Pots.', { s: 'ingot', c: '#a0522d' });
+defItem('apple', 'Apple', 'food', 4, 'Shaken from oak leaves. Heals a little.', { s: 'apple', c: '#d42a2a' }, { heal: 20 });
+defItem('raw_copper', 'Raw Copper', 'resource', 6, 'Orange-green ore chunks. Smelt in a Furnace.', { s: 'raw', c: '#c26a3d' });
+defItem('copper_ingot', 'Copper Ingot', 'material', 10, 'Soft orange metal used by many machines.', { s: 'ingot', c: '#d9804e' });
+defItem('iron_nugget', 'Iron Nugget', 'material', 2, 'A ninth of an iron ingot.', { s: 'dust', c: '#d4d4d4' });
+defItem('gold_nugget', 'Gold Nugget', 'material', 3, 'Nine make a gold ingot.', { s: 'dust', c: '#f7c825' });
+defItem('chest', 'Chest', 'material', 10, 'A wooden chest. Part of a Hopper or a Shulker Box.', { s: 'casing', c: '#a0753a' });
+defItem('hopper', 'Hopper', 'material', 60, 'Funnels items. Turns a Bonsai Pot into a Hopping Bonsai Pot.', { s: 'casing', c: '#5a5a5a' });
+defItem('flint_and_steel', 'Flint and Steel', 'material', 18, 'Lights a Nether Portal frame.', { s: 'key', c: '#9e9e9e' });
+defItem('spruce_sapling', 'Spruce Sapling', 'seed', 4, 'Plant in a farm plot or a Bonsai Pot to grow Spruce.', { s: 'sapling', c: '#2f5d3a' });
+defItem('dark_oak_sapling', 'Dark Oak Sapling', 'seed', 6, 'Plant in a farm plot or a Bonsai Pot to grow Dark Oak.', { s: 'sapling', c: '#24502a' });
+
+// Mob drops & food
+defItem('string', 'String', 'material', 3, 'Spider silk. Bows, crossbows and sieve meshes.', { s: 'string', c: '#eeeeee' });
+defItem('feather', 'Feather', 'material', 2, 'Fletching for arrows.', { s: 'feather', c: '#f2f2f2', c2: '#9e9e9e' });
+defItem('bone', 'Bone', 'material', 3, 'Grind into Bone Meal.', { s: 'bone', c: '#e8e4d0' });
+defItem('bone_meal', 'Bone Meal', 'material', 2, 'Fertiliser. Speeds up a farm plot and makes Rich Soil.', { s: 'dust', c: '#f2f0e6' });
+defItem('gunpowder', 'Gunpowder', 'material', 6, 'Explosive dust.', { s: 'dust', c: '#6b6b6b' });
+defItem('rotten_flesh', 'Rotten Flesh', 'food', 1, 'Edible in an emergency. Compostable.', { s: 'flesh', c: '#7a8b3f' }, { heal: 6 });
+defItem('spider_eye', 'Spider Eye', 'material', 4, 'A glassy eye.', { s: 'eye', c: '#8b1a2b' });
+defItem('ender_pearl', 'Ender Pearl', 'material', 30, 'A pearl that hums. Half of an Eye of Ender.', { s: 'orb', c: '#1f6e66' });
+defItem('ender_eye', 'Eye of Ender', 'material', 60, 'Points to the Stronghold. Twelve fill the End Portal.', { s: 'eye', c: '#2e8b57', c2: '#0b3b2a' });
+defItem('slimeball', 'Slimeball', 'material', 6, 'Sticky green goo.', { s: 'orb', c: '#79c05a' });
+defItem('raw_chicken', 'Raw Chicken', 'food', 4, 'Cook it before eating.', { s: 'food', c: '#f0c0b0' }, { heal: 8 });
+defItem('cooked_chicken', 'Cooked Chicken', 'food', 12, 'Roast chicken.', { s: 'food', c: '#c98549' }, { heal: 45 });
+defItem('baked_potato', 'Baked Potato', 'food', 10, 'Hot and filling.', { s: 'food', c: '#d9a54a' }, { heal: 35 });
+defItem('golden_apple', 'Golden Apple', 'food', 220, 'Heals a huge amount in battle.', { s: 'apple', c: '#f7c825' }, { heal: 250 });
+defItem('prismarine_shard', 'Prismarine Shard', 'material', 12, 'Sea-green shard from Guardians.', { s: 'chunk', c: '#5fa59a' });
+defItem('prismarine_crystals', 'Prismarine Crystals', 'material', 20, 'Glowing crystals from the Ocean Monument.', { s: 'gem', c: '#c6e8df' });
+defItem('sponge', 'Sponge', 'material', 80, 'A trophy from the Elder Guardian.', { s: 'block', c: '#c9c34a' });
+defItem('breeze_rod', 'Breeze Rod', 'material', 40, 'A coil of trapped wind from the Trial Chambers.', { s: 'rod', c: '#9fb6e8' });
+defItem('heavy_core', 'Heavy Core', 'material', 400, 'A dense core from a Trial Vault. The head of a Mace.', { s: 'block', c: '#3f4048' });
+defItem('trial_key', 'Trial Key', 'material', 30, 'Proof you cleared the Trial Chambers.', { s: 'key', c: '#d4a017' });
+
+// Nether
+defItem('netherrack', 'Netherrack', 'resource', 1, 'Crumbly red stone of the Nether.', { s: 'block', c: '#6e2b2b' });
+defItem('nether_quartz', 'Nether Quartz', 'resource', 10, 'Milky quartz from the Nether.', { s: 'gem', c: '#ece6df' });
+defItem('glowstone_dust', 'Glowstone Dust', 'resource', 10, 'Glowing powder for Spectral Arrows.', { s: 'dust', c: '#f7d55e' });
+defItem('soul_sand', 'Soul Sand', 'resource', 6, 'Sinks underfoot. Summons the Wither and feeds nether saplings.', { s: 'block', c: '#5b4635' });
+defItem('blackstone', 'Blackstone', 'resource', 4, 'Dark nether stone for a Bastion keep.', { s: 'block', c: '#2a2629' });
+defItem('magma_cream', 'Magma Cream', 'material', 15, 'Hot cream from Magma Cubes.', { s: 'orb', c: '#e36d1c' });
+defItem('blaze_rod', 'Blaze Rod', 'material', 30, 'Burns for ages. Grinds into Blaze Powder.', { s: 'rod', c: '#f5b82e' }, { fuelTime: 120 });
+defItem('blaze_powder', 'Blaze Powder', 'material', 16, 'Half of an Eye of Ender.', { s: 'dust', c: '#f59b2e' });
+defItem('ghast_tear', 'Ghast Tear', 'material', 45, 'A tear from a crying Ghast.', { s: 'gem', c: '#d8f0f0' });
+defItem('wither_skeleton_skull', 'Wither Skeleton Skull', 'material', 150, 'Three of these and four Soul Sand summon the Wither.', { s: 'skull', c: '#2b2b2b', c2: '#0e0e0e' });
+defItem('ancient_debris', 'Ancient Debris', 'resource', 120, 'Found deep in the Nether. Smelts into Netherite Scrap.', { s: 'block', c: '#5c4037' });
+defItem('netherite_scrap', 'Netherite Scrap', 'material', 140, 'Four scrap and four gold make an ingot.', { s: 'chunk', c: '#5a4a44' });
+defItem('netherite_ingot', 'Netherite Ingot', 'material', 700, 'The toughest metal. Upgrades diamond gear.', { s: 'ingot', c: '#4a3f44' });
+defItem('netherite_upgrade', 'Netherite Upgrade Template', 'material', 250, 'Smithing template from Bastions. Needed to upgrade diamond gear.', { s: 'module', c: '#3d3438' });
+defItem('crimson_stem', 'Crimson Stem', 'resource', 10, 'Red fungal wood from the Crimson Forest.', { s: 'log', c: '#94304a', c2: '#4f1426' });
+defItem('warped_stem', 'Warped Stem', 'resource', 12, 'Teal fungal wood from the Warped Forest.', { s: 'log', c: '#2b8a7e', c2: '#1c4e48' });
+defItem('crimson_fungus', 'Crimson Fungus', 'seed', 8, 'A nether "sapling". Pot it on Netherrack or Soul Sand.', { s: 'fungus', c: '#b8323a' });
+defItem('warped_fungus', 'Warped Fungus', 'seed', 10, 'A nether "sapling". Pot it on Netherrack or Soul Sand.', { s: 'fungus', c: '#23a08f' });
+defItem('nether_wart', 'Nether Wart', 'crop', 8, 'A brewing staple, used for Arrows of Harming.', { s: 'fungus', c: '#8f1f22' });
+
+// End
+defItem('end_stone', 'End Stone', 'resource', 4, 'Pale stone of the End.', { s: 'block', c: '#e3e2aa' });
+defItem('chorus_fruit', 'Chorus Fruit', 'food', 10, 'Odd purple fruit from the End.', { s: 'apple', c: '#8e6b9e' }, { heal: 30 });
+defItem('chorus_flower', 'Chorus Flower', 'seed', 20, 'Pot it on End Stone to grow Chorus Fruit.', { s: 'sapling', c: '#b58bc4' });
+defItem('shulker_shell', 'Shulker Shell', 'material', 60, 'Two make a Shulker Box.', { s: 'shell', c: '#9a6aa0' });
+defItem('shulker_box', 'Shulker Box', 'material', 160, 'Portable storage. Each one in your bank adds +8 pouch capacity (max 4).', { s: 'casing', c: '#9a6aa0' });
+defItem('dragon_breath', "Dragon's Breath", 'material', 80, 'Bottled breath of the Ender Dragon.', { s: 'bottle', c: '#d872c9' });
+defItem('dragon_egg', 'Dragon Egg', 'material', 500, 'A trophy from the Ender Dragon.', { s: 'egg', c: '#1b1424', c2: '#4b2a6b' });
+defItem('elytra', 'Elytra', 'material', 900, 'Glider wings from an End Ship. Owning one makes all travel 25% faster.', { s: 'wings', c: '#8e97a6' });
+defItem('nether_star', 'Nether Star', 'material', 1500, 'Dropped by the Wither. The heart of a Beacon.', { s: 'star', c: '#f3f6f9' });
+defItem('beacon', 'Beacon', 'material', 2000, 'A beam of light for your final base.', { s: 'beacon', c: '#74e0e6' });
+
+// Tools
+defItem('diamond_hoe', 'Diamond Hoe', 'tool', 120, 'Tends crops with great speed.', null, { slot: 'hoe', tier: 4, speedMult: 2.6, maxDurability: 650 });
+defItem('netherite_axe', 'Netherite Axe', 'tool', 900, 'The finest axe there is.', null, { slot: 'axe', tier: 5, speedMult: 3.8, maxDurability: 1200 });
+defItem('netherite_pickaxe', 'Netherite Pickaxe', 'tool', 900, 'The finest pickaxe there is.', null, { slot: 'pickaxe', tier: 5, speedMult: 3.7, maxDurability: 1200 });
+defItem('netherite_hoe', 'Netherite Hoe', 'tool', 800, 'The finest hoe there is.', null, { slot: 'hoe', tier: 5, speedMult: 3.2, maxDurability: 1200 });
+
+// Weapons (style, accuracy, power, attack interval, level req)
+const W = (id, name, value, desc, ico, stats) => defItem(id, name, 'weapon', value, desc, ico, { slot: 'weapon', ...stats });
+W('wooden_sword', 'Wooden Sword', 6, 'Better than a fist.', { s: 'sword', c: '#b8945f' }, { style: 'melee', acc: 5, power: 5, speed: 2.4, req: { attack: 1 } });
+W('stone_sword', 'Stone Sword', 12, 'A heavy stone blade.', { s: 'sword', c: '#8c8c8c' }, { style: 'melee', acc: 9, power: 9, speed: 2.4, req: { attack: 5 } });
+W('golden_sword', 'Golden Sword', 60, 'Soft but quick.', { s: 'sword', c: '#f7c825' }, { style: 'melee', acc: 14, power: 9, speed: 1.9, req: { attack: 10 } });
+W('iron_sword', 'Iron Sword', 40, 'A dependable blade.', { s: 'sword', c: '#d4d4d4' }, { style: 'melee', acc: 18, power: 18, speed: 2.4, req: { attack: 15 } });
+W('diamond_sword', 'Diamond Sword', 160, 'Cuts through most things.', { s: 'sword', c: '#3de0d2' }, { style: 'melee', acc: 30, power: 30, speed: 2.4, req: { attack: 30 } });
+W('netherite_sword', 'Netherite Sword', 950, 'The strongest sword.', { s: 'sword', c: '#4a3f44', c2: '#2a2226' }, { style: 'melee', acc: 42, power: 42, speed: 2.4, req: { attack: 45 } });
+W('mace', 'Mace', 1200, 'Slow, crushing blows. Built from a Heavy Core.', { s: 'mace', c: '#5a5d66' }, { style: 'melee', acc: 36, power: 62, speed: 3.2, req: { attack: 50, strength: 50 } });
+W('bow', 'Bow', 20, 'Needs arrows in your quiver.', { s: 'bow', c: '#9c7a48' }, { style: 'ranged', acc: 10, power: 6, speed: 2.6, ammo: true, req: { ranged: 1 } });
+W('crossbow', 'Crossbow', 90, 'Hits harder than a bow. Needs arrows.', { s: 'crossbow', c: '#7d5c32' }, { style: 'ranged', acc: 22, power: 14, speed: 3.0, ammo: true, req: { ranged: 20 } });
+W('trident', 'Trident', 800, 'Thrown and recalled. No arrows needed.', { s: 'trident', c: '#4fa39a' }, { style: 'ranged', acc: 36, power: 34, speed: 2.4, req: { ranged: 40 } });
+
+defItem('arrow', 'Arrow', 'ammo', 1, 'Basic arrow. +4 ranged power.', { s: 'arrow', c: '#cfcfcf' }, { power: 4 });
+defItem('spectral_arrow', 'Spectral Arrow', 'ammo', 4, 'Glowing arrow. +10 ranged power.', { s: 'arrow', c: '#f7d55e' }, { power: 10 });
+defItem('harming_arrow', 'Arrow of Harming', 'ammo', 12, 'Tipped with dragon\'s breath. +20 ranged power.', { s: 'arrow', c: '#7a1f5c' }, { power: 20 });
+
+// Armour sets: [material id, display, colour, multiplier, defence level, crafting item]
+const ARMOUR_MATS = [
+  ['leather', 'Leather', '#9e542a', 1, 1, 'leather'],
+  ['golden', 'Golden', '#f7c825', 1.5, 8, 'gold_ingot'],
+  ['iron', 'Iron', '#d4d4d4', 2.5, 15, 'iron_ingot'],
+  ['diamond', 'Diamond', '#3de0d2', 4, 30, 'diamond'],
+  ['netherite', 'Netherite', '#4a3f44', 5.5, 45, null]
+];
+const ARMOUR_PIECES = [
+  ['helmet', 'Helmet', 'head', 'helmet', 2, 1, 5],
+  ['chestplate', 'Chestplate', 'body', 'chest', 4, 2, 8],
+  ['leggings', 'Leggings', 'legs', 'legs', 3, 1.5, 7],
+  ['boots', 'Boots', 'feet', 'boots', 1.5, 1, 4]
+];
+for (const [mat, matName, col, mult, defLvl] of ARMOUR_MATS) {
+  for (const [piece, pieceName, slot, shape, eva, dr, cost] of ARMOUR_PIECES) {
+    const nm = mat === 'leather' ? { helmet: 'Leather Cap', chestplate: 'Leather Tunic', leggings: 'Leather Pants', boots: 'Leather Boots' }[piece] : `${matName} ${pieceName}`;
+    defItem(`${mat}_${piece}`, nm, 'armour', Math.round(cost * 6 * mult * mult), `${matName} armour. +${Math.round(eva * mult)}% evasion, ${+(dr * mult).toFixed(1)}% damage reduction.`,
+      { s: shape, c: col, ...(mat === 'netherite' ? { c2: '#2a2226' } : {}) },
+      { slot, eva: Math.round(eva * mult), dr: +(dr * mult).toFixed(1), req: { defence: defLvl } });
+  }
+}
+defItem('shield', 'Shield', 'armour', 30, 'Blocks blows. +6% evasion, 5% damage reduction.', { s: 'shield', c: '#9c7a48', c2: '#6b6b6b' }, { slot: 'shield', eva: 6, dr: 5, req: { defence: 5 } });
+
+// ---------------------------------------------------------------------------
+// 13d. World expansion: zones, layers, recipes, smelting, crops, base tiers
+// ---------------------------------------------------------------------------
+// Skill levels and XP for the v1 zones and layers
+Object.assign(WOODCUTTING_ZONES[0], { reqLevel: 1, xp: 8, bonusDrops: [{ item: 'apple', chance: 0.22, min: 1, max: 1 }, { item: 'stick', chance: 0.25, min: 1, max: 2 }] });
+Object.assign(WOODCUTTING_ZONES[1], { reqLevel: 5, xp: 14, bonusDrops: [{ item: 'sticky_resin', chance: 0.3, min: 1, max: 2, pack: 'voltage' }] });
+Object.assign(WOODCUTTING_ZONES[2], { reqLevel: 12, xp: 22, saplingItem: 'spruce_sapling', bonusDrops: [{ item: 'sticky_resin', chance: 0.35, min: 1, max: 2, pack: 'voltage' }] });
+Object.assign(WOODCUTTING_ZONES[3], { reqLevel: 22, xp: 35, saplingItem: 'dark_oak_sapling', bonusDrops: [{ item: 'apple', chance: 0.3, min: 1, max: 2 }] });
+WOODCUTTING_ZONES.push(
+  { id: 'crimson_forest', name: 'Crimson Forest', reqAxeTier: 3, reqLevel: 35, flag: 'nether', xp: 50, walkTime: 10, chopsPerTree: 8, chopTime: 2.1, logItem: 'crimson_stem', logYield: [6, 10], saplingItem: 'crimson_fungus', saplingChance: 0.4, forageItem: 'nether_wart', forageChance: 0.35, desc: 'Towering red fungi in the Nether. Hoglins roam here. Needs an Iron Axe and a lit Nether Portal.' },
+  { id: 'warped_forest', name: 'Warped Forest', reqAxeTier: 3, reqLevel: 42, flag: 'nether', xp: 62, walkTime: 11, chopsPerTree: 9, chopTime: 2.2, logItem: 'warped_stem', logYield: [7, 11], saplingItem: 'warped_fungus', saplingChance: 0.4, forageItem: 'ender_pearl', forageChance: 0.08, desc: 'Teal fungal woods full of wandering Endermen, so the odd pearl turns up.' },
+  { id: 'chorus_groves', name: 'Chorus Groves', reqAxeTier: 4, reqLevel: 50, flag: 'dragon', xp: 78, walkTime: 12, chopsPerTree: 6, chopTime: 2.4, logItem: 'chorus_fruit', logYield: [4, 8], saplingItem: 'chorus_flower', saplingChance: 0.3, forageItem: null, forageChance: 0, desc: 'Strange purple plants on the outer End islands. Needs a Diamond Axe and the Dragon defeated.' }
+);
+
+Object.assign(MINING_LAYERS[0], { reqLevel: 1, xp: 6 });
+MINING_LAYERS[0].lootTable.push(
+  { item: 'dirt', weight: 22, min: 1, max: 3, reqTier: 0 },
+  { item: 'gravel', weight: 14, min: 1, max: 3, reqTier: 0 },
+  { item: 'flint', weight: 9, min: 1, max: 2, reqTier: 0 },
+  { item: 'clay_ball', weight: 10, min: 1, max: 3, reqTier: 0 },
+  { item: 'andesite', weight: 22, min: 1, max: 3, reqTier: 1, pack: 'kinetic' }
+);
+Object.assign(MINING_LAYERS[1], { reqLevel: 5, xp: 12 });
+MINING_LAYERS[1].lootTable.push(
+  { item: 'raw_copper', weight: 24, min: 1, max: 3, reqTier: 2 },
+  { item: 'raw_tin', weight: 18, min: 1, max: 2, reqTier: 2, pack: 'voltage' },
+  { item: 'raw_zinc', weight: 14, min: 1, max: 2, reqTier: 2, pack: 'kinetic' }
+);
+Object.assign(MINING_LAYERS[2], { reqLevel: 15, xp: 22 });
+MINING_LAYERS[2].lootTable.push({ item: 'raw_zinc', weight: 10, min: 1, max: 3, reqTier: 2, pack: 'kinetic' });
+Object.assign(MINING_LAYERS[3], { reqLevel: 25, xp: 34 });
+MINING_LAYERS.push(
+  { id: 'nether_wastes', name: 'Nether Wastes', reqPickTier: 1, reqLevel: 30, flag: 'nether', xp: 42, descendTime: 9, stepWalkTime: 1.8, mineTime: 2.2,
+    desc: 'Hellish red plains through the portal. Quartz, gold nuggets, glowstone and soul sand.',
+    lootTable: [
+      { item: 'netherrack', weight: 34, min: 2, max: 5, reqTier: 1 },
+      { item: 'nether_quartz', weight: 22, min: 1, max: 3, reqTier: 1 },
+      { item: 'gold_nugget', weight: 18, min: 2, max: 5, reqTier: 1 },
+      { item: 'glowstone_dust', weight: 12, min: 1, max: 3, reqTier: 1 },
+      { item: 'soul_sand', weight: 12, min: 1, max: 3, reqTier: 0 },
+      { item: 'blackstone', weight: 10, min: 1, max: 3, reqTier: 1 }
+    ] },
+  { id: 'nether_depths', name: 'Nether Lava Shelf (Y=15)', reqPickTier: 4, reqLevel: 40, flag: 'nether', xp: 56, descendTime: 13, stepWalkTime: 2.3, mineTime: 3.2,
+    desc: 'Scorching basalt ledges just above the lava sea, where Ancient Debris hides. Needs a Diamond Pickaxe.',
+    lootTable: [
+      { item: 'netherrack', weight: 30, min: 3, max: 6, reqTier: 1 },
+      { item: 'blackstone', weight: 26, min: 2, max: 4, reqTier: 1 },
+      { item: 'nether_quartz', weight: 16, min: 2, max: 4, reqTier: 1 },
+      { item: 'gold_nugget', weight: 14, min: 3, max: 6, reqTier: 1 },
+      { item: 'ancient_debris', weight: 4, min: 1, max: 1, reqTier: 4 }
+    ] },
+  { id: 'end_islands', name: 'Outer End Islands', reqPickTier: 2, reqLevel: 45, flag: 'dragon', xp: 64, descendTime: 12, stepWalkTime: 2.0, mineTime: 2.6,
+    desc: 'Floating islands of End Stone beyond the main island. Opens once the Dragon is beaten.',
+    lootTable: [
+      { item: 'end_stone', weight: 60, min: 2, max: 5, reqTier: 1 },
+      { item: 'obsidian', weight: 14, min: 1, max: 2, reqTier: 4 },
+      { item: 'chorus_fruit', weight: 18, min: 1, max: 3, reqTier: 0 },
+      { item: 'ender_pearl', weight: 4, min: 1, max: 1, reqTier: 2 }
+    ] }
+);
+
+RECIPES.push(
+  // Materials
+  { id: 'planks_crimson', out: 'planks', count: 4, time: 1.0, category: 'Materials', req: { crimson_stem: 1 }, altGroup: 'planks' },
+  { id: 'planks_warped', out: 'planks', count: 4, time: 1.0, category: 'Materials', req: { warped_stem: 1 }, altGroup: 'planks' },
+  { id: 'bone_meal', out: 'bone_meal', count: 3, time: 0.8, category: 'Materials', req: { bone: 1 } },
+  { id: 'rich_soil', out: 'rich_soil', count: 1, time: 1.2, category: 'Materials', req: { dirt: 1, bone_meal: 2 } },
+  { id: 'iron_nuggets', out: 'iron_nugget', count: 9, time: 0.8, category: 'Materials', req: { iron_ingot: 1 } },
+  { id: 'gold_from_nuggets', out: 'gold_ingot', count: 1, time: 1.0, category: 'Materials', req: { gold_nugget: 9 } },
+  { id: 'chest', out: 'chest', count: 1, time: 1.4, category: 'Materials', req: { planks: 8 } },
+  { id: 'hopper', out: 'hopper', count: 1, time: 2.4, category: 'Materials', req: { iron_ingot: 5, chest: 1 } },
+  { id: 'flint_and_steel', out: 'flint_and_steel', count: 1, time: 1.2, category: 'Materials', req: { iron_ingot: 1, flint: 1 } },
+  { id: 'golden_apple', out: 'golden_apple', count: 1, time: 2.0, category: 'Materials', req: { apple: 1, gold_ingot: 8 } },
+  { id: 'diamond_hoe', out: 'diamond_hoe', count: 1, time: 3.8, category: 'Diamond Tools', req: { diamond: 2, stick: 2 } },
+  // Weapons
+  { id: 'wooden_sword', out: 'wooden_sword', count: 1, time: 2.0, category: 'Weapons', req: { planks: 2, stick: 1 } },
+  { id: 'stone_sword', out: 'stone_sword', count: 1, time: 2.4, category: 'Weapons', req: { cobblestone: 2, stick: 1 } },
+  { id: 'golden_sword', out: 'golden_sword', count: 1, time: 2.6, category: 'Weapons', req: { gold_ingot: 2, stick: 1 } },
+  { id: 'iron_sword', out: 'iron_sword', count: 1, time: 3.0, category: 'Weapons', req: { iron_ingot: 2, stick: 1 } },
+  { id: 'diamond_sword', out: 'diamond_sword', count: 1, time: 3.8, category: 'Weapons', req: { diamond: 2, stick: 1 } },
+  { id: 'bow', out: 'bow', count: 1, time: 2.4, category: 'Weapons', req: { stick: 3, string: 3 } },
+  { id: 'crossbow', out: 'crossbow', count: 1, time: 3.2, category: 'Weapons', req: { stick: 3, string: 2, iron_ingot: 2 } },
+  { id: 'arrow', out: 'arrow', count: 4, time: 1.2, category: 'Weapons', req: { flint: 1, stick: 1, feather: 1 } },
+  { id: 'spectral_arrow', out: 'spectral_arrow', count: 2, time: 1.4, category: 'Weapons', req: { arrow: 2, glowstone_dust: 4 } },
+  { id: 'harming_arrow', out: 'harming_arrow', count: 8, time: 2.0, category: 'Weapons', req: { arrow: 8, dragon_breath: 1, nether_wart: 1 } },
+  { id: 'shield', out: 'shield', count: 1, time: 2.6, category: 'Armour', req: { planks: 6, iron_ingot: 1 } },
+  { id: 'mace', out: 'mace', count: 1, time: 4.0, category: 'Weapons', req: { heavy_core: 1, breeze_rod: 1 } },
+  // Nether & End
+  { id: 'blaze_powder', out: 'blaze_powder', count: 2, time: 1.0, category: 'Nether & End', req: { blaze_rod: 1 } },
+  { id: 'ender_eye', out: 'ender_eye', count: 1, time: 1.6, category: 'Nether & End', req: { ender_pearl: 1, blaze_powder: 1 } },
+  { id: 'netherite_ingot', out: 'netherite_ingot', count: 1, time: 4.0, category: 'Nether & End', req: { netherite_scrap: 4, gold_ingot: 4 } },
+  { id: 'netherite_upgrade_copy', out: 'netherite_upgrade', count: 2, time: 3.0, category: 'Nether & End', req: { netherite_upgrade: 1, diamond: 7, netherrack: 1 } },
+  { id: 'shulker_box', out: 'shulker_box', count: 1, time: 2.4, category: 'Nether & End', req: { shulker_shell: 2, chest: 1 } },
+  { id: 'beacon', out: 'beacon', count: 1, time: 6.0, category: 'Nether & End', req: { nether_star: 1, obsidian: 3, glass: 5 } }
+);
+for (const [mat, , , , , craftItem] of ARMOUR_MATS) {
+  for (const [piece, , , , , , cost] of ARMOUR_PIECES) {
+    if (craftItem) RECIPES.push({ id: `${mat}_${piece}`, out: `${mat}_${piece}`, count: 1, time: 1.5 + cost * 0.3, category: 'Armour', req: { [craftItem]: cost } });
+    else RECIPES.push({ id: `netherite_${piece}`, out: `netherite_${piece}`, count: 1, time: 5, category: 'Netherite Smithing', req: { [`diamond_${piece}`]: 1, netherite_ingot: 1, netherite_upgrade: 1 } });
+  }
+}
+for (const t of ['sword', 'pickaxe', 'axe', 'hoe']) {
+  RECIPES.push({ id: `netherite_${t}`, out: `netherite_${t}`, count: 1, time: 5, category: 'Netherite Smithing', req: { [`diamond_${t}`]: 1, netherite_ingot: 1, netherite_upgrade: 1 } });
+}
+
+SMELTING_RECIPES.push(
+  { id: 'smelt_copper', inItem: 'raw_copper', outItem: 'copper_ingot', count: 1, time: 4.0, desc: 'Refine Raw Copper into Copper Ingots.' },
+  { id: 'smelt_brick', inItem: 'clay_ball', outItem: 'brick', count: 1, time: 3.0, desc: 'Fire clay into Bricks.' },
+  { id: 'cook_chicken', inItem: 'raw_chicken', outItem: 'cooked_chicken', count: 1, time: 2.6, desc: 'Roast Raw Chicken.' },
+  { id: 'bake_potato', inItem: 'potato', outItem: 'baked_potato', count: 1, time: 2.6, desc: 'Bake a Potato.' },
+  { id: 'smelt_debris', inItem: 'ancient_debris', outItem: 'netherite_scrap', count: 1, time: 10, desc: 'Melt Ancient Debris down to Netherite Scrap.' },
+  { id: 'smelt_charcoal_birch', inItem: 'birch_log', outItem: 'charcoal', count: 1, time: 3.5, desc: 'Turn Birch Logs into Charcoal.' }
+);
+
+CROPS.push(
+  { id: 'spruce_sapling', name: 'Spruce Tree Plot', growTime: 60, yieldItem: 'spruce_log', yieldMin: 5, yieldMax: 8, seedReturn: [1, 1], desc: 'Passive home-grown Spruce timber.' },
+  { id: 'dark_oak_sapling', name: 'Dark Oak Plot', growTime: 75, yieldItem: 'dark_oak_log', yieldMin: 6, yieldMax: 10, seedReturn: [1, 1], desc: 'Passive home-grown Dark Oak timber.' },
+  { id: 'nether_wart', name: 'Nether Wart', growTime: 50, yieldItem: 'nether_wart', yieldMin: 2, yieldMax: 4, seedReturn: [0, 0], desc: 'Grows from its own harvest.' }
+);
+
+BASE_TIERS.push(
+  { level: 5, name: 'Blackstone Bastion Keep', desc: 'A keep of polished blackstone trimmed with gold and netherite.', storageCap: 8000, farmPlots: 7, maxPens: 5, travelBonus: 0.55, smeltBonus: 0.6, buildTime: 140, cost: { blackstone: 96, nether_quartz: 48, gold_ingot: 40, netherite_ingot: 2 } },
+  { level: 6, name: 'Beacon Citadel', desc: 'Your final home: an End Stone citadel crowned by a shining Beacon.', storageCap: 20000, farmPlots: 8, maxPens: 6, travelBonus: 0.75, smeltBonus: 0.85, buildTime: 200, cost: { beacon: 1, end_stone: 128, shulker_box: 2, netherite_ingot: 6 } }
+);
+
+// One-off base projects that open new realms
+const WONDERS = [
+  { id: 'nether_portal', name: 'Nether Portal', flag: 'nether', time: 30, cost: { obsidian: 10, flint_and_steel: 1 },
+    desc: 'An obsidian frame lit with Flint and Steel. Opens the Nether: new forests, mines and monsters.' }
+];
+
+// ---------------------------------------------------------------------------
+// 13e. Skills & XP
+// ---------------------------------------------------------------------------
+const SKILLS = {
+  woodcutting: { name: 'Woodcutting', emoji: '🪓', color: '#3ea35d' },
+  mining:      { name: 'Mining', emoji: '⛏️', color: '#4a8fe7' },
+  crafting:    { name: 'Crafting', emoji: '🔨', color: '#e08e36' },
+  smelting:    { name: 'Smelting', emoji: '🔥', color: '#e05248' },
+  farming:     { name: 'Farming', emoji: '🌾', color: '#8ec449' },
+  ranching:    { name: 'Ranching', emoji: '🐄', color: '#f2b84b' },
+  attack:      { name: 'Attack', emoji: '🗡️', color: '#e25555', combat: true },
+  strength:    { name: 'Strength', emoji: '💪', color: '#d9822b', combat: true },
+  defence:     { name: 'Defence', emoji: '🛡️', color: '#5b8def', combat: true },
+  ranged:      { name: 'Ranged', emoji: '🏹', color: '#6cbf4b', combat: true },
+  hitpoints:   { name: 'Hitpoints', emoji: '❤️', color: '#e0457b', combat: true }
+};
+const MAX_LEVEL = 99;
+const XP_TABLE = (() => { const t = [0, 0]; for (let L = 2; L <= MAX_LEVEL + 1; L++) t[L] = Math.floor(30 * Math.pow(L - 1, 2.25)); return t; })();
+function xpForLevel(L) { return XP_TABLE[Math.max(1, Math.min(MAX_LEVEL + 1, L))]; }
+function levelFromXp(xp) {
+  let lo = 1, hi = MAX_LEVEL;
+  while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (XP_TABLE[mid] <= xp) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function getLevel(skill) { return levelFromXp(state.skills?.[skill] || 0); }
+function skillSpeed(skill) { return 1 + (getLevel(skill) - 1) * 0.005; }
+function addXp(skill, amount) {
+  if (!state.skills || !amount || amount <= 0) return;
+  const before = getLevel(skill);
+  state.skills[skill] = (state.skills[skill] || 0) + amount;
+  const after = getLevel(skill);
+  if (after > before) {
+    addLog(`⭐ ${SKILLS[skill].name} level ${after}!`);
+    if (!isCatchingUp) { showToast(`${SKILLS[skill].emoji} ${SKILLS[skill].name} reached level ${after}!`, 'emerald'); playSfx('loot'); }
+  }
+}
+function combatLevel() {
+  const a = getLevel('attack'), s = getLevel('strength'), d = getLevel('defence'), r = getLevel('ranged'), h = getLevel('hitpoints');
+  return Math.floor((d + h) / 4 + Math.max(a + s, r * 1.5) * 0.33);
+}
+
+// Why a zone / layer is locked (null = open)
+function lockReason(z, kind) {
+  if (!avail(z)) return 'Add-on pack off';
+  if (z.flag && !flagOn(z.flag)) return `Needs: ${FLAG_LABELS[z.flag]}`;
+  if (kind === 'wood' && getToolTier('axe') < z.reqAxeTier) return `Needs Tier ${z.reqAxeTier}+ Axe`;
+  if (kind === 'mine' && getToolTier('pickaxe') < z.reqPickTier) return `Needs Tier ${z.reqPickTier}+ Pickaxe`;
+  const skill = kind === 'wood' ? 'woodcutting' : 'mining';
+  if ((z.reqLevel || 1) > getLevel(skill)) return `Needs ${SKILLS[skill].name} ${z.reqLevel}`;
+  return null;
+}
+
+function recipeXp(r) { return r.xp ?? Math.max(2, Math.round(r.time * 3 + (ITEMS[r.out]?.value || 1) * r.count * 0.08)); }
+function smeltXp(r) { return r.xp ?? Math.max(3, Math.round(r.time * 2 + (ITEMS[r.outItem]?.value || 1) * 0.15)); }
+
+// ---------------------------------------------------------------------------
+// 13f. Combat
+// ---------------------------------------------------------------------------
+function M(name, emoji, level, hp, hit, atk, def, speed, opts = {}, drops = []) {
+  return { name, emoji, level, hp, maxHit: hit, atk, def, speed, style: opts.style || 'melee', traits: opts.traits || [], boss: !!opts.boss,
+    drops: drops.map(([item, min, max, chance]) => ({ item, min, max, chance })) };
+}
+const MONSTERS = {
+  chicken:          M('Chicken', '🐔', 1, 12, 1, 1, 1, 3.0, {}, [['feather', 1, 2, 1], ['raw_chicken', 1, 1, 1]]),
+  zombie:           M('Zombie', '🧟', 4, 40, 6, 5, 4, 3.0, { traits: ['undead'] }, [['rotten_flesh', 1, 2, 0.8], ['iron_ingot', 1, 1, 0.03], ['carrot', 1, 1, 0.05], ['potato', 1, 1, 0.05]]),
+  spider:           M('Spider', '🕷️', 6, 34, 7, 8, 4, 2.4, {}, [['string', 1, 2, 0.85], ['spider_eye', 1, 1, 0.3]]),
+  skeleton:         M('Skeleton', '💀', 8, 40, 8, 10, 5, 2.6, { style: 'ranged', traits: ['undead'] }, [['bone', 1, 2, 0.85], ['arrow', 1, 3, 0.6], ['bow', 1, 1, 0.02]]),
+  creeper:          M('Creeper', '🟩', 10, 40, 18, 8, 6, 4.5, {}, [['gunpowder', 1, 2, 0.9]]),
+  silverfish:       M('Silverfish', '🐛', 9, 18, 4, 9, 4, 1.6, {}, [['cobblestone', 1, 1, 0.3]]),
+  cave_spider:      M('Cave Spider', '🕸️', 12, 26, 7, 13, 8, 1.8, {}, [['string', 1, 2, 0.7], ['spider_eye', 1, 1, 0.3]]),
+  slime:            M('Slime', '🟢', 14, 60, 8, 12, 10, 2.8, {}, [['slimeball', 1, 3, 0.7]]),
+  witch:            M('Witch', '🧙', 16, 52, 12, 18, 12, 3.0, { style: 'ranged' }, [['redstone', 1, 3, 0.4], ['glowstone_dust', 1, 2, 0.25], ['spider_eye', 1, 1, 0.2], ['gunpowder', 1, 1, 0.2]]),
+  drowned:          M('Drowned', '🧜', 18, 60, 10, 18, 14, 2.6, { traits: ['undead'] }, [['rotten_flesh', 1, 2, 0.8], ['raw_copper', 1, 2, 0.2], ['trident', 1, 1, 0.012]]),
+  enderman:         M('Enderman', '🕴️', 22, 80, 14, 24, 18, 2.4, {}, [['ender_pearl', 1, 1, 0.5]]),
+  guardian:         M('Guardian', '🐡', 26, 70, 13, 26, 25, 2.8, { style: 'ranged', traits: ['armoured'] }, [['prismarine_shard', 1, 2, 0.8]]),
+  elder_guardian:   M('Elder Guardian', '🐙', 36, 420, 20, 36, 34, 3.0, { style: 'ranged', traits: ['armoured'], boss: true }, [['prismarine_crystals', 2, 4, 1]]),
+  bogged:           M('Bogged', '🍄', 28, 60, 12, 30, 20, 2.6, { style: 'ranged', traits: ['undead'] }, [['bone', 1, 2, 0.8], ['arrow', 2, 4, 0.6]]),
+  breeze:           M('Breeze', '🌪️', 32, 70, 14, 34, 26, 2.4, { style: 'ranged', traits: ['flying'] }, [['breeze_rod', 1, 2, 0.6]]),
+  ominous_breeze:   M('Ominous Breeze', '🌀', 40, 450, 22, 42, 36, 2.4, { style: 'ranged', traits: ['flying'], boss: true }, [['breeze_rod', 2, 4, 1]]),
+  zombified_piglin: M('Zombified Piglin', '🐷', 30, 90, 14, 30, 24, 2.8, { traits: ['undead'] }, [['rotten_flesh', 1, 2, 0.7], ['gold_nugget', 1, 4, 0.8], ['gold_ingot', 1, 1, 0.04]]),
+  magma_cube:       M('Magma Cube', '🟧', 32, 80, 16, 30, 28, 2.8, {}, [['magma_cream', 1, 1, 0.45]]),
+  ghast:            M('Ghast', '👻', 35, 60, 26, 36, 20, 4.0, { style: 'ranged', traits: ['flying'] }, [['ghast_tear', 1, 1, 0.5], ['gunpowder', 1, 2, 0.6]]),
+  hoglin:           M('Hoglin', '🐗', 34, 140, 18, 32, 28, 3.0, {}, [['raw_porkchop', 2, 4, 1], ['leather', 1, 2, 0.6]]),
+  blaze:            M('Blaze', '🔥', 38, 90, 20, 40, 30, 2.6, { style: 'ranged', traits: ['flying'] }, [['blaze_rod', 1, 1, 0.55]]),
+  wither_skeleton:  M('Wither Skeleton', '☠️', 42, 150, 26, 44, 38, 2.8, { traits: ['undead'] }, [['bone', 1, 2, 0.7], ['coal', 1, 1, 0.35], ['wither_skeleton_skull', 1, 1, 0.06]]),
+  piglin_brute:     M('Piglin Brute', '🪓', 46, 220, 30, 48, 42, 2.8, { traits: ['armoured'] }, [['gold_ingot', 1, 3, 0.5]]),
+  endermite:        M('Endermite', '🪲', 34, 30, 8, 36, 30, 1.6, {}, [['ender_pearl', 1, 1, 0.05]]),
+  silverfish_swarm: M('Silverfish Swarm', '🐛', 24, 260, 12, 26, 18, 1.4, { boss: true }, []),
+  shulker:          M('Shulker', '📦', 48, 140, 22, 50, 46, 3.0, { style: 'ranged', traits: ['armoured'] }, [['shulker_shell', 1, 1, 0.5]]),
+  ender_dragon:     M('Ender Dragon', '🐉', 60, 2600, 42, 62, 55, 3.2, { traits: ['flying'], boss: true }, [['dragon_breath', 1, 2, 1]]),
+  wither:           M('The Wither', '💀', 70, 3400, 52, 70, 62, 2.8, { style: 'ranged', traits: ['flying', 'undead'], boss: true }, [])
+};
+const COMBAT_AREAS = [
+  { id: 'meadows', name: 'Sunny Meadows', emoji: '🌼', desc: 'Gentle daytime fields. A safe place to start.', monsters: ['chicken', 'zombie', 'spider'] },
+  { id: 'night_plains', name: 'Plains at Night', emoji: '🌙', desc: 'Everything comes out after dark.', monsters: ['zombie', 'skeleton', 'spider', 'creeper', 'witch', 'enderman'] },
+  { id: 'caves', name: 'Dripstone Caves', emoji: '🪨', desc: 'Damp caves under the hills.', monsters: ['silverfish', 'cave_spider', 'slime', 'skeleton', 'drowned'] },
+  { id: 'ocean', name: 'Deep Ocean', emoji: '🌊', desc: 'Cold water around the monuments.', monsters: ['drowned', 'guardian'] },
+  { id: 'nether_wastes', name: 'Nether Wastes', emoji: '🌋', flag: 'nether', desc: 'Fire, lava and things that float.', monsters: ['zombified_piglin', 'magma_cube', 'ghast', 'hoglin'] },
+  { id: 'fortress', name: 'Nether Fortress', emoji: '🏯', flag: 'nether', desc: 'Dark brick halls guarded by Blazes and Wither Skeletons.', monsters: ['blaze', 'wither_skeleton'] },
+  { id: 'the_end', name: 'The End', emoji: '🌌', flag: 'end', desc: 'The main island, thick with Endermen.', monsters: ['enderman', 'endermite'] },
+  { id: 'end_cities', name: 'End Cities', emoji: '🏙️', flag: 'dragon', desc: 'Purple towers on the outer islands.', monsters: ['shulker', 'enderman'] }
+];
+const DUNGEONS = [
+  { id: 'ocean_monument', name: 'Ocean Monument', emoji: '🔱', desc: 'Three Guardians, then the Elder Guardian.', monsters: ['guardian', 'guardian', 'guardian', 'elder_guardian'],
+    reward: [['sponge', 1, 1, 1], ['prismarine_crystals', 4, 8, 1], ['gold_ingot', 2, 6, 0.6]] },
+  { id: 'trial_chambers', name: 'Trial Chambers', emoji: '🗝️', desc: 'Copper halls with a vault at the end. The Heavy Core drops sometimes.', monsters: ['bogged', 'zombie', 'breeze', 'breeze', 'ominous_breeze'],
+    reward: [['trial_key', 1, 1, 1], ['heavy_core', 1, 1, 0.3], ['diamond', 1, 3, 0.5], ['golden_apple', 1, 1, 0.3]] },
+  { id: 'stronghold', name: 'Stronghold', emoji: '🏰', desc: 'Throw 12 Eyes of Ender to find it. Clearing it activates the End Portal.', cost: { ender_eye: 12 }, monsters: ['silverfish', 'zombie', 'skeleton', 'silverfish', 'silverfish_swarm'],
+    setsFlag: 'end', reward: [['obsidian', 2, 4, 1], ['iron_ingot', 4, 8, 1]] },
+  { id: 'bastion', name: 'Bastion Remnant', emoji: '🐽', flag: 'nether', desc: 'Piglin Brutes guard gold and the Netherite Upgrade Template.', monsters: ['hoglin', 'piglin_brute', 'piglin_brute', 'piglin_brute'],
+    reward: [['netherite_upgrade', 1, 1, 1], ['gold_ingot', 8, 16, 1], ['ancient_debris', 1, 2, 0.5]] },
+  { id: 'dragon', name: "The Dragon's Island", emoji: '🐉', flag: 'end', desc: 'Fight past the Endermen and slay the Ender Dragon. Opens the outer End.', monsters: ['enderman', 'enderman', 'ender_dragon'],
+    setsFlag: 'dragon', reward: [['dragon_egg', 1, 1, 1], ['dragon_breath', 2, 4, 1]] },
+  { id: 'end_ship', name: 'End Ship', emoji: '⛵', flag: 'dragon', desc: 'A floating ship that may hold Elytra.', monsters: ['shulker', 'shulker', 'enderman', 'shulker'],
+    reward: [['elytra', 1, 1, 0.5], ['shulker_shell', 2, 4, 1], ['diamond', 2, 4, 1]] },
+  { id: 'wither', name: 'Summon the Wither', emoji: '💀', flag: 'nether', desc: 'Costs 3 Wither Skeleton Skulls and 4 Soul Sand. The final boss.', cost: { wither_skeleton_skull: 3, soul_sand: 4 }, monsters: ['wither'],
+    setsFlag: 'wither', reward: [['nether_star', 1, 1, 1]] }
+];
+const COMBAT_SLOTS = [
+  ['weapon', 'Weapon'], ['shield', 'Off-hand'], ['head', 'Head'], ['body', 'Body'], ['legs', 'Legs'], ['feet', 'Feet']
+];
+
+function defaultCombatState() {
+  return { hp: 100, gear: { weapon: null, shield: null, head: null, body: null, legs: null, feet: null }, food: null, ammo: null,
+    focus: 'attack', eatAt: 0.5, kills: {}, clears: {}, deaths: 0 };
+}
+
+function getMaxHp() { return getLevel('hitpoints') * 10; }
+
+function getPlayerCombatStats() {
+  const c = state.combat;
+  const w = c.gear.weapon ? ITEMS[c.gear.weapon] : null;
+  const style = w?.style || 'melee';
+  let acc = w?.acc || 0, power = w?.power || 0, eva = 0, dr = 0;
+  const speed = w?.speed || 2.4;
+  const needsAmmo = !!w?.ammo;
+  if (style === 'ranged' && needsAmmo && c.ammo?.id) power += ITEMS[c.ammo.id]?.power || 0;
+  for (const [slot] of COMBAT_SLOTS) {
+    if (slot === 'weapon') continue;
+    const it = c.gear[slot] ? ITEMS[c.gear[slot]] : null;
+    if (it) { eva += it.eva || 0; dr += it.dr || 0; }
+  }
+  const accLvl = style === 'melee' ? getLevel('attack') : getLevel('ranged');
+  const powLvl = style === 'melee' ? getLevel('strength') : getLevel('ranged');
+  return {
+    style, speed, needsAmmo,
+    accuracy: Math.round((accLvl + 10) * (1 + acc / 50)),
+    maxHit: Math.max(1, Math.round((powLvl * 0.8 + 5) * (1 + power / 40))),
+    evasion: Math.round((getLevel('defence') + 10) * (1 + eva / 50)),
+    dr: Math.min(80, +dr.toFixed(1)),
+    maxHp: getMaxHp()
+  };
+}
+function hitChance(acc, eva) { return Math.max(0.05, Math.min(0.95, acc / (acc + eva) * 1.3 - 0.15)); }
+function monsterEvasion(m) { return (m.def + 10); }
+function monsterAccuracy(m) { return (m.atk + 10); }
+
+function playerHitChanceVs(m) {
+  const p = getPlayerCombatStats();
+  let acc = p.accuracy;
+  if (m.traits.includes('flying') && p.style === 'melee') acc *= 0.6;
+  return hitChance(acc, monsterEvasion(m));
+}
+function monsterHitChance(m) { return hitChance(monsterAccuracy(m), getPlayerCombatStats().evasion); }
+
+function canEquip(itemId) {
+  const it = ITEMS[itemId];
+  if (!it?.req) return null;
+  for (const [sk, lv] of Object.entries(it.req)) if (getLevel(sk) < lv) return `Needs ${SKILLS[sk].name} ${lv}`;
+  return null;
+}
+
+function equipCombatItem(itemId) {
+  const it = ITEMS[itemId];
+  if (!it || (state.bank[itemId] || 0) <= 0) return;
+  const c = state.combat;
+  if (it.category === 'food') {
+    if (c.food?.id && c.food.id !== itemId) addToBank(c.food.id, c.food.qty, false);
+    const qty = state.bank[itemId];
+    removeFromBank(itemId, qty);
+    c.food = { id: itemId, qty: (c.food?.id === itemId ? c.food.qty : 0) + qty };
+    addLog(`🍖 Packed ${qty}x ${it.name} as combat food.`);
+  } else if (it.category === 'ammo') {
+    if (c.ammo?.id && c.ammo.id !== itemId) addToBank(c.ammo.id, c.ammo.qty, false);
+    const qty = state.bank[itemId];
+    removeFromBank(itemId, qty);
+    c.ammo = { id: itemId, qty: (c.ammo?.id === itemId ? c.ammo.qty : 0) + qty };
+    addLog(`🏹 Filled quiver with ${qty}x ${it.name}.`);
+  } else if (it.category === 'weapon' || it.category === 'armour') {
+    const why = canEquip(itemId);
+    if (why) { showToast(why, 'rose'); return; }
+    removeFromBank(itemId, 1);
+    const prev = c.gear[it.slot];
+    if (prev) addToBank(prev, 1, false);
+    c.gear[it.slot] = itemId;
+    if (it.slot === 'weapon') {
+      const st = it.style || 'melee';
+      if (st === 'ranged' && !['ranged', 'defence'].includes(c.focus)) c.focus = 'ranged';
+      if (st === 'melee' && c.focus === 'ranged') c.focus = 'attack';
+    }
+    addLog(`🛡️ Equipped ${it.name}.`);
+  } else return;
+  playSfx('craft');
+  renderAll();
+}
+function unequipCombat(slot) {
+  const c = state.combat;
+  if (slot === 'food' || slot === 'ammo') {
+    if (!c[slot]) return;
+    const stored = addToBank(c[slot].id, c[slot].qty, false);
+    c[slot].qty -= stored;
+    if (c[slot].qty <= 0) c[slot] = null;
+  } else {
+    if (!c.gear[slot]) return;
+    if (addToBank(c.gear[slot], 1, false) > 0) c.gear[slot] = null;
+  }
+  renderAll();
+}
+function setCombatFocus(f) { state.combat.focus = f; renderAll(); }
+function setEatThreshold(v) { state.combat.eatAt = v; renderAll(); }
+
+function combatTaskStart(newTask) {
+  if (state.activeTask && (state.activeTask.type === 'woodcutting' || state.activeTask.type === 'mining')) {
+    initiateProportionalReturn(newTask);
+    return;
+  }
+  state.activeTask = newTask;
+  renderAll();
+}
+function startCombat(areaId, monsterId) {
+  const area = COMBAT_AREAS.find(a => a.id === areaId);
+  if (!area || !flagOn(area.flag)) return;
+  if (state.combat.hp <= 0) state.combat.hp = 1;
+  const p = getPlayerCombatStats();
+  if (p.needsAmmo && !(state.combat.ammo?.qty > 0)) { showToast('Your bow needs arrows in the quiver.', 'rose'); return; }
+  addLog(`⚔️ Hunting ${MONSTERS[monsterId].name} in ${area.name}.`);
+  combatTaskStart({ type: 'combat', areaId, monsterId, dungeonId: null, idx: 0, phase: 'spawning', timer: 1.0, pTimer: 0, eTimer: 0, enemyHp: 0, progress: 0, runKills: 0 });
+}
+function startDungeon(dungeonId) {
+  const d = DUNGEONS.find(x => x.id === dungeonId);
+  if (!d || !flagOn(d.flag)) return;
+  const p = getPlayerCombatStats();
+  if (p.needsAmmo && !(state.combat.ammo?.qty > 0)) { showToast('Your bow needs arrows in the quiver.', 'rose'); return; }
+  for (const [id, q] of Object.entries(d.cost || {})) if ((state.bank[id] || 0) < q) { showToast(`Needs ${q}x ${ITEMS[id].name}.`, 'rose'); return; }
+  for (const [id, q] of Object.entries(d.cost || {})) removeFromBank(id, q);
+  addLog(`🏰 Entering ${d.name}...`);
+  combatTaskStart({ type: 'combat', areaId: null, monsterId: d.monsters[0], dungeonId, idx: 0, phase: 'spawning', timer: 1.5, pTimer: 0, eTimer: 0, enemyHp: 0, progress: 0, runKills: 0 });
+}
+
+function rollDrops(drops, mult = 1) {
+  const got = [];
+  for (const d of drops) {
+    if (!avail(d)) continue;
+    if (Math.random() < d.chance) {
+      let q = randInt(d.min, d.max) * mult;
+      q = Math.floor(q) + (Math.random() < q % 1 ? 1 : 0);
+      if (q > 0) got.push([d.item, q]);
+    }
+  }
+  return got;
+}
+
+function endCombat(msg) {
+  if (msg) addLog(msg);
+  state.activeTask = null;
+  renderAll();
+}
+
+function tickCombat(task, dt) {
+  const c = state.combat;
+  const p = getPlayerCombatStats();
+  if (c.hp > p.maxHp) c.hp = p.maxHp;
+  const m = MONSTERS[task.monsterId];
+  if (!m) { endCombat(); return; }
+
+  if (task.phase === 'spawning') {
+    task.timer -= dt;
+    task.progress = 0;
+    if (task.timer <= 0) {
+      task.phase = 'fighting';
+      task.enemyHp = m.hp;
+      task.pTimer = p.speed;
+      task.eTimer = m.speed;
+    }
+    return;
+  }
+
+  // Player swing
+  task.pTimer -= dt;
+  if (task.pTimer <= 0) {
+    task.pTimer += p.speed;
+    if (p.needsAmmo) {
+      if (!(c.ammo?.qty > 0)) { endCombat('🏹 Out of arrows! Combat stopped.'); return; }
+      c.ammo.qty -= 1;
+      if (c.ammo.qty <= 0) c.ammo = null;
+    }
+    if (Math.random() < playerHitChanceVs(m)) {
+      let dmg = randInt(1, p.maxHit);
+      if (m.traits.includes('armoured') && p.style === 'ranged') dmg = Math.max(1, Math.round(dmg * 0.75));
+      dmg = Math.min(dmg, task.enemyHp);
+      task.enemyHp -= dmg;
+      const focus = c.focus;
+      const sk = p.style === 'ranged' ? (focus === 'defence' ? 'defence' : 'ranged') : (['attack', 'strength', 'defence'].includes(focus) ? focus : 'attack');
+      addXp(sk, dmg * 4);
+      addXp('hitpoints', dmg * 1.33);
+      if (!isCatchingUp && state.activeTab === 'combat') spawnFloatingText(`-${dmg} ${m.name}`, 'amber');
+    }
+  }
+  if (task.enemyHp <= 0) { onMonsterKilled(task, m); return; }
+
+  // Monster swing
+  task.eTimer -= dt;
+  if (task.eTimer <= 0) {
+    task.eTimer += m.speed;
+    if (Math.random() < monsterHitChance(m)) {
+      const dmg = Math.max(1, Math.round(randInt(1, m.maxHit) * (1 - p.dr / 100)));
+      c.hp -= dmg;
+      if (!isCatchingUp && state.activeTab === 'combat') spawnFloatingText(`-${dmg} HP`, 'rose');
+    }
+  }
+  // Auto-eat
+  if (c.hp > 0 && c.hp < p.maxHp * c.eatAt && c.food?.qty > 0) {
+    const heal = ITEMS[c.food.id]?.heal || 10;
+    c.hp = Math.min(p.maxHp, c.hp + heal);
+    c.food.qty -= 1;
+    if (c.food.qty <= 0) { addLog('🍖 Ran out of combat food!'); c.food = null; }
+  }
+  if (c.hp <= 0) {
+    c.hp = Math.round(p.maxHp * 0.3);
+    c.deaths = (c.deaths || 0) + 1;
+    playSfx('break');
+    if (!isCatchingUp) showToast(`☠️ Defeated by ${m.name}. You wake up at home.`, 'rose');
+    endCombat(`☠️ You were defeated by ${m.name}${task.dungeonId ? ' and fled the dungeon' : ''}. Healed to 30% at home.`);
+    return;
+  }
+  task.progress = 1 - Math.max(0, task.pTimer) / p.speed;
+}
+
+function onMonsterKilled(task, m) {
+  const c = state.combat;
+  c.kills[task.monsterId] = (c.kills[task.monsterId] || 0) + 1;
+  task.runKills++;
+  for (const [item, q] of rollDrops(m.drops)) addToBank(item, q, !isCatchingUp && state.activeTab === 'combat');
+  playSfx('loot');
+  if (task.dungeonId) {
+    const d = DUNGEONS.find(x => x.id === task.dungeonId);
+    task.idx++;
+    if (task.idx >= d.monsters.length) {
+      c.clears[d.id] = (c.clears[d.id] || 0) + 1;
+      const got = rollDrops(d.reward.map(([item, min, max, chance]) => ({ item, min, max, chance })));
+      for (const [item, q] of got) addToBank(item, q, false);
+      let extra = '';
+      if (d.setsFlag && !state.flags[d.setsFlag]) { state.flags[d.setsFlag] = true; extra = ` ✨ ${FLAG_LABELS[d.setsFlag]}!`; }
+      addLog(`🏆 Cleared ${d.name}! Loot: ${got.map(([i, q]) => `${q}x ${ITEMS[i].name}`).join(', ') || 'nothing this time'}.${extra}`);
+      if (!isCatchingUp) showToast(`🏆 ${d.name} cleared!${extra}`, 'emerald');
+      state.activeTask = null;
+      saveState(true);
+      renderAll();
+      return;
+    }
+    task.monsterId = d.monsters[task.idx];
+    task.phase = 'spawning';
+    task.timer = 2.0;
+  } else {
+    task.phase = 'spawning';
+    task.timer = 1.5;
+  }
+  if (!isCatchingUp && state.activeTab === 'combat') renderAll();
+}
+
+function tickHpRegen(dt) {
+  if (state.activeTask?.type === 'combat') return;
+  const max = getMaxHp();
+  if (state.combat.hp < max) state.combat.hp = Math.min(max, state.combat.hp + max * 0.01 * dt);
+}
+
+// ---------------------------------------------------------------------------
+// 13g. Pack content: Sky Grove (bonsai), Kinetic Engineering, Voltage Ages
+// ---------------------------------------------------------------------------
+// --- Sky Grove items ---
+defItem('bonsai_pot', 'Bonsai Pot', 'material', 20, 'Place in the Sky Grove. Holds one sapling and one soil block.', { s: 'pot', c: '#a0522d' }, { pack: 'bonsai' });
+defItem('growth_module', 'Growth Module', 'material', 60, 'Pot upgrade: +25% growth speed (up to 3 per pot).', { s: 'module', c: '#3fa34d' }, { pack: 'bonsai' });
+defItem('yield_module', 'Yield Module', 'material', 120, 'Pot upgrade: +25% harvest yield (up to 3 per pot).', { s: 'module', c: '#2f5fd0' }, { pack: 'bonsai' });
+const RESOURCE_TREES = [
+  // id prefix, name, colour, ore output, essence per hand craft, sapling time, soils, recipe
+  ['coal', 'Coal', '#2b2b2b', 'coal', 9, 120, { dirt: 0.8, rich_soil: 1 }, { oak_sapling: 1, coal: 16 }],
+  ['copper', 'Copper', '#d9804e', 'raw_copper', 9, 140, { rich_soil: 1, sand: 1.2 }, { coal_sapling: 1, copper_ingot: 8 }],
+  ['iron', 'Iron', '#d8d8d8', 'raw_iron', 9, 160, { rich_soil: 1, gravel: 1.2 }, { copper_sapling: 1, iron_ingot: 8 }],
+  ['gold', 'Gold', '#f7c825', 'raw_gold', 9, 200, { rich_soil: 1, sand: 1.25 }, { iron_sapling: 1, gold_ingot: 8 }],
+  ['redstone', 'Redstone', '#d91e1e', 'redstone', 9, 200, { rich_soil: 1, netherrack: 1.2 }, { iron_sapling: 1, redstone: 24 }],
+  ['lapis', 'Lapis', '#2349bd', 'lapis', 9, 200, { rich_soil: 1, gravel: 1.2 }, { iron_sapling: 1, lapis: 24 }],
+  ['quartz', 'Quartz', '#ece6df', 'nether_quartz', 9, 220, { soul_sand: 1, netherrack: 1.2 }, { crimson_fungus: 1, nether_quartz: 24 }],
+  ['diamond', 'Diamond', '#3de0d2', 'diamond', 9, 400, { rich_soil: 1, soul_sand: 1.15 }, { gold_sapling: 1, redstone_sapling: 1, diamond: 8 }],
+  ['pearl', 'Ender', '#1f6e66', 'ender_pearl', 9, 300, { end_stone: 1 }, { chorus_flower: 1, ender_pearl: 8 }],
+  ['debris', 'Netherite', '#5c4037', 'ancient_debris', 16, 900, { soul_sand: 1, netherrack: 1.1 }, { diamond_sapling: 1, netherite_ingot: 2 }]
+];
+for (const [k, nm, col, ore, , , , ] of RESOURCE_TREES) {
+  defItem(`${k}_sapling`, `${nm} Sapling`, 'seed', 50, `A resource sapling. Pot it to grow ${nm} Essence.`, { s: 'sapling', c: '#3d8b37', dot: col }, { pack: 'bonsai' });
+  defItem(`${k}_essence`, `${nm} Essence`, 'resource', 4, `Leafy essence from a ${nm} tree. Process it into ${ITEMS[ore].name}.`, { s: 'leaves', c: col === '#2b2b2b' ? '#4a4a4a' : col }, { pack: 'bonsai' });
+}
+const SOILS = ['dirt', 'rich_soil', 'sand', 'gravel', 'netherrack', 'soul_sand', 'end_stone'];
+const BONSAI_TREES = {
+  oak_sapling:      { time: 60, xp: 6, soils: { dirt: 1, rich_soil: 1.3 }, drops: [['oak_log', 2, 4, 1], ['stick', 1, 2, 0.4], ['apple', 1, 1, 0.15], ['oak_sapling', 1, 1, 0.1]] },
+  birch_sapling:    { time: 70, xp: 8, soils: { dirt: 1, rich_soil: 1.3 }, drops: [['birch_log', 2, 5, 1], ['birch_sapling', 1, 1, 0.1], ['sticky_resin', 1, 1, 0.25, 'voltage']] },
+  spruce_sapling:   { time: 85, xp: 11, soils: { dirt: 1, rich_soil: 1.3, gravel: 1.1 }, drops: [['spruce_log', 3, 6, 1], ['spruce_sapling', 1, 1, 0.1], ['sticky_resin', 1, 2, 0.3, 'voltage']] },
+  dark_oak_sapling: { time: 100, xp: 15, soils: { dirt: 1, rich_soil: 1.3 }, drops: [['dark_oak_log', 4, 8, 1], ['apple', 1, 2, 0.25], ['dark_oak_sapling', 1, 1, 0.1]] },
+  crimson_fungus:   { time: 120, xp: 22, soils: { netherrack: 1, soul_sand: 1.3 }, drops: [['crimson_stem', 3, 6, 1], ['nether_wart', 1, 2, 0.35], ['crimson_fungus', 1, 1, 0.1]] },
+  warped_fungus:    { time: 130, xp: 26, soils: { netherrack: 1, soul_sand: 1.3 }, drops: [['warped_stem', 3, 6, 1], ['ender_pearl', 1, 1, 0.06], ['warped_fungus', 1, 1, 0.1]] },
+  chorus_flower:    { time: 150, xp: 32, soils: { end_stone: 1 }, drops: [['chorus_fruit', 2, 4, 1], ['chorus_flower', 1, 1, 0.1]] }
+};
+for (const [k, , , , , time, soils] of RESOURCE_TREES) {
+  BONSAI_TREES[`${k}_sapling`] = { time, xp: Math.round(time / 6), soils, drops: [[`${k}_essence`, 2, 4, 1], ['oak_log', 1, 2, 0.4], [`${k}_sapling`, 1, 1, 0.03]] };
+}
+const CLICK_TREES = [
+  { id: 'oak', name: 'Oak', zone: 'oak_grove', drops: [['oak_log', 1, 3, 1], ['oak_sapling', 1, 1, 0.5], ['apple', 1, 1, 0.15], ['stick', 1, 2, 0.3]] },
+  { id: 'birch', name: 'Birch', zone: 'birch_woods', drops: [['birch_log', 1, 3, 1], ['birch_sapling', 1, 1, 0.5]] },
+  { id: 'spruce', name: 'Spruce', zone: 'spruce_taiga', drops: [['spruce_log', 2, 4, 1], ['spruce_sapling', 1, 1, 0.45]] },
+  { id: 'dark_oak', name: 'Dark Oak', zone: 'dark_forest', drops: [['dark_oak_log', 2, 5, 1], ['dark_oak_sapling', 1, 1, 0.45], ['apple', 1, 1, 0.2]] }
+];
+
+RECIPES.push(
+  { id: 'bonsai_pot', out: 'bonsai_pot', count: 1, time: 2.0, category: 'Sky Grove', pack: 'bonsai', req: { brick: 3, dirt: 1 } },
+  { id: 'growth_module', out: 'growth_module', count: 1, time: 3.0, category: 'Sky Grove', pack: 'bonsai', req: { redstone: 6, gold_ingot: 1, bone_meal: 4 } },
+  { id: 'yield_module', out: 'yield_module', count: 1, time: 3.0, category: 'Sky Grove', pack: 'bonsai', req: { lapis: 8, diamond: 1, gold_ingot: 2 } }
+);
+for (const [k, , , ore, handRatio, , , recipe] of RESOURCE_TREES) {
+  RECIPES.push({ id: `${k}_sapling`, out: `${k}_sapling`, count: 1, time: 4.0, category: 'Sky Grove', pack: 'bonsai', req: recipe, xp: 40 });
+  RECIPES.push({ id: `${k}_essence_hand`, out: ore, count: 1, time: 1.5, category: 'Sky Grove', pack: 'bonsai', req: { [`${k}_essence`]: handRatio } });
+}
+
+// --- Kinetic Engineering items ---
+const KI = (id, name, value, desc, ico) => defItem(id, name, 'material', value, desc, ico, { pack: 'kinetic' });
+defItem('andesite', 'Andesite', 'resource', 2, 'Grey stone found in the Surface Quarry.', { s: 'block', c: '#9a9a96' }, { pack: 'kinetic' });
+KI('andesite_alloy', 'Andesite Alloy', 4, 'Andesite bound with iron. The base of every early contraption.', { s: 'ingot', c: '#a9aba3' });
+KI('shaft', 'Shaft', 2, 'Carries rotation.', { s: 'rod', c: '#9a9a96' });
+KI('cogwheel', 'Cogwheel', 4, 'A small gear.', { s: 'gear', c: '#b8945f' });
+KI('large_cogwheel', 'Large Cogwheel', 6, 'A large gear.', { s: 'gear', c: '#8c6a3f' });
+KI('andesite_casing', 'Andesite Casing', 10, 'Frame for Andesite-age machines.', { s: 'casing', c: '#9a9a96' });
+defItem('raw_zinc', 'Raw Zinc', 'resource', 7, 'Pale ore found in caves.', { s: 'raw', c: '#b9c4b4' }, { pack: 'kinetic' });
+KI('zinc_ingot', 'Zinc Ingot', 10, 'Mixed with copper to make brass.', { s: 'ingot', c: '#c4d0c0' });
+KI('brass_ingot', 'Brass Ingot', 18, 'Copper and zinc mixed together.', { s: 'ingot', c: '#e3b23c' });
+KI('brass_casing', 'Brass Casing', 30, 'Frame for Brass-age machines.', { s: 'casing', c: '#e3b23c' });
+KI('iron_sheet', 'Iron Sheet', 16, 'A pressed iron plate.', { s: 'plate', c: '#d4d4d4' });
+KI('golden_sheet', 'Golden Sheet', 28, 'A pressed gold plate.', { s: 'plate', c: '#f7c825' });
+KI('crushed_iron', 'Crushed Iron Ore', 6, 'Smelts into an iron ingot.', { s: 'dust', c: '#c9a58a' });
+KI('crushed_gold', 'Crushed Gold Ore', 12, 'Smelts into a gold ingot.', { s: 'dust', c: '#e8c04a' });
+KI('crushed_copper', 'Crushed Copper Ore', 5, 'Smelts into a copper ingot.', { s: 'dust', c: '#d9804e' });
+KI('crushed_zinc', 'Crushed Zinc Ore', 5, 'Smelts into a zinc ingot.', { s: 'dust', c: '#c4d0c0' });
+KI('wheat_flour', 'Wheat Flour', 3, 'Bakes into bread.', { s: 'dust', c: '#efe6cf' });
+KI('rose_quartz', 'Rose Quartz', 20, 'Quartz soaked in redstone.', { s: 'gem', c: '#e88aa0' });
+KI('electron_tube', 'Electron Tube', 40, 'Rose quartz set in iron.', { s: 'rod', c: '#e88aa0' });
+KI('precision_mechanism', 'Precision Mechanism', 120, 'A finely assembled gearbox. The key Brass-age component.', { s: 'gear', c: '#f7c825', c2: '#9e7008' });
+RECIPES.push(
+  { id: 'andesite_alloy', out: 'andesite_alloy', count: 2, time: 1.4, category: 'Kinetic', pack: 'kinetic', req: { andesite: 2, iron_nugget: 2 } },
+  { id: 'shaft', out: 'shaft', count: 4, time: 1.0, category: 'Kinetic', pack: 'kinetic', req: { andesite_alloy: 1 } },
+  { id: 'cogwheel', out: 'cogwheel', count: 1, time: 1.0, category: 'Kinetic', pack: 'kinetic', req: { shaft: 1, planks: 1 } },
+  { id: 'large_cogwheel', out: 'large_cogwheel', count: 1, time: 1.2, category: 'Kinetic', pack: 'kinetic', req: { shaft: 1, planks: 2 } },
+  { id: 'andesite_casing', out: 'andesite_casing', count: 1, time: 1.6, category: 'Kinetic', pack: 'kinetic', req: { andesite_alloy: 1, oak_log: 1 } },
+  { id: 'brass_casing', out: 'brass_casing', count: 1, time: 1.8, category: 'Kinetic', pack: 'kinetic', req: { brass_ingot: 1, oak_log: 1 } },
+  { id: 'rose_quartz', out: 'rose_quartz', count: 1, time: 1.6, category: 'Kinetic', pack: 'kinetic', req: { nether_quartz: 1, redstone: 8 } },
+  { id: 'electron_tube', out: 'electron_tube', count: 1, time: 1.8, category: 'Kinetic', pack: 'kinetic', req: { rose_quartz: 1, iron_sheet: 1 } }
+);
+SMELTING_RECIPES.push(
+  { id: 'smelt_crushed_iron', pack: 'kinetic', inItem: 'crushed_iron', outItem: 'iron_ingot', count: 1, time: 3.5, desc: 'Crushed iron ore into ingots.' },
+  { id: 'smelt_crushed_gold', pack: 'kinetic', inItem: 'crushed_gold', outItem: 'gold_ingot', count: 1, time: 4.0, desc: 'Crushed gold ore into ingots.' },
+  { id: 'smelt_crushed_copper', pack: 'kinetic', inItem: 'crushed_copper', outItem: 'copper_ingot', count: 1, time: 3.2, desc: 'Crushed copper ore into ingots.' },
+  { id: 'smelt_crushed_zinc', pack: 'kinetic', inItem: 'crushed_zinc', outItem: 'zinc_ingot', count: 1, time: 3.2, desc: 'Crushed zinc ore into ingots.' },
+  { id: 'smelt_zinc', pack: 'kinetic', inItem: 'raw_zinc', outItem: 'zinc_ingot', count: 1, time: 4.0, desc: 'Raw zinc into ingots.' },
+  { id: 'bake_flour', pack: 'kinetic', inItem: 'wheat_flour', outItem: 'bread', count: 1, time: 2.4, desc: 'Bake flour into bread.' }
+);
+
+// --- Voltage Ages items ---
+const VI = (id, name, value, desc, ico) => defItem(id, name, 'material', value, desc, ico, { pack: 'voltage' });
+defItem('raw_tin', 'Raw Tin', 'resource', 6, 'Grey ore from the Upper Caves.', { s: 'raw', c: '#bfc4c9' }, { pack: 'voltage' });
+VI('tin_ingot', 'Tin Ingot', 9, 'Alloys with copper into bronze.', { s: 'ingot', c: '#d3d7db' });
+VI('bronze_ingot', 'Bronze Ingot', 14, 'Steam-age metal.', { s: 'ingot', c: '#c98a3f' });
+VI('bronze_plate', 'Bronze Plate', 20, 'Hammered bronze.', { s: 'plate', c: '#c98a3f' });
+VI('iron_plate', 'Iron Plate', 20, 'Hammered iron.', { s: 'plate', c: '#c9c9c9' });
+VI('steel_ingot', 'Steel Ingot', 30, 'Iron and carbon from the blast furnace.', { s: 'ingot', c: '#7d8590' });
+VI('steel_plate', 'Steel Plate', 40, 'Hammered steel.', { s: 'plate', c: '#7d8590' });
+VI('copper_wire', 'Copper Wire', 6, 'Fine copper wire.', { s: 'wire', c: '#d9804e' });
+VI('gold_wire', 'Gold Wire', 14, 'Fine gold wire.', { s: 'wire', c: '#f7c825' });
+defItem('sticky_resin', 'Sticky Resin', 'resource', 4, 'Sap from birch and spruce. Processes into rubber.', { s: 'orb', c: '#d99a2b' }, { pack: 'voltage' });
+VI('rubber', 'Rubber', 6, 'Insulation and circuit boards.', { s: 'plate', c: '#2a2a2a' });
+VI('circuit_board', 'Circuit Board', 12, 'A blank board.', { s: 'circuit', c: '#2e7d32' });
+VI('basic_circuit', 'Basic Circuit', 40, 'LV circuit.', { s: 'circuit', c: '#2e7d32' });
+VI('good_circuit', 'Good Circuit', 120, 'MV circuit.', { s: 'circuit', c: '#1565c0' });
+VI('advanced_circuit', 'Advanced Circuit', 400, 'HV circuit.', { s: 'circuit', c: '#8e24aa' });
+VI('iron_dust', 'Iron Dust', 6, 'Ground iron ore.', { s: 'dust', c: '#c9a58a' });
+VI('gold_dust', 'Gold Dust', 12, 'Ground gold ore.', { s: 'dust', c: '#e8c04a' });
+VI('copper_dust', 'Copper Dust', 5, 'Ground copper ore.', { s: 'dust', c: '#d9804e' });
+VI('tin_dust', 'Tin Dust', 5, 'Ground tin ore.', { s: 'dust', c: '#d3d7db' });
+VI('coal_dust', 'Coal Dust', 4, 'Ground coal. Fuel and steel-making.', { s: 'dust', c: '#3a3a3a' });
+VI('hull_steam', 'Bronze Machine Hull', 80, 'Frame for steam machines.', { s: 'casing', c: '#c98a3f' });
+VI('hull_lv', 'LV Machine Hull', 200, 'Frame for Low Voltage machines.', { s: 'casing', c: '#9e9e9e' });
+VI('hull_mv', 'MV Machine Hull', 500, 'Frame for Medium Voltage machines.', { s: 'casing', c: '#ff9800' });
+VI('hull_hv', 'HV Machine Hull', 1400, 'Frame for High Voltage machines.', { s: 'casing', c: '#7b1fa2' });
+RECIPES.push(
+  { id: 'bronze_hand', out: 'bronze_ingot', count: 2, time: 2.5, category: 'Voltage', pack: 'voltage', req: { copper_ingot: 3, tin_ingot: 1 } },
+  { id: 'bronze_plate_hand', out: 'bronze_plate', count: 1, time: 2.0, category: 'Voltage', pack: 'voltage', req: { bronze_ingot: 2 } },
+  { id: 'iron_plate_hand', out: 'iron_plate', count: 1, time: 2.0, category: 'Voltage', pack: 'voltage', req: { iron_ingot: 2 } },
+  { id: 'copper_wire_hand', out: 'copper_wire', count: 1, time: 1.2, category: 'Voltage', pack: 'voltage', req: { copper_ingot: 1 } },
+  { id: 'circuit_board', out: 'circuit_board', count: 1, time: 2.0, category: 'Voltage', pack: 'voltage', req: { planks: 1, rubber: 1, copper_wire: 2 } },
+  { id: 'basic_circuit_hand', out: 'basic_circuit', count: 1, time: 6.0, category: 'Voltage', pack: 'voltage', req: { circuit_board: 1, copper_wire: 4, redstone: 2 } },
+  { id: 'hull_steam', out: 'hull_steam', count: 1, time: 3.0, category: 'Voltage', pack: 'voltage', req: { bronze_plate: 8 } },
+  { id: 'hull_lv', out: 'hull_lv', count: 1, time: 4.0, category: 'Voltage', pack: 'voltage', req: { iron_plate: 8, copper_wire: 2 } },
+  { id: 'hull_mv', out: 'hull_mv', count: 1, time: 5.0, category: 'Voltage', pack: 'voltage', req: { steel_plate: 8, gold_wire: 2 } },
+  { id: 'hull_hv', out: 'hull_hv', count: 1, time: 6.0, category: 'Voltage', pack: 'voltage', req: { steel_plate: 8, good_circuit: 2, obsidian: 4 } }
+);
+SMELTING_RECIPES.push(
+  { id: 'smelt_tin', pack: 'voltage', inItem: 'raw_tin', outItem: 'tin_ingot', count: 1, time: 4.0, desc: 'Raw tin into ingots.' },
+  { id: 'smelt_resin', pack: 'voltage', inItem: 'sticky_resin', outItem: 'rubber', count: 1, time: 3.0, desc: 'Cook resin into rubber (the Extractor gets 3x).' },
+  { id: 'smelt_iron_dust', pack: 'voltage', inItem: 'iron_dust', outItem: 'iron_ingot', count: 1, time: 3.5, desc: 'Iron dust into ingots.' },
+  { id: 'smelt_gold_dust', pack: 'voltage', inItem: 'gold_dust', outItem: 'gold_ingot', count: 1, time: 4.0, desc: 'Gold dust into ingots.' },
+  { id: 'smelt_copper_dust', pack: 'voltage', inItem: 'copper_dust', outItem: 'copper_ingot', count: 1, time: 3.2, desc: 'Copper dust into ingots.' },
+  { id: 'smelt_tin_dust', pack: 'voltage', inItem: 'tin_dust', outItem: 'tin_ingot', count: 1, time: 3.2, desc: 'Tin dust into ingots.' }
+);
+
+// ---------------------------------------------------------------------------
+// 13h. Machines (shared engine for every pack)
+// ---------------------------------------------------------------------------
+const P = (i, o, time, extra = {}) => ({ in: i, out: o, time, ...extra });
+const essenceRecipes = (inPer, bonus, time) => RESOURCE_TREES.map(([k, nm, , ore, hand]) => {
+  const mult = hand === 16 ? 2 : 1;
+  return P({ [`${k}_essence`]: inPer * mult }, { [ore]: 1 }, time * mult, { name: `${nm} Essence → ${ITEMS[ore].name}`, bonus: bonus ? [{ item: ore, chance: bonus, qty: 1 }] : [] });
+});
+const MACHINES = [
+  // Sky Grove
+  { id: 'composter', pack: 'bonsai', name: 'Composter', ico: { s: 'casing', c: '#7d5c32' }, max: 2, cost: { planks: 14 },
+    desc: 'Rots spare saplings, seeds and flesh into Dirt, and dirt plus bone meal into Rich Soil.',
+    recipes: [P({ oak_sapling: 4 }, { dirt: 1 }, 4), P({ birch_sapling: 4 }, { dirt: 1 }, 4), P({ apple: 4 }, { dirt: 1 }, 4), P({ wheat_seeds: 6 }, { dirt: 1 }, 4), P({ rotten_flesh: 4 }, { dirt: 1 }, 4), P({ dirt: 1, bone_meal: 2 }, { rich_soil: 1 }, 5)] },
+  { id: 'sieve', pack: 'bonsai', name: 'Essence Sieve', ico: { s: 'mesh', c: '#c9c9c9' }, max: 4, cost: { planks: 12, stick: 6, string: 6 },
+    desc: 'Shakes ore out of essence: 4 essence → 1 ore (+25% chance of a second). Better than the 9:1 hand recipe.',
+    recipes: essenceRecipes(4, 0.25, 4) },
+  { id: 'essence_centrifuge', pack: 'bonsai', name: 'Essence Centrifuge', ico: { s: 'machine', c: '#4a8fe7' }, max: 4, cost: { iron_ingot: 16, redstone: 16, diamond: 2, hopper: 1 },
+    desc: 'Spins essence apart: 2 essence → 1 ore (+10% bonus).',
+    recipes: essenceRecipes(2, 0.1, 3) },
+  { id: 'matter_condenser', pack: 'bonsai', name: 'Matter Condenser', ico: { s: 'machine', c: '#8e24aa' }, max: 4, cost: { nether_star: 1, netherite_ingot: 1, obsidian: 16, diamond: 8 },
+    desc: 'Endgame processor: 1 essence → 1 ore.',
+    recipes: essenceRecipes(1, 0, 2) },
+
+  // Kinetic Engineering (power line: kinetic)
+  { id: 'water_wheel', pack: 'kinetic', name: 'Water Wheel', ico: { s: 'gear', c: '#3f76e4' }, max: 1, cost: { planks: 32, shaft: 4, large_cogwheel: 1 }, gen: { line: 'kinetic', tier: 1 },
+    desc: 'Free Tier 1 rotation for Andesite-age machines.' },
+  { id: 'windmill', pack: 'kinetic', name: 'Windmill Bearing', ico: { s: 'gear', c: '#f2f2f2' }, max: 1, cost: { andesite_casing: 2, wool: 16, planks: 32, shaft: 8 }, gen: { line: 'kinetic', tier: 2 },
+    desc: 'Wool sails give Tier 2 rotation for Brass-age machines.' },
+  { id: 'steam_engine', pack: 'kinetic', name: 'Steam Engine', ico: { s: 'machine', c: '#c98a3f' }, max: 1, cost: { brass_casing: 4, copper_ingot: 24, iron_sheet: 8 }, gen: { line: 'kinetic', tier: 3, fuel: { coal: 40, charcoal: 35, blaze_rod: 120 } },
+    desc: 'Tier 3 rotation for Precision-age machines. Burns coal or charcoal while they run.' },
+  { id: 'mechanical_saw', pack: 'kinetic', name: 'Mechanical Saw', ico: { s: 'gear', c: '#d4d4d4' }, max: 2, power: { line: 'kinetic', tier: 1 }, cost: { andesite_casing: 2, iron_ingot: 2 },
+    desc: 'Cuts logs into 6 planks instead of 4.',
+    recipes: ['oak_log', 'birch_log', 'spruce_log', 'dark_oak_log', 'crimson_stem', 'warped_stem'].map(l => P({ [l]: 1 }, { planks: 6 }, 2)) },
+  { id: 'millstone', pack: 'kinetic', name: 'Millstone', ico: { s: 'gear', c: '#8a8580' }, max: 2, power: { line: 'kinetic', tier: 1 }, cost: { andesite_casing: 1, cobblestone: 16, cogwheel: 2 },
+    desc: 'Grinds wheat into flour and stone into gravel and flint.',
+    recipes: [P({ wheat: 1 }, { wheat_flour: 1 }, 2.5), P({ cobblestone: 1 }, { gravel: 1 }, 3), P({ gravel: 1 }, { flint: 1 }, 3)] },
+  { id: 'mechanical_press', pack: 'kinetic', name: 'Mechanical Press', ico: { s: 'plate', c: '#9a9a96' }, max: 2, power: { line: 'kinetic', tier: 1 }, cost: { andesite_casing: 1, iron_ingot: 4, shaft: 2 },
+    desc: 'Presses ingots into sheets.',
+    recipes: [P({ iron_ingot: 1 }, { iron_sheet: 1 }, 2), P({ gold_ingot: 1 }, { golden_sheet: 1 }, 2), P({ copper_ingot: 1 }, { iron_nugget: 1 }, 2, { name: 'Copper scrap → Iron Nugget (salvage)' })] },
+  { id: 'encased_fan', pack: 'kinetic', name: 'Bulk Smelting Fan', ico: { s: 'gear', c: '#e36d1c' }, max: 2, power: { line: 'kinetic', tier: 1 }, cost: { andesite_casing: 2, iron_sheet: 2, coal: 8 },
+    desc: 'Blows hot air over items: smelts with no fuel.',
+    recipes: [P({ raw_iron: 1 }, { iron_ingot: 1 }, 5), P({ raw_gold: 1 }, { gold_ingot: 1 }, 5.5), P({ raw_copper: 1 }, { copper_ingot: 1 }, 4.5), P({ crushed_iron: 1 }, { iron_ingot: 1 }, 3.5), P({ crushed_gold: 1 }, { gold_ingot: 1 }, 4), P({ crushed_copper: 1 }, { copper_ingot: 1 }, 3), P({ crushed_zinc: 1 }, { zinc_ingot: 1 }, 3), P({ sand: 1 }, { glass: 1 }, 3)] },
+  { id: 'mechanical_mixer', pack: 'kinetic', name: 'Mechanical Mixer', ico: { s: 'gear', c: '#e3b23c' }, max: 2, power: { line: 'kinetic', tier: 2 }, cost: { andesite_casing: 2, iron_sheet: 4, cogwheel: 4 },
+    desc: 'Mixes copper and zinc into brass.',
+    recipes: [P({ copper_ingot: 1, zinc_ingot: 1 }, { brass_ingot: 2 }, 4), P({ andesite: 1, iron_nugget: 1 }, { andesite_alloy: 1 }, 2)] },
+  { id: 'crushing_wheels', pack: 'kinetic', name: 'Crushing Wheels', ico: { s: 'gear', c: '#6b6b6b' }, max: 2, power: { line: 'kinetic', tier: 2 }, cost: { andesite_casing: 4, large_cogwheel: 4, iron_sheet: 8 },
+    desc: 'Crushes raw ore with a 75% chance of a second crushed ore. Smelt or fan the results.',
+    recipes: [['raw_iron', 'crushed_iron'], ['raw_gold', 'crushed_gold'], ['raw_copper', 'crushed_copper'], ['raw_zinc', 'crushed_zinc']].map(([a, b]) => P({ [a]: 1 }, { [b]: 1 }, 3, { bonus: [{ item: b, chance: 0.75, qty: 1 }] })).concat([P({ cobblestone: 1 }, { gravel: 1 }, 1.5)]) },
+  { id: 'deployer_line', pack: 'kinetic', name: 'Sequenced Assembly Line', ico: { s: 'machine', c: '#e3b23c' }, max: 2, power: { line: 'kinetic', tier: 3 }, cost: { brass_casing: 4, electron_tube: 4, iron_sheet: 8 },
+    desc: 'Deployers and presses work a golden sheet into a Precision Mechanism.',
+    recipes: [P({ golden_sheet: 1, cogwheel: 1, large_cogwheel: 1, iron_nugget: 3 }, { precision_mechanism: 1 }, 8)] },
+  { id: 'mechanical_drill', pack: 'kinetic', name: 'Mechanical Drill Rig', ico: { s: 'machine', c: '#4a8fe7' }, max: 4, power: { line: 'kinetic', tier: 3 }, cost: { precision_mechanism: 6, brass_casing: 8, diamond: 4 },
+    desc: 'Drills by itself, no inputs: stone, ores and the odd diamond.',
+    recipes: [P({}, {}, 5, { name: 'Drill the bedrock layer', table: [['cobblestone', 40, 1, 3], ['raw_iron', 20, 1, 2], ['raw_copper', 15, 1, 2], ['raw_zinc', 12, 1, 2], ['raw_gold', 8, 1, 1], ['redstone', 6, 1, 3], ['diamond', 1, 1, 1]] })] },
+
+  // Voltage Ages (power line: voltage)
+  { id: 'bronze_boiler', pack: 'voltage', name: 'Bronze Boiler', ico: { s: 'machine', c: '#c98a3f' }, max: 1, cost: { hull_steam: 1, brick: 16 }, gen: { line: 'voltage', tier: 1, fuel: { coal: 40, charcoal: 35, coal_dust: 30, oak_log: 12, planks: 8 } },
+    desc: 'Steam for Steam-age machines. Burns fuel while any of them run.' },
+  { id: 'lv_generator', pack: 'voltage', name: 'LV Steam Turbine', ico: { s: 'machine', c: '#9e9e9e' }, max: 1, cost: { hull_lv: 1, basic_circuit: 2, copper_wire: 8 }, gen: { line: 'voltage', tier: 2, fuel: { coal: 60, coal_dust: 50, charcoal: 50 } },
+    desc: 'Low Voltage power.' },
+  { id: 'mv_generator', pack: 'voltage', name: 'MV Combustion Generator', ico: { s: 'machine', c: '#ff9800' }, max: 1, cost: { hull_mv: 1, good_circuit: 2, gold_wire: 8 }, gen: { line: 'voltage', tier: 3, fuel: { blaze_powder: 60, blaze_rod: 150, magma_cream: 80 } },
+    desc: 'Medium Voltage power. Burns blaze powder or magma cream.' },
+  { id: 'hv_generator', pack: 'voltage', name: 'HV Plasma Generator', ico: { s: 'machine', c: '#7b1fa2' }, max: 1, cost: { hull_hv: 1, advanced_circuit: 2, diamond: 4 }, gen: { line: 'voltage', tier: 4, fuel: { ghast_tear: 200, dragon_breath: 600, nether_star: 20000 } },
+    desc: 'High Voltage power. Ghast tears, dragon\'s breath, or a Nether Star for a very long time.' },
+  { id: 'steam_macerator', pack: 'voltage', name: 'Steam Macerator', ico: { s: 'gear', c: '#c98a3f' }, max: 2, power: { line: 'voltage', tier: 1 }, cost: { hull_steam: 1, flint: 4, bronze_plate: 4 },
+    desc: 'Grinds raw ore into 2 dusts (ore doubling).',
+    recipes: [['raw_iron', 'iron_dust'], ['raw_gold', 'gold_dust'], ['raw_copper', 'copper_dust'], ['raw_tin', 'tin_dust']].map(([a, b]) => P({ [a]: 1 }, { [b]: 2 }, 6)).concat([P({ coal: 1 }, { coal_dust: 2 }, 4)]) },
+  { id: 'steam_alloy_smelter', pack: 'voltage', name: 'Steam Alloy Smelter', ico: { s: 'machine', c: '#e05248' }, max: 2, power: { line: 'voltage', tier: 1 }, cost: { hull_steam: 1, brick: 8 },
+    desc: 'Makes bronze in bulk.',
+    recipes: [P({ copper_ingot: 3, tin_ingot: 1 }, { bronze_ingot: 4 }, 6), P({ copper_dust: 3, tin_dust: 1 }, { bronze_ingot: 4 }, 5)] },
+  { id: 'steam_hammer', pack: 'voltage', name: 'Steam Forge Hammer', ico: { s: 'plate', c: '#c98a3f' }, max: 2, power: { line: 'voltage', tier: 1 }, cost: { hull_steam: 1, bronze_plate: 4 },
+    desc: 'Hammers ingots into plates 1:1.',
+    recipes: [P({ bronze_ingot: 1 }, { bronze_plate: 1 }, 3), P({ iron_ingot: 1 }, { iron_plate: 1 }, 3), P({ steel_ingot: 1 }, { steel_plate: 1 }, 4)] },
+  { id: 'electric_furnace', pack: 'voltage', name: 'Electric Furnace', ico: { s: 'machine', c: '#e05248' }, max: 2, power: { line: 'voltage', tier: 2 }, cost: { hull_lv: 1, basic_circuit: 2, copper_wire: 4 },
+    desc: 'Smelts dusts and ores with no fuel.',
+    recipes: [P({ iron_dust: 1 }, { iron_ingot: 1 }, 2.5), P({ gold_dust: 1 }, { gold_ingot: 1 }, 2.8), P({ copper_dust: 1 }, { copper_ingot: 1 }, 2.2), P({ tin_dust: 1 }, { tin_ingot: 1 }, 2.2), P({ raw_iron: 1 }, { iron_ingot: 1 }, 3.5), P({ sand: 1 }, { glass: 1 }, 2)] },
+  { id: 'wiremill', pack: 'voltage', name: 'Wiremill', ico: { s: 'wire', c: '#d9804e' }, max: 2, power: { line: 'voltage', tier: 2 }, cost: { hull_lv: 1, basic_circuit: 1, copper_wire: 4 },
+    desc: 'Draws ingots into 2 wires each.',
+    recipes: [P({ copper_ingot: 1 }, { copper_wire: 2 }, 2), P({ gold_ingot: 1 }, { gold_wire: 2 }, 2.5)] },
+  { id: 'extractor', pack: 'voltage', name: 'Extractor', ico: { s: 'machine', c: '#2a2a2a' }, max: 1, power: { line: 'voltage', tier: 2 }, cost: { hull_lv: 1, basic_circuit: 1 },
+    desc: 'Squeezes 3 rubber out of each resin.',
+    recipes: [P({ sticky_resin: 1 }, { rubber: 3 }, 3)] },
+  { id: 'circuit_assembler', pack: 'voltage', name: 'Circuit Assembler', ico: { s: 'circuit', c: '#1565c0' }, max: 2, power: { line: 'voltage', tier: 2 }, cost: { hull_lv: 1, basic_circuit: 4, copper_wire: 8 },
+    desc: 'Builds circuits. Good circuits need LV, Advanced circuits need MV power.',
+    recipes: [P({ circuit_board: 1, copper_wire: 2, redstone: 1 }, { basic_circuit: 2 }, 5), P({ basic_circuit: 2, gold_wire: 2, lapis: 2 }, { good_circuit: 1 }, 8), P({ good_circuit: 2, diamond: 1, nether_quartz: 4 }, { advanced_circuit: 1 }, 12, { tier: 3 })] },
+  { id: 'electric_blast_furnace', pack: 'voltage', name: 'Electric Blast Furnace', ico: { s: 'machine', c: '#ff7043' }, max: 2, power: { line: 'voltage', tier: 2 }, cost: { hull_lv: 1, basic_circuit: 3, brick: 32, copper_wire: 16 },
+    desc: 'Bakes iron and carbon into steel.',
+    recipes: [P({ iron_dust: 1, coal_dust: 2 }, { steel_ingot: 1 }, 10), P({ iron_ingot: 1, coal: 2 }, { steel_ingot: 1 }, 12)] },
+  { id: 'implosion_compressor', pack: 'voltage', name: 'Implosion Compressor', ico: { s: 'machine', c: '#7b1fa2' }, max: 2, power: { line: 'voltage', tier: 4 }, cost: { hull_hv: 1, advanced_circuit: 2, obsidian: 16 },
+    desc: 'Crushes coal dust into diamonds with gunpowder.',
+    recipes: [P({ coal_dust: 32, gunpowder: 4 }, { diamond: 1 }, 15)] },
+  { id: 'ore_drilling_plant', pack: 'voltage', name: 'Ore Drilling Plant', ico: { s: 'machine', c: '#4a148c' }, max: 4, power: { line: 'voltage', tier: 4 }, cost: { hull_hv: 2, advanced_circuit: 4, steel_plate: 32, diamond: 8 },
+    desc: 'The top of the tech tree. Pulls ore from deep veins with no inputs.',
+    recipes: [P({}, {}, 4, { name: 'Drill deep ore veins', table: [['raw_iron', 30, 2, 4], ['raw_gold', 15, 1, 3], ['raw_copper', 20, 2, 4], ['raw_tin', 15, 2, 4], ['redstone', 10, 2, 5], ['diamond', 4, 1, 2], ['ancient_debris', 1, 1, 1]] })] }
+];
+for (const m of MACHINES) (m.recipes || []).forEach((r, i) => { r.idx = i; });
+
+function machineState(id) {
+  if (!state.machines[id]) state.machines[id] = { n: 0, inst: [], fuelLeft: 0, fuelMax: 0, fuelItem: null };
+  return state.machines[id];
+}
+function machineCount(id) { return state.machines?.[id]?.n || 0; }
+
+function buildMachine(id) {
+  const m = MACHINES.find(x => x.id === id);
+  if (!m || !avail(m)) return;
+  const ms = machineState(id);
+  if (ms.n >= m.max) return;
+  for (const [it, q] of Object.entries(m.cost)) if ((state.bank[it] || 0) < q) { showToast(`Missing ${ITEMS[it]?.name}!`, 'rose'); return; }
+  for (const [it, q] of Object.entries(m.cost)) removeFromBank(it, q);
+  ms.n++;
+  if (!m.gen) ms.inst.push({ r: 0, p: 0, on: true });
+  playSfx('build');
+  addLog(`🏭 Built ${m.name}${ms.n > 1 ? ` #${ms.n}` : ''}.`);
+  renderAll();
+}
+function setMachineRecipe(id, i, r) { const ms = machineState(id); if (ms.inst[i]) { ms.inst[i].r = +r; ms.inst[i].p = 0; } renderAll(); }
+function toggleMachine(id, i) { const ms = machineState(id); if (ms.inst[i]) ms.inst[i].on = !ms.inst[i].on; renderAll(); }
+
+function findPower(line, tier) {
+  // Returns the generator state that can power this tier, refuelling if needed
+  const gens = MACHINES.filter(g => g.gen && g.gen.line === line && g.gen.tier >= tier && machineCount(g.id) > 0 && avail(g))
+    .sort((a, b) => a.gen.tier - b.gen.tier);
+  for (const g of gens) {
+    if (!g.gen.fuel) return { g, gs: machineState(g.id) };
+    const gs = machineState(g.id);
+    if (gs.fuelLeft > 0) return { g, gs };
+    for (const [fuel, secs] of Object.entries(g.gen.fuel)) {
+      if ((state.bank[fuel] || 0) > 0) {
+        removeFromBank(fuel, 1);
+        gs.fuelLeft = secs; gs.fuelMax = secs; gs.fuelItem = fuel;
+        return { g, gs };
+      }
+    }
+  }
+  return null;
+}
+
+function recipeInputsOk(r) { return Object.entries(r.in).every(([it, q]) => (state.bank[it] || 0) >= q); }
+
+function tickMachines(dt) {
+  if (!state.machines) return;
+  const burning = new Set();
+  for (const m of MACHINES) {
+    if (m.gen || !avail(m)) continue;
+    const ms = state.machines[m.id];
+    if (!ms || !ms.n) continue;
+    for (const inst of ms.inst) {
+      inst.blocked = '';
+      if (!inst.on) { inst.blocked = 'Paused'; continue; }
+      const r = m.recipes[inst.r] || m.recipes[0];
+      if (!recipeInputsOk(r)) { inst.blocked = 'Waiting for inputs'; continue; }
+      if (getStorageCap() - getTotalStoredItems() <= 0) { inst.blocked = 'Bank full'; continue; }
+      if (m.power) {
+        const pw = findPower(m.power.line, Math.max(m.power.tier, r.tier || 0));
+        if (!pw) { inst.blocked = 'No power'; continue; }
+        if (pw.g.gen.fuel) burning.add(pw.g.id);
+      }
+      inst.p += dt / r.time;
+      if (inst.p >= 1) {
+        inst.p = 0;
+        for (const [it, q] of Object.entries(r.in)) removeFromBank(it, q);
+        for (const [it, q] of Object.entries(r.out)) addToBank(it, q, false);
+        for (const b of r.bonus || []) if (Math.random() < b.chance) addToBank(b.item, b.qty, false);
+        if (r.table) {
+          const tot = r.table.reduce((s, t) => s + t[1], 0);
+          let roll = Math.random() * tot;
+          for (const [it, w, mn, mx] of r.table) { roll -= w; if (roll <= 0) { addToBank(it, randInt(mn, mx), false); break; } }
+        }
+      }
+    }
+  }
+  for (const id of burning) {
+    const gs = state.machines[id];
+    gs.fuelLeft = Math.max(0, gs.fuelLeft - dt);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 13i. Sky Grove: clicking trees and bonsai pots
+// ---------------------------------------------------------------------------
+function defaultGrove() { return { pots: [], clickTree: 'oak', chop: 0, clicks: 0 }; }
+function getMaxPots() { return 2 + state.baseLevel * 2; }
+
+function clickTreeOk(t) {
+  const z = WOODCUTTING_ZONES.find(x => x.id === t.zone);
+  return !lockReason(z, 'wood');
+}
+function chopClickTree() {
+  if (!packOn('bonsai')) return;
+  const t = CLICK_TREES.find(x => x.id === state.grove.clickTree) || CLICK_TREES[0];
+  if (!clickTreeOk(t)) { showToast('You need a better axe or more Woodcutting for that tree.', 'rose'); return; }
+  const g = state.grove;
+  g.chop += 0.2 * getToolSpeedMult('axe') * skillSpeed('woodcutting');
+  playSfx('chop');
+  if (g.chop >= 1) {
+    g.chop = 0;
+    g.clicks++;
+    if (state.equipped.axe && Math.random() < 0.5) consumeToolDurability('axe', 1);
+    const got = rollDrops(t.drops.map(([item, min, max, chance]) => ({ item, min, max, chance })));
+    for (const [it, q] of got) addToBank(it, q, true);
+    const zone = WOODCUTTING_ZONES.find(x => x.id === t.zone);
+    addXp('woodcutting', zone.xp);
+    state.stats.logsChopped += got.filter(([i]) => i.endsWith('_log')).reduce((s, [, q]) => s + q, 0);
+  }
+  renderAll();
+}
+function setClickTree(id) { state.grove.clickTree = id; state.grove.chop = 0; renderAll(); }
+
+function placePot() {
+  if (state.grove.pots.length >= getMaxPots()) { showToast('Upgrade your Home Base for more pot space.', 'rose'); return; }
+  if (!removeFromBank('bonsai_pot', 1)) { showToast('Craft a Bonsai Pot first (Crafting → Sky Grove).', 'rose'); return; }
+  state.grove.pots.push({ sapling: null, soil: null, p: 0, hopping: false, eff: 0, fort: 0 });
+  playSfx('build');
+  addLog('🪴 Placed a Bonsai Pot in the Sky Grove.');
+  renderAll();
+}
+function plantPot(i) {
+  const pot = state.grove.pots[i];
+  if (!pot || pot.sapling) return;
+  const sap = document.getElementById(`pot-sap-${i}`)?.value;
+  const soil = document.getElementById(`pot-soil-${i}`)?.value;
+  const tree = BONSAI_TREES[sap];
+  if (!tree || !soil) return;
+  if (!tree.soils[soil]) { showToast(`${ITEMS[sap].name} won't grow on ${ITEMS[soil].name}.`, 'rose'); return; }
+  if ((state.bank[sap] || 0) < 1 || (state.bank[soil] || 0) < 1) { showToast('You need the sapling and the soil in your bank.', 'rose'); return; }
+  removeFromBank(sap, 1); removeFromBank(soil, 1);
+  pot.sapling = sap; pot.soil = soil; pot.p = 0;
+  playSfx('craft');
+  renderAll();
+}
+function clearPot(i) {
+  const pot = state.grove.pots[i];
+  if (!pot || !pot.sapling) return;
+  addToBank(pot.sapling, 1, false); addToBank(pot.soil, 1, false);
+  pot.sapling = null; pot.soil = null; pot.p = 0;
+  renderAll();
+}
+function upgradePot(i, kind) {
+  const pot = state.grove.pots[i];
+  if (!pot) return;
+  if (kind === 'hopper') {
+    if (pot.hopping) return;
+    if (!removeFromBank('hopper', 1)) { showToast('Craft a Hopper first.', 'rose'); return; }
+    pot.hopping = true;
+    addLog(`🪣 Pot #${i + 1} is now a Hopping Bonsai Pot and harvests itself.`);
+  } else {
+    const key = kind === 'growth' ? 'eff' : 'fort';
+    if (pot[key] >= 3) return;
+    if (!removeFromBank(`${kind}_module`, 1)) { showToast(`Craft a ${ITEMS[`${kind}_module`].name} first.`, 'rose'); return; }
+    pot[key]++;
+  }
+  playSfx('build');
+  renderAll();
+}
+function potSpeed(pot) {
+  const tree = BONSAI_TREES[pot.sapling];
+  if (!tree) return 0;
+  return (tree.soils[pot.soil] || 0) * (1 + 0.25 * pot.eff) * skillSpeed('farming');
+}
+function potCycleSeconds(pot) { const sp = potSpeed(pot); return sp > 0 ? BONSAI_TREES[pot.sapling].time / sp : Infinity; }
+function potDropList(pot) {
+  return BONSAI_TREES[pot.sapling].drops.map(([item, min, max, chance, pack]) => ({ item, min, max, chance, pack }));
+}
+function collectPot(pot, showPopup) {
+  const tree = BONSAI_TREES[pot.sapling];
+  const got = rollDrops(potDropList(pot), 1 + 0.25 * pot.fort);
+  for (const [it, q] of got) addToBank(it, q, showPopup);
+  addXp('farming', tree.xp);
+  state.stats.cropsHarvested++;
+}
+function harvestPot(i) {
+  const pot = state.grove.pots[i];
+  if (!pot || !pot.sapling || pot.p < 1) return;
+  collectPot(pot, true);
+  pot.p = 0;
+  playSfx('loot');
+  renderAll();
+}
+function harvestAllPots() {
+  let n = 0;
+  state.grove.pots.forEach(pot => { if (pot.sapling && !pot.hopping && pot.p >= 1) { collectPot(pot, false); pot.p = 0; n++; } });
+  if (n) { playSfx('loot'); addLog(`🪴 Harvested ${n} bonsai pot${n > 1 ? 's' : ''}.`); }
+  renderAll();
+}
+function tickGrove(dt) {
+  if (!packOn('bonsai') || !state.grove) return;
+  for (const pot of state.grove.pots) {
+    if (!pot.sapling) continue;
+    if (pot.p >= 1 && !pot.hopping) continue;
+    pot.p += dt * potSpeed(pot) / BONSAI_TREES[pot.sapling].time;
+    if (pot.p >= 1) {
+      if (pot.hopping) {
+        if (getTotalStoredItems() >= getStorageCap()) { pot.p = 1; continue; }
+        collectPot(pot, false);
+        pot.p -= 1;
+      } else pot.p = 1;
+    }
+  }
+}
+
+// Expected items per hour from pots (hopping only when onlyAuto)
+function groveRates(onlyAuto) {
+  const rates = {};
+  for (const pot of state.grove.pots) {
+    if (!pot.sapling || (onlyAuto && !pot.hopping)) continue;
+    const cyc = potCycleSeconds(pot);
+    if (!isFinite(cyc)) continue;
+    for (const d of potDropList(pot)) {
+      if (!avail(d)) continue;
+      const per = d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort);
+      rates[d.item] = (rates[d.item] || 0) + per * 3600 / cyc;
+    }
+  }
+  return rates;
+}
+// Essence consumed per hour by machines currently set to that essence
+function machineEssenceDemand() {
+  const demand = {}; const output = {};
+  for (const m of MACHINES) {
+    if (m.pack !== 'bonsai' || !avail(m)) continue;
+    const ms = state.machines[m.id];
+    if (!ms) continue;
+    for (const inst of ms.inst) {
+      if (!inst.on) continue;
+      const r = m.recipes[inst.r];
+      for (const [it, q] of Object.entries(r.in)) if (it.endsWith('_essence')) {
+        demand[it] = (demand[it] || 0) + q * 3600 / r.time;
+        const [ore] = Object.keys(r.out);
+        const bonus = (r.bonus?.[0]?.chance) || 0;
+        output[it] = (output[it] || 0) + (1 + bonus) * 3600 / r.time;
+      }
+    }
+  }
+  return { demand, output };
+}
+
+// ---------------------------------------------------------------------------
+// 13j. Journey (progression chapters)
+// ---------------------------------------------------------------------------
+const G = {
+  item: (id, n = 1) => ({ t: 'item', id, n }), level: (skill, n) => ({ t: 'level', skill, n }), base: n => ({ t: 'base', n }),
+  flag: id => ({ t: 'flag', id }), kill: (id, n) => ({ t: 'kill', id, n }), clear: id => ({ t: 'clear', id, n: 1 }),
+  machine: id => ({ t: 'machine', id, n: 1 }), pots: (n, hopping) => ({ t: 'pots', n, hopping }), pens: n => ({ t: 'pens', n })
+};
+const JOURNEY = [
+  { id: 'wood', title: 'Getting Wood', desc: 'Punch some trees, make planks and your first tools.', goals: [G.item('oak_log', 10), G.item('wooden_pickaxe'), G.item('wooden_axe')], reward: { bread: 3, wheat_seeds: 4 } },
+  { id: 'stone', title: 'Stone Age', desc: 'Dig into the quarry and upgrade to stone.', goals: [G.item('cobblestone', 32), G.item('stone_pickaxe'), G.item('coal', 8), G.level('mining', 5)], reward: { coal: 8 } },
+  { id: 'homestead', title: 'Homestead', desc: 'Rebuild your hovel, grow wheat and pen some animals.', goals: [G.base(1), G.item('wheat', 20), G.pens(1)], reward: { bone_meal: 6 } },
+  { id: 'iron', title: 'Acquire Hardware', desc: 'Smelt iron and copper and gear up.', goals: [G.item('iron_ingot', 16), G.item('copper_ingot', 8), G.item('iron_pickaxe'), G.item('shield'), G.level('smelting', 10)], reward: { iron_ingot: 6 } },
+  { id: 'fight', title: 'Monster Hunter', desc: 'Survive the night and learn to fight.', goals: [G.kill('zombie', 10), G.kill('skeleton', 10), G.level('attack', 10), G.item('bow')], reward: { cooked_porkchop: 10, arrow: 32 } },
+  { id: 'diamonds', title: 'Diamonds!', desc: 'Dig to the deep slate and bring back diamonds and obsidian.', goals: [G.item('diamond', 6), G.item('diamond_pickaxe'), G.item('obsidian', 10), G.level('mining', 25)], reward: { golden_apple: 1 } },
+  { id: 'monument', title: 'Under the Sea', desc: 'Clear an Ocean Monument.', goals: [G.clear('ocean_monument')], reward: { prismarine_crystals: 4 } },
+  { id: 'nether', title: 'We Need to Go Deeper', desc: 'Build and light a Nether Portal at your base.', goals: [G.flag('nether')], reward: { cooked_porkchop: 10 } },
+  { id: 'fortress', title: 'Into Fire', desc: 'Raid the Nether Fortress.', goals: [G.item('blaze_rod', 8), G.item('wither_skeleton_skull', 3), G.item('nether_quartz', 32)], reward: { blaze_powder: 4 } },
+  { id: 'netherite', title: 'Hidden in the Depths', desc: 'Find Ancient Debris, raid a Bastion and forge netherite.', goals: [G.item('ancient_debris', 4), G.clear('bastion'), G.item('netherite_ingot'), G.item('netherite_pickaxe')], reward: { golden_apple: 2 } },
+  { id: 'trial', title: 'Under Lock and Key', desc: 'Beat the Trial Chambers and forge a Mace.', goals: [G.clear('trial_chambers'), G.item('mace')], reward: { golden_apple: 1 } },
+  { id: 'eye', title: 'Eye Spy', desc: 'Craft 12 Eyes of Ender and clear the Stronghold.', goals: [G.item('ender_eye', 12), G.flag('end')], reward: { ender_pearl: 4 } },
+  { id: 'dragon', title: 'Free the End', desc: 'Slay the Ender Dragon.', goals: [G.flag('dragon')], reward: { golden_apple: 3 } },
+  { id: 'wither', title: 'Withering Heights', desc: 'Summon and defeat the Wither, then build a Beacon.', goals: [G.flag('wither'), G.item('beacon')], reward: { netherite_ingot: 1 } },
+  { id: 'citadel', title: 'Beaconator', desc: 'Raise the Beacon Citadel. The core journey is complete!', goals: [G.base(6)], reward: { nether_star: 1 } },
+  // Sky Grove
+  { id: 'g1', pack: 'bonsai', title: 'A Tree in a Pot', desc: 'Chop the grove tree by hand, fire bricks and pot your first sapling.', goals: [G.item('oak_sapling', 5), G.item('brick', 6), G.pots(1)], reward: { rich_soil: 2 } },
+  { id: 'g2', pack: 'bonsai', title: 'Hands-Free Harvest', desc: 'Fit hoppers so pots harvest themselves.', goals: [G.pots(2, true), G.item('rich_soil', 2), G.machine('composter')], reward: { bone_meal: 12 } },
+  { id: 'g3', pack: 'bonsai', title: 'Resource Trees', desc: 'Infuse saplings with ore and process the essence.', goals: [G.item('iron_sapling'), G.item('iron_essence', 50), G.machine('sieve')], reward: { growth_module: 1 } },
+  { id: 'g4', pack: 'bonsai', title: 'Processing Line', desc: 'Upgrade to centrifuges and grow diamonds.', goals: [G.machine('essence_centrifuge'), G.item('diamond_sapling'), G.pots(6, true)], reward: { yield_module: 1 } },
+  { id: 'g5', pack: 'bonsai', title: 'Tree of Everything', desc: 'Grow netherite on a tree and condense it.', goals: [G.item('debris_sapling'), G.machine('matter_condenser'), G.item('debris_essence', 64)], reward: { netherite_ingot: 1 } },
+  // Kinetic
+  { id: 'k1', pack: 'kinetic', title: 'Andesite Age', desc: 'Andesite alloy, a water wheel and your first saw.', goals: [G.item('andesite_alloy', 16), G.machine('water_wheel'), G.machine('mechanical_saw')], reward: { andesite_casing: 2 } },
+  { id: 'k2', pack: 'kinetic', title: 'Brass Age', desc: 'Windmill power, a mixer for brass and crushing wheels.', goals: [G.machine('windmill'), G.machine('mechanical_mixer'), G.machine('crushing_wheels'), G.item('brass_ingot', 16)], reward: { brass_casing: 2 } },
+  { id: 'k3', pack: 'kinetic', title: 'Precision Age', desc: 'A steam engine and a sequenced assembly line.', goals: [G.machine('steam_engine'), G.machine('deployer_line'), G.item('precision_mechanism', 4)], reward: { precision_mechanism: 2 } },
+  { id: 'k4', pack: 'kinetic', title: 'Full Automation', desc: 'Build a drill rig that mines by itself.', goals: [G.machine('mechanical_drill')], reward: { diamond: 4 } },
+  // Voltage
+  { id: 'v1', pack: 'voltage', title: 'Steam Age', desc: 'Bronze, a boiler and a macerator.', goals: [G.item('bronze_ingot', 16), G.machine('bronze_boiler'), G.machine('steam_macerator')], reward: { bronze_plate: 4 } },
+  { id: 'v2', pack: 'voltage', title: 'Low Voltage', desc: 'Circuits and your first electric machines.', goals: [G.item('basic_circuit', 4), G.machine('lv_generator'), G.machine('electric_furnace')], reward: { basic_circuit: 2 } },
+  { id: 'v3', pack: 'voltage', title: 'Medium Voltage', desc: 'Steel from the blast furnace and good circuits.', goals: [G.item('steel_ingot', 16), G.item('good_circuit', 4), G.machine('mv_generator')], reward: { good_circuit: 1 } },
+  { id: 'v4', pack: 'voltage', title: 'High Voltage', desc: 'Advanced circuits and an ore drilling plant.', goals: [G.item('advanced_circuit', 2), G.machine('hv_generator'), G.machine('ore_drilling_plant')], reward: { diamond: 6 } }
+];
+
+function goalProgress(g) {
+  switch (g.t) {
+    case 'item': {
+      const it = ITEMS[g.id];
+      // A better tool of the same kind counts (so v1 saves aren't asked for a wooden pickaxe)
+      if (g.n === 1 && it?.category === 'tool' && Object.keys(state.gained).some(id => ITEMS[id]?.category === 'tool' && ITEMS[id].slot === it.slot && ITEMS[id].tier >= it.tier && state.gained[id] > 0))
+        return { have: 1, need: 1, label: it.name, icon: g.id };
+      return { have: state.gained[g.id] || 0, need: g.n, label: `${g.n > 1 ? g.n + 'x ' : ''}${ITEMS[g.id]?.name || g.id}`, icon: g.id };
+    }
+    case 'level': return { have: getLevel(g.skill), need: g.n, label: `${SKILLS[g.skill].name} level ${g.n}`, emoji: SKILLS[g.skill].emoji };
+    case 'base': return { have: state.baseLevel, need: g.n, label: `Home Base: ${BASE_TIERS[g.n].name}`, emoji: '🏡' };
+    case 'flag': return { have: state.flags[g.id] ? 1 : 0, need: 1, label: FLAG_LABELS[g.id], emoji: '✨' };
+    case 'kill': return { have: state.combat.kills[g.id] || 0, need: g.n, label: `Defeat ${g.n} ${MONSTERS[g.id].name}`, emoji: MONSTERS[g.id].emoji };
+    case 'clear': return { have: state.combat.clears[g.id] || 0, need: 1, label: `Clear ${DUNGEONS.find(d => d.id === g.id).name}`, emoji: DUNGEONS.find(d => d.id === g.id).emoji };
+    case 'machine': return { have: machineCount(g.id), need: 1, label: `Build ${MACHINES.find(m => m.id === g.id).name}`, emoji: '🏭' };
+    case 'pots': return { have: state.grove.pots.filter(p => p.sapling && (!g.hopping || p.hopping)).length, need: g.n, label: `${g.n} ${g.hopping ? 'Hopping ' : ''}Bonsai Pot${g.n > 1 ? 's' : ''} growing`, emoji: '🪴' };
+    case 'pens': return { have: state.pens.filter(p => p.built).length, need: g.n, label: `Build ${g.n} Livestock Pen`, emoji: '🐖' };
+  }
+  return { have: 0, need: 1, label: '?' };
+}
+function chapterDone(ch) { return ch.goals.every(g => { const p = goalProgress(g); return p.have >= p.need; }); }
+function visibleChapters() { return JOURNEY.filter(ch => avail(ch)); }
+function claimChapter(id) {
+  const ch = JOURNEY.find(c => c.id === id);
+  if (!ch || state.journal.claimed[id] || !chapterDone(ch)) return;
+  state.journal.claimed[id] = true;
+  for (const [it, q] of Object.entries(ch.reward)) addToBank(it, q, true);
+  playSfx('loot');
+  addLog(`📜 Journey complete: ${ch.title}!`);
+  showToast(`📜 ${ch.title} complete!`, 'emerald');
+  renderAll();
+}
+
+// ---------------------------------------------------------------------------
+// 13k. Wonders (realm portals)
+// ---------------------------------------------------------------------------
+function startWonderBuild(id) {
+  const w = WONDERS.find(x => x.id === id);
+  if (!w || state.flags[w.flag] || state.activeTask?.type === 'building') return;
+  for (const [it, q] of Object.entries(w.cost)) if ((state.bank[it] || 0) < q) { showToast(`Missing ${ITEMS[it].name}!`, 'rose'); return; }
+  for (const [it, q] of Object.entries(w.cost)) removeFromBank(it, q);
+  const task = { type: 'building', buildKind: 'wonder', wonderId: id, title: `Building ${w.name}`, duration: w.time, elapsed: 0, progress: 0, soundTick: 0 };
+  if (state.activeTask && (state.activeTask.type === 'woodcutting' || state.activeTask.type === 'mining')) { initiateProportionalReturn(task); return; }
+  state.activeTask = task;
+  playSfx('build');
+  addLog(`🌀 Started building the ${w.name}...`);
+  renderAll();
+}
+
+function costPills(cost) {
+  let ok = true;
+  const html = Object.entries(cost).map(([it, q]) => {
+    const have = state.bank[it] || 0; const good = have >= q; if (!good) ok = false;
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-mono ${good ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300' : 'bg-rose-950/30 border-rose-500/30 text-rose-300'}">${getItemSvg(it, 13)} ${have}/${q} ${ITEMS[it]?.name || it}</span>`;
+  }).join('');
+  return { html, ok };
+}
+
+function renderWondersSection() {
+  const realms = [
+    ['🌋', 'The Nether', 'nether', 'Build the Nether Portal below.'],
+    ['🏰', 'The End', 'end', 'Craft 12 Eyes of Ender and clear the Stronghold (Combat → Dungeons).'],
+    ['🌌', 'Outer End', 'dragon', 'Defeat the Ender Dragon.'],
+    ['⭐', 'Nether Star', 'wither', 'Summon and defeat the Wither.']
+  ];
+  const wonders = WONDERS.map(w => {
+    const done = state.flags[w.flag];
+    const building = state.activeTask?.type === 'building' && state.activeTask.buildKind === 'wonder' && state.activeTask.wonderId === w.id;
+    const c = costPills(w.cost);
+    return `<div class="bg-melvor-card border ${done ? 'border-purple-500/40' : 'border-melvor-border'} rounded-xl p-4">
+      <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-white text-sm">🌀 ${w.name}</h4>${done ? '<span class="text-[11px] font-bold text-purple-300">✓ Built</span>' : ''}</div>
+      <p class="text-xs text-slate-400 mt-1">${w.desc}</p>
+      ${done ? '' : `<div class="flex flex-wrap gap-1.5 mt-2">${c.html}</div>
+      <button onclick="startWonderBuild('${w.id}')" ${c.ok && !building ? '' : 'disabled'} class="mt-3 w-full py-2 rounded-lg text-xs font-bold ${c.ok && !building ? 'bg-purple-600 hover:bg-purple-500 text-white' : 'bg-melvor-bg text-slate-500 border border-melvor-border cursor-not-allowed'}">${building ? 'Building...' : `Build (${w.time}s)`}</button>`}
+    </div>`;
+  }).join('');
+  return `
+    <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-5 shadow-lg">
+      <h3 class="text-base font-bold text-white">Realms & Portals</h3>
+      <p class="text-xs text-slate-400 mb-3">New dimensions add forests, mining layers, combat areas and dungeons.</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+        ${realms.map(([e, n, f, how]) => `<div class="p-2.5 rounded-lg border ${state.flags[f] ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-melvor-border bg-melvor-bg'}"><div class="text-sm font-bold ${state.flags[f] ? 'text-emerald-300' : 'text-slate-300'}">${e} ${n}</div><div class="text-[11px] text-slate-400 mt-0.5">${state.flags[f] ? 'Open' : how}</div></div>`).join('')}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${wonders}</div>
+    </section>`;
+}
+
+// ---------------------------------------------------------------------------
+// 13l. Save migration (v1 → v2) and new-state defaults
+// ---------------------------------------------------------------------------
+function migrateState(s) {
+  if (!s.skills || typeof s.skills !== 'object') s.skills = {};
+  for (const k of Object.keys(SKILLS)) if (typeof s.skills[k] !== 'number') s.skills[k] = 0;
+  if (s.skills.hitpoints < xpForLevel(10)) s.skills.hitpoints = xpForLevel(10);
+  s.combat = { ...defaultCombatState(), ...(s.combat || {}) };
+  s.combat.gear = { ...defaultCombatState().gear, ...(s.combat.gear || {}) };
+  s.combat.kills = s.combat.kills || {}; s.combat.clears = s.combat.clears || {};
+  s.flags = { nether: false, end: false, dragon: false, wither: false, ...(s.flags || {}) };
+  s.packs = { bonsai: false, kinetic: false, voltage: false, ...(s.packs || {}) };
+  s.machines = s.machines || {};
+  s.grove = { ...defaultGrove(), ...(s.grove || {}) };
+  if (!Array.isArray(s.grove.pots)) s.grove.pots = [];
+  s.journal = { claimed: {}, ...(s.journal || {}) };
+  s.gained = s.gained || {};
+  while (s.plots.length < 8) s.plots.push({ cropId: null, elapsed: 0 });
+  while (s.pens.length < 8) s.pens.push({ built: false, species: null, count: 0, progress: 0 });
+
+  if (!s.saveVersion || s.saveVersion < SAVE_VERSION) {
+    const st = s.stats || {};
+    const setMin = (k, xp) => { s.skills[k] = Math.max(s.skills[k] || 0, Math.floor(xp)); };
+    setMin('woodcutting', (st.logsChopped || 0) * 3);
+    setMin('mining', (st.blocksMined || 0) * 4);
+    setMin('crafting', (st.itemsCrafted || 0) * 2);
+    setMin('smelting', (st.itemsSmelted || 0) * 4);
+    setMin('farming', (st.cropsHarvested || 0) * 12);
+    setMin('ranching', (st.animalsCaptured || 0) * 20);
+    // Never lock a v1 player out of zones their tools already reached
+    const best = slot => Math.max(ITEMS[s.equipped?.[slot]?.id]?.tier || 0,
+      ...Object.keys(s.bank || {}).filter(id => ITEMS[id]?.slot === slot && ITEMS[id]?.category === 'tool').map(id => ITEMS[id].tier));
+    const axe = best('axe'), pick = best('pickaxe');
+    setMin('woodcutting', xpForLevel([1, 5, 12, 22, 22, 22][axe] || 1));
+    setMin('mining', xpForLevel([1, 5, 15, 25, 25, 25][pick] || 1));
+    for (const [id, q] of Object.entries(s.bank || {})) s.gained[id] = Math.max(s.gained[id] || 0, q);
+    for (const slot of ['axe', 'pickaxe', 'hoe']) if (s.equipped?.[slot]?.id) s.gained[s.equipped[slot].id] = Math.max(1, s.gained[s.equipped[slot].id] || 0);
+    if (s.saveVersion === undefined && (s.stats?.logsChopped || s.baseLevel)) s.logs.unshift('[--:--] 📦 Save upgraded to v2: skills, combat, journey and add-on packs unlocked. Your progress carried over.');
+    s.saveVersion = SAVE_VERSION;
+  }
+  s.combat.hp = Math.min(Math.max(1, s.combat.hp || 0), levelFromXp(s.skills.hitpoints) * 10);
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// 13m. UI: shared bits
+// ---------------------------------------------------------------------------
+const btnPrimary = (color) => `bg-${color}-600 hover:bg-${color}-500 text-white shadow`;
+const BTN_OFF = 'bg-melvor-bg text-slate-500 border border-melvor-border cursor-not-allowed';
+function itemChip(id, qty, size = 14) {
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-melvor-border bg-melvor-bg text-[11px] font-mono text-slate-200">${getItemSvg(id, size)}${qty != null ? `${qty}x ` : ''}${ITEMS[id]?.name || id}</span>`;
+}
+function fmtRate(n) { return n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(1); }
+
+function skillRow(k) {
+  const xp = state.skills[k] || 0, lv = levelFromXp(xp);
+  const cur = xpForLevel(lv), nxt = xpForLevel(lv + 1);
+  const pct = lv >= MAX_LEVEL ? 100 : Math.round((xp - cur) / Math.max(1, nxt - cur) * 100);
+  return `<div class="p-2.5 rounded-lg bg-melvor-bg border border-melvor-border">
+    <div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-200">${SKILLS[k].emoji} ${SKILLS[k].name}</span><span class="font-mono font-bold text-white">Lv ${lv}</span></div>
+    <div class="mt-1.5 h-1.5 rounded-full bg-melvor-panel overflow-hidden"><div class="h-full" style="width:${pct}%;background:${SKILLS[k].color}"></div></div>
+    <div class="mt-1 text-[10px] font-mono text-slate-500">${Math.floor(xp).toLocaleString()} / ${lv >= MAX_LEVEL ? 'max' : nxt.toLocaleString()} XP</div>
+  </div>`;
+}
+
+function sidebarCombatHtml() {
+  const max = getMaxHp(), hp = Math.round(state.combat.hp);
+  return `<div class="px-2.5 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-xs">
+    <div class="flex items-center justify-between"><span class="text-slate-300">⚔️ Combat Lv ${combatLevel()}</span><span id="sb-hp-text" class="text-[10px] font-mono text-rose-300">${hp}/${max} HP</span></div>
+    <div class="mt-1 h-1.5 bg-melvor-bg rounded-full overflow-hidden"><div id="sb-hp-bar" class="h-full bg-rose-500" style="width:${Math.round(hp / max * 100)}%"></div></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// 13n. UI: Journey tab
+// ---------------------------------------------------------------------------
+function renderJourneyTab() {
+  const chapters = visibleChapters();
+  const firstOpen = chapters.find(ch => !state.journal.claimed[ch.id]);
+  const done = chapters.filter(ch => state.journal.claimed[ch.id]).length;
+  const cards = chapters.map((ch, i) => {
+    const claimed = state.journal.claimed[ch.id];
+    const complete = chapterDone(ch);
+    const isCur = firstOpen && firstOpen.id === ch.id;
+    const goals = ch.goals.map(g => {
+      const p = goalProgress(g); const ok = p.have >= p.need;
+      return `<li class="flex items-center justify-between gap-2 text-xs ${ok ? 'text-emerald-300' : 'text-slate-300'}">
+        <span class="flex items-center gap-1.5 min-w-0">${ok ? '✅' : '⬜'} ${p.icon ? getItemSvg(p.icon, 14) : (p.emoji || '')} <span class="truncate">${p.label}</span></span>
+        ${p.need > 1 ? `<span class="font-mono text-[10px] text-slate-500 shrink-0">${Math.min(p.have, p.need)}/${p.need}</span>` : ''}</li>`;
+    }).join('');
+    const packTag = ch.pack ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-${PACKS[ch.pack].color}-500/15 text-${PACKS[ch.pack].color}-300">${PACKS[ch.pack].name}</span>` : '';
+    return `<div class="bg-melvor-panel border ${claimed ? 'border-emerald-700/40 opacity-75' : isCur ? 'border-amber-500/60' : 'border-melvor-border'} rounded-2xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 flex-wrap"><h4 class="font-bold text-white text-sm">${claimed ? '🏅' : isCur ? '👉' : '📜'} ${ch.title}</h4>${packTag}</div>
+        <p class="text-[11px] text-slate-400 mt-1">${ch.desc}</p>
+        <ul class="mt-2.5 space-y-1">${goals}</ul>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-melvor-border/60 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1">${Object.entries(ch.reward).map(([it, q]) => itemChip(it, q, 12)).join('')}</div>
+        ${claimed ? '<span class="text-[11px] font-bold text-emerald-400 shrink-0">Claimed</span>' :
+          `<button onclick="claimChapter('${ch.id}')" ${complete ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${complete ? btnPrimary('emerald') : BTN_OFF}">Claim</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  const skillGrid = Object.keys(SKILLS).map(skillRow).join('');
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div><h2 class="text-xl font-extrabold text-white">Journey</h2>
+      <p class="text-xs text-slate-400">The full path from punching trees to the Beacon Citadel. Enabled add-on packs add their own chapters.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-amber-300">${done}/${chapters.length} chapters</span>
+    </div>
+    <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-bold text-white">Skills</h3><span class="text-[11px] text-slate-400">Each level makes that skill 0.5% faster and unlocks new areas.</span></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">${skillGrid}</div>
+    </section>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${cards}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// 13o. UI: Combat tab
+// ---------------------------------------------------------------------------
+function renderCombatTab() {
+  const c = state.combat;
+  const p = getPlayerCombatStats();
+  const task = state.activeTask?.type === 'combat' ? state.activeTask : null;
+  const m = task ? MONSTERS[task.monsterId] : null;
+  const dg = task?.dungeonId ? DUNGEONS.find(d => d.id === task.dungeonId) : null;
+
+  const focusOpts = p.style === 'ranged' ? [['ranged', 'Ranged'], ['defence', 'Defence']] : [['attack', 'Attack'], ['strength', 'Strength'], ['defence', 'Defence']];
+  const slotHtml = COMBAT_SLOTS.map(([slot, label]) => {
+    const id = c.gear[slot];
+    return `<div class="p-2 rounded-lg bg-melvor-bg border border-melvor-border flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">${id ? getItemSvg(id, 20) : '<span class="w-5 h-5 rounded bg-melvor-panel border border-melvor-border shrink-0"></span>'}
+      <div class="min-w-0"><div class="text-[10px] uppercase text-slate-500">${label}</div><div class="text-xs text-slate-200 truncate">${id ? ITEMS[id].name : 'Empty'}</div></div></div>
+      ${id ? `<button onclick="unequipCombat('${slot}')" class="text-slate-500 hover:text-rose-400 text-xs shrink-0" title="Unequip">✕</button>` : ''}
+    </div>`;
+  }).join('');
+  const consumable = (slot, label, obj) => `<div class="p-2 rounded-lg bg-melvor-bg border border-melvor-border flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">${obj ? getItemSvg(obj.id, 20) : '<span class="w-5 h-5 rounded bg-melvor-panel border border-melvor-border"></span>'}
+    <div class="min-w-0"><div class="text-[10px] uppercase text-slate-500">${label}</div><div class="text-xs text-slate-200 truncate" id="combat-${slot}-text">${obj ? `${obj.qty}x ${ITEMS[obj.id].name}` : 'Empty'}</div></div></div>
+    ${obj ? `<button onclick="unequipCombat('${slot}')" class="text-slate-500 hover:text-rose-400 text-xs" title="Return to bank">✕</button>` : ''}</div>`;
+
+  const armoury = Object.entries(state.bank).filter(([id, q]) => q > 0 && ['weapon', 'armour', 'ammo', 'food'].includes(ITEMS[id]?.category))
+    .sort((a, b) => (ITEMS[a[0]].category).localeCompare(ITEMS[b[0]].category));
+  const armouryHtml = armoury.length === 0 ? '<div class="text-xs text-slate-500 italic">Craft swords, bows, armour or cook food to fill your armoury.</div>' :
+    armoury.map(([id, q]) => {
+      const it = ITEMS[id]; const why = canEquip(id);
+      const stat = it.category === 'weapon' ? `${it.style} • acc ${it.acc} • pow ${it.power} • ${it.speed}s` : it.category === 'armour' ? `+${it.eva}% eva • ${it.dr}% DR` : it.category === 'ammo' ? `+${it.power} power` : `heals ${it.heal || 0}`;
+      return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-melvor-bg border border-melvor-border">
+        <div class="flex items-center gap-2 min-w-0">${getItemSvg(id, 20)}<div class="min-w-0"><div class="text-xs text-slate-200 truncate">${it.name} <span class="font-mono text-slate-500">x${q}</span></div><div class="text-[10px] text-slate-500 capitalize">${stat}</div></div></div>
+        <button onclick="equipCombatItem('${id}')" ${why ? 'disabled' : ''} title="${why || ''}" class="px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 ${why ? BTN_OFF : 'bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40'}">${why ? why.replace('Needs ', '') : it.category === 'food' ? 'Pack' : it.category === 'ammo' ? 'Load' : 'Equip'}</button></div>`;
+    }).join('');
+
+  const fight = task ? `
+    <section class="bg-melvor-panel border border-rose-500/40 rounded-2xl p-5 shadow-lg">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div><div class="text-xs font-bold uppercase tracking-wider text-rose-400">${dg ? `${dg.emoji} ${dg.name} • Fight ${task.idx + 1}/${dg.monsters.length}` : 'Hunting'}</div>
+        <h3 class="text-lg font-bold text-white">${m.emoji} ${m.name} <span class="text-xs font-mono text-slate-400">Lv ${m.level}</span></h3></div>
+        <button onclick="stopCurrentAction()" class="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-semibold">Flee</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+        <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300">You</span><span id="combat-php-text" class="font-mono text-rose-300">${Math.round(c.hp)}/${p.maxHp}</span></div>
+          <div class="h-3 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="combat-php-bar" class="h-full bg-rose-500 transition-all" style="width:${c.hp / p.maxHp * 100}%"></div></div>
+          <div class="h-1.5 mt-1 rounded-full bg-melvor-bg overflow-hidden"><div id="combat-patk-bar" class="h-full bg-amber-400" style="width:0%"></div></div></div>
+        <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300">${m.name}</span><span id="combat-ehp-text" class="font-mono text-amber-300">${Math.max(0, Math.round(task.enemyHp))}/${m.hp}</span></div>
+          <div class="h-3 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="combat-ehp-bar" class="h-full bg-amber-500 transition-all" style="width:${task.phase === 'fighting' ? task.enemyHp / m.hp * 100 : 100}%"></div></div>
+          <div class="h-1.5 mt-1 rounded-full bg-melvor-bg overflow-hidden"><div id="combat-eatk-bar" class="h-full bg-rose-400" style="width:0%"></div></div></div>
+      </div>
+      <div class="mt-3 text-[11px] font-mono text-slate-400" id="combat-status">${task.phase === 'spawning' ? 'Looking for the next enemy...' : `Your hit chance ${Math.round(playerHitChanceVs(m) * 100)}% • Its hit chance ${Math.round(monsterHitChance(m) * 100)}% • Kills this trip: ${task.runKills}`}</div>
+    </section>` : '';
+
+  const monsterRow = (areaId, id) => {
+    const mm = MONSTERS[id];
+    const hc = Math.round(playerHitChanceVs(mm) * 100), ec = Math.round(monsterHitChance(mm) * 100);
+    const avgDps = (playerHitChanceVs(mm) * (p.maxHit + 1) / 2) / p.speed;
+    const ttk = mm.hp / Math.max(0.01, avgDps);
+    const traits = [mm.style === 'ranged' ? '🏹 ranged' : '', ...mm.traits.map(t => ({ flying: '🪽 flying (melee -40% acc)', armoured: '🛡 armoured (ranged -25% dmg)', undead: '🧟 undead' }[t]))].filter(Boolean).join(' • ');
+    const running = task && !task.dungeonId && task.monsterId === id && task.areaId === areaId;
+    return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-melvor-bg border ${running ? 'border-rose-500' : 'border-melvor-border'}">
+      <div class="min-w-0"><div class="text-sm text-white font-semibold">${mm.emoji} ${mm.name} <span class="text-[11px] font-mono text-slate-500">Lv ${mm.level} • ${mm.hp} HP • hits ${mm.maxHit}</span></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">You hit ${hc}% • it hits ${ec}% • ~${ttk < 600 ? Math.round(ttk) + 's' : Math.round(ttk / 60) + 'm'} per kill${traits ? ' • ' + traits : ''}</div>
+      <div class="flex flex-wrap gap-1 mt-1">${mm.drops.map(d => `<span title="${ITEMS[d.item].name}" class="text-[10px] text-slate-400 inline-flex items-center gap-0.5">${getItemSvg(d.item, 11)}${Math.round(d.chance * 1000) / 10}%</span>`).join(' ')}</div></div>
+      <button onclick="startCombat('${areaId}','${id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${running ? 'bg-rose-600/30 text-rose-300 border border-rose-500/50' : btnPrimary('rose')}">${running ? 'Fighting' : 'Fight'}</button></div>`;
+  };
+  const areaHtml = COMBAT_AREAS.map(a => {
+    const open = flagOn(a.flag);
+    return `<details class="bg-melvor-panel border border-melvor-border rounded-2xl p-4" ${open && (task?.areaId === a.id || (!task && a.id === 'meadows')) ? 'open' : ''}>
+      <summary class="cursor-pointer flex items-center justify-between gap-2"><span class="font-bold text-white text-sm">${a.emoji} ${a.name}</span><span class="text-[11px] ${open ? 'text-slate-400' : 'text-rose-300'}">${open ? a.desc : '🔒 ' + FLAG_LABELS[a.flag]}</span></summary>
+      ${open ? `<div class="mt-3 space-y-2">${a.monsters.map(id => monsterRow(a.id, id)).join('')}</div>` : ''}
+    </details>`;
+  }).join('');
+  const dungeonHtml = DUNGEONS.map(d => {
+    const open = flagOn(d.flag);
+    const c2 = d.cost ? costPills(d.cost) : { html: '', ok: true };
+    const running = task?.dungeonId === d.id;
+    return `<div class="bg-melvor-card border ${running ? 'border-rose-500' : 'border-melvor-border'} rounded-xl p-3.5 flex flex-col justify-between">
+      <div><div class="flex items-center justify-between"><h4 class="font-bold text-white text-sm">${d.emoji} ${d.name}</h4><span class="text-[10px] font-mono text-slate-500">cleared ${c.clears[d.id] || 0}x</span></div>
+      <p class="text-[11px] text-slate-400 mt-1">${d.desc}</p>
+      <div class="text-[10px] text-slate-400 mt-1.5">${d.monsters.map(id => MONSTERS[id].emoji + ' ' + MONSTERS[id].name).join(' → ')}</div>
+      ${d.cost ? `<div class="flex flex-wrap gap-1 mt-2">${c2.html}</div>` : ''}
+      <div class="flex flex-wrap gap-1 mt-2">${d.reward.map(([it, , , ch]) => `<span class="text-[10px] text-amber-300 inline-flex items-center gap-0.5">${getItemSvg(it, 11)}${ITEMS[it].name}${ch < 1 ? ` ${Math.round(ch * 100)}%` : ''}</span>`).join(' ')}</div></div>
+      <button onclick="startDungeon('${d.id}')" ${open && c2.ok && !running ? '' : 'disabled'} class="mt-3 w-full py-2 rounded-lg text-xs font-bold ${open && c2.ok && !running ? btnPrimary('rose') : BTN_OFF}">${running ? 'In progress' : open ? 'Enter' : '🔒 ' + FLAG_LABELS[d.flag]}</button></div>`;
+  }).join('');
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div><h2 class="text-xl font-extrabold text-white">Combat</h2>
+      <p class="text-xs text-slate-400">Pick a monster and fight automatically. Food is eaten when your HP drops below the threshold. Damage dealt trains your focus skill and Hitpoints.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-rose-300">Combat Lv ${combatLevel()}</span>
+    </div>
+    ${fight}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4 space-y-3 lg:col-span-1">
+        <div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-white">❤️ Hitpoints</span><span id="combat-hp-side" class="font-mono text-rose-300">${Math.round(c.hp)}/${p.maxHp}</span></div>
+        <div class="h-2.5 rounded-full bg-melvor-bg overflow-hidden"><div id="combat-hp-side-bar" class="h-full bg-rose-500" style="width:${c.hp / p.maxHp * 100}%"></div></div></div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Style <span class="text-white capitalize">${p.style}</span></div>
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Speed <span class="text-white">${p.speed}s</span></div>
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Accuracy <span class="text-white">${p.accuracy}</span></div>
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Max hit <span class="text-white">${p.maxHit}</span></div>
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Evasion <span class="text-white">${p.evasion}</span></div>
+          <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Dmg reduce <span class="text-white">${p.dr}%</span></div>
+        </div>
+        <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Train</div><div class="flex gap-1">${focusOpts.map(([k, n]) => `<button onclick="setCombatFocus('${k}')" class="flex-1 px-2 py-1 rounded text-[11px] font-semibold ${c.focus === k ? 'bg-rose-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${n}</button>`).join('')}</div></div>
+        <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Eat below</div><div class="flex gap-1">${[0.3, 0.5, 0.7].map(v => `<button onclick="setEatThreshold(${v})" class="flex-1 px-2 py-1 rounded text-[11px] font-semibold ${c.eatAt === v ? 'bg-amber-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${v * 100}%</button>`).join('')}</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">${slotHtml}${consumable('food', 'Food', c.food)}${consumable('ammo', 'Quiver', c.ammo)}</div>
+        <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Armoury (from bank)</div><div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">${armouryHtml}</div></div>
+      </section>
+      <div class="lg:col-span-2 space-y-3">
+        ${areaHtml}
+        <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-2">Dungeons & Bosses</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${dungeonHtml}</div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function updateCombatLive() {
+  const c = state.combat, max = getMaxHp();
+  const set = (id, w) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, w))}%`; };
+  const txt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set('combat-hp-side-bar', c.hp / max * 100); txt('combat-hp-side', `${Math.round(c.hp)}/${max}`);
+  set('sb-hp-bar', c.hp / max * 100); txt('sb-hp-text', `${Math.round(c.hp)}/${max} HP`);
+  const task = state.activeTask?.type === 'combat' ? state.activeTask : null;
+  if (!task) return;
+  const m = MONSTERS[task.monsterId], p = getPlayerCombatStats();
+  set('combat-php-bar', c.hp / max * 100); txt('combat-php-text', `${Math.round(c.hp)}/${max}`);
+  set('combat-ehp-bar', task.phase === 'fighting' ? task.enemyHp / m.hp * 100 : 100); txt('combat-ehp-text', `${Math.max(0, Math.round(task.phase === 'fighting' ? task.enemyHp : m.hp))}/${m.hp}`);
+  set('combat-patk-bar', task.phase === 'fighting' ? (1 - task.pTimer / p.speed) * 100 : 0);
+  set('combat-eatk-bar', task.phase === 'fighting' ? (1 - task.eTimer / m.speed) * 100 : 0);
+  txt('combat-food-text', c.food ? `${c.food.qty}x ${ITEMS[c.food.id].name}` : 'Empty');
+  txt('combat-ammo-text', c.ammo ? `${c.ammo.qty}x ${ITEMS[c.ammo.id].name}` : 'Empty');
+}
+
+// ---------------------------------------------------------------------------
+// 13p. UI: Sky Grove tab
+// ---------------------------------------------------------------------------
+function renderGroveTab() {
+  const g = state.grove;
+  const t = CLICK_TREES.find(x => x.id === g.clickTree) || CLICK_TREES[0];
+  const treeBtns = CLICK_TREES.map(ct => {
+    const ok = clickTreeOk(ct);
+    return `<button onclick="setClickTree('${ct.id}')" ${ok ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${g.clickTree === ct.id ? 'bg-emerald-600 text-white' : ok ? 'bg-melvor-bg border border-melvor-border text-slate-300' : BTN_OFF}">${ct.name}</button>`;
+  }).join('');
+  const logId = t.drops[0][0];
+
+  const maxPots = getMaxPots();
+  const potCards = g.pots.map((pot, i) => {
+    if (!pot.sapling) {
+      const saps = Object.keys(BONSAI_TREES).filter(id => avail(ITEMS[id]) && (state.bank[id] || 0) > 0);
+      const soils = SOILS.filter(id => (state.bank[id] || 0) > 0);
+      return `<div class="bg-melvor-panel border border-dashed border-melvor-border rounded-2xl p-4">
+        <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-white">🪴 Pot #${i + 1} ${pot.hopping ? '<span class="text-[10px] text-sky-300">HOPPING</span>' : ''}</h4><span class="text-[10px] text-slate-500">Empty</span></div>
+        ${saps.length && soils.length ? `
+        <label class="block text-[10px] uppercase font-bold text-slate-400 mt-3 mb-1">Sapling</label>
+        <select id="pot-sap-${i}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${saps.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]}) • likes ${Object.keys(BONSAI_TREES[id].soils).map(s => ITEMS[s].name).join('/')}</option>`).join('')}</select>
+        <label class="block text-[10px] uppercase font-bold text-slate-400 mt-2 mb-1">Soil</label>
+        <select id="pot-soil-${i}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${soils.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]})</option>`).join('')}</select>
+        <button onclick="plantPot(${i})" class="mt-3 w-full py-2 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Plant</button>` :
+        `<p class="text-xs text-slate-400 mt-3">Needs a sapling and a soil block (Dirt, Rich Soil, Sand, Gravel, Netherrack, Soul Sand or End Stone) in your bank.</p>`}
+        ${!pot.hopping ? `<button onclick="upgradePot(${i},'hopper')" class="mt-2 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
+      </div>`;
+    }
+    const tree = BONSAI_TREES[pot.sapling];
+    const cyc = potCycleSeconds(pot);
+    const ready = pot.p >= 1 && !pot.hopping;
+    const yieldLine = potDropList(pot).filter(avail).map(d => `<span class="inline-flex items-center gap-0.5">${getItemSvg(d.item, 11)}${fmtRate(d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort) * 3600 / cyc)}/h</span>`).join(' ');
+    return `<div class="bg-melvor-panel border ${pot.hopping ? 'border-sky-500/40' : 'border-melvor-border'} rounded-2xl p-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">${getItemSvg(pot.sapling, 26)}<div><h4 class="text-sm font-bold text-white">${ITEMS[pot.sapling].name}</h4>
+        <div class="text-[10px] text-slate-400">on ${ITEMS[pot.soil].name} (${Math.round(tree.soils[pot.soil] * 100)}% speed) • Pot #${i + 1}</div></div></div>
+        ${pot.hopping ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">HOPPING</span>' : ''}
+      </div>
+      <div class="mt-3 h-2.5 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="pot-bar-${i}" class="h-full ${pot.hopping ? 'bg-sky-500' : 'bg-emerald-500'}" style="width:${Math.min(100, pot.p * 100)}%"></div></div>
+      <div class="mt-1 flex justify-between text-[10px] font-mono text-slate-400"><span id="pot-status-${i}">${ready ? 'Ready!' : 'Growing'}</span><span>${cyc.toFixed(0)}s / harvest</span></div>
+      <div class="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-slate-300">${yieldLine}</div>
+      <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+        <button onclick="upgradePot(${i},'growth')" ${pot.eff >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-emerald-300">Growth ${pot.eff}/3 ${pot.eff < 3 ? '+' : ''}</button>
+        <button onclick="upgradePot(${i},'yield')" ${pot.fort >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-blue-300">Yield ${pot.fort}/3 ${pot.fort < 3 ? '+' : ''}</button>
+      </div>
+      <div class="mt-2 flex gap-1.5">
+        ${ready ? `<button onclick="harvestPot(${i})" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Harvest</button>` : ''}
+        ${!pot.hopping ? `<button onclick="upgradePot(${i},'hopper')" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
+        <button onclick="clearPot(${i})" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-melvor-bg border border-melvor-border text-slate-400 hover:text-rose-300" title="Take the sapling and soil back">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Planner
+  const rates = groveRates(false);
+  const { demand, output } = machineEssenceDemand();
+  const rateRows = Object.entries(rates).sort((a, b) => b[1] - a[1]).map(([id, r]) => {
+    let proc = '';
+    if (id.endsWith('_essence')) {
+      const d = demand[id] || 0;
+      const tree = RESOURCE_TREES.find(([k]) => `${k}_essence` === id);
+      const ore = tree[3];
+      const status = d === 0 ? `<span class="text-amber-300">no machine set • by hand ≈ ${fmtRate(r / tree[4])} ${ITEMS[ore].name}/h</span>` :
+        d >= r ? `<span class="text-emerald-300">✓ machines can take ${fmtRate(d)}/h → ≈ ${fmtRate(Math.min(r, d) / d * output[id])} ${ITEMS[ore].name}/h</span>` :
+        `<span class="text-rose-300">⚠ machines take ${fmtRate(d)}/h, ${fmtRate(r - d)}/h piles up</span>`;
+      proc = status;
+    }
+    return `<tr class="border-t border-melvor-border/50"><td class="py-1.5 pr-2"><span class="inline-flex items-center gap-1.5">${getItemSvg(id, 14)}${ITEMS[id].name}</span></td><td class="py-1.5 pr-2 font-mono text-white text-right">${fmtRate(r)}</td><td class="py-1.5 text-[11px]">${proc}</td></tr>`;
+  }).join('');
+  const soilGuide = Object.entries(BONSAI_TREES).filter(([id]) => avail(ITEMS[id])).map(([id, tr]) =>
+    `<tr class="border-t border-melvor-border/50"><td class="py-1 pr-2"><span class="inline-flex items-center gap-1">${getItemSvg(id, 13)}${ITEMS[id].name}</span></td><td class="py-1 pr-2 font-mono">${tr.time}s</td><td class="py-1">${Object.entries(tr.soils).map(([s, v]) => `${ITEMS[s].name} ${Math.round(v * 100)}%`).join(', ')}</td></tr>`).join('');
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div><h2 class="text-xl font-extrabold text-white">Sky Grove</h2>
+      <p class="text-xs text-slate-400">Chop by hand, then pot saplings. Hopping pots harvest themselves into your bank. Resource saplings grow essence that you process into ore.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-emerald-300">Farming Lv ${getLevel('farming')} • Woodcutting Lv ${getLevel('woodcutting')}</span>
+    </div>
+    <section class="bg-melvor-panel border border-emerald-500/30 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Grove Tree</div>
+        <p class="text-xs text-slate-400 mt-1">Click to chop. A better axe and higher Woodcutting chop faster. Felled trees drop logs and saplings.</p>
+        <div class="flex flex-wrap gap-1.5 mt-2">${treeBtns}</div>
+        <div class="text-[11px] font-mono text-slate-400 mt-2">Trees felled by hand: ${g.clicks}</div>
+      </div>
+      <button onclick="chopClickTree()" class="group w-full rounded-2xl bg-gradient-to-b from-emerald-900/40 to-melvor-bg border border-emerald-500/40 p-4 flex flex-col items-center active:scale-[0.98] transition">
+        <div class="flex items-center gap-3">${getItemSvg(t.drops[1][0], 44)}<span class="text-2xl font-extrabold text-white">Chop!</span>${getItemSvg(logId, 36)}</div>
+        <div class="w-full mt-3 h-3 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="grove-chop-bar" class="h-full bg-melvor-wood" style="width:${Math.min(100, g.chop * 100)}%"></div></div>
+      </button>
+    </section>
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div><h3 class="text-base font-bold text-white">Bonsai Pots <span class="text-xs font-mono text-slate-400">${g.pots.length}/${maxPots}</span></h3>
+        <p class="text-[11px] text-slate-400">Pot space grows with your Home Base tier. Growth Modules speed a pot up, Yield Modules add drops.</p></div>
+        <div class="flex gap-2">
+          <button onclick="harvestAllPots()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-melvor-card border border-melvor-border text-emerald-300">Harvest all ready</button>
+          <button onclick="placePot()" ${g.pots.length < maxPots && (state.bank.bonsai_pot || 0) > 0 ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-bold ${g.pots.length < maxPots && (state.bank.bonsai_pot || 0) > 0 ? btnPrimary('emerald') : BTN_OFF}">Place pot (${state.bank.bonsai_pot || 0} in bank)</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${potCards || '<div class="col-span-full text-xs text-slate-500 italic p-6 text-center border border-dashed border-melvor-border rounded-2xl">No pots yet. Fire clay into Bricks, then craft a Bonsai Pot (Crafting → Sky Grove).</div>'}</div>
+    </section>
+    <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
+      <h3 class="text-sm font-bold text-white">Setup planner</h3>
+      <p class="text-[11px] text-slate-400 mb-2">Expected output of every planted pot per hour, and whether your Workshop machines can keep up with each essence. Build Sieves, Centrifuges or Condensers in the Workshop and point them at an essence.</p>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-slate-300"><thead><tr class="text-[10px] uppercase text-slate-500 text-left"><th class="pb-1">Item</th><th class="pb-1 text-right pr-2">Per hour</th><th class="pb-1">Processing</th></tr></thead><tbody>${rateRows || '<tr><td colspan="3" class="py-2 text-slate-500 italic">Plant something to see rates.</td></tr>'}</tbody></table></div>
+      <details class="mt-3"><summary class="cursor-pointer text-xs font-semibold text-slate-300">Sapling & soil guide</summary>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-[11px] text-slate-300"><thead><tr class="text-[10px] uppercase text-slate-500 text-left"><th>Sapling</th><th>Base time</th><th>Soils (speed)</th></tr></thead><tbody>${soilGuide}</tbody></table></div>
+        <p class="text-[11px] text-slate-400 mt-2">Resource saplings are crafted (Crafting → Sky Grove) from a lower sapling plus ore: Coal → Copper → Iron → Gold / Redstone / Lapis → Diamond → Netherite. Quartz starts from Crimson Fungus, Ender from a Chorus Flower.</p>
+      </details>
+    </section>`;
+}
+function updateGroveLive() {
+  const bar = document.getElementById('grove-chop-bar');
+  if (bar) bar.style.width = `${Math.min(100, state.grove.chop * 100)}%`;
+  state.grove.pots.forEach((pot, i) => {
+    const b = document.getElementById(`pot-bar-${i}`);
+    if (b && pot.sapling) b.style.width = `${Math.min(100, pot.p * 100)}%`;
+    const s = document.getElementById(`pot-status-${i}`);
+    if (s && pot.sapling) s.textContent = pot.p >= 1 && !pot.hopping ? 'Ready!' : 'Growing';
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 13q. UI: Workshop (machines) tab
+// ---------------------------------------------------------------------------
+function recipeLabel(r) {
+  if (r.name) return r.name;
+  const side = o => Object.entries(o).map(([it, q]) => `${q > 1 ? q + 'x ' : ''}${ITEMS[it]?.name || it}`).join(' + ');
+  return `${side(r.in)} → ${side(r.out)}${r.bonus?.length ? ` (+${Math.round(r.bonus[0].chance * 100)}% extra)` : ''}`;
+}
+function renderWorkshopTab() {
+  const packIds = Object.keys(PACKS).filter(p => state.packs[p] && MACHINES.some(m => m.pack === p));
+  if (!packIds.length) return `<div class="text-sm text-slate-400 p-8 text-center">Turn on an add-on pack to unlock machines.</div>`;
+  const sections = packIds.map(pid => {
+    const pk = PACKS[pid];
+    const cards = MACHINES.filter(m => m.pack === pid).map(m => {
+      const ms = machineState(m.id);
+      const c = costPills(m.cost);
+      const canBuild = ms.n < m.max && c.ok;
+      let body = '';
+      if (m.gen) {
+        const fuelTxt = m.gen.fuel ? (ms.fuelLeft > 0 ? `Burning ${ITEMS[ms.fuelItem]?.name} (${ms.fuelLeft.toFixed(0)}s)` : `Idle • burns ${Object.keys(m.gen.fuel).map(f => ITEMS[f].name).join(', ')}`) : 'No fuel needed';
+        body = ms.n ? `<div class="mt-2 text-[11px] font-mono text-amber-300" id="gen-${m.id}">${fuelTxt}</div>` : '';
+      } else {
+        body = ms.inst.map((inst, i) => `<div class="mt-2 p-2 rounded-lg bg-melvor-bg border border-melvor-border">
+          <div class="flex items-center gap-1.5">
+            <select onchange="setMachineRecipe('${m.id}', ${i}, this.value)" class="flex-1 min-w-0 px-1.5 py-1 rounded bg-melvor-panel border border-melvor-border text-[11px] text-white">${m.recipes.map((r, ri) => `<option value="${ri}" ${inst.r === ri ? 'selected' : ''}>${recipeLabel(r)}</option>`).join('')}</select>
+            <button onclick="toggleMachine('${m.id}', ${i})" class="px-2 py-1 rounded text-[11px] font-semibold ${inst.on ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-melvor-panel border border-melvor-border text-slate-400'}">${inst.on ? 'On' : 'Off'}</button>
+          </div>
+          <div class="mt-1.5 h-1.5 rounded-full bg-melvor-panel overflow-hidden"><div id="mach-bar-${m.id}-${i}" class="h-full bg-amber-500" style="width:${inst.p * 100}%"></div></div>
+          <div id="mach-st-${m.id}-${i}" class="mt-1 text-[10px] font-mono text-slate-500">${inst.blocked || 'Running'}</div>
+        </div>`).join('');
+      }
+      const powerTag = m.gen ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Power T${m.gen.tier}</span>` :
+        m.power ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-300">Needs T${m.power.tier}</span>` : '';
+      return `<div class="bg-melvor-card border ${ms.n ? 'border-' + pk.color + '-500/40' : 'border-melvor-border'} rounded-xl p-3.5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2">${shapeSvg(m.ico, 24)}<h4 class="font-bold text-white text-sm">${m.name}</h4></div><div class="flex items-center gap-1">${powerTag}<span class="text-[10px] font-mono text-slate-400">${ms.n}/${m.max}</span></div></div>
+          <p class="text-[11px] text-slate-400 mt-1">${m.desc}</p>
+          ${body}
+        </div>
+        ${ms.n < m.max ? `<div class="mt-2.5"><div class="flex flex-wrap gap-1">${c.html}</div>
+        <button onclick="buildMachine('${m.id}')" ${canBuild ? '' : 'disabled'} class="mt-2 w-full py-1.5 rounded-lg text-xs font-bold ${canBuild ? btnPrimary(pk.color) : BTN_OFF}">Build${ms.n ? ' another' : ''}</button></div>` : ''}
+      </div>`;
+    }).join('');
+    return `<section><h3 class="text-sm font-bold uppercase tracking-wider text-${pk.color}-300 mb-2">${pk.name}</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div></section>`;
+  }).join('');
+  return `
+    <div><h2 class="text-xl font-extrabold text-white">Workshop</h2>
+    <p class="text-xs text-slate-400">Machines run in the background (and offline) as long as their inputs are in your bank. Powered machines need a generator of the same line at the same tier or higher.</p></div>
+    <div class="space-y-6">${sections}</div>`;
+}
+function updateWorkshopLive() {
+  for (const m of MACHINES) {
+    const ms = state.machines[m.id];
+    if (!ms) continue;
+    if (m.gen && m.gen.fuel) {
+      const el = document.getElementById(`gen-${m.id}`);
+      if (el) el.textContent = ms.fuelLeft > 0 ? `Burning ${ITEMS[ms.fuelItem]?.name} (${ms.fuelLeft.toFixed(0)}s)` : `Idle • burns ${Object.keys(m.gen.fuel).map(f => ITEMS[f].name).join(', ')}`;
+    }
+    ms.inst.forEach((inst, i) => {
+      const b = document.getElementById(`mach-bar-${m.id}-${i}`); if (b) b.style.width = `${inst.p * 100}%`;
+      const s = document.getElementById(`mach-st-${m.id}-${i}`); if (s) s.textContent = inst.blocked || 'Running';
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 13r. UI: Add-on packs tab
+// ---------------------------------------------------------------------------
+function togglePack(id) {
+  state.packs[id] = !state.packs[id];
+  addLog(`🧩 ${PACKS[id].name} ${state.packs[id] ? 'enabled' : 'disabled'}.`);
+  saveState(true);
+  renderAll();
+}
+function renderPacksTab() {
+  const cards = Object.entries(PACKS).map(([id, pk]) => {
+    const on = state.packs[id];
+    const chapters = JOURNEY.filter(c => c.pack === id).map(c => c.title).join(' → ');
+    const nMach = MACHINES.filter(m => m.pack === id).length;
+    return `<div class="bg-melvor-panel border ${on ? `border-${pk.color}-500/50` : 'border-melvor-border'} rounded-2xl p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2"><h3 class="text-base font-bold text-white">${pk.name}</h3>
+        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${on ? `bg-${pk.color}-500/20 text-${pk.color}-300` : 'bg-slate-700/60 text-slate-400'}">${on ? 'On' : 'Off'}</span></div>
+        <div class="text-[11px] text-${pk.color}-300 mt-0.5">${pk.tag} • ${pk.style}</div>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">${pk.desc}</p>
+        <div class="text-[11px] text-slate-300 mt-2"><span class="text-slate-500">Chapters:</span> ${chapters}</div>
+        <div class="text-[11px] text-slate-300 mt-1"><span class="text-slate-500">Machines:</span> ${nMach}</div>
+      </div>
+      <button onclick="togglePack('${id}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold ${on ? 'bg-melvor-card border border-melvor-border text-slate-300 hover:text-white' : btnPrimary(pk.color)}">${on ? 'Turn off' : 'Turn on'}</button>
+    </div>`;
+  }).join('');
+  return `
+    <div><h2 class="text-xl font-extrabold text-white">Add-on Packs</h2>
+    <p class="text-xs text-slate-400">Optional progression layers on top of the core game. Turning a pack off hides its recipes, machines and chapters and pauses its machines; items you made stay in your bank.</p></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${cards}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// 13s. Banner + tab glue
+// ---------------------------------------------------------------------------
+function updateCombatBanner(task, el) {
+  const m = MONSTERS[task.monsterId];
+  const dg = task.dungeonId ? DUNGEONS.find(d => d.id === task.dungeonId) : null;
+  el.cat.textContent = dg ? 'Dungeon' : 'Combat';
+  el.cat.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+  el.title.textContent = dg ? `${dg.name}: ${m.name}` : m.name;
+  el.phase.textContent = task.phase === 'spawning' ? '• Finding the next enemy...' : `• Enemy ${Math.max(0, Math.round(task.enemyHp))}/${m.hp} HP • You ${Math.round(state.combat.hp)}/${getMaxHp()} HP${state.combat.food ? ` • ${state.combat.food.qty} food` : ' • no food!'}`;
+  el.icon.innerHTML = `<span class="text-xl">${m.emoji}</span>`;
+  el.prog.className = 'h-full bg-rose-500 transition-all duration-100 progress-stripe';
+  el.pouch.classList.add('hidden'); el.pouch.classList.remove('flex');
+  el.ret.classList.add('hidden');
+  el.stop.textContent = 'Flee';
+}
+function updateExpansionLive() {
+  for (const k of Object.keys(SKILLS)) {
+    const el = document.getElementById(`nav-lvl-${k}`);
+    if (el) el.textContent = `Lv ${getLevel(k)}`;
+  }
+  const cl = document.getElementById('nav-lvl-combat'); if (cl) cl.textContent = `Lv ${combatLevel()}`;
+  const nj = document.getElementById('nav-journey-count');
+  if (nj) { const ch = visibleChapters(); nj.textContent = `${ch.filter(c => state.journal.claimed[c.id]).length}/${ch.length}`; }
+  updateCombatLive();
+  if (state.activeTab === 'grove') updateGroveLive();
+  if (state.activeTab === 'workshop') updateWorkshopLive();
+}
+function syncNavVisibility() {
+  const groveBtn = document.querySelector('[data-tab="grove"]');
+  const wsBtn = document.querySelector('[data-tab="workshop"]');
+  if (groveBtn) groveBtn.classList.toggle('hidden', !state.packs.bonsai);
+  const anyMach = Object.keys(PACKS).some(p => state.packs[p]);
+  if (wsBtn) wsBtn.classList.toggle('hidden', !anyMach);
+  if ((state.activeTab === 'grove' && !state.packs.bonsai) || (state.activeTab === 'workshop' && !anyMach)) state.activeTab = 'packs';
 }
 
 // ----------------------------------------------------------------------------
@@ -3644,6 +5624,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('audio-btn-desktop').textContent = soundIcon;
   document.getElementById('audio-btn-mobile').textContent = soundIcon;
 
+  migrateState(state);
   // Catch up any offline/background progress immediately on load & when switching back to this tab
   processElapsedTime();
   renderAll();
