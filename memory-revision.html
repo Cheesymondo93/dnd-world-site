@@ -1,385 +1,568 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Active Recall LMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        #typing-container { position: relative; width: 100%; }
-        #answer-textarea, #styled-display {
-            width: 100%;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 1.125rem;
-            line-height: 1.75rem;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            white-space: pre-wrap;
-            word-break: break-word;
-            min-height: 8rem;
-        }
-        #answer-textarea {
-            position: absolute; top: 0; left: 0; opacity: 0; z-index: 10;
-            resize: none; overflow: hidden; color: transparent; background: transparent; caret-color: black;
-        }
-        #styled-display { background-color: #f8fafc; border: 1px solid #cbd5e1; color: #cbd5e1; z-index: 1; }
-        
-        .word-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        .word-btn:active { transform: scale(0.95); }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        .shake-err { animation: shake 0.3s ease-in-out; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMS Conveyor</title>
+<meta name="description" content="Active recall trainer: read, rebuild, type and vault your answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  // Apply saved theme before first paint to avoid a flash.
+  try { var t = localStorage.getItem('lms-conveyor-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #0b0f1a;
+  --bg-glow-1: rgba(99, 102, 241, .18);
+  --bg-glow-2: rgba(16, 185, 129, .10);
+  --panel: rgba(20, 26, 42, .78);
+  --panel-solid: #141a2a;
+  --panel-2: rgba(30, 38, 60, .7);
+  --line: rgba(148, 163, 184, .16);
+  --line-strong: rgba(148, 163, 184, .32);
+  --text: #e8ecf5;
+  --text-2: #a7b0c5;
+  --text-3: #6f7a93;
+  --accent: #8b8cf8;
+  --accent-ink: #0b0f1a;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, .12);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --z1: #a5b4fc; --z1-bg: rgba(165, 180, 252, .12);
+  --z2: #38bdf8; --z2-bg: rgba(56, 189, 248, .12);
+  --z3: #fb923c; --z3-bg: rgba(251, 146, 60, .12);
+  --z4: #34d399; --z4-bg: rgba(52, 211, 153, .12);
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+  --radius: 18px;
+  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f5fa; --bg-glow-1: rgba(99, 102, 241, .12); --bg-glow-2: rgba(16, 185, 129, .08);
+    --panel: rgba(255, 255, 255, .86); --panel-solid: #ffffff; --panel-2: #f1f3f9;
+    --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .18);
+    --text: #141a2a; --text-2: #4a5468; --text-3: #8790a4;
+    --accent: #5b5bd6; --accent-ink: #ffffff; --danger: #dc2626; --danger-bg: rgba(220, 38, 38, .08);
+    --ok: #059669; --warn: #b45309;
+    --z1: #6366f1; --z1-bg: rgba(99, 102, 241, .09);
+    --z2: #0284c7; --z2-bg: rgba(2, 132, 199, .09);
+    --z3: #ea580c; --z3-bg: rgba(234, 88, 12, .09);
+    --z4: #059669; --z4-bg: rgba(5, 150, 105, .09);
+    --shadow: 0 10px 30px -14px rgba(15, 23, 42, .25);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f4f5fa; --bg-glow-1: rgba(99, 102, 241, .12); --bg-glow-2: rgba(16, 185, 129, .08);
+  --panel: rgba(255, 255, 255, .86); --panel-solid: #ffffff; --panel-2: #f1f3f9;
+  --line: rgba(15, 23, 42, .09); --line-strong: rgba(15, 23, 42, .18);
+  --text: #141a2a; --text-2: #4a5468; --text-3: #8790a4;
+  --accent: #5b5bd6; --accent-ink: #ffffff; --danger: #dc2626; --danger-bg: rgba(220, 38, 38, .08);
+  --ok: #059669; --warn: #b45309;
+  --z1: #6366f1; --z1-bg: rgba(99, 102, 241, .09);
+  --z2: #0284c7; --z2-bg: rgba(2, 132, 199, .09);
+  --z3: #ea580c; --z3-bg: rgba(234, 88, 12, .09);
+  --z4: #059669; --z4-bg: rgba(5, 150, 105, .09);
+  --shadow: 0 10px 30px -14px rgba(15, 23, 42, .25);
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--sans); color: var(--text); line-height: 1.5;
+  background:
+    radial-gradient(900px 500px at 10% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(700px 500px at 100% 0%, var(--bg-glow-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+.icon { width: 1.1em; height: 1.1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+kbd { font-family: var(--mono); font-size: .75em; padding: .1em .45em; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--panel-2); color: var(--text-2); }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  padding: .62em 1.1em; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); font-weight: 600; font-size: .92rem; text-decoration: none; color: var(--text);
+  transition: background .15s, border-color .15s, transform .1s, opacity .15s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .chip:focus-visible, .word:focus-visible, .tab:focus-visible, .vk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.btn-primary:hover { border-color: transparent; filter: brightness(1.08); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn-ghost:hover { color: var(--text); background: var(--panel-2); border-color: transparent; }
+.btn-danger { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+.btn-danger:hover { border-color: var(--danger); }
+.btn-icon { padding: .55em; border-radius: 10px; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* ---------- Header ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--z1), var(--z2) 45%, var(--z4)); color: #0b0f1a; }
+.logo .icon { width: 22px; height: 22px; }
+.brand h1 { font-size: 1.5rem; }
+.brand small { display: block; color: var(--text-3); font-size: .78rem; font-weight: 500; letter-spacing: .02em; }
+.top-right { display: flex; align-items: center; gap: 8px; }
+.tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.tab { border: 0; background: transparent; padding: .5em 1em; border-radius: 10px; font-weight: 600; font-size: .9rem; color: var(--text-2); }
+.tab[aria-selected="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+/* ---------- Dashboard ---------- */
+.hero { padding: 28px; margin-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: flex-end; }
+.hero h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin-bottom: 6px; }
+.hero p { color: var(--text-2); max-width: 520px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { min-width: 104px; padding: 10px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.stat b { display: block; font-family: var(--display); font-size: 1.35rem; line-height: 1.2; }
+.stat span { font-size: .74rem; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+.belt { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.belt::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 50px; height: 4px; border-radius: 4px; z-index: 0;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 14px, transparent 14px 24px);
+  background-size: 24px 4px; animation: belt 1.6s linear infinite;
+}
+@keyframes belt { to { background-position: 24px 0; } }
+@media (prefers-reduced-motion: reduce) { .belt::before { animation: none; } }
+.station { --c: var(--z1); --cbg: var(--z1-bg); position: relative; z-index: 1; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-height: 240px; }
+.station[data-zone="z2"] { --c: var(--z2); --cbg: var(--z2-bg); }
+.station[data-zone="z3"] { --c: var(--z3); --cbg: var(--z3-bg); }
+.station[data-zone="z4"] { --c: var(--z4); --cbg: var(--z4-bg); }
+.station-head { display: flex; align-items: center; justify-content: space-between; }
+.badge-ic { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--cbg); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+.badge-ic .icon { width: 28px; height: 28px; }
+.step { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.station h3 { font-size: 1.2rem; }
+.station p { color: var(--text-2); font-size: .86rem; min-height: 2.6em; }
+.count { font-family: var(--display); font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.count small { font-size: .85rem; color: var(--text-3); font-family: var(--sans); font-weight: 500; margin-left: 6px; }
+.station .btn { margin-top: auto; background: var(--cbg); border-color: color-mix(in srgb, var(--c) 40%, transparent); color: var(--c); }
+.station .btn:hover:not([disabled]) { background: var(--c); color: var(--accent-ink); }
+:root:not([data-theme="light"]) .station .btn:hover:not([disabled]) { color: #0b0f1a; }
+.station-sub { font-size: .78rem; color: var(--text-3); min-height: 1.2em; }
+
+@media (max-width: 860px) {
+  .belt { grid-template-columns: repeat(2, 1fr); }
+  .belt::before { display: none; }
+}
+@media (max-width: 480px) {
+  .belt { grid-template-columns: 1fr; }
+  .station { min-height: 0; }
+  .hero { padding: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .stat { min-width: 0; }
+}
+
+/* ---------- Knowledge base ---------- */
+.kb { display: grid; gap: 18px; }
+.kb-bar { padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
+.kb-bar h2 { font-size: 1.1rem; }
+.kb-bar p { color: var(--text-2); font-size: .86rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 820px) { .kb-grid { grid-template-columns: 1fr; } }
+.add { padding: 20px; display: grid; gap: 14px; position: sticky; top: 16px; }
+@media (max-width: 820px) { .add { position: static; } }
+.add h2, .inv h2 { font-size: 1.1rem; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.input {
+  width: 100%; padding: .7em .85em; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); outline: none; transition: border-color .15s, box-shadow .15s; font-size: 1rem;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+textarea.input { resize: vertical; min-height: 110px; }
+.inv { padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.inv-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line-strong); background: transparent; border-radius: 999px; padding: .3em .8em; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.search { position: relative; }
+.search .icon { position: absolute; left: .8em; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+.search .input { padding-left: 2.3em; }
+.list { display: grid; gap: 8px; max-height: 620px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-2); content-visibility: auto; contain-intrinsic-size: auto 110px; }
+.item-q { font-weight: 600; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.item-a { color: var(--text-2); font-size: .9rem; overflow-wrap: anywhere; }
+.item-meta { font-size: .75rem; color: var(--text-3); margin-top: 6px; }
+.zb { --c: var(--z1); --cbg: var(--z1-bg); display: inline-flex; align-items: center; gap: .4em; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .25em .7em; border-radius: 999px; color: var(--c); background: var(--cbg); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+.zb[data-zone="z2"] { --c: var(--z2); --cbg: var(--z2-bg); }
+.zb[data-zone="z3"] { --c: var(--z3); --cbg: var(--z3-bg); }
+.zb[data-zone="z4"] { --c: var(--z4); --cbg: var(--z4-bg); }
+.zb .icon { width: 1em; height: 1em; }
+.empty { text-align: center; color: var(--text-3); padding: 36px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; }
+.del.armed { color: #fff; background: var(--danger); }
+
+/* ---------- Study ---------- */
+.study-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pips { display: flex; gap: 4px; flex: 1; max-width: 360px; }
+.pip { height: 6px; flex: 1; border-radius: 6px; background: var(--line-strong); transition: background .3s; }
+.pip.done { background: var(--accent); }
+.pip.now { background: color-mix(in srgb, var(--accent) 50%, var(--line-strong)); }
+.progress-txt { font-size: .85rem; color: var(--text-2); font-weight: 600; white-space: nowrap; }
+.card { padding: clamp(20px, 4vw, 40px); min-height: 460px; display: flex; flex-direction: column; gap: 22px; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.question { font-size: clamp(1.35rem, 3vw, 1.9rem); max-width: 760px; overflow-wrap: anywhere; }
+.phase-label { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; display: flex; align-items: center; gap: .5em; }
+.reading { padding: clamp(18px, 3vw, 30px); border-radius: 16px; background: var(--panel-2); border: 1px solid var(--line); font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.65; overflow-wrap: anywhere; }
+.actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.hint-txt { font-size: .84rem; color: var(--text-3); }
+
+.assembled { min-height: 96px; padding: 14px; border-radius: 16px; border: 1px dashed var(--line-strong); display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.assembled .w { padding: .38em .75em; border-radius: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); font-weight: 500; animation: pop .18s ease-out; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.word { padding: .5em .9em; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-solid); font-weight: 500; transition: border-color .15s, transform .1s; touch-action: manipulation; }
+.word:hover { border-color: var(--accent); }
+.word:active { transform: scale(.96); }
+.word.err { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); animation: shake .3s ease-in-out; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.typebox { position: relative; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--panel-2); transition: border-color .15s, box-shadow .15s; }
+.typebox.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.typed, .typein { font-family: var(--mono); font-size: 1.125rem; line-height: 1.9; padding: 18px 20px; white-space: pre-wrap; word-break: break-word; min-height: 9rem; margin: 0; letter-spacing: .01em; }
+.typed { color: var(--text-3); }
+.typed .g { color: var(--text-3); opacity: .75; }
+.typed .ok { color: var(--text); }
+.typed .bad { color: var(--danger); background: var(--danger-bg); border-radius: 3px; }
+.typed .x { color: var(--danger); text-decoration: line-through; }
+.caret { display: inline-block; width: 2px; height: 1.25em; margin: 0 -1px; vertical-align: -.25em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.typebox:not(.focus) .caret { opacity: .35; animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.typein { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none; border: 0; background: transparent; color: transparent; caret-color: transparent; outline: none; overflow: hidden; font-size: 16px; }
+.meters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.meter-row { display: flex; gap: 8px; align-items: center; }
+.meter { display: inline-flex; align-items: center; gap: .45em; font-family: var(--mono); font-size: .86rem; padding: .4em .75em; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text-2); }
+.meter.errs { color: var(--danger); }
+.btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+.vkb { display: grid; gap: 6px; user-select: none; -webkit-user-select: none; }
+.vkb-row { display: flex; justify-content: center; gap: 5px; }
+.vk { flex: 1; max-width: 3.2rem; padding: .7em 0; border-radius: 10px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: var(--panel-solid); font-family: var(--mono); font-weight: 700; text-transform: uppercase; font-size: .9rem; touch-action: manipulation; transition: background .12s, box-shadow .12s; }
+.vk.space { max-width: 12rem; flex: 4; font-size: .75rem; letter-spacing: .1em; }
+.vk.tried { color: var(--danger); text-decoration: line-through; background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.vk.glow { background: color-mix(in srgb, var(--warn) 22%, var(--panel-solid)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 55%, transparent); }
+@media (max-width: 480px) { .vk { padding: .6em 0; font-size: .8rem; } .vkb-row { gap: 3px; } }
+
+.feedback { --c: var(--ok); border-radius: 16px; padding: 20px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); display: grid; gap: 14px; animation: rise .25s ease-out; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+.feedback[data-tone="up"] { --c: var(--z2); }
+.feedback[data-tone="vault"], .feedback[data-tone="encoded"] { --c: var(--z4); }
+.feedback[data-tone="hold"] { --c: var(--warn); }
+.feedback[data-tone="down"] { --c: var(--danger); }
+.fb-title { display: flex; align-items: center; gap: .55em; font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--c); }
+.fb-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-stat { font-size: .8rem; padding: .3em .7em; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text-2); }
+.fb-stat b { color: var(--text); }
+.fb-answer { font-family: var(--mono); font-size: .98rem; line-height: 1.7; padding: 14px 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fb-answer .miss { background: var(--danger-bg); color: var(--danger); border-radius: 3px; }
+.fb-legend { font-size: .76rem; color: var(--text-3); }
+
+.done-card { text-align: center; align-items: center; justify-content: center; }
+.done-card h2 { font-size: 1.8rem; }
+.done-card p { color: var(--text-2); }
+
+/* ---------- Dialogs & toast ---------- */
+dialog { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0; background: var(--panel-solid); color: var(--text); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); }
+.dlg { display: flex; flex-direction: column; max-height: calc(100vh - 50px); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.dlg-head h3 { font-size: 1.15rem; display: flex; align-items: center; gap: .5em; }
+.dlg-body { padding: 20px; overflow-y: auto; display: grid; gap: 14px; }
+.dlg-body p { color: var(--text-2); font-size: .92rem; }
+.dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.prompt-box { position: relative; }
+.prompt-box textarea { width: 100%; height: 280px; font-family: var(--mono); font-size: .82rem; resize: vertical; }
+.prompt-box .btn { position: absolute; top: 10px; right: 10px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: .7em 1.1em; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 600; font-size: .9rem; box-shadow: var(--shadow); transition: opacity .2s, transform .2s; z-index: 100; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800 font-sans selection:bg-blue-200">
-    <div class="max-w-5xl mx-auto p-4 py-8">
-        
-        <!-- Header -->
-        <header class="flex flex-wrap justify-between items-center gap-4 mb-8">
-            <div class="flex items-center gap-3 sm:gap-4">
-                <a href="./index.html" title="Return to App Orbit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 text-sm font-semibold shadow-sm transition-colors no-underline">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    <span>Home</span>
-                </a>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"><i class="fa-solid fa-brain text-indigo-600 mr-2.5"></i>LMS Conveyor</h1>
-            </div>
-            <div class="flex space-x-2 bg-white rounded-lg p-1 shadow-sm border border-slate-200">
-                <button id="tab-dash" class="px-4 py-2 rounded-md bg-indigo-50 text-indigo-700 font-bold transition-colors">Dashboard</button>
-                <button id="tab-kb" class="px-4 py-2 rounded-md text-slate-500 hover:bg-slate-50 font-medium transition-colors">Knowledge Base</button>
-            </div>
-        </header>
+<body>
+<!-- Icon sprite (inline so nothing extra is downloaded) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.2A3 3 0 0 0 4.6 9a3 3 0 0 0 .4 5.2A3 3 0 0 0 9 18.9V20a2 2 0 0 0 3 1.7V3.3A2.5 2.5 0 0 0 9.5 2zM14.5 2A2.5 2.5 0 0 1 17 4.5v.2A3 3 0 0 1 19.4 9a3 3 0 0 1-.4 5.2 3 3 0 0 1-4 4.7V20a2 2 0 0 1-3 1.7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-10-2 2-2.5 4-2.5 5.5C11 9 10 7.5 10 5 7 7.5 5 11 5 15c0 4.3 3 7 7 7z"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5M7 20v1.5M17 20v1.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V3.5a1.5 1.5 0 0 1 3 0V10M15 10V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3.3 15a1.6 1.6 0 0 1 2.4-2.1L9 15.5V11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+</svg>
 
-        <!-- DASHBOARD VIEW (THE CONVEYOR BELT) -->
-        <div id="view-dash" class="space-y-6">
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center">
-                <h2 class="text-2xl font-bold text-slate-800 mb-2">Welcome to your Training Dashboard</h2>
-                <p class="text-slate-500 mb-8 max-w-2xl mx-auto">Follow the conveyor belt. Start by reading new material, train your pattern recognition, master the recall, and maintain it in the vault.</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    
-                    <!-- Zone 1: Reading Room -->
-                    <div class="bg-slate-50 rounded-xl p-5 border-2 border-slate-200 flex flex-col h-full relative overflow-hidden group hover:border-slate-300 transition-colors">
-                        <div class="absolute top-0 right-0 p-3 opacity-10"><i class="fa-solid fa-book-open text-6xl"></i></div>
-                        <h3 class="font-bold text-slate-700 text-lg mb-1 flex items-center"><div class="w-3 h-3 rounded-full bg-slate-400 mr-2"></div> Zone 1: Read</h3>
-                        <p class="text-xs text-slate-500 mb-4 h-10">Unseen cards. Play the "Next Word" game to encode meaning.</p>
-                        <div class="text-4xl font-black text-slate-800 mb-4" id="count-z1">0</div>
-                        <button onclick="startSession('z1')" class="mt-auto w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 rounded-lg transition-colors">Start Reading</button>
-                    </div>
-
-                    <!-- Zone 2: Training Ground -->
-                    <div class="bg-blue-50 rounded-xl p-5 border-2 border-blue-200 flex flex-col h-full relative overflow-hidden group hover:border-blue-300 transition-colors">
-                        <div class="absolute top-0 right-0 p-3 opacity-10"><i class="fa-solid fa-dumbbell text-6xl text-blue-600"></i></div>
-                        <h3 class="font-bold text-blue-800 text-lg mb-1 flex items-center"><div class="w-3 h-3 rounded-full bg-blue-500 mr-2"></div> Zone 2: Train</h3>
-                        <p class="text-xs text-blue-600/70 mb-4 h-10">Adaptive typing with fading letter hints.</p>
-                        <div class="text-4xl font-black text-blue-900 mb-4" id="count-z2">0</div>
-                        <button onclick="startSession('z2')" class="mt-auto w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition-colors">Start Training</button>
-                    </div>
-
-                    <!-- Zone 3: Mastery Arena -->
-                    <div class="bg-orange-50 rounded-xl p-5 border-2 border-orange-200 flex flex-col h-full relative overflow-hidden group hover:border-orange-300 transition-colors">
-                        <div class="absolute top-0 right-0 p-3 opacity-10"><i class="fa-solid fa-fire text-6xl text-orange-600"></i></div>
-                        <h3 class="font-bold text-orange-800 text-lg mb-1 flex items-center"><div class="w-3 h-3 rounded-full bg-orange-500 mr-2"></div> Zone 3: Master</h3>
-                        <p class="text-xs text-orange-600/70 mb-4 h-10">Hardcore blank typing. Focus on speed and accuracy.</p>
-                        <div class="text-4xl font-black text-orange-900 mb-4" id="count-z3">0</div>
-                        <button onclick="startSession('z3')" class="mt-auto w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-2 rounded-lg transition-colors">Enter Arena</button>
-                    </div>
-
-                    <!-- Zone 4: The Vault -->
-                    <div class="bg-emerald-50 rounded-xl p-5 border-2 border-emerald-200 flex flex-col h-full relative overflow-hidden group hover:border-emerald-300 transition-colors">
-                        <div class="absolute top-0 right-0 p-3 opacity-10"><i class="fa-solid fa-vault text-6xl text-emerald-600"></i></div>
-                        <h3 class="font-bold text-emerald-800 text-lg mb-1 flex items-center"><div class="w-3 h-3 rounded-full bg-emerald-500 mr-2"></div> Zone 4: Vault</h3>
-                        <p class="text-xs text-emerald-600/70 mb-4 h-10">Spaced repetition reviews due today.</p>
-                        <div class="text-4xl font-black text-emerald-900 mb-4" id="count-z4">0</div>
-                        <button onclick="startSession('z4')" class="mt-auto w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-lg transition-colors">Daily Review</button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- KNOWLEDGE BASE VIEW -->
-        <div id="view-kb" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-            <div class="mb-8 bg-indigo-50/50 p-5 rounded-xl border border-indigo-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-                <div>
-                    <h3 class="font-bold text-indigo-900 text-lg">Save Data & Progress</h3>
-                    <p class="text-sm text-indigo-700">Upload JSON decks or backup your current progress.</p>
-                </div>
-                <div class="flex flex-wrap gap-2 w-full lg:w-auto">
-                    <label class="bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-semibold py-2 px-4 rounded-lg cursor-pointer transition-colors shadow-sm flex-1 sm:flex-none text-center">
-                        <i class="fa-solid fa-upload mr-2"></i> Upload
-                        <input type="file" id="upload-file" class="hidden" accept=".json">
-                    </label>
-                    <button id="download-file" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors flex-1 sm:flex-none">
-                        <i class="fa-solid fa-download mr-2"></i> Backup
-                    </button>
-                    <button onclick="document.getElementById('prompt-modal').classList.remove('hidden')" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors flex-1 sm:flex-none whitespace-nowrap">
-                        <i class="fa-solid fa-robot mr-2"></i> AI Prompt
-                    </button>
-                    <button id="clear-data" class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-semibold py-2 px-4 rounded-lg transition-colors flex-1 sm:flex-none whitespace-nowrap">
-                        <i class="fa-solid fa-trash mr-1"></i> Clear App
-                    </button>
-                </div>
-            </div>
-
-            <h2 class="text-xl font-bold text-slate-800 mb-4">Add New Card</h2>
-            <form id="add-form" class="mb-10 bg-slate-50 p-5 rounded-xl border border-slate-200">
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Prompt / Question</label>
-                    <input type="text" id="new-q" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-shadow" required>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Target Answer</label>
-                    <textarea id="new-a" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none h-24 transition-shadow" required></textarea>
-                </div>
-                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-6 rounded-lg transition-colors">Add to Zone 1</button>
-            </form>
-
-            <div class="flex justify-between items-end mb-4 border-b pb-2">
-                <h2 class="text-xl font-bold text-slate-800">Deck Inventory</h2>
-            </div>
-            <div class="space-y-3 max-h-[500px] overflow-y-auto custom-scrollbar pr-2" id="cards-list"></div>
-        </div>
-
-        <!-- ACTIVE STUDY VIEW -->
-        <div id="view-study" class="hidden">
-            <div class="flex justify-between items-center mb-6">
-                <button onclick="endSession()" class="text-slate-500 hover:text-slate-800 font-bold px-3 py-1.5 rounded-lg hover:bg-slate-200 transition-colors flex items-center">
-                    <i class="fa-solid fa-arrow-left mr-2"></i> Back to Dash
-                </button>
-                <div class="text-slate-500 font-semibold bg-white px-3 py-1 rounded-full shadow-sm border border-slate-200 text-sm">
-                    Card <span id="study-progress" class="text-indigo-600">1/5</span>
-                </div>
-            </div>
-
-            <!-- The Flashcard -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 min-h-[450px] flex flex-col relative overflow-hidden">
-                <div id="zone-badge" class="absolute top-0 right-0 text-xs font-bold px-4 py-1.5 rounded-bl-xl border-b border-l"></div>
-                
-                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-8 leading-tight pr-24" id="study-question">Question goes here?</h3>
-                
-                <div class="flex-grow flex flex-col relative w-full">
-                    
-                    <!-- ========================================== -->
-                    <!-- INTERFACE 0: READING PHASE (ZONE 1 START)  -->
-                    <!-- ========================================== -->
-                    <div id="interface-read" class="hidden flex-col h-full flex-grow">
-                        <div class="mb-2 text-sm font-bold text-slate-400 uppercase tracking-wider">Step 1: Read & Encode</div>
-                        <div class="w-full flex-grow p-6 sm:p-8 bg-slate-50 border border-slate-200 rounded-xl mb-6 flex items-center justify-center text-center min-h-[150px]">
-                            <p class="text-xl sm:text-2xl text-slate-700 font-serif leading-relaxed" id="read-answer-text"></p>
-                        </div>
-                        <div class="mt-auto border-t border-slate-100 pt-6 flex justify-between items-center">
-                            <p class="text-sm text-slate-500"><kbd class="bg-slate-100 border border-slate-200 rounded px-2 py-1 text-xs font-mono">Enter</kbd> to begin practice</p>
-                            <button id="btn-start-click-game" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-lg transition-colors shadow-sm">
-                                Ready to Practice <i class="fa-solid fa-arrow-right ml-1"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- ========================================== -->
-                    <!-- INTERFACE A: CLICK THE NEXT WORD (ZONE 1)  -->
-                    <!-- ========================================== -->
-                    <div id="interface-click" class="hidden flex-col h-full">
-                        <div class="mb-2 text-sm font-bold text-slate-400 uppercase tracking-wider">Construct the Answer:</div>
-                        
-                        <!-- Assembled Area -->
-                        <div id="assembled-area" class="w-full min-h-[100px] p-4 bg-slate-50 border border-slate-200 rounded-xl mb-6 flex flex-wrap gap-2 items-start content-start">
-                            <!-- Clicked words go here -->
-                        </div>
-
-                        <div class="mt-auto pt-6 border-t border-slate-100">
-                            <div class="mb-3 text-sm font-medium text-slate-500"><i class="fa-solid fa-hand-pointer mr-1"></i> Select the next logical word:</div>
-                            <!-- Word Bank -->
-                            <div id="word-bank" class="flex flex-wrap gap-2.5">
-                                <!-- Scrambled buttons go here -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ========================================== -->
-                    <!-- INTERFACE B: ADAPTIVE TYPING (ZONE 2,3,4)  -->
-                    <!-- ========================================== -->
-                    <div id="interface-type" class="hidden flex-col h-full">
-                        <!-- Hint Display -->
-                        <div id="hint-display" class="mb-4 text-slate-400 font-mono text-lg leading-relaxed whitespace-pre-wrap"></div>
-                        
-                        <!-- Textarea overlapping styled display -->
-                        <div id="typing-container" class="relative">
-                            <div id="styled-display" class="text-left w-full h-full min-h-[120px]"></div>
-                            <textarea id="answer-textarea" autocomplete="off" spellcheck="false"></textarea>
-                        </div>
-                        
-                        <!-- Stats Bar -->
-                        <div class="mt-6 flex justify-between items-center border-t border-slate-100 pt-4">
-                            <div class="flex space-x-2">
-                                <button id="btn-toggle-keyboard" class="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors" title="Toggle Virtual Keyboard">
-                                    <i class="fa-solid fa-keyboard"></i>
-                                </button>
-                                <span id="timer-display" class="text-sm font-mono bg-slate-100 text-slate-500 px-2 py-1.5 rounded-lg flex items-center border border-slate-200"><i class="fa-regular fa-clock mr-1.5"></i> 0.0s</span>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-sm text-slate-500 mr-2 font-medium">Errors:</span>
-                                <span id="mistake-counter" class="font-mono font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded border border-red-100">0</span>
-                            </div>
-                        </div>
-
-                        <!-- Virtual Keyboard -->
-                        <div id="virtual-keyboard-container" class="mt-4 hidden flex flex-col gap-2 select-none"></div>
-                    </div>
-                    
-                    <!-- ========================================== -->
-                    <!-- POST-ANSWER FEEDBACK AREA                  -->
-                    <!-- ========================================== -->
-                    <div id="feedback-display" class="hidden mt-6 p-5 rounded-xl border-l-4 shadow-sm relative overflow-hidden">
-                        <p class="font-black text-lg mb-2 flex items-center" id="feedback-title"></p>
-                        <p class="font-mono text-slate-700 bg-white/50 p-3 rounded-lg border border-black/5" id="feedback-correct-answer"></p>
-                        <button id="btn-next-card" class="mt-4 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-6 rounded-lg transition-colors float-right">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
-                        <div class="mt-4 pt-2 float-right mr-4 text-sm text-slate-500 hidden sm:block">Press <kbd class="bg-white border border-slate-200 rounded px-2 py-0.5 font-mono text-xs shadow-sm">Enter</kbd></div>
-                        <div class="clear-both"></div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a href="./index.html" class="btn btn-ghost btn-icon" title="Back to App Orbit" aria-label="Back to App Orbit"><svg class="icon"><use href="#i-back"/></svg></a>
+      <div class="logo" aria-hidden="true"><svg class="icon"><use href="#i-brain"/></svg></div>
+      <div><h1>LMS Conveyor</h1><small>Active recall trainer</small></div>
     </div>
-    
-    <!-- AI PROMPT MODAL -->
-    <div id="prompt-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="flex justify-between items-center p-6 border-b border-slate-200">
-                <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-robot text-indigo-600 mr-2"></i>Generate Decks with AI</h3>
-                <button onclick="document.getElementById('prompt-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            
-            <div class="p-6 overflow-y-auto bg-slate-50 flex-grow">
-                <p class="text-slate-600 mb-4 text-sm">Copy the prompt below and paste it into Gemini, ChatGPT, or Claude along with your raw questions and answers to automatically generate a correctly formatted `.json` file for this app.</p>
-                
-                <div class="relative">
-                    <textarea id="ai-prompt-text" class="w-full h-64 p-4 font-mono text-sm text-slate-700 bg-white border border-slate-300 rounded-lg custom-scrollbar resize-none outline-none focus:border-indigo-500 transition-colors" readonly></textarea>
-                    <button onclick="copyPrompt()" id="btn-copy-prompt" class="absolute top-3 right-3 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 px-3 py-1.5 rounded shadow-sm text-sm font-bold transition-colors">
-                        <i class="fa-regular fa-copy mr-1"></i> Copy
-                    </button>
-                </div>
-            </div>
-            <div class="p-6 border-t border-slate-200 bg-white text-right">
-                <button onclick="document.getElementById('prompt-modal').classList.add('hidden')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Close</button>
-            </div>
+    <div class="top-right">
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" id="tab-dash" aria-selected="true">Dashboard</button>
+        <button class="tab" role="tab" id="tab-kb" aria-selected="false">Knowledge Base</button>
+      </nav>
+      <button class="btn btn-ghost btn-icon" id="theme-btn" title="Switch light or dark" aria-label="Switch light or dark"><svg class="icon"><use id="theme-ic" href="#i-sun"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ================= DASHBOARD ================= -->
+  <main id="view-dash">
+    <section class="panel hero">
+      <div>
+        <h2 id="greeting">Ready to train</h2>
+        <p>Cards ride the belt from left to right: read new material, rebuild it, type it from memory, then keep it fresh in the vault.</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="belt" aria-label="Study zones">
+      <article class="panel station" data-zone="z1">
+        <div class="station-head"><div class="badge-ic"><svg class="icon"><use href="#i-book"/></svg></div><span class="step">Zone 1</span></div>
+        <h3>Read</h3>
+        <p>Unseen cards. Read the answer, then rebuild it word by word.</p>
+        <div class="count" id="count-z1">0</div>
+        <div class="station-sub" id="sub-z1"></div>
+        <button class="btn" data-start="z1"><span>Start reading</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </article>
+      <article class="panel station" data-zone="z2">
+        <div class="station-head"><div class="badge-ic"><svg class="icon"><use href="#i-train"/></svg></div><span class="step">Zone 2</span></div>
+        <h3>Train</h3>
+        <p>Type the answer with letter hints that fade as you level up.</p>
+        <div class="count" id="count-z2">0</div>
+        <div class="station-sub" id="sub-z2"></div>
+        <button class="btn" data-start="z2"><span>Start training</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </article>
+      <article class="panel station" data-zone="z3">
+        <div class="station-head"><div class="badge-ic"><svg class="icon"><use href="#i-flame"/></svg></div><span class="step">Zone 3</span></div>
+        <h3>Master</h3>
+        <p>No hints. Type it blind, fast and accurate, to earn a vault slot.</p>
+        <div class="count" id="count-z3">0</div>
+        <div class="station-sub" id="sub-z3"></div>
+        <button class="btn" data-start="z3"><span>Enter arena</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </article>
+      <article class="panel station" data-zone="z4">
+        <div class="station-head"><div class="badge-ic"><svg class="icon"><use href="#i-vault"/></svg></div><span class="step">Zone 4</span></div>
+        <h3>Vault</h3>
+        <p>Spaced reviews that are due now. Pass to lock them away again.</p>
+        <div class="count" id="count-z4">0</div>
+        <div class="station-sub" id="sub-z4"></div>
+        <button class="btn" data-start="z4"><span>Daily review</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </article>
+    </section>
+  </main>
+
+  <!-- ================= KNOWLEDGE BASE ================= -->
+  <main id="view-kb" class="kb" hidden>
+    <section class="panel kb-bar">
+      <div>
+        <h2>Save data and progress</h2>
+        <p>Upload a JSON deck or save, back up your progress, or generate a deck with AI.</p>
+      </div>
+      <div class="btn-row">
+        <label class="btn" tabindex="0" id="upload-label"><svg class="icon"><use href="#i-upload"/></svg>Upload<input type="file" id="upload-file" accept=".json,application/json" class="sr"></label>
+        <button class="btn btn-primary" id="download-file"><svg class="icon"><use href="#i-download"/></svg>Backup</button>
+        <button class="btn" id="open-prompt"><svg class="icon"><use href="#i-sparkle"/></svg>AI prompt</button>
+        <button class="btn btn-danger" id="clear-data"><svg class="icon"><use href="#i-trash"/></svg>Clear app</button>
+      </div>
+    </section>
+
+    <div class="kb-grid">
+      <form class="panel add" id="add-form" autocomplete="off">
+        <h2>Add a card</h2>
+        <div class="field"><label for="new-q">Prompt or question</label><input class="input" id="new-q" required></div>
+        <div class="field"><label for="new-a">Target answer</label><textarea class="input" id="new-a" required></textarea></div>
+        <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Add to Zone 1</button>
+      </form>
+
+      <section class="panel inv">
+        <div class="inv-head">
+          <h2>Deck inventory <span id="inv-count" style="color:var(--text-3);font-weight:500;font-size:.9rem"></span></h2>
+          <div class="chips" id="filters" role="group" aria-label="Filter by zone">
+            <button class="chip" data-f="all" aria-pressed="true">All</button>
+            <button class="chip" data-f="z1" aria-pressed="false">Read</button>
+            <button class="chip" data-f="z2" aria-pressed="false">Train</button>
+            <button class="chip" data-f="z3" aria-pressed="false">Master</button>
+            <button class="chip" data-f="z4" aria-pressed="false">Vault</button>
+          </div>
         </div>
+        <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="search" type="search" placeholder="Search questions and answers" aria-label="Search cards"></div>
+        <div class="list" id="cards-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= STUDY ================= -->
+  <main id="view-study" hidden>
+    <div class="study-top">
+      <button class="btn btn-ghost" id="end-btn"><svg class="icon"><use href="#i-back"/></svg>Dashboard</button>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <span class="progress-txt">Card <span id="study-progress">1/1</span></span>
     </div>
 
-    <script>
-        const STORAGE_KEY = 'conveyancing-lms-v8';
+    <section class="panel card" id="card">
+      <div class="card-head">
+        <h2 class="question" id="study-question"></h2>
+        <span class="zb" id="zone-badge"></span>
+      </div>
 
-        /* 
-           DATA MODEL:
-           level 0: Zone 1 (Unseen, needs Click Game)
-           level 1: Zone 2 (Training - Every other word)
-           level 2: Zone 2 (Training - Missing letters)
-           level 3: Zone 2 (Training - First letters)
-           level 4: Zone 3 (Mastery - Hardcore Blank)
-           level 5: Zone 4 (Vault - Hardcore Blank on intervals)
-        */
+      <!-- Read step (Zone 1) -->
+      <div id="ui-read" hidden>
+        <div class="phase-label"><svg class="icon"><use href="#i-book"/></svg>Step 1 · Read and encode</div>
+        <div class="reading" id="read-answer"></div>
+      </div>
 
-        const defaultQuestions = [
-            { q: "What does the legal doctrine of caveat emptor mean?", a: '"Let the buyer beware"—the buyer takes the property in its existing physical state, and the seller has no general duty to disclose physical defects.', id: "q1", level: 0, nextReview: 0, history: [] },
-            { q: "What is the primary common law exception to the rule of caveat emptor regarding property condition?", a: "Deliberate concealment or masking of a physical defect by the seller, which constitutes fraudulent misrepresentation (Gordon v Selico).", id: "q2", level: 0, nextReview: 0, history: [] },
-            { q: "Does a conveyancer inspect the physical property on behalf of the buyer?", a: "No, conveyancers do not visit or inspect the property on site; checking physical condition and boundaries is the client's responsibility.", id: "q3", level: 0, nextReview: 0, history: [] },
-            { q: "When must a conveyancer explicitly advise a buyer client to re-inspect a property before exchange?", a: "Whenever search results, survey reports, seller replies, or valuation reports reveal matters that create doubt or concern.", id: "q4", level: 0, nextReview: 0, history: [] },
-            { q: "What is the primary purpose of a mortgage valuation report?", a: "It assesses the property purely as financial security for the mortgage lender, not its physical condition for the buyer.", id: "q5", level: 0, nextReview: 0, history: [] }
-        ];
+      <!-- Click the next word (Zone 1) -->
+      <div id="ui-click" hidden>
+        <div class="phase-label">Step 2 · Rebuild the answer <span id="click-count" style="margin-left:auto;font-family:var(--mono);letter-spacing:0"></span></div>
+        <div class="assembled" id="assembled" aria-live="polite"></div>
+        <div class="phase-label" style="margin-top:18px"><svg class="icon"><use href="#i-hand"/></svg>Pick the next word</div>
+        <div class="bank" id="bank"></div>
+      </div>
 
-        let questions = [];
-        
-        // Session State
-        let currentBatch = [];
-        let batchIndex = 0;
-        let currentQuestion = null;
-        let activeZone = null;
-        
-        // Typing State
-        let mistakesMade = 0;
-        let lastTypedLength = 0;
-        let failedGuessesByPosition = {};
-        
-        // Click Game State
-        let clickGameWords = [];
-        let clickGameTargetWords = [];
-        let clickGameCurrentIndex = 0;
+      <!-- Typing (Zones 2–4) -->
+      <div id="ui-type" hidden>
+        <div class="phase-label" id="type-label"></div>
+        <div class="typebox" id="typebox">
+          <div class="typed" id="typed" aria-hidden="true"></div>
+          <textarea class="typein" id="typein" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the answer"></textarea>
+        </div>
+        <div class="meters" style="margin-top:14px">
+          <div class="meter-row">
+            <button class="btn btn-icon" id="kb-toggle" aria-pressed="false" title="On-screen keyboard"><svg class="icon"><use href="#i-keyboard"/></svg></button>
+            <span class="meter"><svg class="icon"><use href="#i-clock"/></svg><span id="timer">0.0s</span></span>
+            <span class="meter errs" title="Errors"><svg class="icon"><use href="#i-x"/></svg><span id="mistakes">0</span></span>
+          </div>
+          <span class="hint-txt"><kbd>Enter</kbd> to submit early</span>
+        </div>
+        <div class="vkb" id="vkb" hidden style="margin-top:14px"></div>
+      </div>
 
-        // Timers
-        let questionStartTime = 0;
-        let idleTimer = null;
-        let updateTimerInterval = null;
-        let keyboardVisible = false;
+      <!-- Feedback -->
+      <div class="feedback" id="feedback" hidden>
+        <div class="fb-title" id="fb-title"></div>
+        <div class="fb-stats" id="fb-stats"></div>
+        <div class="fb-answer" id="fb-answer"></div>
+        <div class="fb-legend" id="fb-legend" hidden>Highlighted letters were mistyped or missed.</div>
+      </div>
 
-        // DOM Elements
-        const viewDash = document.getElementById('view-dash');
-        const viewKb = document.getElementById('view-kb');
-        const viewStudy = document.getElementById('view-study');
-        const tabDash = document.getElementById('tab-dash');
-        const tabKb = document.getElementById('tab-kb');
-        
-        const countZ1 = document.getElementById('count-z1');
-        const countZ2 = document.getElementById('count-z2');
-        const countZ3 = document.getElementById('count-z3');
-        const countZ4 = document.getElementById('count-z4');
-        
-        // Study DOM
-        const studyQuestionEl = document.getElementById('study-question');
-        const zoneBadge = document.getElementById('zone-badge');
-        const studyProgressEl = document.getElementById('study-progress');
-        const feedbackDisplay = document.getElementById('feedback-display');
-        const feedbackTitle = document.getElementById('feedback-title');
-        const feedbackCorrectAnswer = document.getElementById('feedback-correct-answer');
-        const btnNextCard = document.getElementById('btn-next-card');
+      <div class="actions" id="actions">
+        <span class="hint-txt" id="action-hint"></span>
+        <button class="btn btn-primary" id="action-btn"></button>
+      </div>
+    </section>
+  </main>
+</div>
 
-        // Read Phase DOM
-        const interfaceRead = document.getElementById('interface-read');
-        const readAnswerText = document.getElementById('read-answer-text');
-        const btnStartClickGame = document.getElementById('btn-start-click-game');
+<!-- AI prompt dialog -->
+<dialog id="prompt-dlg" aria-labelledby="prompt-title">
+  <div class="dlg">
+    <div class="dlg-head"><h3 id="prompt-title"><svg class="icon"><use href="#i-sparkle"/></svg>Generate decks with AI</h3><button class="btn btn-ghost btn-icon" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-body">
+      <p>Copy this prompt into Gemini, ChatGPT or Claude along with your raw questions and answers. Save the reply as a <code>.json</code> file and upload it here.</p>
+      <div class="prompt-box"><textarea class="input" id="ai-prompt-text" readonly></textarea><button class="btn" id="copy-prompt"><svg class="icon"><use href="#i-copy"/></svg>Copy</button></div>
+    </div>
+    <div class="dlg-foot"><button class="btn btn-primary" data-close>Close</button></div>
+  </div>
+</dialog>
 
-        // Click Game DOM
-        const interfaceClick = document.getElementById('interface-click');
-        const assembledArea = document.getElementById('assembled-area');
-        const wordBank = document.getElementById('word-bank');
+<!-- Generic confirm dialog -->
+<dialog id="confirm-dlg" aria-labelledby="confirm-title">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h3 id="confirm-title"></h3></div>
+    <div class="dlg-body"><p id="confirm-text"></p></div>
+    <div class="dlg-foot" id="confirm-foot"></div>
+  </form>
+</dialog>
 
-        // Typing Game DOM
-        const interfaceType = document.getElementById('interface-type');
-        const hintDisplayEl = document.getElementById('hint-display');
-        const styledDisplayEl = document.getElementById('styled-display');
-        const textareaEl = document.getElementById('answer-textarea');
-        const mistakeCounterEl = document.getElementById('mistake-counter');
-        const timerDisplay = document.getElementById('timer-display');
-        const btnToggleKeyboard = document.getElementById('btn-toggle-keyboard');
-        const keyboardContainer = document.getElementById('virtual-keyboard-container');
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        // Import/Export/KB DOM
-        const addForm = document.getElementById('add-form');
-        const btnDownload = document.getElementById('download-file');
-        const inputUpload = document.getElementById('upload-file');
-        const btnClearData = document.getElementById('clear-data');
+<script>
+(() => {
+'use strict';
 
-        // Init
-        function init() {
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) {
-                questions = JSON.parse(stored);
-                // migration for older saves
-                questions.forEach(q => { if(q.level === undefined) q.level = 0; if(q.nextReview === undefined) q.nextReview = 0; });
-            } else {
-                questions = [...defaultQuestions];
-            }
-            
-            // Set up AI Prompt text
-            document.getElementById('ai-prompt-text').value = `I have a list of questions and answers. Please convert them into a raw JSON array formatted specifically for my Active Recall LMS app.
+/* ======================================================================
+   DATA MODEL (unchanged from the original app, so saves stay compatible)
+   localStorage key: 'conveyancing-lms-v8' -> JSON array of cards
+   card: { q, a, id, level, nextReview, history: [] }
+   level 0: Zone 1 (read + click the next word)
+   level 1: Zone 2 (every other word hinted)
+   level 2: Zone 2 (missing letters)
+   level 3: Zone 2 (first letters only)
+   level 4: Zone 3 (hardcore blank)
+   level 5: Zone 4 (vault: hardcore blank when nextReview has passed)
+   ====================================================================== */
+const STORAGE_KEY = 'conveyancing-lms-v8';
+const THEME_KEY = 'lms-conveyor-theme';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const BATCH_SIZE = 10;
+const PASS = 95, HOLD = 70;
+const IDLE_HINT_MS = 10000;
+const MODES = ['click', 'every_other_word', 'missing_letters', 'first_letters', 'hardcore', 'hardcore'];
+const MODE_LABEL = {
+  every_other_word: 'Level 1 · Every other word hinted',
+  missing_letters: 'Level 2 · Some letters missing',
+  first_letters: 'Level 3 · First letters only',
+  hardcore: 'No hints · Type it from memory'
+};
+const ZONES = {
+  z1: { name: 'Read', label: 'Zone 1', icon: 'i-book' },
+  z2: { name: 'Train', label: 'Zone 2', icon: 'i-train' },
+  z3: { name: 'Master', label: 'Zone 3', icon: 'i-flame' },
+  z4: { name: 'Vault', label: 'Zone 4', icon: 'i-vault' }
+};
+
+const DEFAULT_QUESTIONS = [
+  { q: "What does the legal doctrine of caveat emptor mean?", a: '"Let the buyer beware"—the buyer takes the property in its existing physical state, and the seller has no general duty to disclose physical defects.', id: "q1", level: 0, nextReview: 0, history: [] },
+  { q: "What is the primary common law exception to the rule of caveat emptor regarding property condition?", a: "Deliberate concealment or masking of a physical defect by the seller, which constitutes fraudulent misrepresentation (Gordon v Selico).", id: "q2", level: 0, nextReview: 0, history: [] },
+  { q: "Does a conveyancer inspect the physical property on behalf of the buyer?", a: "No, conveyancers do not visit or inspect the property on site; checking physical condition and boundaries is the client's responsibility.", id: "q3", level: 0, nextReview: 0, history: [] },
+  { q: "When must a conveyancer explicitly advise a buyer client to re-inspect a property before exchange?", a: "Whenever search results, survey reports, seller replies, or valuation reports reveal matters that create doubt or concern.", id: "q4", level: 0, nextReview: 0, history: [] },
+  { q: "What is the primary purpose of a mortgage valuation report?", a: "It assesses the property purely as financial security for the mortgage lender, not its physical condition for the buyer.", id: "q5", level: 0, nextReview: 0, history: [] }
+];
+
+const AI_PROMPT = `I have a list of questions and answers. Please convert them into a raw JSON array formatted specifically for my Active Recall LMS app.
 
 RULES:
 1. Strip out any citation numbers, reference numbers (e.g., [662]), or extraneous fluff from the text.
@@ -408,559 +591,714 @@ Example Output Format:
 Here are the questions and answers to process:
 [PASTE YOUR Q&A HERE]`;
 
-            saveData();
-            updateDashboard();
-            renderCards();
-            renderKeyboard();
-            
-            // Fix modal close button
-            document.querySelector('#prompt-modal .fa-xmark').parentElement.onclick = () => {
-                document.getElementById('prompt-modal').classList.add('hidden');
-            };
-        }
-        
-        window.copyPrompt = function() {
-            const textEl = document.getElementById('ai-prompt-text');
-            const btn = document.getElementById('btn-copy-prompt');
-            navigator.clipboard.writeText(textEl.value).then(() => {
-                const originalText = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check mr-1 text-emerald-600"></i> Copied!';
-                btn.classList.add('border-emerald-300', 'bg-emerald-50');
-                setTimeout(() => { 
-                    btn.innerHTML = originalText;
-                    btn.classList.remove('border-emerald-300', 'bg-emerald-50');
-                }, 2000);
-            });
-        };
+/* ---------------- helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const icon = (name) => `<svg class="icon"><use href="#${name}"/></svg>`;
+const esc = (s) => String(s).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const isAlnum = (c) => /[a-zA-Z0-9]/.test(c);
 
-        function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(questions)); }
+function shuffle(arr) { // Fisher–Yates: unbiased, unlike sort(() => 0.5 - Math.random())
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
-        // --- NAVIGATION ---
-        tabDash.addEventListener('click', () => { switchView('dash'); updateDashboard(); });
-        tabKb.addEventListener('click', () => { switchView('kb'); renderCards(); });
+function zoneOf(c) {
+  if (c.level === 0) return 'z1';
+  if (c.level >= 1 && c.level <= 3) return 'z2';
+  if (c.level === 4) return 'z3';
+  return 'z4';
+}
+const isDue = (c, now) => c.level === 5 && c.nextReview <= now;
 
-        function switchView(view) {
-            viewDash.classList.add('hidden'); viewKb.classList.add('hidden'); viewStudy.classList.add('hidden');
-            tabDash.className = 'px-4 py-2 rounded-md text-slate-500 hover:bg-slate-50 font-medium transition-colors';
-            tabKb.className = 'px-4 py-2 rounded-md text-slate-500 hover:bg-slate-50 font-medium transition-colors';
-            
-            if(view === 'dash') { viewDash.classList.remove('hidden'); tabDash.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold'); tabDash.classList.remove('text-slate-500', 'hover:bg-slate-50'); }
-            else if(view === 'kb') { viewKb.classList.remove('hidden'); tabKb.classList.add('bg-indigo-50', 'text-indigo-700', 'font-bold'); tabKb.classList.remove('text-slate-500', 'hover:bg-slate-50'); }
-            else if(view === 'study') { viewStudy.classList.remove('hidden'); }
-        }
+function relTime(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'under a minute';
+  if (m < 60) return `${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} h`;
+  return `${Math.round(h / 24)} days`;
+}
 
-        function updateDashboard() {
-            const now = Date.now();
-            let z1 = 0, z2 = 0, z3 = 0, z4 = 0;
-            questions.forEach(q => {
-                if (q.level === 0) z1++;
-                else if (q.level >= 1 && q.level <= 3) z2++;
-                else if (q.level === 4) z3++;
-                else if (q.level === 5 && q.nextReview <= now) z4++;
-            });
-            countZ1.textContent = z1; countZ2.textContent = z2; countZ3.textContent = z3; countZ4.textContent = z4;
-        }
+// Fill in missing fields so older saves and AI-made decks always work.
+function normalizeCards(list) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object' || raw.q == null || raw.a == null) continue;
+    const c = raw;
+    c.q = String(c.q);
+    c.a = String(c.a);
+    let lvl = Number(c.level);
+    c.level = Number.isInteger(lvl) && lvl >= 0 && lvl <= 5 ? lvl : 0;
+    const nr = Number(c.nextReview);
+    c.nextReview = Number.isFinite(nr) ? nr : 0;
+    if (!Array.isArray(c.history)) c.history = [];
+    if (c.id == null || c.id === '' || seen.has(String(c.id))) c.id = newId();
+    c.id = String(c.id);
+    seen.add(c.id);
+    out.push(c);
+  }
+  return out;
+}
 
-        // --- SESSION LOGIC ---
-        window.startSession = function(zone) {
-            activeZone = zone;
-            const now = Date.now();
-            let pool = [];
-            if (zone === 'z1') pool = questions.filter(q => q.level === 0);
-            else if (zone === 'z2') pool = questions.filter(q => q.level >= 1 && q.level <= 3);
-            else if (zone === 'z3') pool = questions.filter(q => q.level === 4);
-            else if (zone === 'z4') pool = questions.filter(q => q.level === 5 && q.nextReview <= now);
+/* ---------------- state + storage ---------------- */
+let cards = [];
 
-            if (pool.length === 0) {
-                alert(`No cards available in this zone right now. Check the dashboard!`);
-                return;
-            }
+function load() {
+  let stored = null;
+  try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) { cards = normalizeCards(parsed); return; }
+    } catch (e) {}
+  }
+  cards = DEFAULT_QUESTIONS.map((c) => ({ ...c, history: [] }));
+}
 
-            // Shuffle pool and take up to 10
-            pool.sort(() => 0.5 - Math.random());
-            currentBatch = pool.slice(0, 10);
-            batchIndex = 0;
-            
-            switchView('study');
-            loadNextCard();
-        };
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+  catch (e) { toast('Could not save to this browser. Use Backup to keep your progress.'); }
+}
 
-        window.endSession = function() {
-            cleanUpCard();
-            switchView('dash');
-            updateDashboard();
-        };
+/* ---------------- toast + confirm ---------------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
 
-        function cleanUpCard() {
-            clearInterval(updateTimerInterval);
-            clearTimeout(idleTimer);
-            textareaEl.disabled = true;
-        }
+// buttons: [{ label, value, kind }] -> resolves with the chosen value (or null)
+function ask(title, text, buttons) {
+  const dlg = $('confirm-dlg');
+  $('confirm-title').textContent = title;
+  $('confirm-text').textContent = text;
+  const foot = $('confirm-foot');
+  foot.innerHTML = '';
+  for (const b of buttons) {
+    const el = document.createElement('button');
+    el.className = 'btn ' + (b.kind || '');
+    el.value = b.value;
+    el.textContent = b.label;
+    foot.appendChild(el);
+  }
+  dlg.returnValue = '';
+  dlg.showModal();
+  foot.lastChild && foot.lastChild.focus();
+  return new Promise((resolve) => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue || null), { once: true });
+  });
+}
 
-        function loadNextCard() {
-            if (batchIndex >= currentBatch.length) {
-                endSession();
-                return;
-            }
+/* ---------------- views ---------------- */
+let view = 'dash';
+function show(v) {
+  view = v;
+  $('view-dash').hidden = v !== 'dash';
+  $('view-kb').hidden = v !== 'kb';
+  $('view-study').hidden = v !== 'study';
+  $('tab-dash').setAttribute('aria-selected', String(v === 'dash'));
+  $('tab-kb').setAttribute('aria-selected', String(v === 'kb'));
+  if (v === 'dash') renderDashboard();
+  if (v === 'kb') renderCards();
+  window.scrollTo({ top: 0 });
+}
+$('tab-dash').addEventListener('click', () => show('dash'));
+$('tab-kb').addEventListener('click', () => show('kb'));
 
-            cleanUpCard();
-            currentQuestion = currentBatch[batchIndex];
-            studyQuestionEl.textContent = currentQuestion.q;
-            studyProgressEl.textContent = `${batchIndex + 1}/${currentBatch.length}`;
-            feedbackDisplay.classList.add('hidden');
-            
-            // Set Zone Badge visually
-            zoneBadge.className = 'absolute top-0 right-0 text-xs font-bold px-4 py-1.5 rounded-bl-xl border-b border-l ';
-            if(currentQuestion.level === 0) { zoneBadge.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200'); zoneBadge.innerHTML = '<i class="fa-solid fa-book-open mr-1"></i> Zone 1'; }
-            else if(currentQuestion.level <= 3) { zoneBadge.classList.add('bg-blue-100', 'text-blue-700', 'border-blue-200'); zoneBadge.innerHTML = '<i class="fa-solid fa-dumbbell mr-1"></i> Zone 2'; }
-            else if(currentQuestion.level === 4) { zoneBadge.classList.add('bg-orange-100', 'text-orange-700', 'border-orange-200'); zoneBadge.innerHTML = '<i class="fa-solid fa-fire mr-1"></i> Zone 3'; }
-            else { zoneBadge.classList.add('bg-emerald-100', 'text-emerald-700', 'border-emerald-200'); zoneBadge.innerHTML = '<i class="fa-solid fa-vault mr-1"></i> Zone 4 (Review)'; }
-
-            if (currentQuestion.level === 0) {
-                setupReadPhase(currentQuestion.a);
-            } else {
-                setupTypingGame(currentQuestion);
-            }
-            
-            questionStartTime = Date.now();
-            updateTimerInterval = setInterval(() => {
-                const s = (Date.now() - questionStartTime) / 1000;
-                timerDisplay.innerHTML = `<i class="fa-regular fa-clock mr-1.5"></i> ${s.toFixed(1)}s`;
-            }, 100);
-        }
-
-        btnNextCard.addEventListener('click', () => {
-            batchIndex++;
-            loadNextCard();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                if (!feedbackDisplay.classList.contains('hidden')) {
-                    e.preventDefault();
-                    btnNextCard.click();
-                } else if (!interfaceRead.classList.contains('hidden')) {
-                    e.preventDefault();
-                    btnStartClickGame.click();
-                }
-            }
-        });
-
-        // ==========================================
-        // INTERFACE 0: READING PHASE (ZONE 1)
-        // ==========================================
-        function setupReadPhase(answer) {
-            interfaceRead.classList.remove('hidden');
-            interfaceClick.classList.add('hidden');
-            interfaceType.classList.add('hidden');
-            readAnswerText.textContent = answer;
-        }
-
-        btnStartClickGame.addEventListener('click', () => {
-            setupClickGame(currentQuestion.a);
-        });
-
-        // ==========================================
-        // INTERFACE A: CLICK GAME LOGIC (ZONE 1)
-        // ==========================================
-        function setupClickGame(answer) {
-            interfaceRead.classList.add('hidden');
-            interfaceClick.classList.remove('hidden');
-            interfaceType.classList.add('hidden');
-            
-            // Split answer into words, keeping punctuation attached for simplicity in recognition
-            clickGameTargetWords = answer.split(' ').filter(w => w.trim().length > 0);
-            clickGameWords = [...clickGameTargetWords];
-            clickGameWords.sort(() => 0.5 - Math.random()); // Shuffle
-            clickGameCurrentIndex = 0;
-
-            assembledArea.innerHTML = '';
-            wordBank.innerHTML = '';
-
-            clickGameWords.forEach((word, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'word-btn bg-white border-2 border-slate-200 hover:border-indigo-400 text-slate-700 font-medium px-4 py-2 rounded-lg shadow-sm';
-                btn.textContent = word;
-                btn.dataset.word = word;
-                btn.onclick = () => handleWordClick(btn, word);
-                wordBank.appendChild(btn);
-            });
-        }
-
-        function handleWordClick(btn, word) {
-            const targetWord = clickGameTargetWords[clickGameCurrentIndex];
-            if (word === targetWord) {
-                // Correct!
-                btn.remove();
-                const assembledSpan = document.createElement('span');
-                assembledSpan.className = 'bg-indigo-100 text-indigo-900 px-3 py-1.5 rounded border border-indigo-200 font-medium shadow-sm';
-                assembledSpan.textContent = word;
-                assembledArea.appendChild(assembledSpan);
-                clickGameCurrentIndex++;
-
-                if (clickGameCurrentIndex === clickGameTargetWords.length) {
-                    // Won the game
-                    processClickGameWin();
-                }
-            } else {
-                // Wrong
-                btn.classList.add('shake-err', 'border-red-400', 'text-red-600', 'bg-red-50');
-                setTimeout(() => { btn.classList.remove('shake-err', 'border-red-400', 'text-red-600', 'bg-red-50'); }, 400);
-            }
-        }
-
-        function processClickGameWin() {
-            clearInterval(updateTimerInterval);
-            const timeTaken = (Date.now() - questionStartTime) / 1000;
-            
-            // Level up to Zone 2!
-            const qIndex = questions.findIndex(q => q.id === currentQuestion.id);
-            if (qIndex > -1) {
-                questions[qIndex].level = 1;
-                if(!questions[qIndex].history) questions[qIndex].history = [];
-                questions[qIndex].history.push({ score: 100, mode: 'click_game', date: new Date().toISOString() });
-                saveData();
-            }
-
-            feedbackDisplay.classList.remove('hidden', 'border-red-500', 'bg-red-50', 'border-orange-500', 'bg-orange-50', 'border-emerald-500', 'bg-emerald-50');
-            feedbackDisplay.classList.add('border-emerald-500', 'bg-emerald-50');
-            feedbackTitle.className = 'font-black text-lg mb-2 flex items-center text-emerald-700';
-            feedbackTitle.innerHTML = `<i class="fa-solid fa-arrow-up-right-dots mr-2"></i> Encoded Successfully! <span class="text-sm font-normal ml-3 inline-block bg-white/50 px-2 py-0.5 rounded shadow-sm border border-emerald-200 text-emerald-800">Time: ${timeTaken.toFixed(1)}s</span>`;
-            feedbackCorrectAnswer.textContent = currentQuestion.a;
-        }
-
-        // ==========================================
-        // INTERFACE B: TYPING GAME LOGIC (ZONES 2,3,4)
-        // ==========================================
-        function setupTypingGame(q) {
-            interfaceRead.classList.add('hidden');
-            interfaceClick.classList.add('hidden');
-            interfaceType.classList.remove('hidden');
-            
-            const modes = ['click', 'every_other_word', 'missing_letters', 'first_letters', 'hardcore', 'hardcore'];
-            currentActiveMode = modes[q.level];
-
-            hintDisplayEl.textContent = generateTypingHint(q.a, currentActiveMode);
-            textareaEl.value = ''; styledDisplayEl.innerHTML = '';
-            mistakesMade = 0; lastTypedLength = 0; failedGuessesByPosition = {};
-            mistakeCounterEl.textContent = '0';
-            textareaEl.disabled = false;
-            textareaEl.style.height = 'auto'; 
-            textareaEl.focus();
-            
-            clearKeyboardStyles();
-            resetIdleTimer();
-        }
-
-        function generateTypingHint(answer, mode) {
-            if (mode === 'hardcore') return answer.replace(/[a-zA-Z0-9]/g, '_');
-            let words = answer.split(' ');
-            
-            if (mode === 'missing_letters') {
-                return answer.split('').map((c, i, arr) => {
-                    if (!/[a-zA-Z0-9]/.test(c)) return c; 
-                    if (i === 0 || !/[a-zA-Z0-9]/.test(arr[i-1])) return c; 
-                    return Math.random() > 0.4 ? '_' : c;
-                }).join('');
-            }
-            if (mode === 'first_letters') {
-                return answer.split('').map((c, i, arr) => {
-                    if (!/[a-zA-Z0-9]/.test(c)) return c;
-                    if (i === 0 || !/[a-zA-Z0-9]/.test(arr[i-1])) return c; 
-                    return '_';
-                }).join('');
-            }
-            if (mode === 'every_other_word') {
-                return words.map((w, i) => {
-                    if (i % 2 !== 0) {
-                        return w.split('').map((c, j) => (j === 0 || !/[a-zA-Z0-9]/.test(c)) ? c : '_').join('');
-                    }
-                    return w;
-                }).join(' ');
-            }
-            return answer;
-        }
-
-        function normalizeChar(c) {
-            if (!c) return c;
-            let t = c.toLowerCase();
-            if (t === '—' || t === '–') return '-';
-            if (t === '‘' || t === '’' || t === '“' || t === '”') return "'";
-            return t;
-        }
-        function isCharMatch(typed, target) {
-            if (!typed || !target) return false;
-            return normalizeChar(typed) === normalizeChar(target);
-        }
-
-        textareaEl.addEventListener('input', (e) => {
-            const typed = textareaEl.value, target = currentQuestion.a;
-            
-            if (typed.length > lastTypedLength) {
-                const newChar = typed[typed.length - 1];
-                const targetChar = target[typed.length - 1];
-                let isError = false;
-                
-                if (typed.length <= target.length) { if (!isCharMatch(newChar, targetChar)) isError = true; } 
-                else { isError = true; }
-                
-                if (isError) {
-                    mistakesMade++;
-                    const pos = typed.length - 1;
-                    if (!failedGuessesByPosition[pos]) failedGuessesByPosition[pos] = new Set();
-                    failedGuessesByPosition[pos].add(normalizeChar(newChar));
-                }
-                mistakeCounterEl.textContent = mistakesMade;
-            }
-            lastTypedLength = typed.length;
-            
-            let activePos = typed.length;
-            for (let i = 0; i < typed.length; i++) {
-                if (i >= target.length || !isCharMatch(typed[i], target[i])) { activePos = i; break; }
-            }
-
-            clearKeyboardStyles(); 
-            resetIdleTimer(); 
-            
-            if (keyboardVisible && failedGuessesByPosition[activePos]) {
-                const keys = Array.from(document.querySelectorAll('.vk-key'));
-                failedGuessesByPosition[activePos].forEach(char => {
-                    const badKey = keys.find(k => k.dataset.key === char);
-                    if (badKey) badKey.classList.add('line-through', 'text-red-400', 'bg-red-50', 'border-red-200');
-                });
-            }
-            
-            let html = '';
-            for (let i = 0; i < typed.length; i++) {
-                if (i >= target.length || !isCharMatch(typed[i], target[i])) html += `<span class="text-red-500 bg-red-100 rounded-sm">${escapeHTML(typed[i])}</span>`;
-                else html += `<span class="text-slate-900">${escapeHTML(target[i])}</span>`;
-            }
-            if (typed.length < target.length) html += `<span class="text-transparent">${escapeHTML(target.substring(typed.length))}</span>`;
-            
-            styledDisplayEl.innerHTML = html;
-            textareaEl.style.height = styledDisplayEl.offsetHeight + 'px';
-            
-            if (typed.length === target.length) setTimeout(() => { processTypingWin(); }, 150);
-        });
-
-        textareaEl.addEventListener('keydown', (e) => { 
-            if (e.key === 'Enter') { 
-                e.preventDefault(); 
-                e.stopPropagation(); // Prevents global Enter from instantly skipping feedback
-                processTypingWin(); 
-            } 
-        });
-
-        function processTypingWin() {
-            if (textareaEl.disabled) return;
-            cleanUpCard();
-
-            const typed = textareaEl.value, target = currentQuestion.a;
-            let totalErrors = mistakesMade + Math.max(0, target.length - typed.length);
-            let score = Math.max(0, Math.min(100, 100 - Math.round((totalErrors / target.length) * 100)));
-            const timeTaken = (Date.now() - questionStartTime) / 1000;
-            const cpm = Math.round((typed.length / (timeTaken || 1)) * 60);
-
-            // Progression Logic
-            const qIndex = questions.findIndex(q => q.id === currentQuestion.id);
-            let feedbackMsg = "", feedbackColor = "";
-            let oldLevel = questions[qIndex].level;
-            let newLevel = oldLevel;
-
-            if (score >= 95) {
-                if (oldLevel < 5) newLevel = oldLevel + 1;
-                
-                if (newLevel === 5) {
-                    // Set next review to +24 hours
-                    questions[qIndex].nextReview = Date.now() + (24 * 60 * 60 * 1000); 
-                    feedbackMsg = '<i class="fa-solid fa-lock mr-2"></i> Vaulted!';
-                    feedbackColor = 'emerald';
-                } else {
-                    feedbackMsg = '<i class="fa-solid fa-arrow-up mr-2"></i> Leveled Up!';
-                    feedbackColor = 'blue';
-                }
-            } else if (score >= 70) {
-                feedbackMsg = '<i class="fa-solid fa-minus mr-2"></i> Good, but needs practice.';
-                feedbackColor = 'orange';
-            } else {
-                newLevel = Math.max(1, oldLevel - 1); // Drop a level, but not back to click game
-                feedbackMsg = '<i class="fa-solid fa-arrow-down mr-2"></i> Dropped a level.';
-                feedbackColor = 'red';
-            }
-
-            questions[qIndex].level = newLevel;
-            if (!questions[qIndex].history) questions[qIndex].history = [];
-            questions[qIndex].history.push({ score, speed: timeTaken, cpm, mode: currentActiveMode, date: new Date().toISOString() });
-            saveData();
-
-            feedbackDisplay.classList.remove('hidden', 'border-red-500', 'bg-red-50', 'border-orange-500', 'bg-orange-50', 'border-emerald-500', 'bg-emerald-50', 'border-blue-500', 'bg-blue-50');
-            feedbackTitle.className = `font-black text-lg mb-2 flex items-center text-${feedbackColor}-700`;
-            feedbackDisplay.classList.add(`border-${feedbackColor}-500`, `bg-${feedbackColor}-50`);
-            
-            const speedText = `<span class="text-sm font-normal ml-3 inline-block bg-white/60 px-2 py-0.5 rounded shadow-sm border border-black/5 text-slate-700">Accuracy: ${score}% | Speed: ${timeTaken.toFixed(1)}s (${cpm} CPM)</span>`;
-            feedbackTitle.innerHTML = `${feedbackMsg} ${speedText}`;
-            feedbackCorrectAnswer.textContent = target;
-        }
-
-        // --- KEYBOARD RENDERING & HINTS ---
-        function renderKeyboard() {
-            const layout = [['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m'],[' ', '-', '\'', '"']];
-            keyboardContainer.innerHTML = '';
-            layout.forEach(row => {
-                const rowEl = document.createElement('div');
-                rowEl.className = 'flex justify-center gap-1 sm:gap-1.5';
-                row.forEach(key => {
-                    const keyEl = document.createElement('button');
-                    keyEl.className = 'vk-key px-2 py-2 sm:px-4 sm:py-3 bg-white border border-slate-300 rounded shadow-sm text-slate-700 font-bold uppercase transition-all flex-1 max-w-[2.5rem] sm:max-w-[3.5rem] text-center text-sm sm:text-base';
-                    if (key === ' ') { keyEl.classList.replace('max-w-[2.5rem]', 'max-w-[8rem]'); keyEl.classList.replace('sm:max-w-[3.5rem]', 'sm:max-w-[10rem]'); keyEl.textContent = 'SPACE'; } 
-                    else { keyEl.textContent = key; }
-                    keyEl.dataset.key = key;
-                    keyEl.addEventListener('mousedown', (e) => e.preventDefault()); 
-                    keyEl.addEventListener('click', (e) => {
-                        e.preventDefault(); if (textareaEl.disabled) return;
-                        textareaEl.value += key; textareaEl.dispatchEvent(new Event('input')); textareaEl.focus();
-                    });
-                    rowEl.appendChild(keyEl);
-                });
-                keyboardContainer.appendChild(rowEl);
-            });
-        }
-
-        btnToggleKeyboard.addEventListener('click', () => {
-            keyboardVisible = !keyboardVisible;
-            if (keyboardVisible) {
-                keyboardContainer.classList.remove('hidden');
-                btnToggleKeyboard.classList.add('text-indigo-600', 'bg-indigo-50', 'border-indigo-200');
-                resetIdleTimer();
-            } else {
-                keyboardContainer.classList.add('hidden');
-                btnToggleKeyboard.classList.remove('text-indigo-600', 'bg-indigo-50', 'border-indigo-200');
-                clearTimeout(idleTimer);
-            }
-        });
-
-        function clearKeyboardStyles() {
-            document.querySelectorAll('.vk-key').forEach(k => {
-                k.classList.remove('line-through', 'text-red-400', 'bg-red-50', 'border-red-200', 'ring-4', 'ring-amber-300', 'bg-amber-100');
-            });
-        }
-
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            if (textareaEl.disabled || !keyboardVisible) return;
-            idleTimer = setTimeout(() => { showKeyboardHint(); }, 10000); // 10 seconds for testing
-        }
-
-        function showKeyboardHint() {
-            if (!currentQuestion) return;
-            const typed = textareaEl.value, target = currentQuestion.a;
-            if (typed.length >= target.length) return;
-            const nextChar = normalizeChar(target[typed.length]);
-            const allKeys = Array.from(document.querySelectorAll('.vk-key'));
-            
-            let highlightKeys = [];
-            const nextKeyEl = allKeys.find(k => k.dataset.key === nextChar);
-            if (nextKeyEl) highlightKeys.push(nextKeyEl);
-            
-            const otherKeys = allKeys.filter(k => k.dataset.key !== nextChar && /[a-z \-'\"]/.test(k.dataset.key));
-            otherKeys.sort(() => 0.5 - Math.random());
-            highlightKeys = highlightKeys.concat(otherKeys.slice(0, 5 - highlightKeys.length));
-            
-            highlightKeys.forEach(k => k.classList.add('ring-4', 'ring-amber-300', 'bg-amber-100'));
+/* ---------------- dashboard ---------------- */
+function renderDashboard() {
+  const now = Date.now();
+  const n = { z1: 0, z2: 0, z3: 0, z4: 0 };
+  let vaultTotal = 0, nextDue = Infinity, today = 0;
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  const dayIso = startOfDay.getTime();
+  const lv = [0, 0, 0, 0];
+  for (const c of cards) {
+    if (c.level === 0) n.z1++;
+    else if (c.level <= 3) { n.z2++; lv[c.level]++; }
+    else if (c.level === 4) n.z3++;
+    else if (c.level === 5) {
+      vaultTotal++;
+      if (c.nextReview <= now) n.z4++; else nextDue = Math.min(nextDue, c.nextReview);
     }
+    for (let i = c.history.length - 1; i >= 0; i--) {
+      const d = Date.parse(c.history[i] && c.history[i].date);
+      if (d >= dayIso) today++; else break;
+    }
+  }
+  for (const z of ['z1', 'z2', 'z3', 'z4']) {
+    $('count-' + z).textContent = n[z];
+    document.querySelector(`[data-start="${z}"]`).disabled = n[z] === 0;
+  }
+  $('sub-z1').textContent = n.z1 ? `Up to ${BATCH_SIZE} per session` : 'All caught up';
+  $('sub-z2').textContent = n.z2 ? `L1 ${lv[1]} · L2 ${lv[2]} · L3 ${lv[3]}` : 'Nothing in training';
+  $('sub-z3').textContent = n.z3 ? 'Score 95% to vault' : 'Nothing to master';
+  $('sub-z4').textContent = vaultTotal
+    ? (n.z4 ? `${vaultTotal} stored in the vault` : `Next due in ${relTime(nextDue - now)}`)
+    : 'Vault is empty';
+  $('count-z4').innerHTML = `${n.z4}<small>due</small>`;
 
-    // --- IMPORT / EXPORT / CLEAR LOGIC ---
-    btnDownload.addEventListener('click', () => {
-        if (questions.length === 0) {
-            alert("You have no data to download yet. Add questions or upload a save file first.");
-            return;
-        }
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
-        const downloadAnchorNode = document.createElement('a');
-        downloadAnchorNode.setAttribute("href", dataStr);
-        const dateStr = new Date().toISOString().split('T')[0];
-        downloadAnchorNode.setAttribute("download", `study-progress-${dateStr}.json`);
-        document.body.appendChild(downloadAnchorNode);
-        downloadAnchorNode.click();
-        downloadAnchorNode.remove();
-    });
+  const totalDue = n.z1 + n.z2 + n.z3 + n.z4;
+  $('greeting').textContent = cards.length === 0 ? 'Add some cards to begin'
+    : totalDue === 0 ? 'All caught up' : `${totalDue} card${totalDue === 1 ? '' : 's'} on the belt`;
+  $('stats').innerHTML =
+    `<div class="stat"><b>${cards.length}</b><span>Cards</span></div>` +
+    `<div class="stat"><b>${vaultTotal}</b><span>In vault</span></div>` +
+    `<div class="stat"><b>${today}</b><span>Today</span></div>`;
+}
 
-    inputUpload.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-            try {
-                const imported = JSON.parse(evt.target.result);
-                if (Array.isArray(imported) && imported.length > 0 && imported[0].hasOwnProperty('q') && imported[0].hasOwnProperty('a')) {
-                    questions = imported;
-                    saveData();
-                    renderCards();
-                    updateDashboard();
-                    alert("Progress loaded successfully!");
-                } else {
-                    alert("Invalid save file format. Make sure it's a JSON file exported from this app.");
-                }
-            } catch (err) {
-                alert("Error parsing the file.");
-            }
-            e.target.value = ''; 
-        };
-        reader.readAsText(file);
-    });
+document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => startSession(b.dataset.start)));
 
-    btnClearData.addEventListener('click', () => {
-        if(confirm("Are you sure you want to clear all data from this browser? Ensure you have downloaded your progress first!")) {
-            localStorage.removeItem(STORAGE_KEY);
-            questions = [];
-            renderCards();
-            updateDashboard();
-        }
-    });
+/* ---------------- study session ---------------- */
+const S = {
+  batch: [], index: 0, card: null, mode: null, phase: null,
+  start: 0, timer: null, idle: null, finishTimer: null,
+  mistakes: 0, lastLen: 0, failed: {},
+  clickTarget: [], clickIndex: 0
+};
 
-    // --- KNOWLEDGE BASE / DECK INVENTORY ---
-    addForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-            const q = document.getElementById('new-q').value.trim(), a = document.getElementById('new-a').value.trim();
-            if(q && a) {
-                questions.unshift({ q, a, id: crypto.randomUUID(), level: 0, nextReview: 0, history: [] });
-                saveData(); document.getElementById('new-q').value = ''; document.getElementById('new-a').value = ''; renderCards(); updateDashboard();
-            }
-        });
+function startSession(zone) {
+  const now = Date.now();
+  let pool;
+  if (zone === 'z1') pool = cards.filter((c) => c.level === 0);
+  else if (zone === 'z2') pool = cards.filter((c) => c.level >= 1 && c.level <= 3);
+  else if (zone === 'z3') pool = cards.filter((c) => c.level === 4);
+  else pool = cards.filter((c) => isDue(c, now));
+  if (!pool.length) { toast('No cards in this zone right now.'); return; }
+  S.batch = shuffle(pool).slice(0, BATCH_SIZE);
+  S.index = 0;
+  show('study');
+  loadCard();
+}
 
-        function renderCards() {
-            const cardsList = document.getElementById('cards-list');
-            cardsList.innerHTML = '';
-            if (questions.length === 0) {
-                cardsList.innerHTML = '<div class="text-center p-8 text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">No cards loaded.</div>';
-                return;
-            }
-            questions.forEach((item) => {
-                const card = document.createElement('div');
-                card.className = 'bg-white border border-slate-200 rounded-xl p-4 shadow-sm';
-                let zoneStr = "Zone 1 (Read)"; let zColor = "slate";
-                if(item.level >= 1 && item.level <= 3) { zoneStr = `Zone 2 (Lvl ${item.level})`; zColor = "blue"; }
-                else if(item.level === 4) { zoneStr = "Zone 3 (Mastery)"; zColor = "orange"; }
-                else if(item.level === 5) { zoneStr = "Zone 4 (Vault)"; zColor = "emerald"; }
+function stopTimers() {
+  clearInterval(S.timer); clearTimeout(S.idle); clearTimeout(S.finishTimer);
+  S.timer = S.idle = S.finishTimer = null;
+}
 
-                card.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <div class="w-full">
-                            <div class="flex items-center mb-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-${zColor}-700 bg-${zColor}-50 border border-${zColor}-200 px-2 py-0.5 rounded-full">${zoneStr}</span>
-                            </div>
-                            <p class="font-bold text-slate-800 mb-1">${item.q}</p>
-                            <p class="text-slate-600 text-sm italic font-serif">"${item.a}"</p>
-                        </div>
-                        <button class="text-red-400 hover:text-red-600 hover:bg-red-50 rounded p-2 transition-colors ml-4" onclick="deleteCard('${item.id}')"><i class="fa-solid fa-trash"></i></button>
-                    </div>`;
-                cardsList.appendChild(card);
-            });
-        }
-        window.deleteCard = function(id) { questions = questions.filter(q => q.id !== id); saveData(); renderCards(); updateDashboard(); }
+function endSession() {
+  stopTimers();
+  S.phase = null;
+  $('typein').disabled = true;
+  show('dash');
+}
+$('end-btn').addEventListener('click', endSession);
 
-        function escapeHTML(str) { return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])); }
-        init();
-    </script>
+function renderPips() {
+  const pips = $('pips');
+  pips.innerHTML = S.batch.map((_, i) => `<span class="pip${i < S.index ? ' done' : i === S.index ? ' now' : ''}"></span>`).join('');
+  $('study-progress').textContent = `${S.index + 1}/${S.batch.length}`;
+}
+
+function setPhase(p) {
+  S.phase = p;
+  $('ui-read').hidden = p !== 'read';
+  $('ui-click').hidden = p !== 'click';
+  $('ui-type').hidden = p !== 'type';
+  $('feedback').hidden = p !== 'feedback';
+  const btn = $('action-btn'), hint = $('action-hint'), actions = $('actions');
+  actions.hidden = p === 'click' || p === 'type';
+  if (p === 'read') {
+    btn.innerHTML = `Ready to practise ${icon('i-arrow')}`;
+    hint.innerHTML = '<kbd>Enter</kbd> to begin';
+  } else if (p === 'feedback') {
+    const last = S.index >= S.batch.length - 1;
+    btn.innerHTML = last ? `Finish ${icon('i-check')}` : `Next card ${icon('i-arrow')}`;
+    hint.innerHTML = '<kbd>Enter</kbd> to continue';
+  }
+}
+
+function loadCard() {
+  stopTimers();
+  if (S.index >= S.batch.length) { endSession(); toast('Session complete. Nice work.'); return; }
+  const c = S.card = S.batch[S.index];
+  renderPips();
+  $('study-question').textContent = c.q;
+  const z = zoneOf(c), zi = ZONES[z];
+  const badge = $('zone-badge');
+  badge.dataset.zone = z;
+  badge.innerHTML = `${icon(zi.icon)}${zi.label} · ${z === 'z2' ? 'Level ' + c.level : zi.name}`;
+  $('fb-legend').hidden = true;
+
+  if (c.level === 0) {
+    $('read-answer').textContent = c.a;
+    setPhase('read');
+    $('action-btn').focus({ preventScroll: true });
+  } else {
+    setupTyping(c);
+  }
+}
+
+function startClock(el) {
+  S.start = Date.now();
+  if (!el) return;
+  el.textContent = '0.0s';
+  S.timer = setInterval(() => { el.textContent = ((Date.now() - S.start) / 1000).toFixed(1) + 's'; }, 100);
+}
+
+$('action-btn').addEventListener('click', () => {
+  if (S.phase === 'read') setupClick(S.card.a);
+  else if (S.phase === 'feedback') { S.index++; loadCard(); }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (view !== 'study' || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Enter' && (S.phase === 'read' || S.phase === 'feedback')) {
+    if (e.target.closest && e.target.closest('#end-btn')) return;
+    e.preventDefault();
+    $('action-btn').click();
+  } else if (e.key === 'Escape') {
+    endSession();
+  }
+});
+
+/* ----- Zone 1: click the next word ----- */
+function setupClick(answer) {
+  setPhase('click');
+  S.clickTarget = answer.split(' ').filter((w) => w.trim().length > 0);
+  S.clickIndex = 0;
+  $('assembled').innerHTML = '';
+  const bank = $('bank');
+  const frag = document.createDocumentFragment();
+  for (const w of shuffle([...S.clickTarget])) {
+    const b = document.createElement('button');
+    b.className = 'word';
+    b.textContent = w;
+    b.addEventListener('click', () => pickWord(b, w));
+    frag.appendChild(b);
+  }
+  bank.innerHTML = '';
+  bank.appendChild(frag);
+  updateClickCount();
+  startClock(null);
+}
+
+function updateClickCount() { $('click-count').textContent = `${S.clickIndex}/${S.clickTarget.length}`; }
+
+function pickWord(btn, word) {
+  if (S.phase !== 'click') return;
+  if (word === S.clickTarget[S.clickIndex]) {
+    btn.remove();
+    const s = document.createElement('span');
+    s.className = 'w';
+    s.textContent = word;
+    $('assembled').appendChild(s);
+    S.clickIndex++;
+    updateClickCount();
+    if (S.clickIndex === S.clickTarget.length) finishClick();
+    else { const first = $('bank').firstChild; if (document.activeElement === document.body && first) first.focus({ preventScroll: true }); }
+  } else {
+    btn.classList.remove('err');
+    void btn.offsetWidth; // restart the shake
+    btn.classList.add('err');
+    setTimeout(() => btn.classList.remove('err'), 400);
+  }
+}
+
+function finishClick() {
+  stopTimers();
+  const secs = (Date.now() - S.start) / 1000;
+  const c = S.card;
+  c.level = 1;
+  c.history.push({ score: 100, mode: 'click_game', date: new Date().toISOString() });
+  save();
+  showFeedback('encoded', `${icon('i-up')}Encoded. Moving to Zone 2`, [['Time', secs.toFixed(1) + 's'], ['Level', '0 → 1']], c.a, null);
+}
+
+/* ----- Zones 2–4: adaptive typing ----- */
+function hintFor(answer, mode) {
+  if (mode === 'hardcore') return answer.replace(/[a-zA-Z0-9]/g, '_');
+  if (mode === 'missing_letters' || mode === 'first_letters') {
+    let out = '';
+    for (let i = 0; i < answer.length; i++) {
+      const c = answer[i];
+      if (!isAlnum(c) || i === 0 || !isAlnum(answer[i - 1])) out += c;
+      else out += (mode === 'first_letters' || Math.random() > 0.4) ? '_' : c;
+    }
+    return out;
+  }
+  if (mode === 'every_other_word') {
+    return answer.split(' ').map((w, i) => i % 2 === 0 ? w
+      : w.split('').map((c, j) => (j === 0 || !isAlnum(c)) ? c : '_').join('')).join(' ');
+  }
+  return answer;
+}
+
+// Matching is forgiving about case, dash style and quote style.
+function norm(c) {
+  if (!c) return c;
+  const t = c.toLowerCase();
+  if (t === '—' || t === '–') return '-';
+  if (t === '‘' || t === '’' || t === '“' || t === '”' || t === '"') return "'";
+  return t;
+}
+const match = (a, b) => !!a && !!b && norm(a) === norm(b);
+
+const typein = $('typein'), typed = $('typed'), typebox = $('typebox');
+
+function setupTyping(c) {
+  S.mode = MODES[c.level];
+  S.hint = hintFor(c.a, S.mode);
+  S.mistakes = 0; S.lastLen = 0; S.failed = {};
+  $('type-label').innerHTML = `${icon(S.mode === 'hardcore' ? 'i-flame' : 'i-train')}${MODE_LABEL[S.mode]}`;
+  $('mistakes').textContent = '0';
+  typein.value = '';
+  typein.disabled = false;
+  setPhase('type');
+  renderTyped();
+  clearKeyStyles();
+  startClock($('timer'));
+  typein.focus({ preventScroll: true });
+  resetIdle();
+}
+
+function renderTyped() {
+  const val = typein.value, target = S.card.a, hint = S.hint;
+  let html = '';
+  for (let i = 0; i < val.length; i++) {
+    if (i >= target.length) html += `<span class="x">${esc(val[i])}</span>`;
+    else if (match(val[i], target[i])) html += `<span class="ok">${esc(target[i])}</span>`;
+    else html += `<span class="bad">${esc(val[i] === ' ' ? '·' : val[i])}</span>`;
+  }
+  html += '<span class="caret"></span>';
+  if (val.length < target.length) html += `<span class="g">${esc(hint.slice(val.length))}</span>`;
+  typed.innerHTML = html;
+}
+
+function activePos() {
+  const val = typein.value, target = S.card.a;
+  for (let i = 0; i < val.length; i++) if (i >= target.length || !match(val[i], target[i])) return i;
+  return val.length;
+}
+
+typein.addEventListener('input', () => {
+  if (S.phase !== 'type') return;
+  const val = typein.value, target = S.card.a;
+  if (val.length > S.lastLen) {
+    for (let i = S.lastLen; i < val.length; i++) {
+      if (i >= target.length || !match(val[i], target[i])) {
+        S.mistakes++;
+        (S.failed[i] || (S.failed[i] = new Set())).add(norm(val[i]));
+      }
+    }
+    $('mistakes').textContent = S.mistakes;
+  }
+  S.lastLen = val.length;
+  renderTyped();
+  paintFailedKeys();
+  resetIdle();
+  clearTimeout(S.finishTimer);
+  if (val.length >= target.length) S.finishTimer = setTimeout(finishTyping, 150);
+});
+
+typein.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finishTyping(); }
+  else if (/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) e.preventDefault(); // typing is strictly left to right
+});
+const pinCaret = () => { const l = typein.value.length; typein.setSelectionRange(l, l); };
+typein.addEventListener('click', pinCaret);
+typein.addEventListener('select', pinCaret);
+typein.addEventListener('focus', () => typebox.classList.add('focus'));
+typein.addEventListener('blur', () => typebox.classList.remove('focus'));
+
+function finishTyping() {
+  if (S.phase !== 'type') return;
+  stopTimers();
+  typein.disabled = true;
+  const val = typein.value, target = S.card.a, c = S.card;
+  const totalErrors = S.mistakes + Math.max(0, target.length - val.length);
+  const score = Math.max(0, Math.min(100, 100 - Math.round((totalErrors / target.length) * 100)));
+  const secs = (Date.now() - S.start) / 1000;
+  const cpm = Math.round((val.length / (secs || 1)) * 60);
+
+  const oldLevel = c.level;
+  let newLevel = oldLevel, tone, title;
+  if (score >= PASS) {
+    if (oldLevel < 5) newLevel = oldLevel + 1;
+    if (newLevel === 5) {
+      c.nextReview = Date.now() + DAY_MS;
+      tone = 'vault'; title = `${icon('i-lock')}Vaulted. Back for review in 24 hours`;
+    } else {
+      tone = 'up'; title = `${icon('i-up')}Levelled up`;
+    }
+  } else if (score >= HOLD) {
+    tone = 'hold'; title = `${icon('i-minus')}Good, but needs practice`;
+  } else {
+    newLevel = Math.max(1, oldLevel - 1);
+    tone = 'down'; title = `${icon('i-down')}Dropped a level`;
+  }
+  c.level = newLevel;
+  c.history.push({ score, speed: Math.round(secs * 100) / 100, cpm, mode: S.mode, date: new Date().toISOString() });
+  save();
+
+  // Mark the letters of the answer that were mistyped (first try) or never typed.
+  const missed = new Set(Object.keys(S.failed).map(Number));
+  for (let i = val.length; i < target.length; i++) missed.add(i);
+  let ans = '';
+  for (let i = 0; i < target.length; i++) ans += missed.has(i) ? `<span class="miss">${esc(target[i])}</span>` : esc(target[i]);
+
+  const lvlTxt = oldLevel === newLevel ? `${oldLevel}` : `${oldLevel} → ${newLevel}`;
+  showFeedback(tone, title, [['Accuracy', score + '%'], ['Time', secs.toFixed(1) + 's'], ['Speed', cpm + ' CPM'], ['Errors', totalErrors], ['Level', lvlTxt]], null, ans);
+  $('fb-legend').hidden = missed.size === 0;
+}
+
+function showFeedback(tone, title, stats, plainAnswer, htmlAnswer) {
+  const fb = $('feedback');
+  fb.dataset.tone = tone;
+  $('fb-title').innerHTML = title;
+  $('fb-stats').innerHTML = stats.map(([k, v]) => `<span class="fb-stat">${k} <b>${esc(v)}</b></span>`).join('');
+  if (htmlAnswer != null) $('fb-answer').innerHTML = htmlAnswer; else $('fb-answer').textContent = plainAnswer;
+  setPhase('feedback');
+  $('action-btn').focus({ preventScroll: true });
+}
+
+/* ----- on-screen keyboard + idle hints ----- */
+const VK_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+  ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.'],
+  [' ', '-', "'", '(', ')']
+];
+let vkVisible = false;
+const vkKeys = new Map();
+
+function buildKeyboard() {
+  const box = $('vkb');
+  for (const row of VK_ROWS) {
+    const r = document.createElement('div');
+    r.className = 'vkb-row';
+    for (const k of row) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vk' + (k === ' ' ? ' space' : '');
+      b.textContent = k === ' ' ? 'space' : k;
+      b.dataset.key = k;
+      b.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the textarea
+      b.addEventListener('click', () => {
+        if (S.phase !== 'type') return;
+        typein.value += k;
+        typein.dispatchEvent(new Event('input'));
+      });
+      vkKeys.set(k, b);
+      r.appendChild(b);
+    }
+    box.appendChild(r);
+  }
+}
+
+$('kb-toggle').addEventListener('click', () => {
+  vkVisible = !vkVisible;
+  $('vkb').hidden = !vkVisible;
+  $('kb-toggle').setAttribute('aria-pressed', String(vkVisible));
+  if (vkVisible) { paintFailedKeys(); resetIdle(); } else clearTimeout(S.idle);
+  if (S.phase === 'type') typein.focus({ preventScroll: true });
+});
+
+function clearKeyStyles() { for (const b of vkKeys.values()) b.classList.remove('tried', 'glow'); }
+
+function paintFailedKeys() {
+  clearKeyStyles();
+  if (!vkVisible || S.phase !== 'type') return;
+  const tried = S.failed[activePos()];
+  if (tried) tried.forEach((ch) => { const b = vkKeys.get(ch); if (b) b.classList.add('tried'); });
+}
+
+function resetIdle() {
+  clearTimeout(S.idle);
+  if (S.phase !== 'type' || !vkVisible) return;
+  S.idle = setTimeout(showKeyHint, IDLE_HINT_MS);
+}
+
+// After 10 s idle, glow five keys: the right next key plus four decoys.
+function showKeyHint() {
+  if (S.phase !== 'type') return;
+  const val = typein.value, target = S.card.a;
+  if (val.length >= target.length) return;
+  const next = norm(target[val.length]);
+  const glow = [];
+  if (vkKeys.has(next)) glow.push(vkKeys.get(next));
+  const others = shuffle([...vkKeys.entries()].filter(([k]) => k !== next && /[a-z \-'"]/.test(k)).map(([, b]) => b));
+  glow.push(...others.slice(0, 5 - glow.length));
+  glow.forEach((b) => b.classList.add('glow'));
+}
+
+/* ---------------- knowledge base ---------------- */
+let filter = 'all', query = '';
+
+function renderCards() {
+  const list = $('cards-list');
+  const q = query.trim().toLowerCase();
+  const shown = cards.filter((c) => (filter === 'all' || zoneOf(c) === filter) &&
+    (!q || c.q.toLowerCase().includes(q) || c.a.toLowerCase().includes(q)));
+  $('inv-count').textContent = shown.length === cards.length ? `(${cards.length})` : `(${shown.length} of ${cards.length})`;
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty">${cards.length ? 'No cards match.' : 'No cards loaded. Add one, or upload a deck.'}</div>`;
+    return;
+  }
+  const now = Date.now();
+  let html = '';
+  for (const c of shown) {
+    const z = zoneOf(c), zi = ZONES[z];
+    const zl = z === 'z2' ? `${zi.label} · Lvl ${c.level}` : `${zi.label} · ${zi.name}`;
+    const h = c.history, last = h[h.length - 1];
+    let meta = h.length ? `${h.length} attempt${h.length === 1 ? '' : 's'} · last ${last && last.score != null ? last.score + '%' : '—'}` : 'Not studied yet';
+    if (c.level === 5) meta += c.nextReview <= now ? ' · due now' : ` · due in ${relTime(c.nextReview - now)}`;
+    html += `<div class="item"><div>` +
+      `<span class="zb" data-zone="${z}">${icon(zi.icon)}${zl}</span>` +
+      `<p class="item-q">${esc(c.q)}</p><p class="item-a">${esc(c.a)}</p><p class="item-meta">${meta}</p>` +
+      `</div><button class="btn btn-ghost btn-icon del" data-id="${esc(c.id)}" title="Delete card" aria-label="Delete card">${icon('i-trash')}</button></div>`;
+  }
+  list.innerHTML = html;
+}
+
+// Delete needs two clicks: the first arms the button for 3 seconds.
+$('cards-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.del');
+  if (!b) return;
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed');
+    b.title = 'Click again to delete';
+    setTimeout(() => b.classList.remove('armed'), 3000);
+    return;
+  }
+  cards = cards.filter((c) => c.id !== b.dataset.id);
+  save();
+  renderCards();
+  toast('Card deleted');
+});
+
+$('filters').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#filters .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  renderCards();
+});
+let searchTimer;
+$('search').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { query = e.target.value; renderCards(); }, 120);
+});
+
+$('add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('new-q').value.trim(), a = $('new-a').value.trim();
+  if (!q || !a) return;
+  cards.unshift({ q, a, id: newId(), level: 0, nextReview: 0, history: [] });
+  save();
+  $('new-q').value = ''; $('new-a').value = '';
+  $('new-q').focus();
+  renderCards();
+  toast('Added to Zone 1');
+});
+
+/* ----- backup / upload / clear ----- */
+$('download-file').addEventListener('click', () => {
+  if (!cards.length) { toast('Nothing to back up yet. Add or upload some cards first.'); return; }
+  const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `study-progress-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('upload-label').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('upload-file').click(); } });
+$('upload-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); }
+  catch (err) { toast('That file is not valid JSON.'); return; }
+  if (!Array.isArray(parsed) || !parsed.length || !parsed.some((c) => c && c.q != null && c.a != null)) {
+    toast('Invalid file. It should be a JSON list of cards with "q" and "a".');
+    return;
+  }
+  const incoming = normalizeCards(parsed);
+  let choice = 'replace';
+  if (cards.length) {
+    choice = await ask('Load this file?',
+      `"${file.name}" has ${incoming.length} card${incoming.length === 1 ? '' : 's'}. Replace your current ${cards.length} card${cards.length === 1 ? '' : 's'} (as a restored backup), or add the new cards to your deck?`,
+      [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Add to deck', value: 'merge' }, { label: 'Replace all', value: 'replace', kind: 'btn-primary' }]);
+    if (!choice) return;
+  }
+  if (choice === 'merge') {
+    const ids = new Set(cards.map((c) => c.id));
+    for (const c of incoming) if (ids.has(c.id)) c.id = newId();
+    cards = cards.concat(incoming);
+    toast(`Added ${incoming.length} card${incoming.length === 1 ? '' : 's'}`);
+  } else {
+    cards = incoming;
+    toast('Progress loaded');
+  }
+  save();
+  renderCards();
+});
+
+$('clear-data').addEventListener('click', async () => {
+  const ok = await ask('Clear all data?', 'This removes every card and all progress from this browser. Make sure you have a backup first.',
+    [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Clear everything', value: 'yes', kind: 'btn-danger' }]);
+  if (ok !== 'yes') return;
+  cards = [];
+  save(); // stores an empty deck so the samples do not come back on reload
+  renderCards();
+  toast('All data cleared');
+});
+
+/* ----- AI prompt dialog ----- */
+const promptDlg = $('prompt-dlg');
+$('ai-prompt-text').value = AI_PROMPT;
+$('open-prompt').addEventListener('click', () => promptDlg.showModal());
+promptDlg.addEventListener('click', (e) => { if (e.target === promptDlg || e.target.closest('[data-close]')) promptDlg.close(); });
+$('copy-prompt').addEventListener('click', async () => {
+  const btn = $('copy-prompt');
+  try { await navigator.clipboard.writeText(AI_PROMPT); }
+  catch (e) { $('ai-prompt-text').select(); document.execCommand && document.execCommand('copy'); }
+  btn.innerHTML = `${icon('i-check')}Copied`;
+  setTimeout(() => { btn.innerHTML = `${icon('i-copy')}Copy`; }, 2000);
+});
+
+/* ----- theme ----- */
+function syncThemeIcon() {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === 'dark'
+    : !matchMedia('(prefers-color-scheme: light)').matches;
+  $('theme-ic').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+}
+$('theme-btn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === 'dark'
+    : !matchMedia('(prefers-color-scheme: light)').matches;
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  syncThemeIcon();
+});
+
+// Keep the vault count fresh if the page stays open past a due time.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'dash') renderDashboard(); });
+setInterval(() => { if (view === 'dash' && !document.hidden) renderDashboard(); }, 60000);
+
+/* ----- init ----- */
+load();
+save();
+buildKeyboard();
+syncThemeIcon();
+renderDashboard();
+})();
+</script>
 </body>
 </html>
