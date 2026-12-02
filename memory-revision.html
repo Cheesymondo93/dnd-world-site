@@ -537,6 +537,19 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
 const STORAGE_KEY = 'conveyancing-lms-v8';
 const THEME_KEY = 'lms-conveyor-theme';
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Vault spacing: each clean pass in a row pushes the next review further out.
+const VAULT_DAYS = [1, 3, 7, 14];
+
+// Count the passes in a row (hardcore, 95%+) at the end of a card's history.
+// Uses existing history only, so no new fields are added to saves.
+function vaultDays(history) {
+  let streak = 0;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const h = history[i];
+    if (h && h.mode === 'hardcore' && h.score >= PASS) streak++; else break;
+  }
+  return VAULT_DAYS[Math.min(streak, VAULT_DAYS.length - 1)];
+}
 const BATCH_SIZE = 10;
 const PASS = 95, HOLD = 70;
 const IDLE_HINT_MS = 10000;
@@ -1024,8 +1037,9 @@ function finishTyping() {
   if (score >= PASS) {
     if (oldLevel < 5) newLevel = oldLevel + 1;
     if (newLevel === 5) {
-      c.nextReview = Date.now() + DAY_MS;
-      tone = 'vault'; title = `${icon('i-lock')}Vaulted. Back for review in 24 hours`;
+      const days = vaultDays(c.history); // read before this attempt is added
+      c.nextReview = Date.now() + days * DAY_MS;
+      tone = 'vault'; title = `${icon('i-lock')}Vaulted. Back for review in ${days} day${days === 1 ? '' : 's'}`;
     } else {
       tone = 'up'; title = `${icon('i-up')}Levelled up`;
     }
