@@ -1,0 +1,14 @@
+// Lets the Cloudflare Workers builds (forevermore, cheesyworld) serve this
+// repo as a static site. The build step copies the site's pages into dist/ so
+// nothing else in the repo (like .git) is uploaded. Workers Builds replaces
+// "name" with each Worker's own name at build time, so one file covers both.
+{
+  "name": "cheesymondo-site",
+  "compatibility_date": "2026-11-29",
+  "build": {
+    "command": "rm -rf dist && mkdir dist && cp *.html dist/"
+  },
+  "assets": {
+    "directory": "./dist"
+  }
+}
