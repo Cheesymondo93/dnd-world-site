@@ -792,7 +792,7 @@ function detectNames(L, toks, emit, ctx) {
     if (p1 && p1.t === 'I' && (!p2 || /^[\s]*$/.test(p1.gap) || /[.;:]/.test(p2.t) || p2.t === ',')) add('I', 3);
     if (p1 && NAME_CONTEXT.has(l1)) add('context', 2);
     if (p1 && l1 === 'by' && /^(?:signed|executed|witnessed|made|prepared|drafted)$/.test(l2)) add('context', 2);
-    if (p1 && (l1 === 'and' || p1.t === '&' || p1.t === ',') && lastNameEnd === i - 1) add('chain', 2);
+    if (p1 && (l1 === 'and' || p1.t === '&' || p1.t === ',') && lastNameEnd === i - 2) add('chain', 2);
     if (FIRST_NAMES.has(run.words[0].t.toUpperCase()) && n >= 2) add('firstname', 2);
     if (nx && loww(nx) === 'deceased') add('deceased', 3);
     if (nx && nx.t === '(' && nx2 && ROLE_AFTER.has(loww(nx2))) add('role', 3);
@@ -818,6 +818,7 @@ function detectNames(L, toks, emit, ctx) {
     }
     const pri = ['title', 'I', 'label', 'party', 'aka', 'relation', 'deceased', 'role', 'born'].some((x) => sig.includes(x)) ? PRI.nameStrong : PRI.name;
     const group = 'g' + L.li + ':' + run.s;
+    let maidenEnd = -1, maidenTok = -1;
 
     if (n > 4 && run.words.every((w) => w.caps || w.init)) {
       // ALL-CAPS list without commas: "JOHN SMITH JANE SMITH PETER BROWN"
@@ -825,14 +826,27 @@ function detectNames(L, toks, emit, ctx) {
     } else if (n > 5) {
       continue;
     } else {
-      emit(run.s, run.e, cat, det, pri, { group });
+      // a maiden name belongs to the same person: "JANE SMITH (née GRAVLEY)" is one item, so a
+      // sibling who is still called Gravley is never linked to Jane by the shared surname
+      const mm = /^\s*,?\s*(\()?\s*n[éÉeE][eE]\.?\s+/.exec(L.text.slice(run.e));
+      if (mm) {
+        const at = run.e + mm[0].length;
+        const ti = toks.findIndex((t) => t.s === at);
+        const ar = ti >= 0 ? scanName(toks, ti, 3) : null;
+        if (ar) {
+          maidenEnd = ar.e; maidenTok = ar.i1 - 1;
+          if (mm[1] && toks[ar.i1] && toks[ar.i1].t === ')') { maidenEnd = toks[ar.i1].e; maidenTok = ar.i1; }
+        }
+      }
+      emit(run.s, maidenEnd > 0 ? maidenEnd : run.e, cat, maidenEnd > 0 ? 'name.with-maiden' : det, pri, { group });
     }
-    lastNameEnd = run.i1 - 1;
+    lastNameEnd = maidenTok > 0 ? maidenTok : run.i1 - 1;
     lastGroup = group;
     // aliases: "JOHN SMITH also known as JACK SMITH otherwise JOHNNY SMITH"
-    let pos = run.e, guard = 0;
+    let pos = maidenEnd > 0 ? maidenEnd : run.e, guard = 0;
+    if (maidenTok > 0) i = Math.max(i, maidenTok);
     while (guard++ < 6) {
-      const m = /^\s*,?\s*\(?\s*(?:also known as|otherwise known as|formerly known as|otherwise called|also called|formerly|otherwise|n[ée]e|a\.?k\.?a\.?)\s+/i.exec(L.text.slice(pos));
+      const m = /^\s*,?\s*\(?\s*(?:also known as|otherwise known as|formerly known as|otherwise called|also called|formerly|otherwise|a\.?k\.?a\.?)\s+/i.exec(L.text.slice(pos));
       if (!m) break;
       const at = pos + m[0].length;
       const ti = toks.findIndex((t) => t.s === at);
@@ -1402,8 +1416,23 @@ function buildEntities(spans) {
   // a person's surname on its own ("Mr Smith" is caught already; "Smith agreed..." is not)
   const persons = ents.filter((e) => PERSON_CATS.has(e.cat));
   const surnames = new Map();
+  const baseName = (t) => t.replace(/\s*,?\s*\(?\s*n[éÉeE][eE]\.?\s+[^)]*\)?\s*$/, '');
+  // "JANE MARY SMITH (nee GRAVLEY)" and "Jane Smith (née Gravley)": same first name, married
+  // surname and maiden name, so the same person
+  const maidenKey = (t) => {
+    const m = /^(.*?)\s*,?\s*\(?\s*n[éÉeE][eE]\.?\s+([^)]*?)\)?\s*$/.exec(t);
+    if (!m) return null;
+    const ws = m[1].split(/\s+/).filter((w) => !/^\p{Lu}\.?$/u.test(w));
+    return ws.length >= 2 ? normKey(ws[0] + ' ' + ws[ws.length - 1] + ' / ' + m[2]) : null;
+  };
+  const maidenSeen = new Map();
   for (const p of persons) {
-    const ws = p.text.split(/\s+/).filter((w) => !/^\p{Lu}\.?$/u.test(w));
+    const k = maidenKey(p.text);
+    if (!k) continue;
+    if (maidenSeen.has(k)) { const o = maidenSeen.get(k); p.group = o.group; p.cat = o.cat; } else maidenSeen.set(k, p);
+  }
+  for (const p of persons) {
+    const ws = baseName(p.text).split(/\s+/).filter((w) => !/^\p{Lu}\.?$/u.test(w));
     if (ws.length < 2) continue;
     const last = stripPoss(ws[ws.length - 1]);
     const U = last.toUpperCase();
