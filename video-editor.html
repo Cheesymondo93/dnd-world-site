@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clip Forge · Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Silkscreen:wght@400;700&family=Press+Start+2P&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --panel: #15151f;
+    --panel2: #1c1c29;
+    --line: #2a2a3b;
+    --text: #e8e8f0;
+    --muted: #9090a8;
+    --accent: #a78bfa;
+    --accent2: #7c3aed;
+    --clip: #2563eb;
+    --ov: #7c3aed;
+    --danger: #f43f5e;
+    --ok: #34d399;
+    --kf: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 Inter, system-ui, sans-serif; overflow: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 600; }
+  button.primary:hover { background: #8b5cf6; }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  button.icon { padding: 4px 7px; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: #3b2a66; border-color: var(--accent); }
+  input[type=text], input[type=number], select, textarea { background: #0f0f18; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; min-width: 0; }
+  input[type=number] { width: 70px; }
+  input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+  input[type=range] { accent-color: var(--accent); flex: 1; min-width: 70px; }
+  .insp-sec input[type=number] { width: 64px; }
+  textarea { width: 100%; resize: vertical; min-height: 54px; }
+  label { color: var(--muted); }
+  a { color: var(--accent); }
+
+  #app { display: grid; grid-template-rows: 48px minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100vh; }
+  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+  header .brand { font-family: Silkscreen, monospace; font-size: 16px; color: var(--accent); text-decoration: none; margin-right: 4px; }
+  header .home { color: var(--muted); text-decoration: none; font-size: 18px; }
+  #projName { width: 200px; font-weight: 600; }
+  #saveState { color: var(--muted); font-size: 12px; min-width: 60px; }
+  .spacer { flex: 1; }
+
+  #main { display: grid; grid-template-columns: 270px minmax(0, 1fr) 300px; min-height: 0; min-width: 0; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  aside.right { border-right: 0; border-left: 1px solid var(--line); }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; border: 0; border-radius: 0; background: none; padding: 9px 4px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); background: none; }
+  .pane { padding: 10px; overflow: auto; flex: 1; min-height: 0; }
+  .pane h4 { margin: 12px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .pane h4:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
+  .row > label { min-width: 62px; }
+  .row.tight > label { min-width: 0; }
+
+  .media-item { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: var(--panel2); }
+  .media-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-item .sub { color: var(--muted); font-size: 11px; }
+  .media-item.missing { border-color: var(--danger); }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .asset { position: relative; aspect-ratio: 1; background: repeating-conic-gradient(#222 0 25%, #2b2b2b 0 50%) 0 0/12px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .asset:hover { border-color: var(--accent); }
+  .asset img { max-width: 80%; max-height: 70%; image-rendering: pixelated; }
+  .asset .an { position: absolute; bottom: 0; left: 0; right: 0; font-size: 10px; background: rgba(0,0,0,.65); padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset .ax { position: absolute; top: 2px; right: 2px; display: none; gap: 2px; }
+  .asset:hover .ax { display: flex; }
+  .asset .ax button { padding: 0 4px; font-size: 11px; background: rgba(0,0,0,.7); }
+  .shape-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .shape-grid button { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; padding: 4px; }
+  .shape-grid canvas { width: 34px; height: 34px; image-rendering: pixelated; }
+  .text-presets button { display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 8px 10px; }
+
+  #stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #08080d; }
+  #stageWrap { flex: 1; min-height: 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 14px; position: relative; }
+  #cv { background: #000; box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgba(0,0,0,.6); touch-action: none; max-width: 100%; max-height: 100%; }
+  #stageBar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  #timeDisp { font-family: ui-monospace, monospace; min-width: 140px; text-align: center; }
+  #dropHint { position: absolute; inset: 10px; border: 2px dashed var(--accent); border-radius: 14px; display: none; align-items: center; justify-content: center; font-size: 18px; background: rgba(124,58,237,.12); pointer-events: none; z-index: 5; }
+  body.dragging #dropHint { display: flex; }
+  #editHint { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.75); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; font-size: 12px; pointer-events: none; display: none; white-space: nowrap; }
+
+  /* Timeline */
+  #tlBox { min-width: 0; background: var(--panel); border-top: 1px solid var(--line); height: 240px; display: flex; flex-direction: column; position: relative; }
+  #tlResize { position: absolute; top: -4px; left: 0; right: 0; height: 8px; cursor: ns-resize; z-index: 6; }
+  #tlTools { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  #tlScroll { flex: 1; overflow: auto; position: relative; min-height: 0; }
+  #tlInner { position: relative; min-width: 100%; }
+  .tl-row { display: flex; height: 30px; border-bottom: 1px solid #22222f; }
+  .tl-row.video { height: 44px; }
+  .tl-row.ruler { height: 24px; position: sticky; top: 0; z-index: 4; background: var(--panel); }
+  .tl-label { position: sticky; left: 0; z-index: 3; width: 150px; flex: 0 0 150px; background: var(--panel); border-right: 1px solid var(--line); display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 12px; overflow: hidden; white-space: nowrap; }
+  .tl-label .ln { flex: 1; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .tl-label button { padding: 0 4px; font-size: 11px; border: 0; background: none; color: var(--muted); }
+  .tl-row.sel .tl-label { background: #231d38; }
+  .tl-lane { position: relative; flex: 1; }
+  .tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #333345; font-size: 10px; color: var(--muted); padding-left: 3px; }
+  .tick.minor { top: 16px; }
+  .blk { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; overflow: hidden; cursor: grab; font-size: 11px; padding: 2px 8px; white-space: nowrap; color: #fff; border: 1px solid rgba(255,255,255,.18); }
+  .blk.clip { background: linear-gradient(180deg, #2b5ad6, #1d3f9e); }
+  .blk.ov { background: linear-gradient(180deg, #6d3fd6, #4c2a9c); }
+  .blk.ov.text { background: linear-gradient(180deg, #b45309, #7c3a0a); }
+  .blk.ov.shape { background: linear-gradient(180deg, #0e7490, #0b4f61); }
+  .blk.sel { outline: 2px solid #fff; outline-offset: -1px; }
+  .blk .eg { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(255,255,255,.12); }
+  .blk .eg.l { left: 0; } .blk .eg.r { right: 0; }
+  .blk .eg:hover { background: rgba(255,255,255,.4); }
+  .kfd { position: absolute; top: 50%; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: var(--kf); border: 1px solid #000; transform: rotate(45deg); cursor: pointer; z-index: 2; }
+  .kfd.sel { background: #fff; box-shadow: 0 0 0 2px var(--kf); }
+  .mv { position: absolute; top: 50%; height: 3px; margin-top: -1px; background: var(--kf); opacity: .7; pointer-events: none; }
+  #playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #f43f5e; z-index: 5; pointer-events: none; }
+  #playhead::before { content: ''; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top: 8px solid #f43f5e; }
+
+  .insp-sec { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; background: var(--panel2); }
+  .insp-sec > b { display: block; margin-bottom: 4px; font-size: 12px; }
+  .kf-list { display: flex; flex-direction: column; gap: 4px; }
+  .kf-item { display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 4px; border-radius: 6px; border: 1px solid transparent; }
+  .kf-item.sel { border-color: var(--kf); background: rgba(251,191,36,.08); }
+  .kf-item .t { font-family: ui-monospace, monospace; min-width: 48px; cursor: pointer; }
+  .anchor-tag { font-size: 11px; color: var(--kf); }
+  .quick ol { padding-left: 18px; margin: 6px 0; }
+  .quick li { margin-bottom: 5px; color: #c8c8d8; }
+  kbd { background: #26263a; border: 1px solid #3a3a52; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; font-family: ui-monospace, monospace; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; }
+  .modal h3 { margin: 0 0 10px; }
+  .proj-item { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
+  .proj-item.cur { border-color: var(--accent); }
+  .proj-item .nm { flex: 1; min-width: 0; }
+  .proj-item .sub { color: var(--muted); font-size: 11px; }
+  .bar { height: 10px; background: #0f0f18; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  #toast { position: fixed; bottom: 260px; left: 50%; transform: translateX(-50%); background: #222236; border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; z-index: 60; display: none; max-width: 90vw; }
+
+  @media (max-width: 1000px) {
+    #main { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; overflow: auto; }
+    aside { max-height: 260px; }
+    #stage { min-height: 380px; }
+    #projName { width: 120px; }
+    header { overflow-x: auto; }
+    header .brand { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="home" href="./index.html" title="Back to home">⌂</a>
+    <span class="brand">CLIP FORGE</span>
+    <input type="text" id="projName" title="Project name">
+    <button id="btnProjects">Projects</button>
+    <span id="saveState"></span>
+    <span class="spacer"></span>
+    <button class="icon" id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="icon" id="btnRedo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <select id="presetSel" title="Frame size"></select>
+    <button class="primary" id="btnExport">Export MP4</button>
+  </header>
+
+  <div id="main">
+    <aside>
+      <div class="tabs" id="leftTabs">
+        <button data-tab="media" class="on">Video</button>
+        <button data-tab="assets">Assets</button>
+        <button data-tab="shapes">Shapes</button>
+        <button data-tab="text">Text</button>
+      </div>
+      <div class="pane" id="tab-media">
+        <h4>Video files</h4>
+        <div class="row"><button class="primary" id="btnAddVideo">+ Add video</button><input type="file" id="fileVideo" accept="video/*" multiple hidden></div>
+        <p class="hint">Videos stay on this computer. They are kept in this browser so the project reopens with them.</p>
+        <div id="mediaList"></div>
+      </div>
+      <div class="pane" id="tab-assets" hidden>
+        <h4>Asset library</h4>
+        <div class="row"><button class="primary" id="btnAddAsset">+ Add images</button><input type="file" id="fileAsset" accept="image/*" multiple hidden></div>
+        <p class="hint">Saved in this browser for every project. Click one to drop it on the video at the playhead. You can also paste an image with <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
+        <input type="text" id="assetSearch" placeholder="Search assets…" style="width:100%;margin-bottom:8px">
+        <div class="asset-grid" id="assetGrid"></div>
+      </div>
+      <div class="pane" id="tab-shapes" hidden>
+        <h4>Shapes</h4>
+        <div class="shape-grid" id="shapeGrid"></div>
+        <p class="hint">Shapes can be smooth or pixelated. Change the pixel size in the panel on the right.</p>
+      </div>
+      <div class="pane" id="tab-text" hidden>
+        <h4>Text</h4>
+        <div class="text-presets" id="textPresets"></div>
+      </div>
+    </aside>
+
+    <section id="stage">
+      <div id="stageWrap">
+        <canvas id="cv" width="1080" height="1920"></canvas>
+        <div id="dropHint">Drop videos or images</div>
+        <div id="editHint"></div>
+      </div>
+      <div id="stageBar">
+        <button class="icon" id="btnStart" title="Go to start (Home)">⏮</button>
+        <button class="icon" id="btnPrevF" title="Previous frame (,)">◀|</button>
+        <button class="primary icon" id="btnPlay" title="Play / pause (Space)" style="min-width:44px">▶</button>
+        <button class="icon" id="btnNextF" title="Next frame (.)">|▶</button>
+        <span id="timeDisp">00:00.00 / 00:00.00</span>
+        <span class="spacer"></span>
+        <label>Grid</label>
+        <select id="gridSel" title="Snap grid density">
+          <option value="off">Off</option>
+          <option value="halves">Halves</option>
+          <option value="thirds">Thirds</option>
+          <option value="quarters">Quarters</option>
+          <option value="sixths">Sixths</option>
+          <option value="eighths">Eighths</option>
+        </select>
+        <button id="btnSnap" title="Snap dragged items to the grid (hold Alt to skip)">Snap</button>
+        <button id="btnSafe" title="Show where TikTok, Shorts and Reels buttons cover the video">Safe zone</button>
+        <select id="zoomSel" title="Preview size">
+          <option value="fit">Fit</option>
+          <option value="0.25">25%</option>
+          <option value="0.5">50%</option>
+          <option value="1">100%</option>
+        </select>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="pane" id="inspector"></div>
+    </aside>
+  </div>
+
+  <div id="tlBox">
+    <div id="tlResize" title="Drag to resize"></div>
+    <div id="tlTools">
+      <button id="btnSplit" title="Split the selected item at the playhead (S)">✂ Split</button>
+      <button id="btnDelete" class="danger" title="Delete selected (Delete)">🗑 Delete</button>
+      <button id="btnDup" title="Duplicate selected overlay (Ctrl+D)">⧉ Duplicate</button>
+      <button id="btnKf" title="Add a keyframe at the playhead (K)">◆ Keyframe</button>
+      <span class="spacer"></span>
+      <label>Zoom</label>
+      <input type="range" id="tlZoom" min="10" max="400" value="60">
+      <button id="btnFit">Fit</button>
+    </div>
+    <div id="tlScroll"><div id="tlInner"></div></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="projModal">
+  <div class="modal">
+    <h3>Projects</h3>
+    <div class="row">
+      <button class="primary" id="btnNewProj">+ New project</button>
+      <button id="btnExportProj" title="Save a project file you can open on another computer">Download project file</button>
+      <button id="btnImportProj">Open project file</button>
+      <input type="file" id="fileProj" accept=".json,.cfproj,application/json" hidden>
+    </div>
+    <div id="projList" style="margin-top:10px"></div>
+    <p class="hint" id="storageInfo"></p>
+    <div class="row" style="justify-content:flex-end"><button data-close>Close</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="expModal">
+  <div class="modal">
+    <h3>Export</h3>
+    <div id="expSetup">
+      <div class="row"><label>Size</label><span id="expSize"></span></div>
+      <div class="row"><label>Frame rate</label><select id="expFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="24">24 fps</option></select></div>
+      <div class="row"><label>Quality</label><select id="expQ"><option value="0.08">Small file</option><option value="0.14" selected>Good (recommended)</option><option value="0.24">High</option></select></div>
+      <p class="hint">Everything is made on this computer. Nothing is uploaded. The video is built frame by frame, so it can take longer than the video itself, but no frames are dropped.</p>
+      <div class="row" style="justify-content:flex-end"><button data-close>Cancel</button><button class="primary" id="btnExpGo">Start export</button></div>
+    </div>
+    <div id="expRun" hidden>
+      <p id="expStatus">Preparing…</p>
+      <div class="bar"><div id="expBar"></div></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="btnExpCancel" class="danger">Cancel</button></div>
+    </div>
+    <div id="expDone" hidden>
+      <video id="expVideo" controls style="width:100%;max-height:50vh;background:#000;border-radius:8px"></video>
+      <p id="expInfo" class="hint"></p>
+      <div class="row" style="justify-content:flex-end"><button data-close>Close</button><a id="expLink" class="primary" download><button class="primary">Download</button></a></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+/*! mp4-muxer 5.1.3 | MIT License | Copyright (c) 2023 Vanilagy | https://github.com/Vanilagy/mp4-muxer */
+"use strict";var Mp4Muxer=(()=>{var we=Object.defineProperty,nt=Object.getOwnPropertyDescriptor,ot=Object.getOwnPropertyNames,ht=Object.prototype.hasOwnProperty,lt=(e,t)=>{for(var s in t)we(e,s,{get:t[s],enumerable:!0})},ft=(e,t,s,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let a of ot(t))!ht.call(e,a)&&a!==s&&we(e,a,{get:()=>t[a],enumerable:!(r=nt(t,a))||r.enumerable});return e},ut=e=>ft(we({},"__esModule",{value:!0}),e),ve=(e,t,s)=>{if(!t.has(e))throw TypeError("Cannot "+s)},i=(e,t,s)=>(ve(e,t,"read from private field"),s?s.call(e):t.get(e)),d=(e,t,s)=>{if(t.has(e))throw TypeError("Cannot add the same private member more than once");t instanceof WeakSet?t.add(e):t.set(e,s)},y=(e,t,s,r)=>(ve(e,t,"write to private field"),r?r.call(e,s):t.set(e,s),s),dt=(e,t,s,r)=>({set _(a){y(e,t,a,s)},get _(){return i(e,t,r)}}),m=(e,t,s)=>(ve(e,t,"access private method"),s),Re={};lt(Re,{ArrayBufferTarget:()=>qe,FileSystemWritableFileStreamTarget:()=>Xe,Muxer:()=>pi,StreamTarget:()=>Se});var p=new Uint8Array(8),O=new DataView(p.buffer),C=e=>[(e%256+256)%256],c=e=>(O.setUint16(0,e,!1),[p[0],p[1]]),mt=e=>(O.setInt16(0,e,!1),[p[0],p[1]]),Pe=e=>(O.setUint32(0,e,!1),[p[1],p[2],p[3]]),n=e=>(O.setUint32(0,e,!1),[p[0],p[1],p[2],p[3]]),pt=e=>(O.setInt32(0,e,!1),[p[0],p[1],p[2],p[3]]),x=e=>(O.setUint32(0,Math.floor(e/2**32),!1),O.setUint32(4,e,!1),[p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7]]),ge=e=>(O.setInt16(0,2**8*e,!1),[p[0],p[1]]),A=e=>(O.setInt32(0,2**16*e,!1),[p[0],p[1],p[2],p[3]]),ye=e=>(O.setInt32(0,2**30*e,!1),[p[0],p[1],p[2],p[3]]),z=(e,t=!1)=>{let s=Array(e.length).fill(null).map((r,a)=>e.charCodeAt(a));return t&&s.push(0),s},te=e=>e&&e[e.length-1],Ce=e=>{let t;for(let s of e)(!t||s.presentationTimestamp>t.presentationTimestamp)&&(t=s);return t},B=(e,t,s=!0)=>{let r=e*t;return s?Math.round(r):r},Le=e=>{let t=e*(Math.PI/180),s=Math.cos(t),r=Math.sin(t);return[s,r,0,-r,s,0,0,0,1]},Ve=Le(0),je=e=>[A(e[0]),A(e[1]),ye(e[2]),A(e[3]),A(e[4]),ye(e[5]),A(e[6]),A(e[7]),ye(e[8])],X=e=>!e||typeof e!="object"?e:Array.isArray(e)?e.map(X):Object.fromEntries(Object.entries(e).map(([t,s])=>[t,X(s)])),V=e=>e>=0&&e<2**32,g=(e,t,s)=>({type:e,contents:t&&new Uint8Array(t.flat(10)),children:s}),w=(e,t,s,r,a)=>g(e,[C(t),Pe(s),r??[]],a),ct=e=>{let t=512;return e.fragmented?g("ftyp",[z("iso5"),n(t),z("iso5"),z("iso6"),z("mp41")]):g("ftyp",[z("isom"),n(t),z("isom"),e.holdsAvc?z("avc1"):[],z("mp41")])},Te=e=>({type:"mdat",largeSize:e}),wt=e=>({type:"free",size:e}),ie=(e,t,s=!1)=>g("moov",null,[vt(t,e),...e.map(r=>gt(r,t)),s?Ht(e):null]),vt=(e,t)=>{let s=B(Math.max(0,...t.filter(l=>l.samples.length>0).map(l=>{const u=Ce(l.samples);return u.presentationTimestamp+u.duration})),Oe),r=Math.max(...t.map(l=>l.id))+1,a=!V(e)||!V(s),o=a?x:n;return w("mvhd",+a,0,[o(e),o(e),n(Oe),o(s),A(1),ge(1),Array(10).fill(0),je(Ve),Array(24).fill(0),n(r)])},gt=(e,t)=>g("trak",null,[yt(e,t),Ct(e,t)]),yt=(e,t)=>{let s=Ce(e.samples),r=B(s?s.presentationTimestamp+s.duration:0,Oe),a=!V(t)||!V(r),o=a?x:n,l;return e.info.type==="video"?l=typeof e.info.rotation=="number"?Le(e.info.rotation):e.info.rotation:l=Ve,w("tkhd",+a,3,[o(t),o(t),n(e.id),n(0),o(r),Array(8).fill(0),c(0),c(0),ge(e.info.type==="audio"?1:0),c(0),je(l),A(e.info.type==="video"?e.info.width:0),A(e.info.type==="video"?e.info.height:0)])},Ct=(e,t)=>g("mdia",null,[Tt(e,t),St(e.info.type==="video"?"vide":"soun"),bt(e)]),Tt=(e,t)=>{let s=Ce(e.samples),r=B(s?s.presentationTimestamp+s.duration:0,e.timescale),a=!V(t)||!V(r),o=a?x:n;return w("mdhd",+a,0,[o(t),o(t),n(e.timescale),o(r),c(21956),c(0)])},St=e=>w("hdlr",0,0,[z("mhlr"),z(e),n(0),n(0),n(0),z("mp4-muxer-hdlr",!0)]),bt=e=>g("minf",null,[e.info.type==="video"?_t():kt(),zt(),At(e)]),_t=()=>w("vmhd",0,1,[c(0),c(0),c(0),c(0)]),kt=()=>w("smhd",0,0,[c(0),c(0)]),zt=()=>g("dinf",null,[Et()]),Et=()=>w("dref",0,0,[n(1)],[Ot()]),Ot=()=>w("url ",0,1),At=e=>{const t=e.compositionTimeOffsetTable.length>1||e.compositionTimeOffsetTable.some(s=>s.sampleCompositionTimeOffset!==0);return g("stbl",null,[Bt(e),Rt(e),Pt(e),Lt(e),Vt(e),jt(e),t?$t(e):null])},Bt=e=>w("stsd",0,0,[n(1)],[e.info.type==="video"?Mt(ti[e.info.codec],e):Wt(si[e.info.codec],e)]),Mt=(e,t)=>g(e,[Array(6).fill(0),c(1),c(0),c(0),Array(12).fill(0),c(t.info.width),c(t.info.height),n(4718592),n(4718592),n(0),c(1),Array(32).fill(0),c(24),mt(65535)],[ii[t.info.codec](t)]),It=e=>e.info.decoderConfig&&g("avcC",[...new Uint8Array(e.info.decoderConfig.description)]),Dt=e=>e.info.decoderConfig&&g("hvcC",[...new Uint8Array(e.info.decoderConfig.description)]),Ut=e=>{if(!e.info.decoderConfig)return null;let t=e.info.decoderConfig;if(!t.colorSpace)throw new Error("'colorSpace' is required in the decoder config for VP9.");let s=t.codec.split("."),r=Number(s[1]),a=Number(s[2]),u=(Number(s[3])<<4)+(0<<1)+Number(t.colorSpace.fullRange);return w("vpcC",1,0,[C(r),C(a),C(u),C(2),C(2),C(2),c(0)])},xt=()=>{let s=(1<<7)+1;return g("av1C",[s,0,0,0])},Wt=(e,t)=>g(e,[Array(6).fill(0),c(1),c(0),c(0),n(0),c(t.info.numberOfChannels),c(16),c(0),c(0),A(t.info.sampleRate)],[ri[t.info.codec](t)]),Nt=e=>{let t=new Uint8Array(e.info.decoderConfig.description);return w("esds",0,0,[n(58753152),C(32+t.byteLength),c(1),C(0),n(75530368),C(18+t.byteLength),C(64),C(21),Pe(0),n(130071),n(130071),n(92307584),C(t.byteLength),...t,n(109084800),C(1),C(2)])},Ft=e=>{let t=3840,s=0;const r=e.info.decoderConfig?.description;if(r){if(r.byteLength<18)throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");const a=ArrayBuffer.isView(r)?new DataView(r.buffer,r.byteOffset,r.byteLength):new DataView(r);t=a.getUint16(10,!0),s=a.getInt16(14,!0)}return g("dOps",[C(0),C(e.info.numberOfChannels),c(t),n(e.info.sampleRate),ge(s),C(0)])},Rt=e=>w("stts",0,0,[n(e.timeToSampleTable.length),e.timeToSampleTable.map(t=>[n(t.sampleCount),n(t.sampleDelta)])]),Pt=e=>{if(e.samples.every(s=>s.type==="key"))return null;let t=[...e.samples.entries()].filter(([,s])=>s.type==="key");return w("stss",0,0,[n(t.length),t.map(([s])=>n(s+1))])},Lt=e=>w("stsc",0,0,[n(e.compactlyCodedChunkTable.length),e.compactlyCodedChunkTable.map(t=>[n(t.firstChunk),n(t.samplesPerChunk),n(1)])]),Vt=e=>w("stsz",0,0,[n(0),n(e.samples.length),e.samples.map(t=>n(t.size))]),jt=e=>e.finalizedChunks.length>0&&te(e.finalizedChunks).offset>=2**32?w("co64",0,0,[n(e.finalizedChunks.length),e.finalizedChunks.map(t=>x(t.offset))]):w("stco",0,0,[n(e.finalizedChunks.length),e.finalizedChunks.map(t=>n(t.offset))]),$t=e=>w("ctts",0,0,[n(e.compositionTimeOffsetTable.length),e.compositionTimeOffsetTable.map(t=>[n(t.sampleCount),n(t.sampleCompositionTimeOffset)])]),Ht=e=>g("mvex",null,e.map(qt)),qt=e=>w("trex",0,0,[n(e.id),n(1),n(0),n(0),n(0)]),$e=(e,t)=>g("moof",null,[Xt(e),...t.map(Gt)]),Xt=e=>w("mfhd",0,0,[n(e)]),He=e=>{let t=0,s=0,r=0,a=0,o=e.type==="delta";return s|=+o,o?t|=1:t|=2,t<<24|s<<16|r<<8|a},Gt=e=>g("traf",null,[Zt(e),Kt(e),Qt(e)]),Zt=e=>{let t=0;t|=8,t|=16,t|=32,t|=131072;let s=e.currentChunk.samples[1]??e.currentChunk.samples[0],r={duration:s.timescaleUnitsToNextSample,size:s.size,flags:He(s)};return w("tfhd",0,t,[n(e.id),n(r.duration),n(r.size),n(r.flags)])},Kt=e=>w("tfdt",1,0,[x(B(e.currentChunk.startTimestamp,e.timescale))]),Qt=e=>{let t=e.currentChunk.samples.map(D=>D.timescaleUnitsToNextSample),s=e.currentChunk.samples.map(D=>D.size),r=e.currentChunk.samples.map(He),a=e.currentChunk.samples.map(D=>B(D.presentationTimestamp-D.decodeTimestamp,e.timescale)),o=new Set(t),l=new Set(s),u=new Set(r),v=new Set(a),b=u.size===2&&r[0]!==r[1],U=o.size>1,ee=l.size>1,rt=!b&&u.size>1,at=v.size>1||[...v].some(D=>D!==0),L=0;return L|=1,L|=4*+b,L|=256*+U,L|=512*+ee,L|=1024*+rt,L|=2048*+at,w("trun",1,L,[n(e.currentChunk.samples.length),n(e.currentChunk.offset-e.currentChunk.moofOffset||0),b?n(r[0]):[],e.currentChunk.samples.map((D,ce)=>[U?n(t[ce]):[],ee?n(s[ce]):[],rt?n(r[ce]):[],at?pt(a[ce]):[]])])},Jt=e=>g("mfra",null,[...e.map(Yt),ei()]),Yt=(e,t)=>w("tfra",1,0,[n(e.id),n(63),n(e.finalizedChunks.length),e.finalizedChunks.map(r=>[x(B(r.startTimestamp,e.timescale)),x(r.moofOffset),n(t+1),n(1),n(1)])]),ei=()=>w("mfro",0,0,[n(0)]),ti={avc:"avc1",hevc:"hvc1",vp9:"vp09",av1:"av01"},ii={avc:It,hevc:Dt,vp9:Ut,av1:xt},si={aac:"mp4a",opus:"Opus"},ri={aac:Nt,opus:Ft},ai=Symbol("isTarget"),se=class{},qe=class extends se{constructor(){super(...arguments),this.buffer=null}},Se=class extends se{constructor(e){if(super(),this.options=e,typeof e!="object")throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");if(e.onData){if(typeof e.onData!="function")throw new TypeError("options.onData, when provided, must be a function.");if(e.onData.length<2)throw new TypeError("options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs.")}if(e.chunked!==void 0&&typeof e.chunked!="boolean")throw new TypeError("options.chunked, when provided, must be a boolean.");if(e.chunkSize!==void 0&&(!Number.isInteger(e.chunkSize)||e.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer.")}},Xe=class extends se{constructor(e,t){if(super(),this.stream=e,this.options=t,!(e instanceof FileSystemWritableFileStream))throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");if(t!==void 0&&typeof t!="object")throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");if(t&&t.chunkSize!==void 0&&(!Number.isInteger(t.chunkSize)||t.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer")}},W,j,be=class{constructor(){this.pos=0,d(this,W,new Uint8Array(8)),d(this,j,new DataView(i(this,W).buffer)),this.offsets=new WeakMap}seek(e){this.pos=e}writeU32(e){i(this,j).setUint32(0,e,!1),this.write(i(this,W).subarray(0,4))}writeU64(e){i(this,j).setUint32(0,Math.floor(e/2**32),!1),i(this,j).setUint32(4,e,!1),this.write(i(this,W).subarray(0,8))}writeAscii(e){for(let t=0;t<e.length;t++)i(this,j).setUint8(t%8,e.charCodeAt(t)),t%8===7&&this.write(i(this,W));e.length%8!==0&&this.write(i(this,W).subarray(0,e.length%8))}writeBox(e){if(this.offsets.set(e,this.pos),e.contents&&!e.children)this.writeBoxHeader(e,e.size??e.contents.byteLength+8),this.write(e.contents);else{let t=this.pos;if(this.writeBoxHeader(e,0),e.contents&&this.write(e.contents),e.children)for(let a of e.children)a&&this.writeBox(a);let s=this.pos,r=e.size??s-t;this.seek(t),this.writeBoxHeader(e,r),this.seek(s)}}writeBoxHeader(e,t){this.writeU32(e.largeSize?1:t),this.writeAscii(e.type),e.largeSize&&this.writeU64(t)}measureBoxHeader(e){return 8+(e.largeSize?8:0)}patchBox(e){let t=this.pos;this.seek(this.offsets.get(e)),this.writeBox(e),this.seek(t)}measureBox(e){if(e.contents&&!e.children)return this.measureBoxHeader(e)+e.contents.byteLength;{let t=this.measureBoxHeader(e);if(e.contents&&(t+=e.contents.byteLength),e.children)for(let s of e.children)s&&(t+=this.measureBox(s));return t}}};W=new WeakMap,j=new WeakMap;var re,N,G,Z,ae,_e,ni=class extends be{constructor(e){super(),d(this,ae),d(this,re,void 0),d(this,N,new ArrayBuffer(2**16)),d(this,G,new Uint8Array(i(this,N))),d(this,Z,0),y(this,re,e)}write(e){m(this,ae,_e).call(this,this.pos+e.byteLength),i(this,G).set(e,this.pos),this.pos+=e.byteLength,y(this,Z,Math.max(i(this,Z),this.pos))}finalize(){m(this,ae,_e).call(this,this.pos),i(this,re).buffer=i(this,N).slice(0,Math.max(i(this,Z),this.pos))}};re=new WeakMap,N=new WeakMap,G=new WeakMap,Z=new WeakMap,ae=new WeakSet,_e=function(e){let t=i(this,N).byteLength;for(;t<e;)t*=2;if(t===i(this,N).byteLength)return;let s=new ArrayBuffer(t),r=new Uint8Array(s);r.set(i(this,G),0),y(this,N,s),y(this,G,r)};var ne,F,Ge=class extends be{constructor(e){super(),d(this,ne,void 0),d(this,F,[]),y(this,ne,e)}write(e){i(this,F).push({data:e.slice(),start:this.pos}),this.pos+=e.byteLength}flush(){if(i(this,F).length===0)return;let e=[],t=[...i(this,F)].sort((s,r)=>s.start-r.start);e.push({start:t[0].start,size:t[0].data.byteLength});for(let s=1;s<t.length;s++){let r=e[e.length-1],a=t[s];a.start<=r.start+r.size?r.size=Math.max(r.size,a.start+a.data.byteLength-r.start):e.push({start:a.start,size:a.data.byteLength})}for(let s of e){s.data=new Uint8Array(s.size);for(let r of i(this,F))s.start<=r.start&&r.start<s.start+s.size&&s.data.set(r.data,r.start-s.start);i(this,ne).options.onData?.(s.data,s.start)}i(this,F).length=0}finalize(){}};ne=new WeakMap,F=new WeakMap;var oi=2**24,hi=2,oe,E,_,he,ke,ze,Ze,Ee,Ke,K,le,Qe=class extends be{constructor(e){if(super(),d(this,he),d(this,ze),d(this,Ee),d(this,K),d(this,oe,void 0),d(this,E,void 0),d(this,_,[]),y(this,oe,e),y(this,E,e.options?.chunkSize??oi),!Number.isInteger(i(this,E))||i(this,E)<2**10)throw new Error("Invalid StreamTarget options: chunkSize must be an integer not smaller than 1024.")}write(e){m(this,he,ke).call(this,e,this.pos),m(this,K,le).call(this),this.pos+=e.byteLength}finalize(){m(this,K,le).call(this,!0)}};oe=new WeakMap,E=new WeakMap,_=new WeakMap,he=new WeakSet,ke=function(e,t){let s=i(this,_).findIndex(u=>u.start<=t&&t<u.start+i(this,E));s===-1&&(s=m(this,Ee,Ke).call(this,t));let r=i(this,_)[s],a=t-r.start,o=e.subarray(0,Math.min(i(this,E)-a,e.byteLength));r.data.set(o,a);let l={start:a,end:a+o.byteLength};if(m(this,ze,Ze).call(this,r,l),r.written[0].start===0&&r.written[0].end===i(this,E)&&(r.shouldFlush=!0),i(this,_).length>hi){for(let u=0;u<i(this,_).length-1;u++)i(this,_)[u].shouldFlush=!0;m(this,K,le).call(this)}o.byteLength<e.byteLength&&m(this,he,ke).call(this,e.subarray(o.byteLength),t+o.byteLength)},ze=new WeakSet,Ze=function(e,t){let s=0,r=e.written.length-1,a=-1;for(;s<=r;){let o=Math.floor(s+(r-s+1)/2);e.written[o].start<=t.start?(s=o+1,a=o):r=o-1}for(e.written.splice(a+1,0,t),(a===-1||e.written[a].end<t.start)&&a++;a<e.written.length-1&&e.written[a].end>=e.written[a+1].start;)e.written[a].end=Math.max(e.written[a].end,e.written[a+1].end),e.written.splice(a+1,1)},Ee=new WeakSet,Ke=function(e){let s={start:Math.floor(e/i(this,E))*i(this,E),data:new Uint8Array(i(this,E)),written:[],shouldFlush:!1};return i(this,_).push(s),i(this,_).sort((r,a)=>r.start-a.start),i(this,_).indexOf(s)},K=new WeakSet,le=function(e=!1){for(let t=0;t<i(this,_).length;t++){let s=i(this,_)[t];if(!(!s.shouldFlush&&!e)){for(let r of s.written)i(this,oe).options.onData?.(s.data.subarray(r.start,r.end),s.start+r.start);i(this,_).splice(t--,1)}}};var li=class extends Qe{constructor(e){super(new Se({onData:(t,s)=>e.stream.write({type:"write",data:t,position:s}),chunkSize:e.options?.chunkSize}))}},Oe=1e3,fi=["avc","hevc","vp9","av1"],ui=["aac","opus"],di=2082844800,mi=["strict","offset","cross-track-offset"],h,f,fe,k,S,T,$,H,Ae,R,P,Q,Be,Je,Me,Ye,Ie,et,De,tt,Ue,it,ue,xe,M,I,We,st,J,de,me,Ne,q,Y,pe,Fe,pi=class{constructor(e){if(d(this,Be),d(this,Me),d(this,Ie),d(this,De),d(this,Ue),d(this,ue),d(this,M),d(this,We),d(this,J),d(this,me),d(this,q),d(this,pe),d(this,h,void 0),d(this,f,void 0),d(this,fe,void 0),d(this,k,void 0),d(this,S,null),d(this,T,null),d(this,$,Math.floor(Date.now()/1e3)+di),d(this,H,[]),d(this,Ae,1),d(this,R,[]),d(this,P,[]),d(this,Q,!1),m(this,Be,Je).call(this,e),e.video=X(e.video),e.audio=X(e.audio),e.fastStart=X(e.fastStart),this.target=e.target,y(this,h,{firstTimestampBehavior:"strict",...e}),e.target instanceof qe)y(this,f,new ni(e.target));else if(e.target instanceof Se)y(this,f,e.target.options?.chunked?new Qe(e.target):new Ge(e.target));else if(e.target instanceof Xe)y(this,f,new li(e.target));else throw new Error(`Invalid target: ${e.target}`);m(this,De,tt).call(this),m(this,Me,Ye).call(this)}addVideoChunk(e,t,s,r){if(!(e instanceof EncodedVideoChunk))throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");if(t&&typeof t!="object")throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");if(s!==void 0&&(!Number.isFinite(s)||s<0))throw new TypeError("addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number.");if(r!==void 0&&!Number.isFinite(r))throw new TypeError("addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number.");let a=new Uint8Array(e.byteLength);e.copyTo(a),this.addVideoChunkRaw(a,e.type,s??e.timestamp,e.duration,t,r)}addVideoChunkRaw(e,t,s,r,a,o){if(!(e instanceof Uint8Array))throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");if(t!=="key"&&t!=="delta")throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(s)||s<0)throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(r)||r<0)throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&typeof a!="object")throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");if(o!==void 0&&!Number.isFinite(o))throw new TypeError("addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number.");if(m(this,pe,Fe).call(this),!i(this,h).video)throw new Error("No video track declared.");if(typeof i(this,h).fastStart=="object"&&i(this,S).samples.length===i(this,h).fastStart.expectedVideoChunks)throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${i(this,h).fastStart.expectedVideoChunks}).`);let l=m(this,ue,xe).call(this,i(this,S),e,t,s,r,a,o);if(i(this,h).fastStart==="fragmented"&&i(this,T)){for(;i(this,P).length>0&&i(this,P)[0].decodeTimestamp<=l.decodeTimestamp;){let u=i(this,P).shift();m(this,M,I).call(this,i(this,T),u)}l.decodeTimestamp<=i(this,T).lastDecodeTimestamp?m(this,M,I).call(this,i(this,S),l):i(this,R).push(l)}else m(this,M,I).call(this,i(this,S),l)}addAudioChunk(e,t,s){if(!(e instanceof EncodedAudioChunk))throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");if(t&&typeof t!="object")throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");if(s!==void 0&&(!Number.isFinite(s)||s<0))throw new TypeError("addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number.");let r=new Uint8Array(e.byteLength);e.copyTo(r),this.addAudioChunkRaw(r,e.type,s??e.timestamp,e.duration,t)}addAudioChunkRaw(e,t,s,r,a){if(!(e instanceof Uint8Array))throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");if(t!=="key"&&t!=="delta")throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(s)||s<0)throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(r)||r<0)throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&typeof a!="object")throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");if(m(this,pe,Fe).call(this),!i(this,h).audio)throw new Error("No audio track declared.");if(typeof i(this,h).fastStart=="object"&&i(this,T).samples.length===i(this,h).fastStart.expectedAudioChunks)throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${i(this,h).fastStart.expectedAudioChunks}).`);let o=m(this,ue,xe).call(this,i(this,T),e,t,s,r,a);if(i(this,h).fastStart==="fragmented"&&i(this,S)){for(;i(this,R).length>0&&i(this,R)[0].decodeTimestamp<=o.decodeTimestamp;){let l=i(this,R).shift();m(this,M,I).call(this,i(this,S),l)}o.decodeTimestamp<=i(this,S).lastDecodeTimestamp?m(this,M,I).call(this,i(this,T),o):i(this,P).push(o)}else m(this,M,I).call(this,i(this,T),o)}finalize(){if(i(this,Q))throw new Error("Cannot finalize a muxer more than once.");if(i(this,h).fastStart==="fragmented"){for(let t of i(this,R))m(this,M,I).call(this,i(this,S),t);for(let t of i(this,P))m(this,M,I).call(this,i(this,T),t);m(this,me,Ne).call(this,!1)}else i(this,S)&&m(this,J,de).call(this,i(this,S)),i(this,T)&&m(this,J,de).call(this,i(this,T));let e=[i(this,S),i(this,T)].filter(Boolean);if(i(this,h).fastStart==="in-memory"){let t;for(let r=0;r<2;r++){let a=ie(e,i(this,$)),o=i(this,f).measureBox(a);t=i(this,f).measureBox(i(this,k));let l=i(this,f).pos+o+t;for(let u of i(this,H)){u.offset=l;for(let{data:v}of u.samples)l+=v.byteLength,t+=v.byteLength}if(l<2**32)break;t>=2**32&&(i(this,k).largeSize=!0)}let s=ie(e,i(this,$));i(this,f).writeBox(s),i(this,k).size=t,i(this,f).writeBox(i(this,k));for(let r of i(this,H))for(let a of r.samples)i(this,f).write(a.data),a.data=null}else if(i(this,h).fastStart==="fragmented"){let t=i(this,f).pos,s=Jt(e);i(this,f).writeBox(s);let r=i(this,f).pos-t;i(this,f).seek(i(this,f).pos-4),i(this,f).writeU32(r)}else{let t=i(this,f).offsets.get(i(this,k)),s=i(this,f).pos-t;i(this,k).size=s,i(this,k).largeSize=s>=2**32,i(this,f).patchBox(i(this,k));let r=ie(e,i(this,$));if(typeof i(this,h).fastStart=="object"){i(this,f).seek(i(this,fe)),i(this,f).writeBox(r);let a=t-i(this,f).pos;i(this,f).writeBox(wt(a))}else i(this,f).writeBox(r)}m(this,q,Y).call(this),i(this,f).finalize(),y(this,Q,!0)}};return h=new WeakMap,f=new WeakMap,fe=new WeakMap,k=new WeakMap,S=new WeakMap,T=new WeakMap,$=new WeakMap,H=new WeakMap,Ae=new WeakMap,R=new WeakMap,P=new WeakMap,Q=new WeakMap,Be=new WeakSet,Je=function(e){if(typeof e!="object")throw new TypeError("The muxer requires an options object to be passed to its constructor.");if(!(e.target instanceof se))throw new TypeError("The target must be provided and an instance of Target.");if(e.video){if(!fi.includes(e.video.codec))throw new TypeError(`Unsupported video codec: ${e.video.codec}`);if(!Number.isInteger(e.video.width)||e.video.width<=0)throw new TypeError(`Invalid video width: ${e.video.width}. Must be a positive integer.`);if(!Number.isInteger(e.video.height)||e.video.height<=0)throw new TypeError(`Invalid video height: ${e.video.height}. Must be a positive integer.`);const t=e.video.rotation;if(typeof t=="number"&&![0,90,180,270].includes(t))throw new TypeError(`Invalid video rotation: ${t}. Has to be 0, 90, 180 or 270.`);if(Array.isArray(t)&&(t.length!==9||t.some(s=>typeof s!="number")))throw new TypeError(`Invalid video transformation matrix: ${t.join()}`);if(e.video.frameRate!==void 0&&(!Number.isInteger(e.video.frameRate)||e.video.frameRate<=0))throw new TypeError(`Invalid video frame rate: ${e.video.frameRate}. Must be a positive integer.`)}if(e.audio){if(!ui.includes(e.audio.codec))throw new TypeError(`Unsupported audio codec: ${e.audio.codec}`);if(!Number.isInteger(e.audio.numberOfChannels)||e.audio.numberOfChannels<=0)throw new TypeError(`Invalid number of audio channels: ${e.audio.numberOfChannels}. Must be a positive integer.`);if(!Number.isInteger(e.audio.sampleRate)||e.audio.sampleRate<=0)throw new TypeError(`Invalid audio sample rate: ${e.audio.sampleRate}. Must be a positive integer.`)}if(e.firstTimestampBehavior&&!mi.includes(e.firstTimestampBehavior))throw new TypeError(`Invalid first timestamp behavior: ${e.firstTimestampBehavior}`);if(typeof e.fastStart=="object"){if(e.video){if(e.fastStart.expectedVideoChunks===void 0)throw new TypeError("'fastStart' is an object but is missing property 'expectedVideoChunks'.");if(!Number.isInteger(e.fastStart.expectedVideoChunks)||e.fastStart.expectedVideoChunks<0)throw new TypeError("'expectedVideoChunks' must be a non-negative integer.")}if(e.audio){if(e.fastStart.expectedAudioChunks===void 0)throw new TypeError("'fastStart' is an object but is missing property 'expectedAudioChunks'.");if(!Number.isInteger(e.fastStart.expectedAudioChunks)||e.fastStart.expectedAudioChunks<0)throw new TypeError("'expectedAudioChunks' must be a non-negative integer.")}}else if(![!1,"in-memory","fragmented"].includes(e.fastStart))throw new TypeError("'fastStart' option must be false, 'in-memory', 'fragmented' or an object.")},Me=new WeakSet,Ye=function(){if(i(this,f).writeBox(ct({holdsAvc:i(this,h).video?.codec==="avc",fragmented:i(this,h).fastStart==="fragmented"})),y(this,fe,i(this,f).pos),i(this,h).fastStart==="in-memory")y(this,k,Te(!1));else if(i(this,h).fastStart!=="fragmented"){if(typeof i(this,h).fastStart=="object"){let e=m(this,Ie,et).call(this);i(this,f).seek(i(this,f).pos+e)}y(this,k,Te(!0)),i(this,f).writeBox(i(this,k))}m(this,q,Y).call(this)},Ie=new WeakSet,et=function(){if(typeof i(this,h).fastStart!="object")return;let e=0,t=[i(this,h).fastStart.expectedVideoChunks,i(this,h).fastStart.expectedAudioChunks];for(let s of t)s&&(e+=8*Math.ceil(.6666666666666666*s),e+=4*s,e+=12*Math.ceil(.6666666666666666*s),e+=4*s,e+=8*s);return e+=4096,e},De=new WeakSet,tt=function(){if(i(this,h).video&&y(this,S,{id:1,info:{type:"video",codec:i(this,h).video.codec,width:i(this,h).video.width,height:i(this,h).video.height,rotation:i(this,h).video.rotation??0,decoderConfig:null},timescale:i(this,h).video.frameRate??57600,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),i(this,h).audio&&(y(this,T,{id:i(this,h).video?2:1,info:{type:"audio",codec:i(this,h).audio.codec,numberOfChannels:i(this,h).audio.numberOfChannels,sampleRate:i(this,h).audio.sampleRate,decoderConfig:null},timescale:i(this,h).audio.sampleRate,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),i(this,h).audio.codec==="aac")){let e=m(this,Ue,it).call(this,2,i(this,h).audio.sampleRate,i(this,h).audio.numberOfChannels);i(this,T).info.decoderConfig={codec:i(this,h).audio.codec,description:e,numberOfChannels:i(this,h).audio.numberOfChannels,sampleRate:i(this,h).audio.sampleRate}}},Ue=new WeakSet,it=function(e,t,s){let a=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350].indexOf(t),o=s,l="";l+=e.toString(2).padStart(5,"0"),l+=a.toString(2).padStart(4,"0"),a===15&&(l+=t.toString(2).padStart(24,"0")),l+=o.toString(2).padStart(4,"0");let u=Math.ceil(l.length/8)*8;l=l.padEnd(u,"0");let v=new Uint8Array(l.length/8);for(let b=0;b<l.length;b+=8)v[b/8]=parseInt(l.slice(b,b+8),2);return v},ue=new WeakSet,xe=function(e,t,s,r,a,o,l){let u=r/1e6,v=(r-(l??0))/1e6,b=a/1e6,U=m(this,We,st).call(this,u,v,e);return u=U.presentationTimestamp,v=U.decodeTimestamp,o?.decoderConfig&&(e.info.decoderConfig===null?e.info.decoderConfig=o.decoderConfig:Object.assign(e.info.decoderConfig,o.decoderConfig)),{presentationTimestamp:u,decodeTimestamp:v,duration:b,data:t,size:t.byteLength,type:s,timescaleUnitsToNextSample:B(b,e.timescale)}},M=new WeakSet,I=function(e,t){i(this,h).fastStart!=="fragmented"&&e.samples.push(t);const s=B(t.presentationTimestamp-t.decodeTimestamp,e.timescale);if(e.lastTimescaleUnits!==null){let a=B(t.decodeTimestamp,e.timescale,!1),o=Math.round(a-e.lastTimescaleUnits);if(e.lastTimescaleUnits+=o,e.lastSample.timescaleUnitsToNextSample=o,i(this,h).fastStart!=="fragmented"){let l=te(e.timeToSampleTable);l.sampleCount===1?(l.sampleDelta=o,l.sampleCount++):l.sampleDelta===o?l.sampleCount++:(l.sampleCount--,e.timeToSampleTable.push({sampleCount:2,sampleDelta:o}));const u=te(e.compositionTimeOffsetTable);u.sampleCompositionTimeOffset===s?u.sampleCount++:e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:s})}}else e.lastTimescaleUnits=0,i(this,h).fastStart!=="fragmented"&&(e.timeToSampleTable.push({sampleCount:1,sampleDelta:B(t.duration,e.timescale)}),e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:s}));e.lastSample=t;let r=!1;if(!e.currentChunk)r=!0;else{let a=t.presentationTimestamp-e.currentChunk.startTimestamp;if(i(this,h).fastStart==="fragmented"){let o=i(this,S)??i(this,T);e===o&&t.type==="key"&&a>=1&&(r=!0,m(this,me,Ne).call(this))}else r=a>=.5}r&&(e.currentChunk&&m(this,J,de).call(this,e),e.currentChunk={startTimestamp:t.presentationTimestamp,samples:[]}),e.currentChunk.samples.push(t)},We=new WeakSet,st=function(e,t,s){const r=i(this,h).firstTimestampBehavior==="strict",a=s.lastDecodeTimestamp===-1;if(r&&a&&t!==0)throw new Error(`The first chunk for your media track must have a timestamp of 0 (received DTS=${t}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.
+
+If you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.
+`);if(i(this,h).firstTimestampBehavior==="offset"||i(this,h).firstTimestampBehavior==="cross-track-offset"){s.firstDecodeTimestamp===void 0&&(s.firstDecodeTimestamp=t);let l;i(this,h).firstTimestampBehavior==="offset"?l=s.firstDecodeTimestamp:l=Math.min(i(this,S)?.firstDecodeTimestamp??1/0,i(this,T)?.firstDecodeTimestamp??1/0),t-=l,e-=l}if(t<s.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${s.lastDecodeTimestamp*1e6} to ${t*1e6}).`);return s.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},J=new WeakSet,de=function(e){if(i(this,h).fastStart==="fragmented")throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk){if(e.finalizedChunks.push(e.currentChunk),i(this,H).push(e.currentChunk),(e.compactlyCodedChunkTable.length===0||te(e.compactlyCodedChunkTable).samplesPerChunk!==e.currentChunk.samples.length)&&e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),i(this,h).fastStart==="in-memory"){e.currentChunk.offset=0;return}e.currentChunk.offset=i(this,f).pos;for(let t of e.currentChunk.samples)i(this,f).write(t.data),t.data=null;m(this,q,Y).call(this)}},me=new WeakSet,Ne=function(e=!0){if(i(this,h).fastStart!=="fragmented")throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[i(this,S),i(this,T)].filter(u=>u&&u.currentChunk);if(t.length===0)return;let s=dt(this,Ae)._++;if(s===1){let u=ie(t,i(this,$),!0);i(this,f).writeBox(u)}let r=i(this,f).pos,a=$e(s,t);i(this,f).writeBox(a);{let u=Te(!1),v=0;for(let U of t)for(let ee of U.currentChunk.samples)v+=ee.size;let b=i(this,f).measureBox(u)+v;b>=4294967296&&(u.largeSize=!0,b=i(this,f).measureBox(u)+v),u.size=b,i(this,f).writeBox(u)}for(let u of t){u.currentChunk.offset=i(this,f).pos,u.currentChunk.moofOffset=r;for(let v of u.currentChunk.samples)i(this,f).write(v.data),v.data=null}let o=i(this,f).pos;i(this,f).seek(i(this,f).offsets.get(a));let l=$e(s,t);i(this,f).writeBox(l),i(this,f).seek(o);for(let u of t)u.finalizedChunks.push(u.currentChunk),i(this,H).push(u.currentChunk),u.currentChunk=null;e&&m(this,q,Y).call(this)},q=new WeakSet,Y=function(){i(this,f)instanceof Ge&&i(this,f).flush()},pe=new WeakSet,Fe=function(){if(i(this,Q))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},ut(Re)})();typeof module=="object"&&typeof module.exports=="object"&&Object.assign(module.exports,Mp4Muxer);
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   CLIP FORGE: a client-side video editor for short tutorial clips.
+   Everything runs in the browser. Videos, images and projects are kept
+   in IndexedDB ("clip-forge" database). Nothing is uploaded.
+   ===================================================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const PRESETS = [
+  { id: 'p1080', label: '9:16 · 1080×1920 (Shorts / TikTok / Reels)', w: 1080, h: 1920 },
+  { id: 'p720', label: '9:16 · 720×1280', w: 720, h: 1280 },
+  { id: 'l1080', label: '16:9 · 1920×1080 (YouTube)', w: 1920, h: 1080 },
+  { id: 'l720', label: '16:9 · 1280×720', w: 1280, h: 720 },
+  { id: 's1080', label: '1:1 · 1080×1080', w: 1080, h: 1080 },
+  { id: 'f1080', label: '4:5 · 1080×1350', w: 1080, h: 1350 }
+];
+
+const GRID = {
+  off: [],
+  halves: [0, 1 / 2, 1],
+  thirds: [0, 1 / 3, 1 / 2, 2 / 3, 1],
+  quarters: [0, 1 / 4, 1 / 2, 3 / 4, 1],
+  sixths: [0, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 5 / 6, 1],
+  eighths: [0, 1 / 8, 1 / 4, 1 / 3, 3 / 8, 1 / 2, 5 / 8, 2 / 3, 3 / 4, 7 / 8, 1]
+};
+const FRAC_NAMES = [
+  [0, 'edge'], [1 / 8, '1/8'], [1 / 6, '1/6'], [1 / 4, '1/4'], [1 / 3, '1/3'], [3 / 8, '3/8'], [1 / 2, 'middle'],
+  [5 / 8, '5/8'], [2 / 3, '2/3'], [3 / 4, '3/4'], [5 / 6, '5/6'], [7 / 8, '7/8'], [1, 'edge']
+];
+
+const EASES = {
+  linear: (u) => u,
+  smooth: (u) => u * u * (3 - 2 * u),
+  in: (u) => u * u * u,
+  out: (u) => 1 - Math.pow(1 - u, 3),
+  inout: (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
+  back: (u) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); },
+  bounce: (u) => {
+    const n1 = 7.5625, d1 = 2.75;
+    if (u < 1 / d1) return n1 * u * u;
+    if (u < 2 / d1) return n1 * (u -= 1.5 / d1) * u + 0.75;
+    if (u < 2.5 / d1) return n1 * (u -= 2.25 / d1) * u + 0.9375;
+    return n1 * (u -= 2.625 / d1) * u + 0.984375;
+  },
+  hold: (u) => (u < 1 ? 0 : 1)
+};
+const EASE_NAMES = { smooth: 'Smooth', linear: 'Linear', out: 'Ease out', in: 'Ease in', inout: 'Ease in-out', back: 'Overshoot', bounce: 'Bounce', hold: 'Jump (no slide)' };
+
+const FONTS = {
+  silk: { css: 'Silkscreen', label: 'Pixel (Silkscreen)' },
+  press: { css: '"Press Start 2P"', label: 'Pixel (Press Start)' },
+  inter: { css: 'Inter', label: 'Clean (Inter)' },
+  bebas: { css: '"Bebas Neue"', label: 'Headline (Bebas Neue)' },
+  mono: { css: 'ui-monospace, monospace', label: 'Monospace' }
+};
+
+const SHAPES = {
+  arrow: { label: 'Arrow', w: 260, h: 110, color: '#facc15', fill: '#facc15' },
+  cross: { label: 'Cross', w: 180, h: 180, color: '#ef4444', fill: '' },
+  tick: { label: 'Tick', w: 180, h: 150, color: '#22c55e', fill: '' },
+  box: { label: 'Box', w: 260, h: 200, color: '#facc15', fill: '' },
+  circle: { label: 'Circle', w: 220, h: 220, color: '#facc15', fill: '' },
+  highlight: { label: 'Highlight', w: 300, h: 120, color: '#facc15', fill: '#facc1555' },
+  figure: { label: 'Person', w: 84, h: 144, color: '#f5f5f5', fill: '' },
+  line: { label: 'Line', w: 300, h: 24, color: '#ffffff', fill: '' },
+  plus: { label: 'Plus', w: 150, h: 150, color: '#ffffff', fill: '' },
+  equals: { label: 'Equals', w: 150, h: 110, color: '#ffffff', fill: '' },
+  question: { label: 'Question', w: 110, h: 160, color: '#facc15', fill: '' },
+  star: { label: 'Star', w: 170, h: 170, color: '#fbbf24', fill: '#fbbf24' }
+};
+
+const FIGURE_BITMAP = [
+  '..###..',
+  '..###..',
+  '..###..',
+  '...#...',
+  '.#####.',
+  '#.###.#',
+  '#.###.#',
+  '..###..',
+  '..#.#..',
+  '..#.#..',
+  '..#.#..',
+  '.##.##.'
+];
+const QUESTION_BITMAP = [
+  '.####.',
+  '##..##',
+  '....##',
+  '...##.',
+  '..##..',
+  '..##..',
+  '......',
+  '..##..'
+];
+
+/* ---------------- IndexedDB ---------------- */
+const DB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('clip-forge', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+      };
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async tx(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode);
+      const s = t.objectStore(store);
+      let out;
+      const r = fn(s);
+      if (r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  },
+  get(store, key) { return this.tx(store, 'readonly', (s) => s.get(key)); },
+  put(store, val) { return this.tx(store, 'readwrite', (s) => s.put(val)); },
+  del(store, key) { return this.tx(store, 'readwrite', (s) => s.delete(key)); },
+  all(store) { return this.tx(store, 'readonly', (s) => s.getAll()); }
+};
+
+/* ---------------- State ---------------- */
+let P = null;                    // current project
+let T = 0;                       // playhead (seconds)
+let playing = false;
+const sel = { kind: null, id: null, kf: null }; // kind: 'clip' | 'ov'
+const ui = { pps: 60, snap: true, safe: false, zoom: 'fit', clipboard: null };
+const mediaEls = new Map();      // mediaId -> { v, url, ok }
+const imgCache = new Map();      // assetId -> { img, url, ok }
+const shapeCache = new Map();
+let library = [];                // assets in IndexedDB (without blobs)
+let undoStack = [], histIdx = -1;
+let needDraw = true;
+let editorStill = false;          // true while drawing the paused editor preview
+
+const cv = $('#cv');
+const ctx = cv.getContext('2d');
+
+function newProject(name) {
+  return {
+    id: uid(), name: name || 'Untitled clip', created: Date.now(), updated: Date.now(), v: 1,
+    w: 1080, h: 1920, fps: 30, bg: '#000000',
+    grid: { density: 'thirds', margin: 0.06 },
+    media: [], clips: [], ovs: []
+  };
+}
+
+/* ---------------- Time helpers ---------------- */
+const clipLen = (c) => Math.max(0, c.out - c.in);
+function clipStarts() {
+  let acc = 0;
+  return P.clips.map((c) => { const s = acc; acc += clipLen(c); return s; });
+}
+function clipsTotal() { return P.clips.reduce((a, c) => a + clipLen(c), 0); }
+function duration() {
+  let d = clipsTotal();
+  for (const o of P.ovs) d = Math.max(d, o.end);
+  return Math.max(d, 0.5);
+}
+function clipAt(t) {
+  let acc = 0;
+  for (let i = 0; i < P.clips.length; i++) {
+    const c = P.clips[i], len = clipLen(c);
+    if (t >= acc && t < acc + len) return { clip: c, idx: i, start: acc, local: c.in + (t - acc) };
+    acc += len;
+  }
+  return null;
+}
+const frameDur = () => 1 / (P.fps || 30);
+const snapFrame = (t) => Math.round(t * P.fps) / P.fps;
+function fmtTime(t) {
+  t = Math.max(0, t);
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0');
+}
+
+/* ---------------- Grid & anchors ---------------- */
+function gridLines() {
+  const fr = GRID[P.grid.density] || [];
+  const m = P.grid.margin * Math.min(P.w, P.h);
+  const xs = fr.map((f) => ({ f, v: m + f * (P.w - 2 * m) }));
+  const ys = fr.map((f) => ({ f, v: m + f * (P.h - 2 * m) }));
+  return { xs, ys, m };
+}
+function fracName(f) {
+  for (const [v, n] of FRAC_NAMES) if (Math.abs(v - f) < 1e-6) return n;
+  return Math.round(f * 100) + '%';
+}
+function anchorLabel(x, y) {
+  const { xs, ys } = gridLines();
+  const fx = xs.find((a) => Math.abs(a.v - x) < 0.5);
+  const fy = ys.find((a) => Math.abs(a.v - y) < 0.5);
+  if (!fx && !fy) return '';
+  const nx = fx ? (fx.f === 0 ? 'left' : fx.f === 1 ? 'right' : fx.f === 0.5 ? 'centre' : fracName(fx.f) + ' across') : '';
+  const ny = fy ? (fy.f === 0 ? 'top' : fy.f === 1 ? 'bottom' : fy.f === 0.5 ? 'middle' : fracName(fy.f) + ' down') : '';
+  return 'On grid: ' + [ny, nx].filter(Boolean).join(', ');
+}
+
+/* ---------------- Overlay model ---------------- */
+function defaultKf(t, x, y) { return { t, x, y, s: 1, r: 0, o: 1, e: 'smooth' }; }
+
+function ovState(ov, t, withAnim = true) {
+  const k = ov.kfs;
+  let st;
+  if (!k.length) st = defaultKf(ov.start, P.w / 2, P.h / 2);
+  else if (t <= k[0].t) st = { ...k[0] };
+  else if (t >= k[k.length - 1].t) st = { ...k[k.length - 1] };
+  else {
+    let i = 0;
+    while (i < k.length - 1 && !(t >= k[i].t && t < k[i + 1].t)) i++;
+    const a = k[i], b = k[i + 1];
+    const u = (EASES[b.e] || EASES.smooth)(clamp((t - a.t) / Math.max(1e-6, b.t - a.t), 0, 1));
+    st = { t, x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), s: lerp(a.s, b.s, u), r: lerp(a.r, b.r, u), o: lerp(a.o, b.o, u) };
+  }
+  st.chars = Infinity;
+  if (withAnim && !(editorStill && t - ov.start < frameDur() - 1e-6)) applyAnim(ov, t, st);
+  return st;
+}
+
+function applyAnim(ov, t, st) {
+  const dIn = ov.inDur ?? 0.25, dOut = ov.outDur ?? 0.25;
+  const ai = ov.animIn || 'none', ao = ov.animOut || 'none';
+  const since = t - ov.start, left = ov.end - t;
+  if (ai === 'type' && ov.type === 'text') {
+    const n = (ov.text || '').length;
+    st.chars = Math.floor(since / 0.045);
+    if (st.chars >= n) st.chars = Infinity;
+  } else if (ai !== 'none' && since < dIn) {
+    const u = clamp(since / dIn, 0, 1);
+    animApply(ai, u, st, true);
+  }
+  if (ao !== 'none' && left < dOut) {
+    const u = clamp(left / dOut, 0, 1);
+    animApply(ao, u, st, false);
+  }
+}
+function animApply(kind, u, st, isIn) {
+  if (kind === 'fade') st.o *= u;
+  else if (kind === 'pop') { st.s *= isIn ? EASES.back(u) : EASES.out(u); st.o *= Math.min(1, u * 3); }
+  else if (kind === 'up') { st.y += (1 - EASES.out(u)) * P.h * 0.08 * (isIn ? 1 : -1); st.o *= u; }
+  else if (kind === 'left') { st.x += (1 - EASES.out(u)) * P.w * 0.6 * (isIn ? 1 : -1); }
+  else if (kind === 'right') { st.x -= (1 - EASES.out(u)) * P.w * 0.6 * (isIn ? 1 : -1); }
+  else if (kind === 'blink') { st.o *= (Math.floor(u * 6) % 2 === 0) ? 0.15 : 1; }
+}
+
+/* text layout, cached */
+const measCtx = document.createElement('canvas').getContext('2d');
+const layoutCache = new Map();
+function textLayout(ov) {
+  const st = ov.st;
+  const key = [ov.text, st.font, st.size, st.weight, st.pad, st.lh, st.ow, st.bgA].join('|');
+  const c = layoutCache.get(ov.id);
+  if (c && c.key === key) return c;
+  const font = `${st.weight || 700} ${st.size}px ${FONTS[st.font]?.css || 'Inter'}`;
+  measCtx.font = font;
+  const lines = String(ov.text || ' ').split('\n');
+  const lh = st.size * (st.lh || 1.25);
+  let w = 0;
+  for (const l of lines) w = Math.max(w, measCtx.measureText(l || ' ').width);
+  const pad = st.pad ?? 18;
+  const out = { key, font, lines, lh, tw: w, w: w + pad * 2 + (st.ow || 0) * 2, h: lines.length * lh + pad * 2 + (st.ow || 0) * 2 };
+  layoutCache.set(ov.id, out);
+  return out;
+}
+function ovSize(ov) {
+  if (ov.type === 'text') { const l = textLayout(ov); return { w: l.w, h: l.h }; }
+  return { w: ov.w, h: ov.h };
+}
+
+/* ---------------- Media loading ---------------- */
+async function getVideo(mediaId) {
+  let m = mediaEls.get(mediaId);
+  if (m) return m;
+  m = { v: null, url: null, ok: false, loading: true };
+  mediaEls.set(mediaId, m);
+  const rec = await DB.get('media', mediaId).catch(() => null);
+  if (!rec) { m.loading = false; m.missing = true; refreshMedia(); return m; }
+  attachVideo(m, rec.blob);
+  return m;
+}
+function attachVideo(m, blob) {
+  m.url = URL.createObjectURL(blob);
+  const v = document.createElement('video');
+  v.preload = 'auto';
+  v.playsInline = true;
+  v.src = m.url;
+  v.addEventListener('loadeddata', () => { m.ok = true; m.loading = false; m.missing = false; needDraw = true; refreshMedia(); });
+  v.addEventListener('seeked', () => { needDraw = true; if (m.pendingSeek != null) { const s = m.pendingSeek; m.pendingSeek = null; seekVideo(m, s); } });
+  m.v = v;
+}
+function seekVideo(m, time) {
+  if (!m || !m.v) return;
+  if (Math.abs(m.v.currentTime - time) < 0.5 / (P.fps * 2)) return;
+  if (m.v.seeking) { m.pendingSeek = time; return; }
+  m.v.currentTime = time;
+}
+function waitSeek(v, time) {
+  return new Promise((res) => {
+    if (Math.abs(v.currentTime - time) < 1e-4 && !v.seeking && v.readyState >= 2) return res();
+    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
+    const to = setTimeout(done, 4000);
+    v.addEventListener('seeked', done);
+    v.currentTime = time;
+  });
+}
+
+function loadAssetImg(assetId) {
+  let c = imgCache.get(assetId);
+  if (c) return c;
+  c = { img: null, ok: false };
+  imgCache.set(assetId, c);
+  DB.get('assets', assetId).then((rec) => {
+    if (!rec) { c.missing = true; needDraw = true; return; }
+    c.url = URL.createObjectURL(rec.blob);
+    const img = new Image();
+    img.onload = () => { c.ok = true; needDraw = true; };
+    img.src = c.url;
+    c.img = img;
+  });
+  return c;
+}
+
+/* ---------------- Rendering ---------------- */
+function drawClip(g, ca, W, H) {
+  const m = mediaEls.get(ca.clip.mediaId);
+  if (!m || !m.ok) { getVideo(ca.clip.mediaId); return; }
+  const v = m.v, vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw) return;
+  const c = ca.clip;
+  const fill = Math.max(W / vw, H / vh), fit = Math.min(W / vw, H / vh);
+  const drawAt = (scale, blur) => {
+    const dw = vw * scale, dh = vh * scale;
+    const dx = (W - dw) / 2 + (blur ? 0 : (c.ox || 0) * W), dy = (H - dh) / 2 + (blur ? 0 : (c.oy || 0) * H);
+    g.drawImage(v, dx, dy, dw, dh);
+  };
+  g.imageSmoothingEnabled = true;
+  if (c.fit === 'blur') {
+    g.save();
+    g.filter = 'blur(28px) brightness(0.55)';
+    drawAt(fill * 1.1, true);
+    g.restore();
+    drawAt(fit * (c.zoom || 1), false);
+  } else if (c.fit === 'fit') {
+    drawAt(fit * (c.zoom || 1), false);
+  } else {
+    drawAt(fill * (c.zoom || 1), false);
+  }
+}
+
+function renderFrame(g, t, W, H) {
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.fillStyle = P.bg || '#000';
+  g.fillRect(0, 0, W, H);
+  const sx = W / P.w, sy = H / P.h;
+  const ca = clipAt(t);
+  if (ca) drawClip(g, ca, W, H);
+  g.scale(sx, sy);
+  for (const ov of P.ovs) {
+    if (ov.hidden) continue;
+    if (t < ov.start || t >= ov.end) continue;
+    drawOverlay(g, ov, ovState(ov, t));
+  }
+  g.restore();
+}
+
+function drawOverlay(g, ov, st) {
+  if (st.o <= 0.001) return;
+  const { w, h } = ovSize(ov);
+  g.save();
+  g.globalAlpha = clamp(st.o, 0, 1);
+  g.translate(st.x, st.y);
+  if (st.r) g.rotate(st.r * Math.PI / 180);
+  if (ov.flip) g.scale(-1, 1);
+  g.scale(st.s, st.s);
+  if (ov.type === 'image') {
+    const c = loadAssetImg(ov.assetId);
+    if (c.ok) {
+      g.imageSmoothingEnabled = !ov.pixel;
+      g.drawImage(c.img, -w / 2, -h / 2, w, h);
+    } else {
+      g.fillStyle = c.missing ? 'rgba(244,63,94,.5)' : 'rgba(255,255,255,.15)';
+      g.fillRect(-w / 2, -h / 2, w, h);
+    }
+  } else if (ov.type === 'shape') {
+    drawShapeOv(g, ov, w, h);
+  } else if (ov.type === 'text') {
+    drawText(g, ov, st.chars);
+  }
+  g.restore();
+}
+
+function roundRect(g, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function hexA(hex, a) {
+  const h = (hex || '#000000').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function drawText(g, ov, chars) {
+  const st = ov.st, L = textLayout(ov);
+  const w = L.w, h = L.h;
+  if ((st.bgA ?? 0) > 0) {
+    g.fillStyle = hexA(st.bg, st.bgA);
+    roundRect(g, -w / 2, -h / 2, w, h, st.radius ?? 12);
+    g.fill();
+    if (st.tail && st.tail !== 'none') {
+      const ts = Math.min(w, h) * 0.35;
+      g.beginPath();
+      if (st.tail === 'down') { g.moveTo(-ts / 2, h / 2 - 1); g.lineTo(ts / 2, h / 2 - 1); g.lineTo(0, h / 2 + ts * 0.8); }
+      else if (st.tail === 'up') { g.moveTo(-ts / 2, -h / 2 + 1); g.lineTo(ts / 2, -h / 2 + 1); g.lineTo(0, -h / 2 - ts * 0.8); }
+      else if (st.tail === 'left') { g.moveTo(-w / 2 + 1, -ts / 2); g.lineTo(-w / 2 + 1, ts / 2); g.lineTo(-w / 2 - ts * 0.8, 0); }
+      else if (st.tail === 'right') { g.moveTo(w / 2 - 1, -ts / 2); g.lineTo(w / 2 - 1, ts / 2); g.lineTo(w / 2 + ts * 0.8, 0); }
+      g.closePath();
+      g.fill();
+    }
+    if (st.border) {
+      g.lineWidth = Math.max(2, st.size * 0.08);
+      g.strokeStyle = st.border;
+      roundRect(g, -w / 2, -h / 2, w, h, st.radius ?? 12);
+      g.stroke();
+    }
+  }
+  g.font = L.font;
+  g.textBaseline = 'middle';
+  const align = st.align || 'center';
+  g.textAlign = align;
+  const x0 = align === 'left' ? -L.tw / 2 : align === 'right' ? L.tw / 2 : 0;
+  let remaining = chars;
+  L.lines.forEach((line, i) => {
+    let txt = line;
+    if (remaining !== Infinity) {
+      txt = line.slice(0, Math.max(0, remaining));
+      remaining -= line.length + 1;
+    }
+    if (!txt) return;
+    const y = -h / 2 + (st.pad ?? 18) + (st.ow || 0) + L.lh * (i + 0.5);
+    if (st.shadow) {
+      g.fillStyle = 'rgba(0,0,0,.55)';
+      g.fillText(txt, x0 + st.size * 0.08, y + st.size * 0.08);
+    }
+    if (st.ow > 0) {
+      g.lineJoin = 'round';
+      g.miterLimit = 2;
+      g.lineWidth = st.ow * 2;
+      g.strokeStyle = st.oc || '#000';
+      g.strokeText(txt, x0, y);
+    }
+    g.fillStyle = st.color || '#fff';
+    g.fillText(txt, x0, y);
+  });
+}
+
+function drawShapeOv(g, ov, w, h) {
+  const st = ov.st;
+  const px = st.px || 0;
+  if (!px) { drawShapeVec(g, ov.shape, -w / 2, -h / 2, w, h, st, 1); return; }
+  const key = [ov.shape, w, h, st.color, st.fill, st.lw, px].join('|');
+  let c = shapeCache.get(ov.id);
+  if (!c || c.key !== key) {
+    const cw = Math.max(1, Math.round(w / px)), ch = Math.max(1, Math.round(h / px));
+    const oc = document.createElement('canvas');
+    oc.width = cw; oc.height = ch;
+    const og = oc.getContext('2d');
+    drawShapeVec(og, ov.shape, 0, 0, cw, ch, st, 1 / px);
+    // Hard pixel edges: snap alpha to on/off so it reads as pixel art.
+    const id = og.getImageData(0, 0, cw, ch);
+    const d = id.data;
+    for (let i = 3; i < d.length; i += 4) {
+      if (ov.shape === 'highlight') continue;
+      d[i] = d[i] >= 110 ? 255 : 0;
+    }
+    og.putImageData(id, 0, 0);
+    c = { key, canvas: oc };
+    shapeCache.set(ov.id, c);
+  }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(c.canvas, -w / 2, -h / 2, w, h);
+}
+
+function drawBitmap(g, rows, x, y, w, h, color) {
+  const cols = rows[0].length, n = rows.length;
+  const cw = w / cols, chh = h / n;
+  g.fillStyle = color;
+  rows.forEach((r, j) => {
+    for (let i = 0; i < cols; i++) if (r[i] === '#') g.fillRect(x + i * cw, y + j * chh, Math.ceil(cw), Math.ceil(chh));
+  });
+}
+
+function drawShapeVec(g, shape, x, y, w, h, st, k) {
+  const lw = Math.max(1, (st.lw || 14) * k);
+  const color = st.color || '#fff';
+  g.save();
+  g.lineWidth = lw;
+  g.strokeStyle = color;
+  g.fillStyle = st.fill || 'transparent';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const cx = x + w / 2, cy = y + h / 2;
+  switch (shape) {
+    case 'arrow': {
+      const sh = h * 0.38, head = Math.min(w * 0.42, h * 1.0);
+      g.beginPath();
+      g.moveTo(x + lw / 2, cy - sh / 2);
+      g.lineTo(x + w - head, cy - sh / 2);
+      g.lineTo(x + w - head, y + lw / 2);
+      g.lineTo(x + w - lw / 2, cy);
+      g.lineTo(x + w - head, y + h - lw / 2);
+      g.lineTo(x + w - head, cy + sh / 2);
+      g.lineTo(x + lw / 2, cy + sh / 2);
+      g.closePath();
+      if (st.fill) g.fill();
+      g.stroke();
+      break;
+    }
+    case 'cross': {
+      const p = lw;
+      g.beginPath();
+      g.moveTo(x + p, y + p); g.lineTo(x + w - p, y + h - p);
+      g.moveTo(x + w - p, y + p); g.lineTo(x + p, y + h - p);
+      g.stroke();
+      break;
+    }
+    case 'tick': {
+      g.beginPath();
+      g.moveTo(x + w * 0.1, y + h * 0.55);
+      g.lineTo(x + w * 0.4, y + h * 0.86);
+      g.lineTo(x + w * 0.92, y + h * 0.12);
+      g.stroke();
+      break;
+    }
+    case 'box': {
+      g.lineJoin = 'miter';
+      if (st.fill) g.fillRect(x + lw / 2, y + lw / 2, w - lw, h - lw);
+      g.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw);
+      break;
+    }
+    case 'circle': {
+      g.beginPath();
+      g.ellipse(cx, cy, Math.max(1, w / 2 - lw / 2), Math.max(1, h / 2 - lw / 2), 0, 0, Math.PI * 2);
+      if (st.fill) g.fill();
+      g.stroke();
+      break;
+    }
+    case 'highlight': {
+      g.fillStyle = st.fill || hexA(color, 0.35);
+      roundRect(g, x, y, w, h, Math.min(w, h) * 0.12);
+      g.fill();
+      break;
+    }
+    case 'figure':
+      drawBitmap(g, FIGURE_BITMAP, x, y, w, h, color);
+      break;
+    case 'question':
+      drawBitmap(g, QUESTION_BITMAP, x, y, w, h, color);
+      break;
+    case 'line': {
+      g.beginPath(); g.moveTo(x + lw / 2, cy); g.lineTo(x + w - lw / 2, cy); g.stroke();
+      break;
+    }
+    case 'plus': {
+      g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(cx, y); g.lineTo(cx, y + h); g.moveTo(x, cy); g.lineTo(x + w, cy); g.stroke();
+      break;
+    }
+    case 'equals': {
+      g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(x, y + h * 0.3); g.lineTo(x + w, y + h * 0.3); g.moveTo(x, y + h * 0.7); g.lineTo(x + w, y + h * 0.7); g.stroke();
+      break;
+    }
+    case 'star': {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.42 : 1;
+        g.lineTo(cx + Math.cos(a) * (w / 2 - lw / 2) * r, cy + Math.sin(a) * (h / 2 - lw / 2) * r);
+      }
+      g.closePath();
+      if (st.fill) g.fill();
+      g.stroke();
+      break;
+    }
+  }
+  g.restore();
+}
+
+/* Editor-only drawing on top of the preview: grid, safe zone, selection. */
+function drawUI(t) {
+  const k = P.w / Math.max(1, cv.clientWidth); // canvas px per screen px
+  const g = ctx;
+  g.save();
+  const { xs, ys, m } = gridLines();
+  if (xs.length) {
+    g.lineWidth = k;
+    g.setLineDash([6 * k, 6 * k]);
+    for (const a of xs) {
+      g.strokeStyle = a.f === 0.5 ? 'rgba(167,139,250,.55)' : 'rgba(255,255,255,.22)';
+      g.beginPath(); g.moveTo(a.v, 0); g.lineTo(a.v, P.h); g.stroke();
+    }
+    for (const a of ys) {
+      g.strokeStyle = a.f === 0.5 ? 'rgba(167,139,250,.55)' : 'rgba(255,255,255,.22)';
+      g.beginPath(); g.moveTo(0, a.v); g.lineTo(P.w, a.v); g.stroke();
+    }
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    for (const a of xs) for (const b of ys) { g.beginPath(); g.arc(a.v, b.v, 3 * k, 0, Math.PI * 2); g.fill(); }
+  }
+  if (ui.safe) {
+    g.fillStyle = 'rgba(244,63,94,.18)';
+    const portrait = P.h > P.w;
+    if (portrait) {
+      g.fillRect(0, 0, P.w, P.h * 0.1);
+      g.fillRect(0, P.h * 0.78, P.w, P.h * 0.22);
+      g.fillRect(P.w * 0.86, P.h * 0.1, P.w * 0.14, P.h * 0.68);
+    } else {
+      g.fillRect(0, P.h * 0.85, P.w, P.h * 0.15);
+    }
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    g.font = `${14 * k}px Inter`;
+    g.fillText('App buttons may cover the red areas', 10 * k, P.h * (portrait ? 0.8 : 0.88) + 16 * k);
+  }
+  if (drag && drag.snapX != null) {
+    g.strokeStyle = '#fbbf24'; g.lineWidth = 2 * k;
+    g.beginPath(); g.moveTo(drag.snapX, 0); g.lineTo(drag.snapX, P.h); g.stroke();
+  }
+  if (drag && drag.snapY != null) {
+    g.strokeStyle = '#fbbf24'; g.lineWidth = 2 * k;
+    g.beginPath(); g.moveTo(0, drag.snapY); g.lineTo(P.w, drag.snapY); g.stroke();
+  }
+  const ov = selOv();
+  if (ov) {
+    // motion path
+    if (ov.kfs.length > 1) {
+      g.strokeStyle = 'rgba(251,191,36,.8)';
+      g.lineWidth = 2 * k;
+      g.setLineDash([8 * k, 6 * k]);
+      g.beginPath();
+      ov.kfs.forEach((f, i) => (i ? g.lineTo(f.x, f.y) : g.moveTo(f.x, f.y)));
+      g.stroke();
+      g.setLineDash([]);
+      ov.kfs.forEach((f) => {
+        g.fillStyle = f === sel.kf ? '#fff' : '#fbbf24';
+        g.save(); g.translate(f.x, f.y); g.rotate(Math.PI / 4);
+        g.fillRect(-5 * k, -5 * k, 10 * k, 10 * k);
+        g.restore();
+        g.fillStyle = 'rgba(0,0,0,.7)';
+        g.font = `${11 * k}px Inter`;
+        const lab = f.t.toFixed(2) + 's';
+        g.fillRect(f.x + 8 * k, f.y - 18 * k, g.measureText(lab).width + 8 * k, 15 * k);
+        g.fillStyle = '#fbbf24';
+        g.fillText(lab, f.x + 12 * k, f.y - 7 * k);
+      });
+    }
+    if (t >= ov.start && t < ov.end) {
+      const st = ovState(ov, t, false);
+      const { w, h } = ovSize(ov);
+      g.save();
+      g.translate(st.x, st.y);
+      g.rotate(st.r * Math.PI / 180);
+      const hw = w * st.s / 2, hh = h * st.s / 2;
+      g.strokeStyle = '#a78bfa';
+      g.lineWidth = 2 * k;
+      g.strokeRect(-hw, -hh, hw * 2, hh * 2);
+      g.fillStyle = '#fff';
+      g.strokeStyle = '#7c3aed';
+      for (const [hx, hy] of [[hw, hh], [-hw, -hh], [hw, -hh], [-hw, hh]]) {
+        g.fillRect(hx - 6 * k, hy - 6 * k, 12 * k, 12 * k);
+        g.strokeRect(hx - 6 * k, hy - 6 * k, 12 * k, 12 * k);
+      }
+      g.beginPath(); g.moveTo(0, -hh); g.lineTo(0, -hh - 28 * k); g.stroke();
+      g.beginPath(); g.arc(0, -hh - 34 * k, 7 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.restore();
+    }
+  }
+  g.restore();
+}
+
+function draw() {
+  editorStill = !playing;
+  renderFrame(ctx, T, P.w, P.h);
+  editorStill = false;
+  drawUI(T);
+}
+
+/* ---------------- Selection helpers ---------------- */
+const selOv = () => (sel.kind === 'ov' ? P.ovs.find((o) => o.id === sel.id) || null : null);
+const selClip = () => (sel.kind === 'clip' ? P.clips.find((c) => c.id === sel.id) || null : null);
+function select(kind, id, kf = null) {
+  sel.kind = kind; sel.id = id; sel.kf = kf;
+  renderInspector(); renderTimeline(); needDraw = true;
+}
+
+/* ---------------- History & saving ---------------- */
+let saveTimer = null;
+function snapshot() { return JSON.stringify(P); }
+function resetHistory() { undoStack = [snapshot()]; histIdx = 0; updUndo(); }
+function commit(opts = {}) {
+  P.updated = Date.now();
+  const s = snapshot();
+  if (undoStack[histIdx] !== s) {
+    undoStack = undoStack.slice(0, histIdx + 1);
+    undoStack.push(s);
+    if (undoStack.length > 150) undoStack.shift();
+    histIdx = undoStack.length - 1;
+  }
+  updUndo();
+  scheduleSave();
+  if (!opts.quiet) { renderTimeline(); renderInspector(); }
+  needDraw = true;
+}
+function restore(s) {
+  const keepSel = { ...sel };
+  P = JSON.parse(s);
+  layoutCache.clear(); shapeCache.clear();
+  if (keepSel.kind === 'ov' && !P.ovs.find((o) => o.id === keepSel.id)) sel.kind = null;
+  if (keepSel.kind === 'clip' && !P.clips.find((c) => c.id === keepSel.id)) sel.kind = null;
+  sel.kf = null;
+  refreshAll();
+  scheduleSave();
+}
+function undo() { if (histIdx > 0) { histIdx--; restore(undoStack[histIdx]); updUndo(); } }
+function redo() { if (histIdx < undoStack.length - 1) { histIdx++; restore(undoStack[histIdx]); updUndo(); } }
+function updUndo() { $('#btnUndo').disabled = histIdx <= 0; $('#btnRedo').disabled = histIdx >= undoStack.length - 1; }
+function scheduleSave() {
+  $('#saveState').textContent = 'Saving…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 500);
+}
+async function saveNow() {
+  clearTimeout(saveTimer);
+  try {
+    await DB.put('projects', JSON.parse(snapshot()));
+    localStorage.setItem('clip-forge-last', P.id);
+    $('#saveState').textContent = 'Saved';
+  } catch (e) {
+    $('#saveState').textContent = 'Not saved!';
+    toast('Could not save: ' + e.message);
+  }
+}
+
+function toast(msg, ms = 2800) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toast.tm);
+  toast.tm = setTimeout(() => (t.style.display = 'none'), ms);
+}
+
+/* ---------------- Playback ---------------- */
+let activeClipId = null, wallBase = null;
+function pauseAllVideos() { for (const m of mediaEls.values()) if (m.v && !m.v.paused) m.v.pause(); }
+function play() {
+  if (playing) return;
+  if (T >= duration() - frameDur()) T = 0;
+  playing = true; activeClipId = null; wallBase = null;
+  $('#btnPlay').textContent = '❚❚';
+}
+function pause() {
+  playing = false;
+  pauseAllVideos();
+  activeClipId = null;
+  $('#btnPlay').textContent = '▶';
+  T = snapFrame(T);
+  syncVideoToT();
+  renderTimeline();
+  renderInspector();
+}
+function togglePlay() { playing ? pause() : play(); }
+function seek(t) {
+  T = clamp(t, 0, duration());
+  if (playing) { activeClipId = null; wallBase = null; pauseAllVideos(); }
+  else syncVideoToT();
+  needDraw = true;
+  updPlayhead();
+}
+function syncVideoToT() {
+  const ca = clipAt(T);
+  if (!ca) return;
+  getVideo(ca.clip.mediaId).then((m) => seekVideo(m, ca.local));
+}
+
+function tick(now) {
+  if (playing) {
+    const ca = clipAt(T);
+    if (ca) {
+      wallBase = null;
+      const m = mediaEls.get(ca.clip.mediaId);
+      if (!m || !m.ok) { getVideo(ca.clip.mediaId); }
+      else {
+        const v = m.v;
+        if (activeClipId !== ca.clip.id) {
+          const prev = P.clips.find((c) => c.id === activeClipId);
+          const sameSource = prev && prev.mediaId === ca.clip.mediaId && !v.paused && Math.abs(v.currentTime - ca.local) < 0.15;
+          if (!sameSource) {
+            pauseAllVideos();
+            v.currentTime = ca.local;
+          }
+          activeClipId = ca.clip.id;
+          v.volume = clamp(ca.clip.vol ?? 1, 0, 1);
+          v.muted = !!ca.clip.mute;
+          if (v.paused) v.play().catch(() => {});
+        }
+        if (!v.seeking) {
+          const nt = ca.start + (v.currentTime - ca.clip.in);
+          if (nt >= T - 0.25) T = Math.max(T, nt);
+          if (v.currentTime >= ca.clip.out - 0.5 / P.fps || v.ended) T = ca.start + clipLen(ca.clip) + 1e-4;
+        }
+      }
+    } else {
+      if (activeClipId) { pauseAllVideos(); activeClipId = null; }
+      if (wallBase == null) wallBase = { t: T, now };
+      T = wallBase.t + (now - wallBase.now) / 1000;
+    }
+    if (T >= duration()) { T = duration(); pause(); }
+    needDraw = true;
+    updPlayhead();
+  }
+  if (needDraw) { needDraw = false; draw(); updTime(); }
+  requestAnimationFrame(tick);
+}
+function updTime() { $('#timeDisp').textContent = fmtTime(T) + ' / ' + fmtTime(duration()); }
+
+/* ---------------- Editing operations ---------------- */
+function addOverlay(ov) {
+  const d = Math.min(3, Math.max(1, duration() - T > 1 ? 3 : 3));
+  ov.id = uid();
+  ov.start = snapFrame(T);
+  ov.end = snapFrame(T + d);
+  ov.kfs = [defaultKf(ov.start, P.w / 2, P.h / 2)];
+  ov.animIn = ov.animIn || 'pop';
+  ov.animOut = ov.animOut || 'fade';
+  P.ovs.push(ov);
+  select('ov', ov.id);
+  commit();
+}
+
+function addShape(shape) {
+  const d = SHAPES[shape];
+  const scale = Math.min(P.w, P.h) / 1080;
+  addOverlay({ type: 'shape', shape, name: d.label, w: Math.round(d.w * scale), h: Math.round(d.h * scale), st: { color: d.color, fill: d.fill, lw: Math.round(16 * scale), px: shape === 'figure' || shape === 'question' ? 0 : 6 } });
+}
+
+const TEXT_PRESETS = [
+  { name: 'Pixel title', text: 'STEP 1', st: { font: 'silk', size: 96, weight: 700, color: '#ffffff', oc: '#000000', ow: 8, bg: '#000000', bgA: 0, pad: 10, radius: 0, shadow: true } },
+  { name: 'Caption bar', text: 'Place the sapling here', st: { font: 'inter', size: 54, weight: 800, color: '#ffffff', oc: '#000000', ow: 0, bg: '#000000', bgA: 0.7, pad: 22, radius: 16 } },
+  { name: 'Callout bubble', text: 'Right-click!', st: { font: 'silk', size: 56, weight: 700, color: '#111111', oc: '#000000', ow: 0, bg: '#ffffff', bgA: 1, pad: 22, radius: 6, tail: 'down', border: '#111111' } },
+  { name: 'Item label', text: 'Crook', st: { font: 'press', size: 34, weight: 400, color: '#fde047', oc: '#3f2a00', ow: 6, bg: '#1e1b4b', bgA: 0.85, pad: 16, radius: 4, border: '#a78bfa' } },
+  { name: 'Big headline', text: 'SKY FACTORY 4', st: { font: 'bebas', size: 150, weight: 400, color: '#facc15', oc: '#000000', ow: 10, bg: '#000000', bgA: 0, pad: 8, radius: 0, shadow: true } },
+  { name: 'Wrong (red)', text: 'NOT LIKE THIS', st: { font: 'silk', size: 64, weight: 700, color: '#ffffff', oc: '#7f1d1d', ow: 6, bg: '#dc2626', bgA: 0.9, pad: 18, radius: 4 } },
+  { name: 'Right (green)', text: 'DO THIS', st: { font: 'silk', size: 64, weight: 700, color: '#ffffff', oc: '#14532d', ow: 6, bg: '#16a34a', bgA: 0.9, pad: 18, radius: 4 } }
+];
+function addText(preset) {
+  const scale = Math.min(P.w, P.h) / 1080;
+  const st = JSON.parse(JSON.stringify(preset.st));
+  st.size = Math.round(st.size * scale);
+  st.ow = Math.round((st.ow || 0) * scale);
+  st.pad = Math.round((st.pad ?? 18) * scale);
+  st.align = 'center'; st.lh = 1.25;
+  addOverlay({ type: 'text', name: preset.name, text: preset.text, st });
+}
+
+async function addImageOverlay(asset) {
+  const scale = Math.min(P.w, P.h);
+  let w = asset.w, h = asset.h;
+  const target = scale * (Math.max(w, h) <= 64 ? 0.22 : 0.4);
+  const k = target / Math.max(w, h);
+  addOverlay({ type: 'image', name: asset.name, assetId: asset.id, w: Math.round(w * k), h: Math.round(h * k), pixel: Math.max(asset.w, asset.h) <= 256, animIn: 'pop' });
+}
+
+function keyframeForEdit(ov, create = true) {
+  if (ov.kfs.length === 0) ov.kfs.push(defaultKf(ov.start, P.w / 2, P.h / 2));
+  if (ov.kfs.length === 1) return ov.kfs[0];
+  const t = snapFrame(T);
+  let kf = ov.kfs.find((f) => Math.abs(f.t - t) < frameDur() / 2);
+  if (kf || !create) return kf || null;
+  const s = ovState(ov, t, false);
+  kf = { t, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: 'smooth' };
+  ov.kfs.push(kf);
+  ov.kfs.sort((a, b) => a.t - b.t);
+  return kf;
+}
+function addKeyframe() {
+  const ov = selOv();
+  if (!ov) return toast('Select an overlay first');
+  const t = snapFrame(T);
+  if (ov.kfs.find((f) => Math.abs(f.t - t) < frameDur() / 2)) return toast('There is already a keyframe here');
+  const s = ovState(ov, t, false);
+  const kf = { t, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: 'smooth' };
+  ov.kfs.push(kf);
+  ov.kfs.sort((a, b) => a.t - b.t);
+  sel.kf = kf;
+  commit();
+}
+function addMove(dur, ease) {
+  const ov = selOv();
+  if (!ov) return;
+  const t0 = snapFrame(clamp(T, ov.start, ov.end));
+  const t1 = snapFrame(t0 + dur);
+  const s = ovState(ov, t0, false);
+  ov.kfs = ov.kfs.filter((f) => !(f.t > t0 - frameDur() / 2 && f.t < t1 + frameDur() / 2));
+  ov.kfs.push({ t: t0, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: 'smooth' });
+  const b = { t: t1, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: ease };
+  ov.kfs.push(b);
+  ov.kfs.sort((a, c) => a.t - c.t);
+  if (ov.end < t1 + 0.25) ov.end = snapFrame(t1 + 1);
+  sel.kf = b;
+  seek(t1);
+  commit();
+  hint('Now drag the item to where it should end up', 4000);
+}
+
+function splitAtPlayhead() {
+  const ov = selOv();
+  if (ov) {
+    const t = snapFrame(T);
+    if (t <= ov.start + 0.05 || t >= ov.end - 0.05) return toast('Move the playhead inside the selected item');
+    const b = JSON.parse(JSON.stringify(ov));
+    b.id = uid();
+    b.start = t;
+    const s = ovState(ov, t, false);
+    b.kfs = [{ t, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: 'smooth' }, ...ov.kfs.filter((f) => f.t > t)];
+    ov.kfs = [...ov.kfs.filter((f) => f.t < t), { t, x: s.x, y: s.y, s: s.s, r: s.r, o: s.o, e: 'smooth' }];
+    ov.end = t;
+    b.animIn = 'none'; ov.animOut = 'none';
+    P.ovs.splice(P.ovs.indexOf(ov) + 1, 0, b);
+    select('ov', b.id);
+    commit();
+    return;
+  }
+  const ca = clipAt(T);
+  if (!ca) return toast('The playhead is not over a video clip');
+  const local = ca.local;
+  if (local - ca.clip.in < 0.05 || ca.clip.out - local < 0.05) return;
+  const b = { ...ca.clip, id: uid(), in: local };
+  ca.clip.out = local;
+  P.clips.splice(ca.idx + 1, 0, b);
+  select('clip', b.id);
+  commit();
+}
+
+function deleteSelected() {
+  const ov = selOv();
+  if (ov && sel.kf && ov.kfs.length > 1) {
+    ov.kfs = ov.kfs.filter((f) => f !== sel.kf);
+    sel.kf = null;
+    commit();
+    return;
+  }
+  if (ov) { P.ovs = P.ovs.filter((o) => o !== ov); sel.kind = null; commit(); return; }
+  const c = selClip();
+  if (c) { P.clips = P.clips.filter((x) => x !== c); sel.kind = null; T = Math.min(T, duration()); commit(); }
+}
+function duplicateSelected() {
+  const ov = selOv();
+  if (!ov) return;
+  const b = JSON.parse(JSON.stringify(ov));
+  b.id = uid();
+  b.name = ov.name + ' copy';
+  const off = 40 * Math.min(P.w, P.h) / 1080;
+  b.kfs.forEach((f) => { f.x += off; f.y += off; });
+  P.ovs.push(b);
+  select('ov', b.id);
+  commit();
+}
+function pasteOverlay() {
+  if (!ui.clipboard) return;
+  const b = JSON.parse(ui.clipboard);
+  b.id = uid();
+  const shift = snapFrame(T) - b.start;
+  b.start += shift; b.end += shift;
+  b.kfs.forEach((f) => (f.t += shift));
+  P.ovs.push(b);
+  select('ov', b.id);
+  commit();
+}
+
+/* ---------------- Media & assets import ---------------- */
+async function importVideo(file) {
+  const id = uid();
+  try {
+    await DB.put('media', { id, name: file.name, type: file.type, size: file.size, blob: file, added: Date.now() });
+  } catch (e) {
+    toast('This browser would not store the video (' + e.message + '). It will work until you reload.');
+  }
+  const m = { v: null, url: null, ok: false };
+  mediaEls.set(id, m);
+  attachVideo(m, file);
+  await new Promise((res) => { m.v.addEventListener('loadedmetadata', res, { once: true }); m.v.addEventListener('error', res, { once: true }); });
+  const dur = isFinite(m.v.duration) ? m.v.duration : 0;
+  if (!dur) { toast('Could not read ' + file.name + '. Try an MP4 (H.264) or WebM file.'); return; }
+  P.media.push({ id, name: file.name, size: file.size, dur, w: m.v.videoWidth, h: m.v.videoHeight });
+  const wasEmpty = P.clips.length === 0;
+  P.clips.push({ id: uid(), mediaId: id, name: file.name.replace(/\.[^.]+$/, ''), in: 0, out: dur, vol: 1, fit: 'fill', zoom: 1, ox: 0, oy: 0 });
+  if (wasEmpty && m.v.videoWidth > m.v.videoHeight && P.h > P.w) toast('Landscape video in a portrait frame: drag the video on the preview to choose which part shows, or pick "Fit with blur" on the right.', 6000);
+  commit();
+  refreshMedia();
+  fitTimeline();
+}
+
+async function relinkMedia(mediaId, file) {
+  const rec = P.media.find((x) => x.id === mediaId);
+  await DB.put('media', { id: mediaId, name: file.name, type: file.type, size: file.size, blob: file, added: Date.now() }).catch(() => {});
+  const old = mediaEls.get(mediaId);
+  if (old && old.url) URL.revokeObjectURL(old.url);
+  const m = { v: null, url: null, ok: false };
+  mediaEls.set(mediaId, m);
+  attachVideo(m, file);
+  if (rec) rec.name = file.name;
+  commit();
+  refreshMedia();
+}
+
+async function importImages(files) {
+  let last = null;
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    const dims = await new Promise((res) => {
+      const u = URL.createObjectURL(f);
+      const im = new Image();
+      im.onload = () => { res({ w: im.naturalWidth, h: im.naturalHeight }); URL.revokeObjectURL(u); };
+      im.onerror = () => { res(null); URL.revokeObjectURL(u); };
+      im.src = u;
+    });
+    if (!dims) continue;
+    const rec = { id: uid(), name: (f.name || 'pasted image').replace(/\.[^.]+$/, ''), blob: f, w: dims.w, h: dims.h, added: Date.now() };
+    await DB.put('assets', rec);
+    last = rec;
+  }
+  await loadLibrary();
+  if (last) toast('Added to your asset library');
+  return last;
+}
+async function loadLibrary() {
+  const all = await DB.all('assets');
+  library = all.map(({ blob, ...r }) => r).sort((a, b) => b.added - a.added);
+  for (const r of all) {
+    if (!imgCache.has(r.id)) {
+      const c = { url: URL.createObjectURL(r.blob), ok: false, img: new Image() };
+      c.img.onload = () => { c.ok = true; needDraw = true; };
+      c.img.src = c.url;
+      imgCache.set(r.id, c);
+    }
+  }
+  renderAssets();
+}
+
+function handleFiles(files) {
+  const vids = [], imgs = [], projs = [];
+  for (const f of files) {
+    if (f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|m4v)$/i.test(f.name)) vids.push(f);
+    else if (f.type.startsWith('image/')) imgs.push(f);
+    else if (/\.(json|cfproj)$/i.test(f.name)) projs.push(f);
+  }
+  (async () => {
+    for (const v of vids) await importVideo(v);
+    if (imgs.length) { await importImages(imgs); switchTab('assets'); }
+    if (projs.length) await importProjectFile(projs[0]);
+  })();
+}
+
+/* ---------------- Left panels ---------------- */
+function switchTab(name) {
+  $$('#leftTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  ['media', 'assets', 'shapes', 'text'].forEach((n) => ($('#tab-' + n).hidden = n !== name));
+}
+function refreshMedia() {
+  const el = $('#mediaList');
+  if (!P.media.length) { el.innerHTML = '<p class="hint">No videos yet. Add one, or drop files anywhere on the page.</p>'; return; }
+  el.innerHTML = P.media.map((m) => {
+    const st = mediaEls.get(m.id);
+    const missing = st && st.missing;
+    const used = P.clips.filter((c) => c.mediaId === m.id).length;
+    return `<div class="media-item ${missing ? 'missing' : ''}" data-id="${m.id}">
+      <div class="nm"><div title="${esc(m.name)}">${esc(m.name)}</div>
+      <div class="sub">${fmtTime(m.dur)} · ${m.w}×${m.h} · ${used ? used + ' on timeline' : 'not used'}${missing ? ' · <b style="color:var(--danger)">file missing</b>' : ''}</div></div>
+      ${missing ? '<button data-act="relink">Relink</button>' : '<button data-act="add" title="Add to the end of the timeline">+ Add</button>'}
+      <button data-act="rm" class="icon danger" title="Remove from project">✕</button>
+    </div>`;
+  }).join('');
+}
+$('#mediaList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.closest('.media-item').dataset.id;
+  const m = P.media.find((x) => x.id === id);
+  if (b.dataset.act === 'add') {
+    P.clips.push({ id: uid(), mediaId: id, name: m.name.replace(/\.[^.]+$/, ''), in: 0, out: m.dur, vol: 1, fit: 'fill', zoom: 1, ox: 0, oy: 0 });
+    commit(); refreshMedia(); fitTimeline();
+  } else if (b.dataset.act === 'rm') {
+    if (!confirm('Remove "' + m.name + '" and its clips from this project?')) return;
+    P.media = P.media.filter((x) => x.id !== id);
+    P.clips = P.clips.filter((c) => c.mediaId !== id);
+    commit(); refreshMedia();
+    cleanupMedia();
+  } else if (b.dataset.act === 'relink') {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'video/*';
+    inp.onchange = () => inp.files[0] && relinkMedia(id, inp.files[0]);
+    inp.click();
+  }
+});
+
+/* Remove stored videos no project uses any more. */
+async function cleanupMedia() {
+  await saveNow();
+  const projects = await DB.all('projects');
+  const used = new Set(projects.flatMap((p) => (p.media || []).map((m) => m.id)));
+  const keys = await DB.tx('media', 'readonly', (s) => s.getAllKeys());
+  for (const k of keys) if (!used.has(k)) await DB.del('media', k);
+}
+
+function renderAssets() {
+  const q = ($('#assetSearch').value || '').toLowerCase();
+  const list = library.filter((a) => !q || a.name.toLowerCase().includes(q));
+  const grid = $('#assetGrid');
+  if (!library.length) { grid.innerHTML = '<p class="hint" style="grid-column:1/-1">Your library is empty. Add item sprites, a crafting table screenshot, logos and so on. They stay here for every video.</p>'; return; }
+  grid.innerHTML = list.map((a) => `<div class="asset" data-id="${a.id}" title="${esc(a.name)} (${a.w}×${a.h})">
+    <img src="${imgCache.get(a.id)?.url || ''}" alt="">
+    <div class="an">${esc(a.name)}</div>
+    <div class="ax"><button data-act="ren" title="Rename">✎</button><button data-act="del" title="Delete from library">✕</button></div>
+  </div>`).join('');
+}
+$('#assetGrid').addEventListener('click', async (e) => {
+  const card = e.target.closest('.asset');
+  if (!card) return;
+  const a = library.find((x) => x.id === card.dataset.id);
+  const b = e.target.closest('button');
+  if (b && b.dataset.act === 'del') {
+    if (!confirm('Delete "' + a.name + '" from the library? Projects that use it will show a red box instead.')) return;
+    await DB.del('assets', a.id);
+    loadLibrary();
+    return;
+  }
+  if (b && b.dataset.act === 'ren') {
+    const n = prompt('Asset name', a.name);
+    if (!n) return;
+    const rec = await DB.get('assets', a.id);
+    rec.name = n;
+    await DB.put('assets', rec);
+    loadLibrary();
+    return;
+  }
+  addImageOverlay(a);
+});
+$('#assetSearch').addEventListener('input', renderAssets);
+
+function renderShapeButtons() {
+  const g = $('#shapeGrid');
+  g.innerHTML = '';
+  for (const [k, d] of Object.entries(SHAPES)) {
+    const b = document.createElement('button');
+    const c = document.createElement('canvas');
+    c.width = 34; c.height = 34;
+    const cg = c.getContext('2d');
+    const s = 30 / Math.max(d.w, d.h);
+    const w = d.w * s, h = d.h * s;
+    drawShapeVec(cg, k, (34 - w) / 2, (34 - h) / 2, w, h, { color: d.color, fill: d.fill, lw: 16 }, s);
+    b.appendChild(c);
+    b.appendChild(document.createTextNode(d.label));
+    b.onclick = () => addShape(k);
+    g.appendChild(b);
+  }
+  $('#textPresets').innerHTML = '';
+  TEXT_PRESETS.forEach((p) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<span style="font-family:${FONTS[p.st.font].css};font-size:${p.st.font === 'press' ? 10 : 14}px;color:${p.st.bgA ? p.st.color : p.st.color}">${esc(p.text)}</span><br><span class="hint">${esc(p.name)}</span>`;
+    if (p.st.bgA) b.style.background = hexA(p.st.bg, Math.min(1, p.st.bgA));
+    b.onclick = () => addText(p);
+    $('#textPresets').appendChild(b);
+  });
+}
+
+/* ---------------- Inspector ---------------- */
+let inspTimer = null;
+function inspCommit() { clearTimeout(inspTimer); inspTimer = setTimeout(() => commit({ quiet: true }), 350); renderTimeline(); needDraw = true; }
+
+function numField(label, val, attrs, key) {
+  return `<div class="row"><label>${label}</label><input type="number" data-k="${key}" value="${val}" ${attrs}></div>`;
+}
+function renderInspector() {
+  const el = $('#inspector');
+  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.matches('input[type=text],textarea')) return;
+  const ov = selOv(), c = selClip();
+  if (ov) return renderOvInspector(el, ov);
+  if (c) return renderClipInspector(el, c);
+  renderProjectInspector(el);
+}
+
+function renderProjectInspector(el) {
+  el.innerHTML = `
+  <div class="insp-sec"><b>Project</b>
+    <div class="row"><label>Frame</label><span>${P.w}×${P.h}</span></div>
+    <div class="row"><label>Background</label><input type="color" data-k="bg" value="${P.bg}"></div>
+    <div class="row"><label>Grid margin</label><input type="range" data-k="margin" min="0" max="0.2" step="0.01" value="${P.grid.margin}"><span>${Math.round(P.grid.margin * 100)}%</span></div>
+    <p class="hint">The margin keeps grid points away from the very edge so items on the outer lines are not cut off.</p>
+  </div>
+  <div class="insp-sec quick"><b>Quick start</b>
+    <ol>
+      <li>Add a video (or drop it on the page). Cut it with <kbd>S</kbd> at the playhead and delete parts you don't need.</li>
+      <li>Add your sprites in <b>Assets</b> once. They are saved for every project.</li>
+      <li>Click an asset to drop it in. Drag it on the preview; it snaps to the grid lines.</li>
+      <li>To make it sit still from 1s to 3s then glide: put the item from 1s to the end, move the playhead to 3s, click <b>Add move</b> (0.5s) and drag it to the new spot.</li>
+      <li>Export MP4 when you're done.</li>
+    </ol>
+    <p class="hint"><kbd>Space</kbd> play · <kbd>,</kbd> <kbd>.</kbd> step a frame · <kbd>K</kbd> keyframe · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Alt</kbd>-drag skips snapping · <kbd>Ctrl</kbd>-drag moves the whole path</p>
+  </div>`;
+  el.querySelector('[data-k=bg]').oninput = (e) => { P.bg = e.target.value; inspCommit(); };
+  el.querySelector('[data-k=margin]').oninput = (e) => { P.grid.margin = +e.target.value; e.target.nextElementSibling.textContent = Math.round(P.grid.margin * 100) + '%'; inspCommit(); };
+}
+
+function renderClipInspector(el, c) {
+  const m = P.media.find((x) => x.id === c.mediaId) || { dur: c.out, name: '?' };
+  el.innerHTML = `
+  <div class="insp-sec"><b>Video clip</b>
+    <div class="row"><label>Name</label><input type="text" data-k="name" value="${esc(c.name)}" style="flex:1"></div>
+    <div class="row"><label>From</label><input type="number" data-k="in" step="0.01" min="0" value="${c.in.toFixed(2)}"><span class="hint">s of ${esc(m.name)}</span></div>
+    <div class="row"><label>To</label><input type="number" data-k="out" step="0.01" value="${c.out.toFixed(2)}"><span class="hint">length ${clipLen(c).toFixed(2)}s</span></div>
+    <div class="row"><label>Volume</label><input type="range" data-k="vol" min="0" max="1" step="0.05" value="${c.vol ?? 1}"><label class="row tight"><input type="checkbox" data-k="mute" ${c.mute ? 'checked' : ''}> Mute</label></div>
+    <div class="row"><button data-act="left">◀ Move earlier</button><button data-act="right">Move later ▶</button></div>
+    <div class="row"><button data-act="split">✂ Split at playhead</button><button data-act="del" class="danger">Delete</button></div>
+  </div>
+  <div class="insp-sec"><b>Framing</b>
+    <div class="row"><label>Mode</label><select data-k="fit">
+      <option value="fill" ${c.fit === 'fill' ? 'selected' : ''}>Fill frame (crop)</option>
+      <option value="fit" ${c.fit === 'fit' ? 'selected' : ''}>Fit (black bars)</option>
+      <option value="blur" ${c.fit === 'blur' ? 'selected' : ''}>Fit with blur behind</option>
+    </select></div>
+    <div class="row"><label>Zoom</label><input type="range" data-k="zoom" min="0.5" max="4" step="0.01" value="${c.zoom || 1}"><span>${(c.zoom || 1).toFixed(2)}×</span></div>
+    <div class="row"><label>Pan X</label><input type="range" data-k="ox" min="-1.5" max="1.5" step="0.005" value="${c.ox || 0}"></div>
+    <div class="row"><label>Pan Y</label><input type="range" data-k="oy" min="-1.5" max="1.5" step="0.005" value="${c.oy || 0}"></div>
+    <div class="row"><button data-act="centre">Centre</button><button data-act="applyall">Use this framing for all clips</button></div>
+    <p class="hint">Tip: drag the video on the preview to pan it.</p>
+  </div>`;
+  el.querySelectorAll('[data-k]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const k = inp.dataset.k;
+      if (k === 'name') c.name = inp.value;
+      else if (k === 'in') c.in = clamp(+inp.value || 0, 0, c.out - 0.05);
+      else if (k === 'out') c.out = clamp(+inp.value || 0, c.in + 0.05, m.dur || 1e9);
+      else if (k === 'mute') c.mute = inp.checked;
+      else if (k === 'fit') c.fit = inp.value;
+      else c[k] = +inp.value;
+      if (k === 'zoom') inp.nextElementSibling.textContent = c.zoom.toFixed(2) + '×';
+      inspCommit();
+      if (k === 'in' || k === 'out') syncVideoToT();
+    });
+  });
+  el.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => {
+    const i = P.clips.indexOf(c);
+    const a = b.dataset.act;
+    if (a === 'left' && i > 0) { P.clips.splice(i, 1); P.clips.splice(i - 1, 0, c); }
+    else if (a === 'right' && i < P.clips.length - 1) { P.clips.splice(i, 1); P.clips.splice(i + 1, 0, c); }
+    else if (a === 'split') return splitAtPlayhead();
+    else if (a === 'del') return deleteSelected();
+    else if (a === 'centre') { c.ox = 0; c.oy = 0; c.zoom = 1; }
+    else if (a === 'applyall') P.clips.forEach((x) => { x.fit = c.fit; x.zoom = c.zoom; x.ox = c.ox; x.oy = c.oy; });
+    commit();
+  }));
+}
+
+function renderOvInspector(el, ov) {
+  const inRange = T >= ov.start && T < ov.end;
+  const st = ovState(ov, T, false);
+  const editKf = ov.kfs.length <= 1 ? ov.kfs[0] : ov.kfs.find((f) => Math.abs(f.t - snapFrame(T)) < frameDur() / 2);
+  const pct = (v, d) => (v / d * 100).toFixed(1);
+  const typeLabel = ov.type === 'image' ? 'Image' : ov.type === 'text' ? 'Text' : 'Shape';
+  let html = `
+  <div class="insp-sec"><b>${typeLabel}</b>
+    <div class="row"><label>Name</label><input type="text" data-k="name" value="${esc(ov.name)}" style="flex:1"></div>
+    <div class="row"><label>Shows</label><input type="number" data-k="start" step="0.05" min="0" value="${ov.start.toFixed(2)}"> to <input type="number" data-k="end" step="0.05" value="${ov.end.toFixed(2)}"> s</div>
+    <div class="row"><button data-act="here">Start at playhead</button><button data-act="endhere">End at playhead</button></div>
+    <div class="row"><button data-act="up" title="Bring forward">▲ Forward</button><button data-act="down" title="Send backward">▼ Back</button><button data-act="dup">⧉</button><button data-act="del" class="danger">Delete</button></div>
+  </div>
+  <div class="insp-sec"><b>Position at ${fmtTime(T)}</b>
+    ${!inRange ? '<p class="hint">The playhead is outside this item\'s time. Edits change the nearest keyframe.</p>' : ''}
+    <div class="row"><label>X %</label><input type="number" data-p="x" step="0.5" value="${pct(st.x, P.w)}"><label style="min-width:0">Y %</label><input type="number" data-p="y" step="0.5" value="${pct(st.y, P.h)}"></div>
+    <div class="row"><span class="anchor-tag">${esc(anchorLabel(st.x, st.y))}</span></div>
+    <div class="row"><label>Size</label><input type="range" data-p="s" min="0.1" max="4" step="0.01" value="${st.s}"><input type="number" data-p="s" step="0.05" value="${st.s.toFixed(2)}"></div>
+    <div class="row"><label>Rotate</label><input type="range" data-p="r" min="-180" max="180" step="1" value="${st.r}"><input type="number" data-p="r" step="1" value="${Math.round(st.r)}"></div>
+    <div class="row"><label>Opacity</label><input type="range" data-p="o" min="0" max="1" step="0.01" value="${st.o}"></div>
+    <div class="row"><button data-act="snapnear" title="Move to the nearest grid point">Snap to nearest grid point</button></div>
+    <p class="hint">${ov.kfs.length <= 1 ? 'No movement yet: edits move it for its whole time.' : editKf ? 'Editing the keyframe at this time.' : 'Edits here add a keyframe at the playhead.'}</p>
+  </div>
+  <div class="insp-sec"><b>Movement</b>
+    <div class="row"><button class="primary" data-act="move">Add move</button> over <input type="number" id="moveDur" step="0.1" min="0.05" value="${ui.moveDur ?? 0.5}"> s</div>
+    <div class="row"><label>Easing</label><select id="moveEase">${Object.entries(EASE_NAMES).map(([k, n]) => `<option value="${k}" ${(ui.moveEase || 'smooth') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <p class="hint">Holds where it is until the playhead, then slides for that long. Drag it to set where it ends up.</p>
+    <div class="kf-list">${ov.kfs.map((f, i) => `
+      <div class="kf-item ${f === sel.kf ? 'sel' : ''}" data-i="${i}">
+        <span class="t" data-act="go" title="Go to this keyframe">◆ ${f.t.toFixed(2)}s</span>
+        <span class="hint" style="flex:1">${pct(f.x, P.w)}%, ${pct(f.y, P.h)}%</span>
+        ${i > 0 ? `<select data-ke="${i}" title="How it moves into this keyframe">${Object.entries(EASE_NAMES).map(([k, n]) => `<option value="${k}" ${f.e === k ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+        <button class="icon danger" data-act="kdel" title="Delete keyframe" ${ov.kfs.length <= 1 ? 'disabled' : ''}>✕</button>
+      </div>`).join('')}</div>
+  </div>
+  <div class="insp-sec"><b>Appear / disappear</b>
+    <div class="row"><label>In</label><select data-k="animIn">${animOpts(ov.animIn, ov.type === 'text')}</select></div>
+    <div class="row"><label>Out</label><select data-k="animOut">${animOpts(ov.animOut, false)}</select></div>
+  </div>`;
+  if (ov.type === 'text') {
+    const s = ov.st;
+    html += `<div class="insp-sec"><b>Text style</b>
+      <textarea data-k="text">${esc(ov.text)}</textarea>
+      <div class="row"><label>Font</label><select data-s="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" ${s.font === k ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+      <div class="row"><label>Size</label><input type="number" data-s="size" min="8" max="600" value="${s.size}"><select data-s="align"><option value="center" ${s.align === 'center' ? 'selected' : ''}>Centre</option><option value="left" ${s.align === 'left' ? 'selected' : ''}>Left</option><option value="right" ${s.align === 'right' ? 'selected' : ''}>Right</option></select></div>
+      <div class="row"><label>Colour</label><input type="color" data-s="color" value="${s.color}"><label style="min-width:0">Outline</label><input type="color" data-s="oc" value="${s.oc || '#000000'}"><input type="number" data-s="ow" min="0" max="60" value="${s.ow || 0}" title="Outline thickness"></div>
+      <div class="row"><label>Box</label><input type="color" data-s="bg" value="${s.bg || '#000000'}"><input type="range" data-s="bgA" min="0" max="1" step="0.05" value="${s.bgA ?? 0}" title="Box opacity"></div>
+      <div class="row"><label>Border</label><input type="color" data-s="border" value="${s.border || '#ffffff'}"><label class="row tight"><input type="checkbox" data-s="borderOn" ${s.border ? 'checked' : ''}> show</label></div>
+      <div class="row"><label>Corners</label><input type="number" data-s="radius" min="0" max="200" value="${s.radius ?? 12}"><label style="min-width:0">Padding</label><input type="number" data-s="pad" min="0" max="200" value="${s.pad ?? 18}"></div>
+      <div class="row"><label>Pointer</label><select data-s="tail">${['none', 'down', 'up', 'left', 'right'].map((v) => `<option value="${v}" ${(s.tail || 'none') === v ? 'selected' : ''}>${v === 'none' ? 'None' : 'Points ' + v}</option>`).join('')}</select><label class="row tight"><input type="checkbox" data-s="shadow" ${s.shadow ? 'checked' : ''}> Shadow</label></div>
+    </div>`;
+  } else if (ov.type === 'shape') {
+    const s = ov.st;
+    html += `<div class="insp-sec"><b>Shape style</b>
+      <div class="row"><label>Colour</label><input type="color" data-s="color" value="${s.color}"><label style="min-width:0">Fill</label><input type="color" data-s="fill" value="${(s.fill || '#000000').slice(0, 7)}"><label class="row tight"><input type="checkbox" data-s="fillOn" ${s.fill ? 'checked' : ''}> on</label></div>
+      <div class="row"><label>Thickness</label><input type="range" data-s="lw" min="2" max="80" value="${s.lw}"></div>
+      <div class="row"><label>Pixel size</label><input type="range" data-s="px" min="0" max="24" value="${s.px || 0}"><span>${s.px ? s.px + 'px' : 'smooth'}</span></div>
+      <div class="row"><label>Width</label><input type="number" data-k="w" min="4" value="${ov.w}"><label style="min-width:0">Height</label><input type="number" data-k="h" min="4" value="${ov.h}"></div>
+    </div>`;
+  } else {
+    html += `<div class="insp-sec"><b>Image</b>
+      <div class="row"><label class="row tight"><input type="checkbox" data-k="pixel" ${ov.pixel ? 'checked' : ''}> Keep pixels sharp (for sprites)</label></div>
+      <div class="row"><label class="row tight"><input type="checkbox" data-k="flip" ${ov.flip ? 'checked' : ''}> Mirror</label></div>
+      <div class="row"><label>Width</label><input type="number" data-k="w" min="4" value="${ov.w}"><label style="min-width:0">Height</label><input type="number" data-k="h" min="4" value="${ov.h}"></div>
+      <div class="row"><button data-act="swap">Swap image…</button></div>
+    </div>`;
+  }
+  el.innerHTML = html;
+
+  el.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('input', () => {
+    const k = inp.dataset.k;
+    if (k === 'name' || k === 'text') { ov[k] = inp.value; if (k === 'text') layoutCache.delete(ov.id); }
+    else if (k === 'start') ov.start = clamp(+inp.value || 0, 0, ov.end - 0.05);
+    else if (k === 'end') ov.end = Math.max(ov.start + 0.05, +inp.value || 0);
+    else if (k === 'pixel' || k === 'flip') ov[k] = inp.checked;
+    else if (k === 'animIn' || k === 'animOut') ov[k] = inp.value;
+    else if (k === 'w' || k === 'h') {
+      const nv = Math.max(4, +inp.value || 4);
+      if (ov.type === 'image') { const r = ov.w / ov.h; if (k === 'w') { ov.w = nv; ov.h = Math.round(nv / r); } else { ov.h = nv; ov.w = Math.round(nv * r); } }
+      else ov[k] = nv;
+    }
+    inspCommit();
+  }));
+  el.querySelectorAll('[data-s]').forEach((inp) => inp.addEventListener('input', () => {
+    const k = inp.dataset.s, s = ov.st;
+    if (k === 'borderOn') s.border = inp.checked ? el.querySelector('[data-s=border]').value : '';
+    else if (k === 'border') { if (s.border) s.border = inp.value; }
+    else if (k === 'fillOn') s.fill = inp.checked ? el.querySelector('[data-s=fill]').value : '';
+    else if (k === 'fill') { if (s.fill) s.fill = inp.value; }
+    else if (k === 'shadow') s.shadow = inp.checked;
+    else if (['size', 'ow', 'radius', 'pad', 'lw', 'px'].includes(k)) s[k] = +inp.value;
+    else if (k === 'bgA') s.bgA = +inp.value;
+    else s[k] = inp.value;
+    if (k === 'px') inp.nextElementSibling.textContent = s.px ? s.px + 'px' : 'smooth';
+    layoutCache.delete(ov.id);
+    inspCommit();
+  }));
+  el.querySelectorAll('[data-p]').forEach((inp) => inp.addEventListener('input', () => {
+    const k = inp.dataset.p;
+    let v = +inp.value;
+    if (!isFinite(v)) return;
+    if (k === 'x') v = v / 100 * P.w;
+    if (k === 'y') v = v / 100 * P.h;
+    const kf = keyframeForEdit(ov);
+    kf[k] = v;
+    el.querySelectorAll(`[data-p=${k}]`).forEach((o) => { if (o !== inp) o.value = k === 's' ? (+inp.value).toFixed(2) : inp.value; });
+    inspCommit();
+  }));
+  el.querySelectorAll('[data-ke]').forEach((s) => s.addEventListener('change', () => { ov.kfs[+s.dataset.ke].e = s.value; commit(); }));
+  const md = el.querySelector('#moveDur'), me = el.querySelector('#moveEase');
+  md.onchange = () => (ui.moveDur = Math.max(0.05, +md.value || 0.5));
+  me.onchange = () => (ui.moveEase = me.value);
+  el.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    const i = P.ovs.indexOf(ov);
+    if (a === 'here') { const d = snapFrame(T) - ov.start; ov.start += d; ov.end += d; ov.kfs.forEach((f) => (f.t += d)); }
+    else if (a === 'endhere') { if (T > ov.start + 0.05) ov.end = snapFrame(T); else return toast('The playhead is before the start'); }
+    else if (a === 'up' && i < P.ovs.length - 1) { P.ovs.splice(i, 1); P.ovs.splice(i + 1, 0, ov); }
+    else if (a === 'down' && i > 0) { P.ovs.splice(i, 1); P.ovs.splice(i - 1, 0, ov); }
+    else if (a === 'dup') return duplicateSelected();
+    else if (a === 'del') { sel.kf = null; return deleteSelected(); }
+    else if (a === 'move') return addMove(+md.value || 0.5, me.value);
+    else if (a === 'snapnear') {
+      const s = ovState(ov, T, false);
+      const { xs, ys } = gridLines();
+      if (!xs.length) return toast('Turn the grid on first');
+      const nx = xs.reduce((b, a) => (Math.abs(a.v - s.x) < Math.abs(b.v - s.x) ? a : b)).v;
+      const ny = ys.reduce((b, a) => (Math.abs(a.v - s.y) < Math.abs(b.v - s.y) ? a : b)).v;
+      const kf = keyframeForEdit(ov); kf.x = nx; kf.y = ny;
+    }
+    else if (a === 'swap') { switchTab('assets'); ui.swapFor = ov.id; return toast('Click an asset on the left to swap it in'); }
+    else if (a === 'go' || a === 'kdel') {
+      const f = ov.kfs[+b.closest('.kf-item').dataset.i];
+      if (a === 'go') { sel.kf = f; seek(f.t); renderInspector(); renderTimeline(); return; }
+      ov.kfs = ov.kfs.filter((x) => x !== f); if (sel.kf === f) sel.kf = null;
+    }
+    commit();
+  }));
+}
+function animOpts(v, isText) {
+  const o = { none: 'None', fade: 'Fade', pop: 'Pop', up: 'Slide up', left: 'Slide from right', right: 'Slide from left', blink: 'Blink' };
+  if (isText) o.type = 'Typewriter';
+  return Object.entries(o).map(([k, n]) => `<option value="${k}" ${(v || 'none') === k ? 'selected' : ''}>${n}</option>`).join('');
+}
+
+/* Asset click while swapping */
+const _addImageOverlay = addImageOverlay;
+addImageOverlay = function (asset) {
+  if (ui.swapFor) {
+    const ov = P.ovs.find((o) => o.id === ui.swapFor);
+    ui.swapFor = null;
+    if (ov) {
+      const r = asset.w / asset.h;
+      ov.assetId = asset.id; ov.name = asset.name; ov.h = Math.round(ov.w / r);
+      ov.pixel = Math.max(asset.w, asset.h) <= 256;
+      select('ov', ov.id); commit();
+      return;
+    }
+  }
+  return _addImageOverlay(asset);
+};
+
+/* ---------------- Canvas interaction ---------------- */
+let drag = null;
+function toCanvas(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * P.w, y: (e.clientY - r.top) / r.height * P.h, k: P.w / r.width };
+}
+function hitOv(p) {
+  for (let i = P.ovs.length - 1; i >= 0; i--) {
+    const ov = P.ovs[i];
+    if (ov.hidden || ov.locked || T < ov.start || T >= ov.end) continue;
+    const s = ovState(ov, T, false);
+    const { w, h } = ovSize(ov);
+    const a = -s.r * Math.PI / 180;
+    const dx = p.x - s.x, dy = p.y - s.y;
+    const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+    const pad = 6 * p.k;
+    if (Math.abs(lx) <= w * s.s / 2 + pad && Math.abs(ly) <= h * s.s / 2 + pad) return ov;
+  }
+  return null;
+}
+function hitHandle(ov, p) {
+  if (T < ov.start || T >= ov.end) return null;
+  const s = ovState(ov, T, false);
+  const { w, h } = ovSize(ov);
+  const a = -s.r * Math.PI / 180;
+  const dx = p.x - s.x, dy = p.y - s.y;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+  const hw = w * s.s / 2, hh = h * s.s / 2, R = 12 * p.k;
+  if (Math.hypot(lx, ly + hh + 34 * p.k) < R) return 'rotate';
+  for (const [hx, hy] of [[hw, hh], [-hw, -hh], [hw, -hh], [-hw, hh]]) if (Math.abs(lx - hx) < R && Math.abs(ly - hy) < R) return 'scale';
+  return null;
+}
+function snapXY(x, y, k, off) {
+  const out = { x, y, sx: null, sy: null };
+  if (!ui.snap || off) return out;
+  const { xs, ys } = gridLines();
+  const th = 14 * k;
+  const cx = [...xs.map((a) => a.v), P.w / 2], cy = [...ys.map((a) => a.v), P.h / 2];
+  let best = th;
+  for (const v of cx) if (Math.abs(v - x) < best) { best = Math.abs(v - x); out.x = v; out.sx = v; }
+  best = th;
+  for (const v of cy) if (Math.abs(v - y) < best) { best = Math.abs(v - y); out.y = v; out.sy = v; }
+  return out;
+}
+let hintTimer;
+function hint(msg, ms = 1500) {
+  const h = $('#editHint');
+  h.textContent = msg; h.style.display = 'block';
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => (h.style.display = 'none'), ms);
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  if (playing) pause();
+  const p = toCanvas(e);
+  const cur = selOv();
+  let mode = cur && hitHandle(cur, p);
+  let ov = mode ? cur : hitOv(p);
+  if (ov) {
+    if (!mode) mode = 'move';
+    if (sel.id !== ov.id) select('ov', ov.id);
+    const st = ovState(ov, T, false);
+    const { w, h } = ovSize(ov);
+    drag = { kind: 'ov', mode, ov, p0: p, st, w, h, kfs0: JSON.parse(JSON.stringify(ov.kfs)), whole: e.ctrlKey || e.metaKey, moved: false };
+  } else {
+    const ca = clipAt(T);
+    if (ca) {
+      if (sel.id !== ca.clip.id) select('clip', ca.clip.id);
+      drag = { kind: 'pan', clip: ca.clip, p0: p, ox: ca.clip.ox || 0, oy: ca.clip.oy || 0 };
+    } else select(null, null);
+  }
+  if (drag) cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', (e) => {
+  const p = toCanvas(e);
+  if (!drag) {
+    const cur = selOv();
+    const hh = cur && hitHandle(cur, p);
+    cv.style.cursor = hh === 'rotate' ? 'grab' : hh === 'scale' ? 'nwse-resize' : hitOv(p) ? 'move' : 'default';
+    return;
+  }
+  if (drag.kind === 'pan') {
+    const c = drag.clip;
+    c.ox = drag.ox + (p.x - drag.p0.x) / P.w;
+    c.oy = drag.oy + (p.y - drag.p0.y) / P.h;
+    if (!e.altKey && Math.abs(c.ox) < 0.01) c.ox = 0;
+    if (!e.altKey && Math.abs(c.oy) < 0.01) c.oy = 0;
+    drag.moved = true;
+    needDraw = true;
+    return;
+  }
+  const { ov, st } = drag;
+  drag.moved = true;
+  if (drag.mode === 'move') {
+    let nx = st.x + (p.x - drag.p0.x), ny = st.y + (p.y - drag.p0.y);
+    if (e.shiftKey) { if (Math.abs(p.x - drag.p0.x) > Math.abs(p.y - drag.p0.y)) ny = st.y; else nx = st.x; }
+    const sn = snapXY(nx, ny, p.k, e.altKey);
+    drag.snapX = sn.sx; drag.snapY = sn.sy;
+    if (drag.whole) {
+      const dx = sn.x - st.x, dy = sn.y - st.y;
+      ov.kfs.forEach((f, i) => { f.x = drag.kfs0[i].x + dx; f.y = drag.kfs0[i].y + dy; });
+    } else {
+      const kf = keyframeForEdit(ov);
+      kf.x = sn.x; kf.y = sn.y;
+    }
+    const lab = anchorLabel(sn.x, sn.y);
+    hint(lab || `${(sn.x / P.w * 100).toFixed(1)}%, ${(sn.y / P.h * 100).toFixed(1)}%` + (ov.kfs.length > 1 && !drag.whole ? `  ·  keyframe at ${snapFrame(T).toFixed(2)}s` : ''));
+  } else if (drag.mode === 'scale') {
+    const d0 = Math.hypot(drag.p0.x - st.x, drag.p0.y - st.y), d1 = Math.hypot(p.x - st.x, p.y - st.y);
+    const kf = keyframeForEdit(ov);
+    kf.s = clamp(st.s * d1 / Math.max(1, d0), 0.05, 20);
+    hint('Size ' + kf.s.toFixed(2) + '×');
+  } else if (drag.mode === 'rotate') {
+    let ang = Math.atan2(p.y - st.y, p.x - st.x) * 180 / Math.PI + 90;
+    if (ang > 180) ang -= 360;
+    if (!e.altKey) { const r = Math.round(ang / 15) * 15; if (Math.abs(r - ang) < 4 || e.shiftKey) ang = r; }
+    const kf = keyframeForEdit(ov);
+    kf.r = ang;
+    hint('Rotation ' + Math.round(ang) + '°');
+  }
+  needDraw = true;
+});
+function endDrag() {
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  if (moved) commit();
+  needDraw = true;
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+/* ---------------- Timeline ---------------- */
+const tlInner = $('#tlInner'), tlScroll = $('#tlScroll');
+const LABEL_W = 150;
+function tlX(t) { return t * ui.pps; }
+function renderTimeline() {
+  const D = duration() + 5;
+  const width = Math.max(tlScroll.clientWidth - LABEL_W, tlX(D));
+  const pps = ui.pps;
+  const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
+  const step = steps.find((s) => s * pps >= 64) || 60;
+  let ticks = '';
+  for (let t = 0; t <= D; t += step) {
+    ticks += `<div class="tick" style="left:${tlX(t)}px">${t < 60 ? (+t.toFixed(2)) + 's' : fmtTime(t).slice(0, 5)}</div>`;
+    const sub = step / 2;
+    if (sub * pps > 20) ticks += `<div class="tick minor" style="left:${tlX(t + sub)}px"></div>`;
+  }
+  let html = `<div class="tl-row ruler"><div class="tl-label hint">Time</div><div class="tl-lane" data-lane="ruler" style="width:${width}px">${ticks}</div></div>`;
+  const starts = clipStarts();
+  html += `<div class="tl-row video ${sel.kind === 'clip' ? 'sel' : ''}"><div class="tl-label">🎬 <span class="ln">Video</span></div><div class="tl-lane" data-lane="video" style="width:${width}px">`;
+  P.clips.forEach((c, i) => {
+    const missing = mediaEls.get(c.mediaId)?.missing;
+    html += `<div class="blk clip ${sel.id === c.id ? 'sel' : ''}" data-clip="${c.id}" style="left:${tlX(starts[i])}px;width:${Math.max(4, tlX(clipLen(c)))}px;${missing ? 'background:#7f1d1d' : ''}">
+      <div class="eg l" data-edge="l"></div>${esc(c.name)} <span style="opacity:.7">${clipLen(c).toFixed(1)}s</span><div class="eg r" data-edge="r"></div></div>`;
+  });
+  html += `</div></div>`;
+  for (let i = P.ovs.length - 1; i >= 0; i--) {
+    const o = P.ovs[i];
+    const isSel = sel.kind === 'ov' && sel.id === o.id;
+    const icon = o.type === 'image' ? '🖼' : o.type === 'text' ? '𝐓' : '◆';
+    html += `<div class="tl-row ${isSel ? 'sel' : ''}"><div class="tl-label" data-ovl="${o.id}"><span>${icon}</span><span class="ln" title="${esc(o.name)}">${esc(o.name)}</span>
+      <button data-act="hide" title="Show / hide">${o.hidden ? '🙈' : '👁'}</button><button data-act="lock" title="Lock on preview">${o.locked ? '🔒' : '🔓'}</button></div>
+      <div class="tl-lane" style="width:${width}px">
+      <div class="blk ov ${o.type} ${isSel ? 'sel' : ''}" data-ov="${o.id}" style="left:${tlX(o.start)}px;width:${Math.max(4, tlX(o.end - o.start))}px;${o.hidden ? 'opacity:.4' : ''}">
+        <div class="eg l" data-edge="l"></div>${esc(o.name)}<div class="eg r" data-edge="r"></div></div>`;
+    for (let j = 1; j < o.kfs.length; j++) {
+      const a = o.kfs[j - 1], b = o.kfs[j];
+      const moves = a.x !== b.x || a.y !== b.y || a.s !== b.s || a.r !== b.r || a.o !== b.o;
+      if (moves) html += `<div class="mv" style="left:${tlX(a.t)}px;width:${tlX(b.t - a.t)}px"></div>`;
+    }
+    if (o.kfs.length > 1) o.kfs.forEach((f, j) => {
+      html += `<div class="kfd ${isSel && sel.kf === f ? 'sel' : ''}" data-kov="${o.id}" data-ki="${j}" style="left:${tlX(f.t)}px" title="Keyframe ${f.t.toFixed(2)}s"></div>`;
+    });
+    html += `</div></div>`;
+  }
+  html += `<div id="playhead"></div>`;
+  tlInner.innerHTML = html;
+  tlInner.style.width = (LABEL_W + width) + 'px';
+  updPlayhead();
+}
+function updPlayhead() {
+  const ph = $('#playhead');
+  if (ph) {
+    ph.style.left = (LABEL_W + tlX(T)) + 'px';
+    if (playing) {
+      const x = LABEL_W + tlX(T);
+      if (x > tlScroll.scrollLeft + tlScroll.clientWidth - 40) tlScroll.scrollLeft = x - LABEL_W - 40;
+    }
+  }
+  updTime();
+}
+function fitTimeline() {
+  const w = tlScroll.clientWidth - LABEL_W - 30;
+  ui.pps = clamp(w / Math.max(1, duration()), 10, 400);
+  $('#tlZoom').value = ui.pps;
+  renderTimeline();
+}
+function timeFromEvent(e) {
+  const r = tlInner.getBoundingClientRect();
+  return Math.max(0, (e.clientX - r.left - LABEL_W) / ui.pps);
+}
+function snapTime(t, exclude) {
+  const th = 8 / ui.pps;
+  const cands = [0, T, ...clipStarts(), clipsTotal()];
+  for (const o of P.ovs) if (o !== exclude) cands.push(o.start, o.end);
+  let best = null, bd = th;
+  for (const c of cands) if (Math.abs(c - t) < bd) { bd = Math.abs(c - t); best = c; }
+  return best != null ? best : snapFrame(t);
+}
+
+let tdrag = null;
+tlInner.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const lbl = e.target.closest('[data-ovl]');
+  if (lbl) {
+    const o = P.ovs.find((x) => x.id === lbl.dataset.ovl);
+    const b = e.target.closest('button');
+    if (b) { if (b.dataset.act === 'hide') o.hidden = !o.hidden; else o.locked = !o.locked; commit(); return; }
+    select('ov', o.id);
+    return;
+  }
+  const kd = e.target.closest('.kfd');
+  if (kd) {
+    const o = P.ovs.find((x) => x.id === kd.dataset.kov);
+    const f = o.kfs[+kd.dataset.ki];
+    sel.kind = 'ov'; sel.id = o.id; sel.kf = f;
+    seek(f.t);
+    tdrag = { kind: 'kf', o, f, t0: timeFromEvent(e), ft: f.t, moved: false };
+    renderInspector(); renderTimeline();
+    tlInner.setPointerCapture(e.pointerId);
+    return;
+  }
+  const blk = e.target.closest('.blk');
+  if (blk) {
+    const edge = e.target.dataset.edge || null;
+    const t0 = timeFromEvent(e);
+    if (blk.dataset.clip) {
+      const c = P.clips.find((x) => x.id === blk.dataset.clip);
+      if (sel.id !== c.id) select('clip', c.id);
+      tdrag = { kind: 'clip', c, edge, t0, in0: c.in, out0: c.out, moved: false };
+    } else {
+      const o = P.ovs.find((x) => x.id === blk.dataset.ov);
+      if (sel.id !== o.id) select('ov', o.id);
+      tdrag = { kind: 'ov', o, edge, t0, s0: o.start, e0: o.end, k0: o.kfs.map((f) => f.t), moved: false };
+    }
+    tlInner.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (e.target.closest('.tl-lane')) {
+    if (playing) pause();
+    seek(snapFrame(timeFromEvent(e)));
+    tdrag = { kind: 'scrub' };
+    tlInner.setPointerCapture(e.pointerId);
+    if (!e.target.closest('[data-lane=ruler]') && !e.target.closest('[data-lane=video]')) select(null, null);
+  }
+});
+tlInner.addEventListener('pointermove', (e) => {
+  if (!tdrag) return;
+  const t = timeFromEvent(e);
+  if (tdrag.kind === 'scrub') { seek(snapFrame(t)); renderInspectorSoon(); return; }
+  const dt = t - tdrag.t0;
+  if (Math.abs(dt * ui.pps) > 2) tdrag.moved = true;
+  if (!tdrag.moved) return;
+  if (tdrag.kind === 'kf') {
+    tdrag.f.t = clamp(snapTime(tdrag.ft + dt, null), 0, 3600);
+    tdrag.o.kfs.sort((a, b) => a.t - b.t);
+    seek(tdrag.f.t);
+  } else if (tdrag.kind === 'clip') {
+    const c = tdrag.c, m = P.media.find((x) => x.id === c.mediaId);
+    if (tdrag.edge === 'l') { c.in = clamp(tdrag.in0 + dt, 0, c.out - 0.1); seek(clipStarts()[P.clips.indexOf(c)]); }
+    else if (tdrag.edge === 'r') { c.out = clamp(tdrag.out0 + dt, c.in + 0.1, m ? m.dur : 1e9); seek(clipStarts()[P.clips.indexOf(c)] + clipLen(c) - frameDur()); }
+    else {
+      // drag to reorder
+      const starts = clipStarts();
+      const i = P.clips.indexOf(c);
+      let target = P.clips.findIndex((x, j) => t < starts[j] + clipLen(x) / 2);
+      if (target === -1) target = P.clips.length - 1;
+      if (target > i) target = Math.max(i, target - 1);
+      if (target !== i) { P.clips.splice(i, 1); P.clips.splice(target, 0, c); }
+    }
+  } else if (tdrag.kind === 'ov') {
+    const o = tdrag.o;
+    if (tdrag.edge === 'l') o.start = clamp(snapTime(tdrag.s0 + dt, o), 0, o.end - 0.05);
+    else if (tdrag.edge === 'r') o.end = Math.max(o.start + 0.05, snapTime(tdrag.e0 + dt, o));
+    else {
+      let ns = snapTime(tdrag.s0 + dt, o);
+      const ne = snapTime(tdrag.e0 + dt, o);
+      if (Math.abs(ne - (tdrag.e0 + dt)) < Math.abs(ns - (tdrag.s0 + dt))) ns = ne - (tdrag.e0 - tdrag.s0);
+      ns = Math.max(0, ns);
+      const d = ns - tdrag.s0;
+      o.start = ns; o.end = tdrag.e0 + d;
+      o.kfs.forEach((f, i) => (f.t = tdrag.k0[i] + d));
+    }
+  }
+  renderTimeline();
+  needDraw = true;
+});
+tlInner.addEventListener('pointerup', () => {
+  if (tdrag && tdrag.moved) commit();
+  else if (tdrag && tdrag.kind !== 'scrub') renderInspector();
+  if (tdrag && tdrag.kind === 'scrub') renderInspector();
+  tdrag = null;
+});
+let inspSoon;
+function renderInspectorSoon() { clearTimeout(inspSoon); inspSoon = setTimeout(renderInspector, 120); }
+
+$('#tlZoom').addEventListener('input', (e) => { ui.pps = +e.target.value; renderTimeline(); });
+$('#btnFit').onclick = fitTimeline;
+tlScroll.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  ui.pps = clamp(ui.pps * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 10, 400);
+  $('#tlZoom').value = ui.pps;
+  renderTimeline();
+}, { passive: false });
+(() => {
+  let y0 = null, h0 = 0;
+  $('#tlResize').addEventListener('pointerdown', (e) => { y0 = e.clientY; h0 = $('#tlBox').offsetHeight; e.target.setPointerCapture(e.pointerId); });
+  $('#tlResize').addEventListener('pointermove', (e) => { if (y0 == null) return; $('#tlBox').style.height = clamp(h0 - (e.clientY - y0), 120, window.innerHeight * 0.7) + 'px'; layoutStage(); });
+  $('#tlResize').addEventListener('pointerup', () => (y0 = null));
+})();
+
+/* ---------------- Stage sizing ---------------- */
+function layoutStage() {
+  cv.width = P.w; cv.height = P.h;
+  const wrap = $('#stageWrap');
+  const aw = wrap.clientWidth - 28, ah = wrap.clientHeight - 28;
+  let s = Math.min(aw / P.w, ah / P.h);
+  if (ui.zoom !== 'fit') s = Math.min(+ui.zoom, s);
+  cv.style.width = Math.floor(P.w * s) + 'px';
+  cv.style.height = Math.floor(P.h * s) + 'px';
+  needDraw = true;
+}
+window.addEventListener('resize', () => { layoutStage(); renderTimeline(); });
+
+function changePreset(id) {
+  const pr = PRESETS.find((p) => p.id === id);
+  if (!pr || (pr.w === P.w && pr.h === P.h)) return;
+  const sx = pr.w / P.w, sy = pr.h / P.h;
+  for (const o of P.ovs) o.kfs.forEach((f) => { f.x *= sx; f.y *= sy; });
+  P.w = pr.w; P.h = pr.h;
+  layoutStage();
+  commit();
+}
+
+/* ---------------- Projects ---------------- */
+async function openProject(id) {
+  if (playing) pause();
+  const p = await DB.get('projects', id);
+  if (!p) return false;
+  loadProjectObj(p);
+  return true;
+}
+function loadProjectObj(p) {
+  P = p;
+  P.grid = P.grid || { density: 'thirds', margin: 0.06 };
+  P.media = P.media || []; P.clips = P.clips || []; P.ovs = P.ovs || [];
+  for (const m of mediaEls.values()) { if (m.v) { m.v.pause(); m.v.removeAttribute('src'); m.v.load(); } if (m.url) URL.revokeObjectURL(m.url); }
+  mediaEls.clear(); layoutCache.clear(); shapeCache.clear();
+  sel.kind = null; sel.kf = null;
+  T = 0;
+  P.media.forEach((m) => getVideo(m.id));
+  localStorage.setItem('clip-forge-last', P.id);
+  resetHistory();
+  refreshAll();
+  setTimeout(fitTimeline, 50);
+}
+function refreshAll() {
+  $('#projName').value = P.name;
+  const pr = PRESETS.find((x) => x.w === P.w && x.h === P.h);
+  $('#presetSel').value = pr ? pr.id : '';
+  $('#gridSel').value = P.grid.density;
+  layoutStage();
+  refreshMedia();
+  renderInspector();
+  renderTimeline();
+  needDraw = true;
+}
+async function renderProjList() {
+  const list = (await DB.all('projects')).sort((a, b) => b.updated - a.updated);
+  $('#projList').innerHTML = list.map((p) => `<div class="proj-item ${p.id === P.id ? 'cur' : ''}" data-id="${p.id}">
+    <div class="nm"><b>${esc(p.name)}</b><div class="sub">${p.w}×${p.h} · ${(p.clips || []).length} clips · ${(p.ovs || []).length} overlays · edited ${new Date(p.updated).toLocaleString()}</div></div>
+    ${p.id === P.id ? '<span class="hint">open</span>' : '<button data-act="open">Open</button>'}
+    <button data-act="copy" title="Duplicate">⧉</button>
+    <button data-act="del" class="danger icon" title="Delete">✕</button>
+  </div>`).join('');
+  if (navigator.storage && navigator.storage.estimate) {
+    const est = await navigator.storage.estimate();
+    $('#storageInfo').textContent = `Browser storage used: ${(est.usage / 1048576).toFixed(0)} MB of about ${(est.quota / 1073741824).toFixed(1)} GB available. Videos are the big part; deleting a project frees videos no other project uses.`;
+  }
+}
+$('#projList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.closest('.proj-item').dataset.id;
+  if (b.dataset.act === 'open') { await saveNow(); await openProject(id); closeModals(); }
+  else if (b.dataset.act === 'copy') {
+    const p = await DB.get('projects', id);
+    p.id = uid(); p.name += ' (copy)'; p.updated = Date.now();
+    await DB.put('projects', p);
+    renderProjList();
+  } else if (b.dataset.act === 'del') {
+    const p = await DB.get('projects', id);
+    if (!confirm('Delete project "' + p.name + '"? This cannot be undone.')) return;
+    await DB.del('projects', id);
+    if (id === P.id) {
+      const rest = (await DB.all('projects')).sort((a, b) => b.updated - a.updated);
+      if (rest.length) await openProject(rest[0].id); else { loadProjectObj(newProject()); await saveNow(); }
+    }
+    await cleanupMedia();
+    renderProjList();
+  }
+});
+$('#btnProjects').onclick = async () => { await saveNow(); renderProjList(); $('#projModal').classList.add('show'); };
+$('#btnNewProj').onclick = async () => {
+  await saveNow();
+  const p = newProject();
+  p.w = P.w; p.h = P.h; p.grid = { ...P.grid };
+  loadProjectObj(p);
+  await saveNow();
+  closeModals();
+};
+$('#btnExportProj').onclick = async () => {
+  await saveNow();
+  const used = [...new Set(P.ovs.filter((o) => o.type === 'image').map((o) => o.assetId))];
+  const assets = {};
+  for (const id of used) {
+    const rec = await DB.get('assets', id);
+    if (rec) assets[id] = { name: rec.name, w: rec.w, h: rec.h, dataUrl: await blobToDataUrl(rec.blob) };
+  }
+  const out = { format: 'clip-forge-project', v: 1, project: P, assets };
+  downloadBlob(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(P.name) + '.cfproj.json');
+  toast('Project file saved. Videos are not inside it; you will be asked to pick them again when opening it elsewhere.', 5000);
+};
+$('#btnImportProj').onclick = () => $('#fileProj').click();
+$('#fileProj').onchange = (e) => { if (e.target.files[0]) importProjectFile(e.target.files[0]); e.target.value = ''; };
+async function importProjectFile(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.format !== 'clip-forge-project') throw new Error('Not a Clip Forge project file');
+    for (const [id, a] of Object.entries(data.assets || {})) {
+      if (await DB.get('assets', id)) continue;
+      const blob = await (await fetch(a.dataUrl)).blob();
+      await DB.put('assets', { id, name: a.name, w: a.w, h: a.h, blob, added: Date.now() });
+    }
+    await loadLibrary();
+    const p = data.project;
+    if (await DB.get('projects', p.id)) { p.id = uid(); p.name += ' (imported)'; }
+    await saveNow();
+    loadProjectObj(p);
+    await saveNow();
+    closeModals();
+    toast('Project opened. If a video shows as missing, use Relink in the Video tab.', 5000);
+  } catch (err) {
+    toast('Could not open that file: ' + err.message);
+  }
+}
+function blobToDataUrl(b) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); }
+function safeName(s) { return (s || 'clip').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'clip'; }
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function closeModals() { $$('.modal-bg').forEach((m) => m.classList.remove('show')); }
+$$('.modal-bg').forEach((m) => m.addEventListener('click', (e) => {
+  if (e.target === m || e.target.closest('[data-close]')) { if (exportState.running) return; closeModals(); }
+}));
+
+/* ---------------- Export (WebCodecs + MP4 muxer, all in the browser) ---------------- */
+const exportState = { running: false, cancel: false };
+const decodedAudio = new Map();
+
+async function pickVideoCodec(w, h, fps, bitrate) {
+  const cands = [
+    { mux: 'avc', codec: 'avc1.640033' }, { mux: 'avc', codec: 'avc1.4d0033' }, { mux: 'avc', codec: 'avc1.42e033' },
+    { mux: 'avc', codec: 'avc1.640028' }, { mux: 'avc', codec: 'avc1.42e028' }, { mux: 'avc', codec: 'avc1.42001f' },
+    { mux: 'vp9', codec: 'vp09.00.41.08' }, { mux: 'vp9', codec: 'vp09.00.10.08' }, { mux: 'av1', codec: 'av01.0.08M.08' }
+  ];
+  for (const c of cands) {
+    const cfg = { codec: c.codec, width: w, height: h, bitrate, framerate: fps, latencyMode: 'quality' };
+    if (c.mux === 'avc') cfg.avc = { format: 'avc' };
+    try {
+      const r = await VideoEncoder.isConfigSupported(cfg);
+      if (r.supported) return { ...c, cfg };
+    } catch (e) { /* try next */ }
+  }
+  return null;
+}
+async function pickAudioCodec() {
+  const cands = [{ mux: 'aac', codec: 'mp4a.40.2' }, { mux: 'opus', codec: 'opus' }];
+  for (const c of cands) {
+    const cfg = { codec: c.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+    try {
+      if (typeof AudioEncoder === 'undefined') return null;
+      const r = await AudioEncoder.isConfigSupported(cfg);
+      if (r.supported) return { ...c, cfg };
+    } catch (e) { /* next */ }
+  }
+  return null;
+}
+async function decodeMediaAudio(mediaId) {
+  if (decodedAudio.has(mediaId)) return decodedAudio.get(mediaId);
+  let buf = null;
+  try {
+    const rec = await DB.get('media', mediaId);
+    if (rec) {
+      const ab = await rec.blob.arrayBuffer();
+      const oc = new OfflineAudioContext(2, 1, 48000);
+      buf = await oc.decodeAudioData(ab);
+    }
+  } catch (e) { buf = null; } // no audio track
+  decodedAudio.set(mediaId, buf);
+  return buf;
+}
+async function mixAudio(dur) {
+  const len = Math.ceil(dur * 48000);
+  const oc = new OfflineAudioContext(2, len, 48000);
+  const starts = clipStarts();
+  let any = false;
+  for (let i = 0; i < P.clips.length; i++) {
+    const c = P.clips[i];
+    if (c.mute || (c.vol ?? 1) <= 0) continue;
+    const buf = await decodeMediaAudio(c.mediaId);
+    if (!buf) continue;
+    const src = oc.createBufferSource();
+    src.buffer = buf;
+    const g = oc.createGain();
+    g.gain.value = c.vol ?? 1;
+    src.connect(g).connect(oc.destination);
+    src.start(starts[i], c.in, clipLen(c));
+    any = true;
+  }
+  if (!any) return null;
+  return oc.startRendering();
+}
+
+function setExpStatus(msg, frac) {
+  $('#expStatus').textContent = msg;
+  if (frac != null) $('#expBar').style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%';
+}
+
+async function runExport() {
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+    toast('This browser cannot make videos yet. Please use a recent Chrome or Edge.', 6000);
+    return;
+  }
+  if (!P.clips.length && !P.ovs.length) return toast('Add a video or some overlays first');
+  const missing = P.clips.find((c) => mediaEls.get(c.mediaId)?.missing);
+  if (missing) return toast('A video is missing. Relink it in the Video tab first.');
+  if (playing) pause();
+  const fps = +$('#expFps').value;
+  const W = P.w, H = P.h;
+  const bitrate = Math.round(W * H * fps * +$('#expQ').value);
+  exportState.running = true; exportState.cancel = false;
+  $('#expSetup').hidden = true; $('#expRun').hidden = false; $('#expDone').hidden = true;
+  setExpStatus('Getting ready…', 0);
+  const t0 = performance.now();
+  try {
+    await document.fonts.ready;
+    const vc = await pickVideoCodec(W, H, fps, bitrate);
+    if (!vc) throw new Error('No video encoder is available in this browser');
+    const dur = duration();
+    setExpStatus('Mixing audio…', 0);
+    const audioBuf = P.clips.length ? await mixAudio(dur) : null;
+    const ac = audioBuf ? await pickAudioCodec() : null;
+
+    const muxer = new Mp4Muxer.Muxer({
+      target: new Mp4Muxer.ArrayBufferTarget(),
+      video: { codec: vc.mux, width: W, height: H, frameRate: fps },
+      audio: ac ? { codec: ac.mux, numberOfChannels: 2, sampleRate: 48000 } : undefined,
+      fastStart: 'in-memory',
+      firstTimestampBehavior: 'offset'
+    });
+    let encErr = null;
+
+    if (ac) {
+      const aenc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => (encErr = e) });
+      aenc.configure(ac.cfg);
+      const L = audioBuf.getChannelData(0), R = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : L;
+      const N = 4800;
+      for (let off = 0; off < audioBuf.length; off += N) {
+        const n = Math.min(N, audioBuf.length - off);
+        const data = new Float32Array(n * 2);
+        data.set(L.subarray(off, off + n), 0);
+        data.set(R.subarray(off, off + n), n);
+        const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(off / 48000 * 1e6), data });
+        aenc.encode(ad);
+        ad.close();
+      }
+      await aenc.flush();
+      aenc.close();
+    }
+
+    const venc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => (encErr = e) });
+    venc.configure(vc.cfg);
+    const ec = document.createElement('canvas');
+    ec.width = W; ec.height = H;
+    const eg = ec.getContext('2d', { alpha: false });
+    const frames = Math.max(1, Math.round(dur * fps));
+    pauseAllVideos();
+    for (let i = 0; i < frames; i++) {
+      if (exportState.cancel) throw new Error('cancelled');
+      if (encErr) throw encErr;
+      const t = i / fps;
+      const ca = clipAt(t);
+      if (ca) {
+        const m = await getVideo(ca.clip.mediaId);
+        if (m.v) {
+          if (!m.ok) await new Promise((r) => m.v.addEventListener('loadeddata', r, { once: true }));
+          await waitSeek(m.v, Math.min(ca.local, (m.v.duration || ca.local) - 0.001));
+        }
+      }
+      renderFrame(eg, t, W, H);
+      const vf = new VideoFrame(ec, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      venc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
+      vf.close();
+      while (venc.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 2));
+      if (i % 3 === 0) {
+        const el = (performance.now() - t0) / 1000;
+        const left = el / (i + 1) * (frames - i - 1);
+        setExpStatus(`Frame ${i + 1} of ${frames} · about ${Math.ceil(left)}s left`, (i + 1) / frames);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    setExpStatus('Finishing file…', 1);
+    await venc.flush();
+    venc.close();
+    if (encErr) throw encErr;
+    muxer.finalize();
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    const url = URL.createObjectURL(blob);
+    $('#expVideo').src = url;
+    $('#expLink').href = url;
+    $('#expLink').download = safeName(P.name) + '.mp4';
+    const codecName = vc.mux === 'avc' ? 'H.264' : vc.mux === 'vp9' ? 'VP9' : 'AV1';
+    $('#expInfo').textContent = `${W}×${H}, ${fps} fps, ${fmtTime(dur)}, ${(blob.size / 1048576).toFixed(1)} MB · video ${codecName}` +
+      (ac ? `, audio ${ac.mux === 'aac' ? 'AAC' : 'Opus'}` : audioBuf ? ', no audio (this browser has no audio encoder)' : ', no audio') +
+      ` · made in ${((performance.now() - t0) / 1000).toFixed(0)}s.` +
+      (vc.mux !== 'avc' ? ' This browser could not make H.264, so some apps may not accept the file. Chrome or Edge on Windows or Mac makes H.264.' : '') +
+      (ac && ac.mux === 'opus' ? ' Audio is Opus because this browser has no AAC encoder; some apps prefer AAC (Chrome/Edge on Windows or Mac).' : '');
+    $('#expRun').hidden = true; $('#expDone').hidden = false;
+  } catch (err) {
+    if (err && err.message === 'cancelled') { closeModals(); toast('Export cancelled'); }
+    else { console.error(err); setExpStatus('Export failed: ' + (err && err.message ? err.message : err), null); }
+  } finally {
+    exportState.running = false;
+    syncVideoToT();
+    needDraw = true;
+  }
+}
+$('#btnExport').onclick = () => {
+  $('#expSize').textContent = `${P.w}×${P.h} · ${fmtTime(duration())} long`;
+  $('#expFps').value = String(P.fps === 60 ? 60 : P.fps === 24 ? 24 : 30);
+  $('#expSetup').hidden = false; $('#expRun').hidden = true; $('#expDone').hidden = true;
+  $('#expModal').classList.add('show');
+};
+$('#btnExpGo').onclick = runExport;
+$('#btnExpCancel').onclick = () => { exportState.cancel = true; };
+
+/* ---------------- Top bar & stage controls ---------------- */
+$('#presetSel').innerHTML = PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('');
+$('#presetSel').onchange = (e) => changePreset(e.target.value);
+$('#projName').addEventListener('input', (e) => { P.name = e.target.value; scheduleSave(); });
+$('#projName').addEventListener('change', () => commit({ quiet: true }));
+$('#btnUndo').onclick = undo;
+$('#btnRedo').onclick = redo;
+$('#btnPlay').onclick = togglePlay;
+$('#btnStart').onclick = () => seek(0);
+$('#btnPrevF').onclick = () => { if (playing) pause(); seek(snapFrame(T) - frameDur()); renderInspector(); };
+$('#btnNextF').onclick = () => { if (playing) pause(); seek(snapFrame(T) + frameDur()); renderInspector(); };
+$('#gridSel').onchange = (e) => { P.grid.density = e.target.value; commit({ quiet: true }); };
+$('#btnSnap').onclick = () => { ui.snap = !ui.snap; $('#btnSnap').classList.toggle('on', ui.snap); localStorage.setItem('clip-forge-snap', ui.snap ? '1' : '0'); };
+$('#btnSafe').onclick = () => { ui.safe = !ui.safe; $('#btnSafe').classList.toggle('on', ui.safe); needDraw = true; };
+$('#zoomSel').onchange = (e) => { ui.zoom = e.target.value; layoutStage(); };
+$('#btnSplit').onclick = splitAtPlayhead;
+$('#btnDelete').onclick = deleteSelected;
+$('#btnDup').onclick = duplicateSelected;
+$('#btnKf').onclick = addKeyframe;
+$$('#leftTabs button').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+$('#btnAddVideo').onclick = () => $('#fileVideo').click();
+$('#fileVideo').onchange = (e) => { handleFiles([...e.target.files]); e.target.value = ''; };
+$('#btnAddAsset').onclick = () => $('#fileAsset').click();
+$('#fileAsset').onchange = (e) => { importImages([...e.target.files]); e.target.value = ''; };
+
+/* drag & drop files anywhere */
+let dragDepth = 0;
+window.addEventListener('dragenter', (e) => { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; document.body.classList.add('dragging'); } });
+window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('dragging'); });
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragDepth = 0; document.body.classList.remove('dragging');
+  if (e.dataTransfer?.files?.length) handleFiles([...e.dataTransfer.files]);
+});
+/* paste images straight into the library */
+window.addEventListener('paste', async (e) => {
+  if (e.target.matches && e.target.matches('input,textarea')) return;
+  const files = [...(e.clipboardData?.items || [])].filter((i) => i.kind === 'file').map((i) => i.getAsFile()).filter(Boolean);
+  if (files.length) {
+    e.preventDefault();
+    const rec = await importImages(files);
+    switchTab('assets');
+    if (rec) addImageOverlay(rec);
+  } else if (ui.clipboard) { pasteOverlay(); }
+});
+
+/* keyboard */
+window.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,textarea,select')) {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if ($('.modal-bg.show')) { if (e.key === 'Escape' && !exportState.running) closeModals(); return; }
+  const mod = e.ctrlKey || e.metaKey;
+  const k = e.key.toLowerCase();
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && k === 'd') { e.preventDefault(); duplicateSelected(); return; }
+  if (mod && k === 'c') { const ov = selOv(); if (ov) { ui.clipboard = JSON.stringify(ov); toast('Copied. Paste with Ctrl+V at the playhead.'); } return; }
+  if (mod && k === 's') { e.preventDefault(); saveNow(); return; }
+  if (mod) return;
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  else if (k === 's') splitAtPlayhead();
+  else if (k === 'k') addKeyframe();
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+  else if (e.key === ',') { if (playing) pause(); seek(snapFrame(T) - frameDur()); renderInspectorSoon(); }
+  else if (e.key === '.') { if (playing) pause(); seek(snapFrame(T) + frameDur()); renderInspectorSoon(); }
+  else if (e.key === 'Home') seek(0);
+  else if (e.key === 'End') seek(duration());
+  else if (e.key === 'Escape') select(null, null);
+  else if (e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    const ov = selOv();
+    if (ov) {
+      const step = (e.shiftKey ? 10 : 1) * Math.max(1, P.w / 1080);
+      const kf = keyframeForEdit(ov);
+      if (e.key === 'ArrowLeft') kf.x -= step;
+      if (e.key === 'ArrowRight') kf.x += step;
+      if (e.key === 'ArrowUp') kf.y -= step;
+      if (e.key === 'ArrowDown') kf.y += step;
+      needDraw = true;
+      clearTimeout(inspTimer); inspTimer = setTimeout(() => commit(), 300);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      seek(snapFrame(T) + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : frameDur()));
+      renderInspectorSoon();
+    }
+  }
+});
+window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+/* ---------------- Start-up ---------------- */
+(async function init() {
+  ui.snap = localStorage.getItem('clip-forge-snap') !== '0';
+  $('#btnSnap').classList.toggle('on', ui.snap);
+  renderShapeButtons();
+  try {
+    await DB.open();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    await loadLibrary();
+    const last = localStorage.getItem('clip-forge-last');
+    let ok = last ? await openProject(last) : false;
+    if (!ok) {
+      const all = (await DB.all('projects')).sort((a, b) => b.updated - a.updated);
+      if (all.length) ok = await openProject(all[0].id);
+    }
+    if (!ok) { loadProjectObj(newProject('My first clip')); await saveNow(); }
+  } catch (e) {
+    console.error(e);
+    toast('Browser storage is unavailable (private window?). You can edit, but nothing will be kept.', 6000);
+    loadProjectObj(newProject());
+  }
+  document.fonts.ready.then(() => { layoutCache.clear(); needDraw = true; renderShapeButtons(); });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
