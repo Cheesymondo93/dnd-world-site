@@ -173,7 +173,7 @@ kbd { font-family: var(--mono); font-size: .75em; padding: .1em .45em; border: 1
   .belt { grid-template-columns: 1fr; }
   .station { min-height: 0; }
   .hero { padding: 20px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
   .stat { min-width: 0; }
 }
 
@@ -219,11 +219,37 @@ textarea.input { resize: vertical; min-height: 110px; }
 
 /* ---------- Study ---------- */
 .study-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.pips { display: flex; gap: 4px; flex: 1; max-width: 360px; }
-.pip { height: 6px; flex: 1; border-radius: 6px; background: var(--line-strong); transition: background .3s; }
-.pip.done { background: var(--accent); }
-.pip.now { background: color-mix(in srgb, var(--accent) 50%, var(--line-strong)); }
 .progress-txt { font-size: .85rem; color: var(--text-2); font-weight: 600; white-space: nowrap; }
+.round { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ring { width: 42px; height: 42px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 4; }
+.ring .track { stroke: var(--line-strong); }
+.ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .5s cubic-bezier(.4, 0, .2, 1); }
+.ring-wrap { position: relative; display: grid; place-items: center; }
+.ring-wrap b { position: absolute; font-family: var(--display); font-size: .78rem; }
+.round-txt { font-size: .85rem; color: var(--text-2); font-weight: 600; line-height: 1.3; }
+.round-txt small { display: block; color: var(--text-3); font-weight: 500; font-size: .76rem; }
+.combo { --c: var(--warn); display: grid; gap: 5px; min-width: 112px; justify-items: end; }
+.combo-chip { display: inline-flex; align-items: center; gap: .4em; padding: .35em .8em; border-radius: 999px; font-family: var(--display); font-weight: 700; font-size: .95rem; color: var(--text-3); background: var(--panel-2); border: 1px solid var(--line); transition: color .2s, background .2s, border-color .2s; }
+.combo.on .combo-chip { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.combo.bump .combo-chip { animation: bump .45s ease-out; }
+@keyframes bump { 30% { transform: scale(1.18); } }
+.flow { width: 100%; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; visibility: hidden; }
+.combo.waiting .flow { visibility: visible; }
+.flow i { display: block; height: 100%; width: 100%; background: var(--c); transform-origin: left; }
+.combo.waiting .flow i { animation: drain var(--flow-ms, 30000ms) linear forwards; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.combo-note { font-size: .72rem; color: var(--text-3); white-space: nowrap; }
+.typed.idle .caret { animation-duration: .8s; }
+.meter.paused { opacity: .6; }
+.fb-flow { display: flex; align-items: center; gap: .5em; font-size: .86rem; color: var(--text-2); }
+.fb-flow b { color: var(--warn); }
+.summary { display: grid; gap: 18px; text-align: center; justify-items: center; padding: 8px 0; animation: rise .25s ease-out; }
+.summary h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.summary p { color: var(--text-2); max-width: 460px; }
+.sum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
+@media (max-width: 560px) { .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .combo { min-width: 0; } .combo-note, .end-label, .round-txt small { display: none; } .study-top { gap: 8px; } #end-btn { padding: .55em; } .round-txt { font-size: .8rem; } }
+.sum-grid .stat { text-align: left; }
 .card { padding: clamp(20px, 4vw, 40px); min-height: 460px; display: flex; flex-direction: column; gap: 22px; }
 .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .question { font-size: clamp(1.35rem, 3vw, 1.9rem); max-width: 760px; overflow-wrap: anywhere; }
@@ -437,13 +463,23 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
   <!-- ================= STUDY ================= -->
   <main id="view-study" hidden>
     <div class="study-top">
-      <button class="btn btn-ghost" id="end-btn"><svg class="icon"><use href="#i-back"/></svg>Dashboard</button>
-      <div class="pips" id="pips" aria-hidden="true"></div>
-      <span class="progress-txt">Card <span id="study-progress">1/1</span></span>
+      <button class="btn btn-ghost" id="end-btn" aria-label="Back to dashboard"><svg class="icon"><use href="#i-back"/></svg><span class="end-label">Dashboard</span></button>
+      <div class="round">
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 42 42"><circle class="track" cx="21" cy="21" r="18"/><circle class="fill" id="ring-fill" cx="21" cy="21" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+          <b id="study-progress">0/0</b>
+        </div>
+        <div class="round-txt" id="round-txt" aria-live="polite"></div>
+      </div>
+      <div class="combo" id="combo" title="Pass cards back to back to build a combo">
+        <span class="combo-chip"><svg class="icon"><use href="#i-flame"/></svg><span id="combo-n">x0</span></span>
+        <span class="flow" aria-hidden="true"><i id="flow-bar"></i></span>
+        <span class="combo-note" id="combo-note">Pass cards to build a combo</span>
+      </div>
     </div>
 
     <section class="panel card" id="card">
-      <div class="card-head">
+      <div class="card-head" id="card-head">
         <h2 class="question" id="study-question"></h2>
         <span class="zb" id="zone-badge"></span>
       </div>
@@ -472,7 +508,7 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
         <div class="meters" style="margin-top:14px">
           <div class="meter-row">
             <button class="btn btn-icon" id="kb-toggle" aria-pressed="false" title="On-screen keyboard"><svg class="icon"><use href="#i-keyboard"/></svg></button>
-            <span class="meter"><svg class="icon"><use href="#i-clock"/></svg><span id="timer">0.0s</span></span>
+            <span class="meter" id="timer-meter" title="The clock starts on your first keystroke"><svg class="icon"><use href="#i-clock"/></svg><span id="timer">0.0s</span></span>
             <span class="meter errs" title="Errors"><svg class="icon"><use href="#i-x"/></svg><span id="mistakes">0</span></span>
           </div>
           <span class="hint-txt"><kbd>Enter</kbd> to submit early</span>
@@ -486,11 +522,20 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
         <div class="fb-stats" id="fb-stats"></div>
         <div class="fb-answer" id="fb-answer"></div>
         <div class="fb-legend" id="fb-legend" hidden>Highlighted letters were mistyped or missed.</div>
+        <div class="fb-flow" id="fb-flow" hidden></div>
+      </div>
+
+      <!-- Round summary -->
+      <div class="summary" id="summary" hidden>
+        <div class="badge-ic" style="--c:var(--warn);--cbg:color-mix(in srgb,var(--warn) 14%,transparent)"><svg class="icon"><use href="#i-check"/></svg></div>
+        <h2 id="sum-title">Round complete</h2>
+        <p id="sum-text"></p>
+        <div class="sum-grid" id="sum-grid"></div>
       </div>
 
       <div class="actions" id="actions">
         <span class="hint-txt" id="action-hint"></span>
-        <button class="btn btn-primary" id="action-btn"></button>
+        <div class="btn-row"><button class="btn btn-ghost" id="alt-btn" hidden>Dashboard</button><button class="btn btn-primary" id="action-btn"></button></div>
       </div>
     </section>
   </main>
@@ -551,6 +596,8 @@ function vaultDays(history) {
   return VAULT_DAYS[Math.min(streak, VAULT_DAYS.length - 1)];
 }
 const BATCH_SIZE = 10;
+const FLOW_MS = 30000;           // gap allowed between cards before a combo ends
+const STATS_KEY = 'lms-conveyor-stats'; // separate from card data: { bestCombo }
 const PASS = 95, HOLD = 70;
 const IDLE_HINT_MS = 10000;
 const MODES = ['click', 'every_other_word', 'missing_letters', 'first_letters', 'hardcore', 'hardcore'];
@@ -727,6 +774,21 @@ $('tab-dash').addEventListener('click', () => show('dash'));
 $('tab-kb').addEventListener('click', () => show('kb'));
 
 /* ---------------- dashboard ---------------- */
+const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+// Consecutive days (ending today, or yesterday if nothing yet today) with any answer.
+function dayStreak() {
+  const days = new Set();
+  for (const c of cards) for (const h of c.history) { const t = Date.parse(h && h.date); if (t) days.add(dayKey(t)); }
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function loadStats() { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch (e) { return {}; } }
+function saveStats(st) { try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {} }
+
 function renderDashboard() {
   const now = Date.now();
   const n = { z1: 0, z2: 0, z3: 0, z4: 0 };
@@ -765,7 +827,8 @@ function renderDashboard() {
   $('stats').innerHTML =
     `<div class="stat"><b>${cards.length}</b><span>Cards</span></div>` +
     `<div class="stat"><b>${vaultTotal}</b><span>In vault</span></div>` +
-    `<div class="stat"><b>${today}</b><span>Today</span></div>`;
+    `<div class="stat"><b>${today}</b><span>Today</span></div>` +
+    `<div class="stat" title="Days in a row with at least one answer"><b>${dayStreak()}</b><span>Day streak</span></div>`;
 }
 
 document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => startSession(b.dataset.start)));
@@ -775,7 +838,9 @@ const S = {
   batch: [], index: 0, card: null, mode: null, phase: null,
   start: 0, timer: null, idle: null, finishTimer: null,
   mistakes: 0, lastLen: 0, failed: {},
-  clickTarget: [], clickIndex: 0
+  clickTarget: [], clickIndex: 0,
+  zone: null, active: false, combo: 0, roundBest: 0,
+  waitingSince: 0, flowTimer: null, results: []
 };
 
 function startSession(zone) {
@@ -785,11 +850,15 @@ function startSession(zone) {
   else if (zone === 'z2') pool = cards.filter((c) => c.level >= 1 && c.level <= 3);
   else if (zone === 'z3') pool = cards.filter((c) => c.level === 4);
   else pool = cards.filter((c) => isDue(c, now));
-  if (!pool.length) { toast('No cards in this zone right now.'); return; }
+  if (!pool.length) { toast('No cards in this zone right now.'); return false; }
+  S.zone = zone;
   S.batch = shuffle(pool).slice(0, BATCH_SIZE);
   S.index = 0;
+  S.results = [];
+  S.roundBest = S.combo;
   show('study');
   loadCard();
+  return true;
 }
 
 function stopTimers() {
@@ -799,16 +868,123 @@ function stopTimers() {
 
 function endSession() {
   stopTimers();
+  stopFlow();
+  S.combo = 0;
   S.phase = null;
   $('typein').disabled = true;
   show('dash');
 }
 $('end-btn').addEventListener('click', endSession);
 
-function renderPips() {
-  const pips = $('pips');
-  pips.innerHTML = S.batch.map((_, i) => `<span class="pip${i < S.index ? ' done' : i === S.index ? ' now' : ''}"></span>`).join('');
-  $('study-progress').textContent = `${S.index + 1}/${S.batch.length}`;
+// Progress ring + round goal ("4 more to finish this round").
+function renderRound() {
+  const total = S.batch.length, done = S.results.length;
+  const C = 113.1;
+  $('ring-fill').style.strokeDashoffset = String(C - C * (total ? done / total : 0));
+  $('study-progress').textContent = `${done}/${total}`;
+  const left = total - done;
+  $('round-txt').innerHTML = left > 0
+    ? `${left} more to finish this round<small>Card ${Math.min(done + 1, total)} of ${total}</small>`
+    : `Round finished<small>${total} card${total === 1 ? '' : 's'}</small>`;
+}
+
+/* ----- combo: pass cards back to back, with no long gaps ----- */
+function renderCombo(bump) {
+  const el = $('combo');
+  el.classList.toggle('on', S.combo > 0);
+  $('combo-n').textContent = 'x' + S.combo;
+  const waiting = S.combo > 0 && !S.active && S.waitingSince > 0;
+  el.classList.toggle('waiting', waiting);
+  el.style.setProperty('--flow-ms', FLOW_MS + 'ms');
+  $('combo-note').textContent = S.combo === 0 ? 'Pass cards to build a combo'
+    : waiting ? 'Keep going to keep it' : 'Combo running';
+  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+
+function stopFlow() { clearTimeout(S.flowTimer); S.flowTimer = null; S.waitingSince = 0; }
+
+// Called when a result is shown: the next card must be started within FLOW_MS.
+function startFlowWindow() {
+  stopFlow();
+  S.waitingSince = Date.now();
+  if (S.combo > 0) S.flowTimer = setTimeout(() => { breakCombo(); }, FLOW_MS);
+  renderCombo();
+  // restart the drain animation
+  const bar = $('flow-bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+}
+
+function breakCombo() {
+  const had = S.combo;
+  S.combo = 0;
+  stopFlow();
+  renderCombo();
+  if (had >= 1 && S.phase === 'feedback') $('fb-flow').innerHTML = `${icon('i-clock')}Combo x${had} ended. Start the next card to begin a new one.`;
+}
+
+// The user is engaged with the current card: stop the flow window.
+function markActive() {
+  if (S.active) return;
+  S.active = true;
+  stopFlow();
+  renderCombo();
+}
+
+function recordResult(passed, score, secs, levelledUp) {
+  S.results.push({ score, secs, up: levelledUp });
+  if (passed) {
+    S.combo++;
+    S.roundBest = Math.max(S.roundBest, S.combo);
+    const st = loadStats();
+    if (S.combo > (st.bestCombo || 0)) { st.bestCombo = S.combo; saveStats(st); }
+    if (S.combo === 3 || S.combo === 5 || S.combo % 10 === 0) toast(`Combo x${S.combo}! Keep the run going.`);
+  } else {
+    S.combo = 0;
+  }
+  S.active = false;
+  renderRound();
+  renderCombo(passed);
+}
+
+function flowLine() {
+  const last = S.index >= S.batch.length - 1;
+  if (last) return S.combo > 0 ? `${icon('i-flame')}<span>Combo <b>x${S.combo}</b> carries into your next round.</span>` : '';
+  if (S.combo > 0) return `${icon('i-flame')}<span>Combo <b>x${S.combo}</b>. Start the next card within ${FLOW_MS / 1000}s to keep it.</span>`;
+  return `${icon('i-flame')}<span>Pass the next card to start a combo.</span>`;
+}
+
+function showSummary() {
+  stopTimers();
+  setPhase('summary');
+  const r = S.results, n = r.length;
+  const avg = n ? Math.round(r.reduce((a, x) => a + x.score, 0) / n) : 0;
+  const ups = r.filter((x) => x.up).length;
+  const secs = r.reduce((a, x) => a + (x.secs || 0), 0);
+  const best = loadStats().bestCombo || 0;
+  $('sum-title').textContent = avg >= 95 ? 'Flawless round' : avg >= 80 ? 'Round complete' : 'Round done, keep at it';
+  const more = poolSize(S.zone);
+  $('sum-text').textContent = more
+    ? `${more} card${more === 1 ? '' : 's'} still waiting in ${ZONES[S.zone].name}. Go again while it's fresh.`
+    : `${ZONES[S.zone].name} is clear for now. Head back to the dashboard for the next zone.`;
+  $('sum-grid').innerHTML =
+    `<div class="stat"><b>${n}</b><span>Cards</span></div>` +
+    `<div class="stat"><b>${avg}%</b><span>Accuracy</span></div>` +
+    `<div class="stat"><b>${ups}</b><span>Moved up</span></div>` +
+    `<div class="stat"><b>x${S.roundBest}</b><span>Best combo${best ? ` (ever x${best})` : ''}</span></div>`;
+  const btn = $('action-btn');
+  btn.dataset.more = more ? '1' : '';
+  btn.innerHTML = more ? `Next round ${icon('i-arrow')}` : `Dashboard ${icon('i-arrow')}`;
+  $('alt-btn').hidden = !more;
+  $('action-hint').innerHTML = `<kbd>Enter</kbd> ${more ? 'for the next round' : 'to go back'} · total typing time ${secs.toFixed(1)}s`;
+  btn.focus({ preventScroll: true });
+  if (more) startFlowWindow(); // the combo carries into the next round if you keep going
+}
+
+function poolSize(zone) {
+  const now = Date.now();
+  if (zone === 'z1') return cards.filter((c) => c.level === 0).length;
+  if (zone === 'z2') return cards.filter((c) => c.level >= 1 && c.level <= 3).length;
+  if (zone === 'z3') return cards.filter((c) => c.level === 4).length;
+  return cards.filter((c) => isDue(c, now)).length;
 }
 
 function setPhase(p) {
@@ -817,6 +993,9 @@ function setPhase(p) {
   $('ui-click').hidden = p !== 'click';
   $('ui-type').hidden = p !== 'type';
   $('feedback').hidden = p !== 'feedback';
+  $('summary').hidden = p !== 'summary';
+  $('card-head').hidden = p === 'summary';
+  $('alt-btn').hidden = true;
   const btn = $('action-btn'), hint = $('action-hint'), actions = $('actions');
   actions.hidden = p === 'click' || p === 'type';
   if (p === 'read') {
@@ -831,9 +1010,12 @@ function setPhase(p) {
 
 function loadCard() {
   stopTimers();
-  if (S.index >= S.batch.length) { endSession(); toast('Session complete. Nice work.'); return; }
+  if (S.index >= S.batch.length) { showSummary(); return; }
   const c = S.card = S.batch[S.index];
-  renderPips();
+  S.active = false;
+  S.start = 0;
+  renderRound();
+  renderCombo();
   $('study-question').textContent = c.q;
   const z = zoneOf(c), zi = ZONES[z];
   const badge = $('zone-badge');
@@ -850,21 +1032,29 @@ function loadCard() {
   }
 }
 
+// The clock starts on the first keystroke (or first word picked), not when the card appears.
 function startClock(el) {
+  if (S.start) return;
   S.start = Date.now();
   if (!el) return;
-  el.textContent = '0.0s';
+  $('timer-meter').classList.remove('paused');
   S.timer = setInterval(() => { el.textContent = ((Date.now() - S.start) / 1000).toFixed(1) + 's'; }, 100);
 }
+const elapsed = () => S.start ? (Date.now() - S.start) / 1000 : 0;
 
 $('action-btn').addEventListener('click', () => {
-  if (S.phase === 'read') setupClick(S.card.a);
+  if (S.phase === 'read') { markActive(); setupClick(S.card.a); }
   else if (S.phase === 'feedback') { S.index++; loadCard(); }
+  else if (S.phase === 'summary') {
+    if (!$('action-btn').dataset.more || !startSession(S.zone)) endSession();
+  }
 });
+$('alt-btn').addEventListener('click', endSession);
 
 document.addEventListener('keydown', (e) => {
   if (view !== 'study' || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Enter' && (S.phase === 'read' || S.phase === 'feedback')) {
+  if (e.key === 'Enter' && (S.phase === 'read' || S.phase === 'feedback' || S.phase === 'summary')) {
+    if (e.target.closest && e.target.closest('#alt-btn')) return;
     if (e.target.closest && e.target.closest('#end-btn')) return;
     e.preventDefault();
     $('action-btn').click();
@@ -891,13 +1081,14 @@ function setupClick(answer) {
   bank.innerHTML = '';
   bank.appendChild(frag);
   updateClickCount();
-  startClock(null);
 }
 
 function updateClickCount() { $('click-count').textContent = `${S.clickIndex}/${S.clickTarget.length}`; }
 
 function pickWord(btn, word) {
   if (S.phase !== 'click') return;
+  markActive();
+  startClock(null);
   if (word === S.clickTarget[S.clickIndex]) {
     btn.remove();
     const s = document.createElement('span');
@@ -918,11 +1109,12 @@ function pickWord(btn, word) {
 
 function finishClick() {
   stopTimers();
-  const secs = (Date.now() - S.start) / 1000;
+  const secs = elapsed();
   const c = S.card;
   c.level = 1;
   c.history.push({ score: 100, mode: 'click_game', date: new Date().toISOString() });
   save();
+  recordResult(true, 100, secs, true);
   showFeedback('encoded', `${icon('i-up')}Encoded. Moving to Zone 2`, [['Time', secs.toFixed(1) + 's'], ['Level', '0 → 1']], c.a, null);
 }
 
@@ -968,7 +1160,8 @@ function setupTyping(c) {
   setPhase('type');
   renderTyped();
   clearKeyStyles();
-  startClock($('timer'));
+  $('timer').textContent = '0.0s';
+  $('timer-meter').classList.add('paused');
   typein.focus({ preventScroll: true });
   resetIdle();
 }
@@ -995,6 +1188,7 @@ function activePos() {
 typein.addEventListener('input', () => {
   if (S.phase !== 'type') return;
   const val = typein.value, target = S.card.a;
+  if (val.length) { markActive(); startClock($('timer')); }
   if (val.length > S.lastLen) {
     for (let i = S.lastLen; i < val.length; i++) {
       if (i >= target.length || !match(val[i], target[i])) {
@@ -1029,8 +1223,8 @@ function finishTyping() {
   const val = typein.value, target = S.card.a, c = S.card;
   const totalErrors = S.mistakes + Math.max(0, target.length - val.length);
   const score = Math.max(0, Math.min(100, 100 - Math.round((totalErrors / target.length) * 100)));
-  const secs = (Date.now() - S.start) / 1000;
-  const cpm = Math.round((val.length / (secs || 1)) * 60);
+  const secs = elapsed();
+  const cpm = secs ? Math.round((val.length / secs) * 60) : 0;
 
   const oldLevel = c.level;
   let newLevel = oldLevel, tone, title;
@@ -1052,6 +1246,7 @@ function finishTyping() {
   c.level = newLevel;
   c.history.push({ score, speed: Math.round(secs * 100) / 100, cpm, mode: S.mode, date: new Date().toISOString() });
   save();
+  recordResult(score >= PASS, score, secs, newLevel > oldLevel);
 
   // Mark the letters of the answer that were mistyped (first try) or never typed.
   const missed = new Set(Object.keys(S.failed).map(Number));
@@ -1070,7 +1265,11 @@ function showFeedback(tone, title, stats, plainAnswer, htmlAnswer) {
   $('fb-title').innerHTML = title;
   $('fb-stats').innerHTML = stats.map(([k, v]) => `<span class="fb-stat">${k} <b>${esc(v)}</b></span>`).join('');
   if (htmlAnswer != null) $('fb-answer').innerHTML = htmlAnswer; else $('fb-answer').textContent = plainAnswer;
+  const fl = flowLine();
+  $('fb-flow').innerHTML = fl;
+  $('fb-flow').hidden = !fl;
   setPhase('feedback');
+  if (S.index < S.batch.length - 1) startFlowWindow();
   $('action-btn').focus({ preventScroll: true });
 }
 
