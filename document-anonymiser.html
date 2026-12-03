@@ -1371,13 +1371,68 @@ function buildEntities(spans) {
       ents.push(e);
     }
   }
+  // short forms of a full address ("Rose Cottage" used later for "Rose Cottage, Mill Lane, Holt NR25 6AB")
+  const longAddr = ents.filter((e) => e.cat.endsWith('ADDRESS') && e.text.includes(','));
+  if (longAddr.length) {
+    // leave out pieces of a longer address so a fuller short form can still be found
+    const pieceKeys = new Set(longAddr.flatMap((a) => shortAddressKey(a.text).split(',')));
+    const m = buildMatcher(ents.filter((e) => !(e.cat.endsWith('ADDRESS') && pieceKeys.has(shortAddressKey(e.text)))));
+    const residual = S.doc.lines.map((L) => {
+      let t = L.text;
+      const ms = m.find(t);
+      for (let i = ms.length - 1; i >= 0; i--) t = t.slice(0, ms[i].s) + ' '.repeat(ms[i].e - ms[i].s) + t.slice(ms[i].e);
+      return t;
+    }).join('\n');
+    for (const a of longAddr) {
+      const parts = a.text.split(',').map((x) => x.trim());
+      // candidates: first line ("14 Larkspur Close"), first two lines ("Flat 2, 9 Quay Street") and a house name
+      const cands = [parts[0], parts.slice(0, 2).join(', ')].filter((c) => c && c !== a.text.trim());
+      for (const c of cands) {
+        const ws = c.split(/\s+/);
+        if (c.length < 6 || ws.length < 2 || byKey.has(normKey(c))) continue;
+        if (!/\d/.test(c) && !ws.some((w) => ADDRESS_WORDS.has(w.toUpperCase()) || SOFT_ADDRESS.has(w.toUpperCase()))) continue;
+        const re = new RegExp('(?<![\\p{L}\\p{N}])' + flexPattern(c) + '(?![\\p{L}\\p{N}])', 'iu');
+        if (!re.test(residual)) continue;
+        const e = newEntity(c, a.cat, 'auto', { det: 'address.short-form', pri: PRI.address - 5 });
+        byKey.set(normKey(c), e);
+        ents.push(e);
+      }
+    }
+  }
+  // drop address pieces that a fuller short form has made redundant (they would show 0 hits)
+  if (longAddr.length) {
+    const m = buildMatcher(ents), hit = new Set();
+    for (const L of S.doc.lines) for (const x of m.find(L.text)) hit.add(x.ent);
+    for (let i = ents.length - 1; i >= 0; i--) if (ents[i].cat.endsWith('ADDRESS') && !hit.has(ents[i])) ents.splice(i, 1);
+  }
+  linkShortAddresses(ents);
   return ents;
 }
 
+// An address that is the opening part (or one line) of a longer address shares its number: [ADDRESS-1-SHORT].
+function shortAddressKey(t) { return normKey(t).replace(/[.()]/g, '').replace(/\s*,\s*/g, ',').replace(/\s+aforesaid$/, ''); }
+function linkShortAddresses(ents) {
+  const addrs = ents.filter((e) => e.cat.endsWith('ADDRESS') && e.text.trim());
+  for (const e of addrs) {
+    const k = shortAddressKey(e.text);
+    // the same address written slightly differently ("Fakenham (NR21 0AB)") is the same address
+    const twin = addrs.find((o) => o !== e && o.id < e.id && !o.shortOf && shortAddressKey(o.text) === k);
+    if (twin) { e.group = twin.group; e.cat = twin.cat; e.shortOf = null; continue; }
+    const owner = addrs.filter((o) => o !== e && !o.shortOf && o.text.length > e.text.length).find((o) => {
+      const ok = shortAddressKey(o.text), parts = ok.split(',');
+      if (ok.startsWith(k + ',')) return true;
+      return parts.includes(k);
+    });
+    if (owner) { e.group = owner.group; e.cat = owner.cat; e.shortOf = owner.id; }
+    else if (e.shortOf) { e.shortOf = null; e.group = 'G' + e.id; }
+  }
+}
+
 function placeholderFor(e, numbers) {
-  if (S.phStyle === 'plain') return `[${e.cat}]`;
+  const sfx = e.shortOf ? '-SHORT' : '';
+  if (S.phStyle === 'plain') return `[${e.cat}${sfx}]`;
   const n = numbers.get(e.cat + '|' + e.group);
-  return n ? `[${e.cat}-${n}]` : `[${e.cat}]`;
+  return n ? `[${e.cat}-${n}${sfx}]` : `[${e.cat}${sfx}]`;
 }
 
 // Number groups per category in order of first appearance; fixed numbers win.
@@ -1820,7 +1875,7 @@ async function buildDocxFromText() {
    --------------------------------------------------------------------------- */
 // Generic address and organisation words that are safe to show; anything more specific (Quay, Mill...) is shaped.
 const SHOW_ADDRESS = setOf(`STREET ROAD AVENUE CLOSE LANE DRIVE WAY CRESCENT GARDENS PLACE TERRACE COURT SQUARE FLAT APARTMENT UNIT SUITE FLOOR HOUSE COTTAGE FARM ST RD AVE`);
-const PH_RE = /(\[[A-Z][A-Z-]*?(?:-\d+)?\]|«[^»]*»)/;
+const PH_RE = /(\[[A-Z][A-Z-]*?(?:-\d+)?(?:-SHORT)?\]|«[^»]*»)/;
 function shapeWord(t) {
   if (/^[^\p{L}\p{N}]+$/u.test(t)) return t;
   if (/\d/.test(t)) return t.replace(/\p{Lu}/gu, 'A').replace(/\p{Ll}/gu, 'a').replace(/\d/g, '9');
@@ -2352,7 +2407,7 @@ function addManual(raw, cat) {
   if (!pieces.length) return;
   let group = null, firstId = null;
   for (const t of pieces) {
-    if (/^\[[A-Z][A-Z-]*(?:-\d+)?\]$/.test(t)) continue;
+    if (/^\[[A-Z][A-Z-]*(?:-\d+)?(?:-SHORT)?\]$/.test(t)) continue;
     const k = normKey(t);
     let e = S.entities.find((x) => normKey(x.text) === k);
     if (e) { e.enabled = true; e.userOff = false; e.bulkOff = false; e.cat = cat; }
@@ -2367,6 +2422,7 @@ function addManual(raw, cat) {
     S.keepWords.delete(k);
   }
   S.lastCat = cat;
+  linkShortAddresses(S.entities);
   refresh(true);
   if (firstId) toast('Added. Every occurrence is now replaced.');
 }
@@ -2625,7 +2681,7 @@ function init() {
     const e = entById(+tr.dataset.eid); if (!e) return;
     const act = ev.target.dataset.act;
     if (act === 'on') { e.enabled = ev.target.checked; e.userOff = !e.enabled && !e.catOff; e.bulkOff = false; if (e.enabled) e.catOff = false; refresh(true); }
-    else if (act === 'cat') { e.cat = ev.target.value; refresh(true); }
+    else if (act === 'cat') { e.cat = ev.target.value; linkShortAddresses(S.entities); refresh(true); }
     else if (act === 'num') {
       const n = parseInt(ev.target.value, 10);
       for (const x of S.entities) if (x.group === e.group && x.cat === e.cat) x.fixedNum = n > 0 ? n : null;
@@ -2641,6 +2697,7 @@ function init() {
     if (ev.target.dataset.act !== 'text') return;
     const e = entById(+ev.target.closest('tr').dataset.eid); if (!e) return;
     e.text = ev.target.value.replace(/\n+/g, ' ');
+    if (e.cat.endsWith('ADDRESS')) linkShortAddresses(S.entities);
     refresh(false, 180);
   });
   tb.addEventListener('click', (ev) => {
