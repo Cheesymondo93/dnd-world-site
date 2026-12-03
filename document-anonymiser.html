@@ -242,6 +242,7 @@ details.help{margin-top:8px;font-size:13px}
           <span class="muted small-text">Click a tag to change it &middot; highlight missed text to remove it</span>
           <div class="grow"></div>
           <label class="small-text muted"><input type="checkbox" id="showSuspects" checked> Mark suspects</label>
+          <button type="button" class="small primary" id="copyAnonBtn" title="Copies the text exactly as it will be saved, with every tag applied. Nothing removed is included.">Copy anonymised text</button>
         </div>
         <div class="preview-wrap" id="previewWrap"><div class="page" id="page"></div></div>
       </div>
@@ -2473,6 +2474,15 @@ function downloadBlob(blob, name) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('Anonymised text copied.'); return; } catch (e) { /* fall back below */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  toast(ok ? 'Anonymised text copied.' : 'Copy was blocked by the browser. Use Download > plain text instead.');
+}
 const outName = (ext) => S.doc.name.replace(/\.[a-z0-9]+$/i, '') + '_ANONYMISED.' + ext;
 async function doDownload(kind) {
   $('dlMenu').classList.add('hidden');
@@ -2483,7 +2493,7 @@ async function doDownload(kind) {
   try {
     if (kind === 'docx') downloadBlob(S.doc.kind === 'docx' ? await buildDocxOutput(opts) : await buildDocxFromText(), outName('docx'));
     else if (kind === 'txt') downloadBlob(new Blob([anonymisedText()], { type: 'text/plain;charset=utf-8' }), outName('txt'));
-    else if (kind === 'copy') { await navigator.clipboard.writeText(anonymisedText()); toast('Anonymised text copied.'); }
+    else if (kind === 'copy') await copyText(anonymisedText());
     const left = (S.render.suspects || []).length;
     if (kind !== 'copy') toast(left ? `Saved. ${left} possible miss${left === 1 ? '' : 'es'} still listed below.` : 'Saved.');
   } catch (err) { console.error(err); toast('Could not create the file: ' + err.message); }
@@ -2586,6 +2596,7 @@ function init() {
   $('dlDocx').onclick = () => doDownload('docx');
   $('dlTxt').onclick = () => doDownload('txt');
   $('copyTxt').onclick = () => doDownload('copy');
+  $('copyAnonBtn').onclick = () => doDownload('copy');
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.dl-wrap')) $('dlMenu').classList.add('hidden');
     if (!e.target.closest('#pop') && !e.target.closest('.tag,.kept,.suspect,[data-sact]') && !$('pop').classList.contains('hidden') && !(window.getSelection() && !window.getSelection().isCollapsed)) hidePop();
