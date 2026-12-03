@@ -48,6 +48,7 @@ label{display:inline-flex;align-items:center;gap:6px}
 .badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(35,132,90,.12);color:var(--ok);border:1px solid rgba(35,132,90,.35);white-space:nowrap}
 .grow{flex:1}
 .save-as{width:220px;font-size:13px}
+.keep-box summary{cursor:pointer;font-weight:600;font-size:13px}.keep-list{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto}.keep-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;padding:2px 0;border-bottom:1px solid var(--line,#ddd)}.keep-list li span{overflow-wrap:anywhere}.keep-add{display:flex;gap:6px}.keep-add input{flex:1;min-width:0;font-size:13px}
 @media (max-width:700px){.save-as{width:100%}}
 @media (max-width:700px){.topbar{position:static}}
 .topbar .ctl{font-size:13px;color:var(--muted)}
@@ -269,7 +270,13 @@ details.help{margin-top:8px;font-size:13px}
           <label><input type="checkbox" id="optComments" checked> <span>Remove comments (when unticked, comment text is anonymised instead).</span></label>
           <label><input type="checkbox" id="optImages"> <span>Blank out embedded pictures (signatures, letterheads, photos). Pictures are never scanned for text.</span></label>
           <div class="muted small-text">Tracked changes are always accepted when a file is opened, so deleted text hidden in the file is not carried into the download.</div>
-          <div class="muted small-text" id="keepInfo"></div>
+          <details class="keep-box" id="keepBox">
+            <summary>Always keep list <span class="muted" id="keepCount"></span></summary>
+            <div class="muted small-text">Text here is never flagged. It is saved only in this browser on this device. An address on the list also covers its own lines and postcode when they turn up on their own.</div>
+            <ul class="keep-list" id="keepList"></ul>
+            <div class="keep-add"><input type="text" id="keepAddInput" placeholder="Add text to always keep" spellcheck="false"><button type="button" id="keepAddBtn">Add</button></div>
+            <div class="muted small-text" id="keepInfo"></div>
+          </details>
         </div>
       </div>
     </div>
@@ -1318,7 +1325,7 @@ function buildEntities(spans) {
     const text = S.doc.lines[sp.li].text.slice(sp.s, sp.e).trim();
     if (!text || text.length < 2) continue;
     const k = normKey(text);
-    if (ALWAYS_KEEP.has(k) || S.keepWords.has(k)) continue;
+    if (keptCovers(text, sp.cat)) continue;
     if (PERSON_CATS.has(sp.cat) && text.split(/\s+/).every((w) => HARD_STOP.has(w.toUpperCase()))) continue;
     let e = byKey.get(k);
     if (!e) {
@@ -2287,7 +2294,7 @@ function computeSuspects() {
       if (inTaken(s, e)) return;
       const text = p.text.slice(s, e);
       const k = normKey(text);
-      if (S.ignored.has(k) || S.keepWords.has(k) || ALWAYS_KEEP.has(k)) return;
+      if (S.ignored.has(k) || keptCovers(text, 'ADDRESS')) return;
       if (!found.has(k)) found.set(k, { text, why, count: 0, pi: p.pi });
       found.get(k).count++;
       list.push({ s, e, k });
@@ -2429,7 +2436,59 @@ function updateTableCounts() {
 function updateSummary() {
   const on = S.entities.filter((e) => e.enabled).length;
   $('ruleSummary').textContent = `${on} removed · ${S.entities.length - on} kept`;
-  $('keepInfo').innerHTML = S.keepWords.size ? `${S.keepWords.size} item${S.keepWords.size === 1 ? '' : 's'} on this device's "always keep" list. <button type="button" class="link small" id="clearKeep">Clear the list</button>` : '';
+  renderKeepList();
+}
+function renderKeepList() {
+  const n = S.keepWords.size;
+  $('keepCount').textContent = n ? `(${n})` : '(empty)';
+  $('keepList').innerHTML = [...S.keepWords].map((k) => `<li><span>${escHtml(k)}</span><button type="button" class="link small" data-keep="${escHtml(k)}" title="Remove from the list">Remove</button></li>`).join('');
+  $('keepInfo').innerHTML = n ? '<button type="button" class="link small" id="clearKeep">Clear the whole list</button>' : '';
+}
+// Mark an item (and anything else it covers) as kept, and remember it on this device.
+function keepAlways(e) {
+  S.keepWords.add(normKey(e.text));
+  // an address split over lines ("456 Market Road," / "Norwich NR1 2AB"): keep its other lines too
+  if (e.cat.endsWith('ADDRESS')) for (const o of addressNeighbours(e)) S.keepWords.add(normKey(o.text));
+  saveKeep();
+  let n = 0;
+  for (const o of S.entities) if (o.source !== 'manual' && keptCovers(o.text, o.cat)) { o.enabled = false; o.userOff = true; o.keptAlways = true; n++; }
+  refresh(true);
+  toast(`Kept${n > 1 ? ` (${n} items)` : ''}, and will not be flagged again on this device.`);
+}
+function addressNeighbours(e) {
+  const lines = S.doc.lines, addrs = S.entities.filter((o) => o !== e && o.cat.endsWith('ADDRESS') && o.text.trim());
+  const lineHas = (li, t) => li >= 0 && li < lines.length && normKey(lines[li].text).includes(normKey(t));
+  const mostlyAddr = (li, t) => normKey(lines[li].text).replace(/[^\p{L}\p{N}]+/gu, '').length <= normKey(t).replace(/[^\p{L}\p{N}]+/gu, '').length + 8;
+  const out = new Set();
+  lines.forEach((ln, li) => {
+    if (!lineHas(li, e.text) || !mostlyAddr(li, e.text)) return;
+    for (const dir of [-1, 1]) {
+      for (let j = li + dir, step = 0; step < 3; j += dir, step++) {
+        const o = addrs.find((a) => lineHas(j, a.text) && mostlyAddr(j, a.text));
+        if (!o) break;
+        out.add(o);
+      }
+    }
+  });
+  return [...out];
+}
+// True when text is on the always-keep list. For addresses, a line or postcode of a kept
+// address counts, and so does a longer find that contains a whole kept address.
+function keptCovers(text, cat) {
+  const k = normKey(text);
+  if (ALWAYS_KEEP.has(k) || S.keepWords.has(k)) return true;
+  if (!cat || !cat.endsWith('ADDRESS')) return false;
+  const w = addrWords(text);
+  if (w.length < 2) return false;
+  const ws = ' ' + w.join(' ') + ' ';
+  for (const kk of S.keepWords) {
+    const kw = addrWords(kk);
+    if (kw.length < 2) continue;
+    const ks = ' ' + kw.join(' ') + ' ';
+    if (ks.includes(ws)) return true;
+    if (kw.length >= 3 && /\d/.test(ks) && ws.includes(ks)) return true;
+  }
+  return false;
 }
 function renderChips() {
   const counts = new Map();
@@ -2510,7 +2569,7 @@ function tagPop(e, rect) {
   const R = S.render;
   S.popFor = { kind: 'tag', id: e.id };
   showPop(`<div class="q">${escHtml(e.text)}</div>
-    <div class="row"><select id="popCat">${catOptions(e.cat)}</select><button type="button" data-pop="keep">Keep this text</button><button type="button" data-pop="show">Show in list</button></div>
+    <div class="row"><select id="popCat">${catOptions(e.cat)}</select><button type="button" data-pop="keep">Keep this text</button><button type="button" data-pop="keepAlways" title="Never flag this text again on this device">Always keep</button><button type="button" data-pop="show">Show in list</button></div>
     <div class="hint">Becomes ${escHtml(R.ph(e))} · found ${R.counts.get(e.id) || 0}× · ${escHtml(e.source === 'manual' ? 'added by you' : 'rule ' + e.det)}</div>`, rect);
 }
 function keptPop(e, rect) {
@@ -2528,6 +2587,7 @@ function onPopClick(ev) {
   if (act === 'fine') { S.ignored.add(P.sk); hidePop(); refresh(false); return; }
   const e = entById(P.id); if (!e) return hidePop();
   if (act === 'keep') { e.enabled = false; e.userOff = true; hidePop(); refresh(true); toast('Kept. You can tick it again in the list.'); }
+  if (act === 'keepAlways') { hidePop(); keepAlways(e); }
   if (act === 'restore') { e.enabled = true; e.userOff = false; e.bulkOff = false; hidePop(); refresh(true); }
   if (act === 'show') { hidePop(); flashRow(e.id); }
 }
@@ -2692,6 +2752,7 @@ Anita Sharma` }
 function init() {
   injectCategoryStyles();
   loadPrefs();
+  renderKeepList();
   $('profileSel').value = S.profile;
   $('phStyle').value = S.phStyle;
   const fi = $('fileInput');
@@ -2740,6 +2801,18 @@ function init() {
   $('allOn').onclick = () => bulk(true);
   $('allOff').onclick = () => bulk(false);
   $('keepInfo').addEventListener('click', (e) => { if (e.target.id === 'clearKeep') { S.keepWords.clear(); saveKeep(); updateSummary(); toast('Cleared. Re-scan to find those items again.'); } });
+  $('keepList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-keep]'); if (!b) return;
+    S.keepWords.delete(b.dataset.keep); saveKeep(); updateSummary(); toast('Removed. Re-scan to find it again.');
+  });
+  const addKeep = () => {
+    const k = normKey($('keepAddInput').value); if (k.length < 2) return;
+    S.keepWords.add(k); saveKeep(); $('keepAddInput').value = '';
+    if (S.doc) { for (const o of S.entities) if (o.source !== 'manual' && keptCovers(o.text, o.cat)) { o.enabled = false; o.userOff = true; o.keptAlways = true; } refresh(true); } else updateSummary();
+    toast('Added to the always keep list.');
+  };
+  $('keepAddBtn').onclick = addKeep;
+  $('keepAddInput').onkeydown = (e) => { if (e.key === 'Enter') addKeep(); };
   const tb = $('tbody');
   tb.addEventListener('change', (ev) => {
     const tr = ev.target.closest('tr[data-eid]'); if (!tr) return;
@@ -2769,11 +2842,7 @@ function init() {
     const b = ev.target.closest('button[data-act]'); if (!b) return;
     const e = entById(+b.closest('tr').dataset.eid); if (!e) return;
     if (b.dataset.act === 'del') { S.entities = S.entities.filter((x) => x !== e); refresh(true); }
-    if (b.dataset.act === 'keep') {
-      S.keepWords.add(normKey(e.text)); saveKeep();
-      e.enabled = false; e.userOff = true; e.keptAlways = true; refresh(true);
-      toast('Kept, and will not be flagged again on this device.');
-    }
+    if (b.dataset.act === 'keep') keepAlways(e);
   });
   $('refreshReport').onclick = () => { computeRender(); renderReport(); };
   $('copyReport').onclick = async () => {
