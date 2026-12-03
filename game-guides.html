@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Guides</title>
+<meta name="description" content="Interactive video game checklists and guides with progress saved in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --panel: rgba(22, 28, 40, .86);
+  --panel-2: rgba(34, 42, 60, .72);
+  --line: rgba(148, 163, 184, .16);
+  --line-strong: rgba(148, 163, 184, .32);
+  --text: #e8ecf5;
+  --text-2: #a9b2c6;
+  --text-3: #707b94;
+  --accent: #5eead4;
+  --accent-rgb: 94, 234, 212;
+  --gold: #e8c26a;
+  --ok: #4ade80;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: Cinzel, Georgia, serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--sans); color: var(--text); line-height: 1.5;
+  background:
+    radial-gradient(900px 520px at 10% -10%, rgba(var(--accent-rgb), .12), transparent 60%),
+    radial-gradient(800px 520px at 100% 0%, rgba(232, 194, 106, .07), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 72px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Top bar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .9rem; color: var(--text-2); }
+.crumbs a { color: var(--text-2); text-decoration: none; }
+.crumbs a:hover { color: var(--text); }
+.crumbs .sep { color: var(--text-3); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45em;
+  padding: .5em .95em; border-radius: 10px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); font-weight: 600; font-size: .86rem; color: var(--text); text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { border-color: rgba(var(--accent-rgb), .6); }
+.btn.danger-armed { border-color: #f87171; color: #fca5a5; }
+
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: .01em; }
+h2 { font-family: var(--display); font-size: 1.2rem; }
+.lede { color: var(--text-2); margin: 8px 0 0; max-width: 70ch; }
+
+/* ---------- Hub ---------- */
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 26px; }
+.guide-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px;
+  background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--text);
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.guide-card:hover { transform: translateY(-2px); border-color: rgba(var(--card-rgb), .6); box-shadow: 0 16px 40px rgba(var(--card-rgb), .18); }
+.guide-card .game { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: rgb(var(--card-rgb)); font-weight: 700; }
+.guide-card h2 { font-size: 1.15rem; }
+.guide-card p { margin: 0; color: var(--text-2); font-size: .9rem; }
+.guide-card .meta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-3); margin-top: auto; }
+.guide-card.soon { opacity: .55; border-style: dashed; pointer-events: none; }
+
+/* ---------- Progress ---------- */
+.bar { height: 8px; border-radius: 99px; background: rgba(148, 163, 184, .16); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(var(--accent-rgb), .75), rgb(var(--accent-rgb))); transition: width .35s ease; }
+.bar.gold > span { background: linear-gradient(90deg, #b8913e, var(--gold)); }
+.progress-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.prog { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.prog .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
+.prog .label { font-weight: 600; font-size: .9rem; }
+.prog .count { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: .85rem; }
+.prog.main .label { font-family: var(--display); font-size: 1rem; }
+
+/* ---------- Toolbar ---------- */
+.toolbar { padding: 4px 0 8px; }
+.toolbar-inner { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(8px); }
+.search { position: relative; }
+.search input {
+  width: 100%; padding: .65em .9em .65em 2.3em; border-radius: 10px; border: 1px solid var(--line-strong);
+  background: rgba(10, 13, 20, .6); font-size: 16px;
+}
+.search input:focus { outline: none; border-color: rgba(var(--accent-rgb), .7); }
+.search svg { position: absolute; left: .75em; top: 50%; transform: translateY(-50%); color: var(--text-3); width: 16px; height: 16px; }
+.facet { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.facet-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); font-weight: 700; min-width: 64px; }
+.chip {
+  padding: .3em .75em; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent;
+  font-size: .8rem; font-weight: 500; color: var(--text-2); transition: all .12s;
+}
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { background: rgba(var(--accent-rgb), .16); border-color: rgba(var(--accent-rgb), .7); color: var(--text); }
+.toolbar-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--text-3); }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font-size: .82rem; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Notes ---------- */
+.notes { display: grid; gap: 10px; margin: 6px 0 18px; }
+.notes details { border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.notes summary { padding: 12px 16px; cursor: pointer; font-weight: 600; font-size: .92rem; list-style: none; display: flex; align-items: center; gap: 8px; }
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
+.notes details[open] summary::before { transform: rotate(90deg); }
+.notes ul { margin: 0; padding: 0 18px 14px 36px; color: var(--text-2); font-size: .88rem; }
+.notes li { margin: 4px 0; }
+
+/* ---------- Items ---------- */
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 22px 0 10px; }
+.section-title .count { color: var(--text-3); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.item {
+  position: relative; display: flex; gap: 12px; padding: 14px 14px 14px 12px; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--line); transition: border-color .15s, background .15s, opacity .15s;
+}
+.item.done { border-color: rgba(74, 222, 128, .35); background: rgba(20, 40, 30, .55); }
+.item.done .name { color: var(--text-2); }
+.check {
+  flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 8px; border: 2px solid var(--line-strong);
+  background: rgba(10, 13, 20, .5); display: grid; place-items: center; padding: 0; transition: all .12s;
+}
+.check svg { width: 16px; height: 16px; opacity: 0; transform: scale(.6); transition: all .15s; color: #06210f; }
+.check:hover { border-color: var(--ok); }
+.item.done .check { background: var(--ok); border-color: var(--ok); }
+.item.done .check svg { opacity: 1; transform: scale(1); }
+.item-body { min-width: 0; flex: 1; }
+.item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.name { font-weight: 700; font-size: 1rem; }
+.badge { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .15em .55em; border-radius: 6px; border: 1px solid; }
+.badge.dlc-dragonborn { color: #fca5a5; border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .1); }
+.badge.dlc-dawnguard { color: #c4b5fd; border-color: rgba(167, 139, 250, .45); background: rgba(167, 139, 250, .1); }
+.badge.special { color: var(--gold); border-color: rgba(232, 194, 106, .45); background: rgba(232, 194, 106, .08); }
+.effect { margin: 4px 0 8px; color: var(--text-2); font-size: .88rem; }
+.slots { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.slot { font-size: .72rem; padding: .15em .55em; border-radius: 6px; background: rgba(148, 163, 184, .12); color: var(--text-2); }
+.slot.on { background: rgba(var(--accent-rgb), .14); color: var(--text); }
+.detail { font-size: .84rem; color: var(--text-2); margin-top: 6px; }
+.detail b { color: var(--text); font-weight: 600; }
+.detail ul { margin: 4px 0 0; padding-left: 18px; }
+.detail li { margin: 2px 0; }
+.detail .tag { font-size: .66rem; font-weight: 700; text-transform: uppercase; color: #fca5a5; margin-left: 4px; }
+.detail .note { color: var(--text-3); }
+.empty { padding: 30px; text-align: center; color: var(--text-3); border: 1px dashed var(--line-strong); border-radius: 14px; }
+.foot { margin-top: 36px; font-size: .8rem; color: var(--text-3); }
+.foot a { color: var(--text-2); }
+mark { background: rgba(232, 194, 106, .3); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+@media (max-width: 520px) {
+  .items { grid-template-columns: 1fr; }
+  .facet-label { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    <a class="btn" href="./index.html">Home</a>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ============================================================================
+ * GUIDE DATA
+ * ----------------------------------------------------------------------------
+ * Every guide is one object in GUIDES. To add a game, copy the shape below:
+ *   id          unique, used in the URL (#id) and in saved progress
+ *   game/title  shown on the hub card and page header
+ *   accent      "r, g, b" colour for the guide
+ *   categories  groups the items are split into (each gets a progress bar)
+ *   facets      filters. type 'single' = pick one (or All), 'multi' = toggle any.
+ *               An item matches when its tags[facet.key] (string or array)
+ *               contains the selected value(s).
+ *   notes       collapsible tip panels: { title, points: [text] }
+ *   items       the checklist. { id, name, category, tags, effect, badges,
+ *               slots (shown as chips), details: [{ label, text | list }] }
+ * Saved progress lives in localStorage under "game-guides-v1".
+ * ==========================================================================*/
+
+const SLOTS = ['Head', 'Chest', 'Hands', 'Feet', 'Shield', 'Necklace', 'Ring'];
+const ANY_WEAPON = 'Any weapon or bow (not staves)';
+
+// Small helpers to keep the Skyrim data readable.
+const weapon = (id, name, effect, extra = {}) => ({
+  id, name, category: 'weapon', effect,
+  tags: { slot: ['Weapon'], dlc: extra.dlc || 'base' },
+  slots: ['Weapon'],
+  ...extra
+});
+const apparel = (id, name, slots, effect, extra = {}) => ({
+  id, name, category: 'apparel', effect,
+  tags: { slot: slots, dlc: extra.dlc || 'base' },
+  slots,
+  ...extra
+});
+const RANDOM_WEAPON = 'Random enchanted weapons from boss chests, dungeon loot and merchants.';
+const RANDOM_APPAREL = 'Random enchanted apparel or jewellery from boss chests, dungeon loot and merchants.';
+
+const GUIDES = [
+  {
+    id: 'skyrim-enchanting',
+    game: 'The Elder Scrolls V: Skyrim',
+    title: 'Enchantment Tracker',
+    accent: '232, 194, 106',
+    blurb: 'Every enchantment you can learn by disenchanting, what it goes on and where to find an item that teaches it. Covers Dawnguard and Dragonborn.',
+    itemNoun: 'enchantments',
+    doneWord: 'Learned',
+    categories: [
+      { id: 'weapon', label: 'Weapon enchantments' },
+      { id: 'apparel', label: 'Armour & jewellery enchantments' }
+    ],
+    facets: [
+      { key: 'category', label: 'Type', type: 'single', options: [
+        { id: 'weapon', label: 'Weapon' }, { id: 'apparel', label: 'Armour' }
+      ] },
+      { key: 'slot', label: 'Goes on', type: 'single', options: ['Weapon', ...SLOTS].map((s) => ({ id: s, label: s })) },
+      { key: 'dlc', label: 'Content', type: 'multi', options: [
+        { id: 'base', label: 'Base game' }, { id: 'dawnguard', label: 'Dawnguard' }, { id: 'dragonborn', label: 'Dragonborn' }
+      ], hint: 'Dawnguard adds no new learnable enchantments: its artifacts (Auriel\'s Bow, Harkon\'s Sword, the Rune Axe and Hammer) can\'t be disenchanted.' }
+    ],
+    allSlots: ['Weapon', ...SLOTS],
+    notes: [
+      { title: 'How learning works', points: [
+        'Disenchanting an item at an Arcane Enchanter teaches its enchantment and destroys the item. Any strength works: a "Minor" item teaches the same enchantment as a "Peerless" one.',
+        'Each enchantment only has to be learned once. The strength you can put on new items depends on your Enchanting skill, perks and soul gem.',
+        'Once you know an enchantment, the enchanter greys out other items carrying it, so you can\'t waste a second one by accident.',
+        'Banish and Paralyze rarely show up on random loot until around level 22.'
+      ] },
+      { title: 'Where to find enchanted gear', points: [
+        'Enchanted apparel names usually follow a strength ladder, e.g. "Ring of Minor / Major / Eminent / Extreme / Peerless Archery".',
+        'Boss chests at the end of dungeons are the best source; enchanted loot gets more varied as you level.',
+        'Blacksmiths and general goods merchants sell enchanted weapons and armour; their stock refreshes every 48 in-game hours.',
+        'Court wizards and College of Winterhold teachers sell enchanted robes, hoods and jewellery.',
+        'Enemy mages often wear "Robes of <School>", which teach the school + Magicka Regen enchantments.'
+      ] },
+      { title: 'Things that can\'t be learned', points: [
+        'Daedric artifacts, Dawnguard and Dragonborn artifacts, quest items, staves, Amulets of the Nine Divines and Thieves Guild armour can\'t be disenchanted.',
+        'Many (not all) uniquely named items can\'t be disenchanted either. If the option is greyed out at the enchanter, that item won\'t teach anything.',
+        'Linwe\'s armour (Shadowsight, Shadowstrength and so on), the Bond of Matrimony (Blessing of Mara) and Briarheart weapons teach odd duplicate enchantments that aren\'t useful and aren\'t tracked here.'
+      ] }
+    ],
+    items: [
+      /* ---------- Weapon ---------- */
+      weapon('absorb-health', 'Absorb Health', 'Steals health from the target and gives it to you.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON, 'Drainblood Battleaxe: carried by draugr in Labyrinthian (teaches its own version of this effect).'] }
+      ] }),
+      weapon('absorb-magicka', 'Absorb Magicka', 'Steals Magicka from the target and gives it to you.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON, 'Drainspell Bow: carried by draugr in Labyrinthian (teaches its own version of this effect).'] }
+      ] }),
+      weapon('absorb-stamina', 'Absorb Stamina', 'Steals Stamina from the target and gives it to you.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON, 'Drainheart Sword: carried by draugr in Labyrinthian (teaches its own version of this effect).'] }
+      ] }),
+      weapon('banish', 'Banish', 'Sends summoned Daedra up to a certain level back to Oblivion.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Tip', text: 'Rare until around level 22, when it starts appearing in loot.' }
+      ] }),
+      weapon('chaos-damage', 'Chaos Damage', '50% chance each for extra fire, frost and shock damage on every hit.', { dlc: 'dragonborn', details: [
+        { label: 'Learn from', list: ['Champion\'s Cudgel: carried by General Falx Carius in Fort Frostmoth, Solstheim. The only guaranteed one.', 'Weapons "of Chaos", "of High Chaos", "of Extreme Chaos" or "of Ultimate Chaos".'] }
+      ] }),
+      weapon('fear', 'Fear', 'Creatures and people up to a certain level flee from combat for a while.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] }
+      ] }),
+      weapon('fiery-soul-trap', 'Fiery Soul Trap', 'Fire damage, and Soul Trap for 5 seconds.', { badges: ['Unique'], details: [
+        { label: 'Learn from', list: ['Steel Battleaxe of Fiery Souls: on the back of Warlord Gathrik\'s throne in Ironbind Barrow. The only item in the game with this effect.'] }
+      ] }),
+      weapon('fire-damage', 'Fire Damage', 'Burns the target for extra fire damage.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Look for', text: 'Weapons "of Embers", "of Burning", "of Scorching", "of Flames", "of the Blaze", "of the Inferno".' }
+      ] }),
+      weapon('frost-damage', 'Frost Damage', 'Extra frost damage that also slows the target briefly.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Look for', text: 'Weapons "of Chills", "of Frost", "of Ice", "of Freezing", "of Blizzards", "of Winter".' }
+      ] }),
+      weapon('huntsmans-prowess', 'Huntsman\'s Prowess', 'Extra damage against animals.', { badges: ['Unique'], details: [
+        { label: 'Learn from', list: ['Poacher\'s Axe: at Halted Stream Camp. The only item with this effect.'] },
+        { label: 'Note', text: 'The axe has no charge in the unpatched game, but disenchanting it still teaches the effect.' }
+      ] }),
+      weapon('magicka-damage', 'Magicka Damage', 'Drains the target\'s Magicka on every hit.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] }
+      ] }),
+      weapon('notched-pickaxe', 'Notched Pickaxe', 'Small shock damage, and boosts Smithing while the weapon is equipped.', { badges: ['Unique'], details: [
+        { label: 'Learn from', list: ['Notched Pickaxe: stuck into the very peak of the Throat of the World. You get up there during the main quest.'] }
+      ] }),
+      weapon('paralyze', 'Paralyze', 'Chance to paralyse the target for a couple of seconds.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Tip', text: 'Rare until around level 22, when it starts appearing in loot.' }
+      ] }),
+      weapon('shock-damage', 'Shock Damage', 'Extra shock damage, part of which also hits Magicka.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Look for', text: 'Weapons "of Sparks", "of Arcing", "of Shocks", "of Thunderbolts", "of Lightning", "of Storms".' }
+      ] }),
+      weapon('silent-moons', 'Silent Moons Enchant', 'Extra damage at night, while the moons are out.', { badges: ['Unique'], details: [
+        { label: 'Learn from', list: ['Any Lunar weapon (Lunar Iron or Steel Sword, Mace or War Axe) from Silent Moons Camp. Bandits there carry them, and the Lunar Forge makes them.'] }
+      ] }),
+      weapon('soul-trap', 'Soul Trap', 'If the target dies within a few seconds, its soul fills an empty soul gem.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] },
+        { label: 'Tip', text: 'Learn this early: it keeps your soul gems topped up for recharging and enchanting.' }
+      ] }),
+      weapon('stamina-damage', 'Stamina Damage', 'Drains the target\'s Stamina on every hit.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] }
+      ] }),
+      weapon('turn-undead', 'Turn Undead', 'Undead up to a certain level flee from combat.', { details: [
+        { label: 'Learn from', list: [RANDOM_WEAPON] }
+      ] }),
+
+      /* ---------- Armour & jewellery ---------- */
+      apparel('fortify-alchemy', 'Fortify Alchemy', ['Head', 'Hands', 'Necklace', 'Ring'], 'Potions you make are stronger.'),
+      apparel('fortify-alteration', 'Fortify Alteration', ['Head', 'Chest', 'Necklace', 'Ring'], 'Alteration spells cost less Magicka.'),
+      apparel('fortify-archery', 'Fortify Archery', ['Head', 'Hands', 'Necklace', 'Ring'], 'Bows do more damage.'),
+      apparel('fortify-barter', 'Fortify Barter', ['Necklace'], 'Better prices when buying and selling.'),
+      apparel('fortify-block', 'Fortify Block', ['Hands', 'Shield', 'Necklace', 'Ring'], 'Blocking absorbs more damage.'),
+      apparel('fortify-carry-weight', 'Fortify Carry Weight', ['Hands', 'Feet', 'Necklace', 'Ring'], 'Carry more before you are over-encumbered.'),
+      apparel('fortify-conjuration', 'Fortify Conjuration', ['Head', 'Chest', 'Necklace', 'Ring'], 'Conjuration spells cost less Magicka.'),
+      apparel('fortify-destruction', 'Fortify Destruction', ['Head', 'Chest', 'Necklace', 'Ring'], 'Destruction spells cost less Magicka.'),
+      apparel('fortify-healing-rate', 'Fortify Healing Rate', ['Chest', 'Necklace', 'Ring'], 'Health regenerates faster.'),
+      apparel('fortify-health', 'Fortify Health', ['Chest', 'Shield', 'Necklace', 'Ring'], 'Raises your maximum Health.'),
+      apparel('fortify-heavy-armor', 'Fortify Heavy Armor', ['Chest', 'Hands', 'Necklace', 'Ring'], 'Heavy armour gives more protection.'),
+      apparel('fortify-illusion', 'Fortify Illusion', ['Head', 'Chest', 'Necklace', 'Ring'], 'Illusion spells cost less Magicka.'),
+      apparel('fortify-light-armor', 'Fortify Light Armor', ['Chest', 'Hands', 'Necklace', 'Ring'], 'Light armour gives more protection.'),
+      apparel('fortify-lockpicking', 'Fortify Lockpicking', ['Head', 'Hands', 'Necklace', 'Ring'], 'Lockpicking is easier.'),
+      apparel('fortify-magicka', 'Fortify Magicka', ['Head', 'Hands', 'Necklace', 'Ring'], 'Raises your maximum Magicka.'),
+      apparel('fortify-magicka-regen', 'Fortify Magicka Regen', ['Head', 'Chest', 'Ring'], 'Magicka regenerates faster.'),
+      apparel('fortify-one-handed', 'Fortify One-handed', ['Hands', 'Feet', 'Necklace', 'Ring'], 'One-handed weapons do more damage.'),
+      apparel('fortify-pickpocket', 'Fortify Pickpocket', ['Hands', 'Feet', 'Necklace', 'Ring'], 'Pickpocketing is more likely to succeed.'),
+      apparel('fortify-restoration', 'Fortify Restoration', ['Head', 'Chest', 'Necklace', 'Ring'], 'Restoration spells cost less Magicka.'),
+      apparel('fortify-smithing', 'Fortify Smithing', ['Chest', 'Hands', 'Necklace', 'Ring'], 'Weapons and armour improve further at grindstones and workbenches.'),
+      apparel('fortify-sneak', 'Fortify Sneak', ['Hands', 'Feet', 'Necklace', 'Ring'], 'You are harder to detect while sneaking.'),
+      apparel('fortify-stamina', 'Fortify Stamina', ['Chest', 'Feet', 'Necklace', 'Ring'], 'Raises your maximum Stamina.'),
+      apparel('fortify-stamina-regen', 'Fortify Stamina Regen', ['Chest', 'Feet', 'Necklace'], 'Stamina regenerates faster.'),
+      apparel('fortify-two-handed', 'Fortify Two-handed', ['Hands', 'Feet', 'Necklace', 'Ring'], 'Two-handed weapons do more damage.'),
+      apparel('fortify-unarmed', 'Fortify Unarmed', ['Hands', 'Ring'], 'Your fists do extra damage.'),
+      apparel('muffle', 'Muffle', ['Feet'], 'You make no noise while moving, which helps you sneak.', { details: [
+        { label: 'Look for', text: '"Boots of Muffling". Thieves Guild boots can\'t be disenchanted.' }
+      ] }),
+      apparel('resist-disease', 'Resist Disease', ['Chest', 'Shield', 'Necklace', 'Ring'], 'Lower chance to catch diseases.'),
+      apparel('resist-fire', 'Resist Fire', ['Feet', 'Shield', 'Necklace', 'Ring'], 'Take less fire damage.'),
+      apparel('resist-frost', 'Resist Frost', ['Feet', 'Shield', 'Necklace', 'Ring'], 'Take less frost damage.'),
+      apparel('resist-magic', 'Resist Magic', ['Shield', 'Necklace', 'Ring'], 'Spells affect you less.'),
+      apparel('resist-poison', 'Resist Poison', ['Chest', 'Shield', 'Necklace', 'Ring'], 'Poisons affect you less.'),
+      apparel('resist-shock', 'Resist Shock', ['Feet', 'Shield', 'Necklace', 'Ring'], 'Take less shock damage.'),
+      apparel('waterbreathing', 'Waterbreathing', ['Head', 'Necklace', 'Ring'], 'Breathe underwater indefinitely.', { details: [
+        { label: 'Look for', text: 'Items "of Waterbreathing".' }
+      ] }),
+      ...['Alteration', 'Conjuration', 'Destruction', 'Illusion', 'Restoration'].map((school) =>
+        apparel(
+          `fortify-${school.toLowerCase()}-magicka-regen`,
+          `Fortify ${school} & Magicka Regen`,
+          ['Chest'],
+          `${school} spells cost less and Magicka regenerates faster.`,
+          { badges: ['Robes'], details: [
+            { label: 'Learn from', list: [`Robes of ${school} (Novice, Apprentice, Adept, Expert or Master), sold by College of Winterhold teachers and court wizards, and worn by enemy mages.`] }
+          ] }
+        )
+      )
+    ]
+  }
+];
+
+// Fill in the generic source line for apparel entries that don't name one.
+GUIDES.forEach((guide) => guide.items.forEach((item) => {
+  item.details = item.details || [];
+  if (item.category === 'apparel' && !item.details.some((d) => d.label === 'Learn from')) {
+    item.details.unshift({ label: 'Learn from', list: [RANDOM_APPAREL] });
+  }
+  if (item.category === 'weapon') item.goesOn = ANY_WEAPON;
+}));
+
+// Placeholders on the hub so it's obvious more guides can slot in.
+const COMING_SOON = [
+  { game: 'More games', title: 'Your next checklist', blurb: 'Add a new entry to GUIDES in game-guides.html and it appears here.' }
+];
+
+/* ============================================================================
+ * STORAGE
+ * ==========================================================================*/
+const STORE_KEY = 'game-guides-v1';
+let store = { progress: {}, ui: {} };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') store = { progress: parsed.progress || {}, ui: parsed.ui || {} };
+  }
+} catch (err) { /* private mode or blocked storage: progress just won't persist */ }
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (err) { /* ignore */ }
+}
+function doneMap(guideId) { return (store.progress[guideId] = store.progress[guideId] || {}); }
+
+/* ============================================================================
+ * RENDERING
+ * ==========================================================================*/
+const app = document.getElementById('app');
+const crumbs = document.getElementById('crumbs');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+function countDone(guide, items = guide.items) {
+  const done = doneMap(guide.id);
+  return items.filter((i) => done[i.id]).length;
+}
+function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+
+function renderHub() {
+  document.title = 'Game Guides';
+  document.documentElement.style.setProperty('--accent-rgb', '94, 234, 212');
+  crumbs.innerHTML = '<span>Game Guides</span>';
+  const cards = GUIDES.map((g) => {
+    const d = countDone(g), t = g.items.length;
+    return `<a class="guide-card" href="#${esc(g.id)}" style="--card-rgb:${g.accent}">
+      <span class="game">${esc(g.game)}</span>
+      <h2>${esc(g.title)}</h2>
+      <p>${esc(g.blurb)}</p>
+      <div class="bar gold" style="--accent-rgb:${g.accent}"><span style="width:${pct(d, t)}%"></span></div>
+      <div class="meta"><span>${d} of ${t} ${esc(g.itemNoun)}</span><span>${pct(d, t)}%</span></div>
+    </a>`;
+  }).join('') + COMING_SOON.map((c) => `<div class="guide-card soon" style="--card-rgb:148,163,184" aria-hidden="true">
+      <span class="game">${esc(c.game)}</span><h2>${esc(c.title)}</h2><p>${esc(c.blurb)}</p></div>`).join('');
+  app.innerHTML = `
+    <h1>Game Guides</h1>
+    <p class="lede">Interactive checklists for the games I play. Tick things off as you go: progress is saved in this browser.</p>
+    <div class="hub-grid">${cards}</div>`;
+}
+
+function defaultUi(guide) {
+  const ui = { q: '', status: 'all', single: {}, multi: {} };
+  guide.facets.forEach((f) => {
+    if (f.type === 'multi') ui.multi[f.key] = f.options.map((o) => o.id);
+    else ui.single[f.key] = 'all';
+  });
+  return ui;
+}
+function getUi(guide) {
+  const base = defaultUi(guide);
+  const saved = store.ui[guide.id];
+  if (saved) {
+    base.status = saved.status || 'all';
+    Object.assign(base.single, saved.single || {});
+    Object.assign(base.multi, saved.multi || {});
+  }
+  return base;
+}
+
+let current = null; // { guide, ui }
+
+function itemMatches(guide, item, ui, done) {
+  for (const f of guide.facets) {
+    const val = f.key === 'category' ? item.category : item.tags[f.key];
+    const vals = Array.isArray(val) ? val : [val];
+    if (f.type === 'single') {
+      const sel = ui.single[f.key];
+      if (sel !== 'all' && !vals.includes(sel)) return false;
+    } else if (!vals.some((v) => ui.multi[f.key].includes(v))) return false;
+  }
+  if (ui.status === 'done' && !done[item.id]) return false;
+  if (ui.status === 'todo' && done[item.id]) return false;
+  if (ui.q) {
+    const hay = [item.name, item.effect, ...(item.slots || []), ...(item.details || []).flatMap((d) => [d.text || '', ...(d.list || [])])].join(' ').toLowerCase();
+    if (!ui.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function highlight(text, q) {
+  const safe = esc(text);
+  const words = q.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return safe;
+  return safe.replace(new RegExp(`(${words.join('|')})`, 'gi'), '<mark>$1</mark>');
+}
+
+function renderGuide(guide) {
+  document.title = `${guide.title} · Game Guides`;
+  document.documentElement.style.setProperty('--accent-rgb', guide.accent);
+  crumbs.innerHTML = `<a href="#">Game Guides</a><span class="sep">/</span><span>${esc(guide.game)}</span>`;
+  current = { guide, ui: getUi(guide) };
+  const ui = current.ui;
+
+  const facetHtml = guide.facets.map((f) => {
+    const opts = f.type === 'single'
+      ? [{ id: 'all', label: 'All' }, ...f.options]
+      : f.options;
+    return `<div class="facet" role="group" aria-label="${esc(f.label)}">
+      <span class="facet-label">${esc(f.label)}</span>
+      ${opts.map((o) => {
+        const on = f.type === 'single' ? ui.single[f.key] === o.id : ui.multi[f.key].includes(o.id);
+        return `<button class="chip" data-facet="${esc(f.key)}" data-type="${f.type}" data-val="${esc(o.id)}" aria-pressed="${on}">${esc(o.label)}</button>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  app.innerHTML = `
+    <h1>${esc(guide.title)}</h1>
+    <p class="lede">${esc(guide.blurb)}</p>
+    <div class="progress-panel" id="progress"></div>
+    <div class="notes">${guide.notes.map((n) => `<details><summary>${esc(n.title)}</summary><ul>${n.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></details>`).join('')}</div>
+    <div class="toolbar"><div class="toolbar-inner">
+      <label class="search"><span class="sr">Search</span>${SEARCH_SVG}
+        <input id="q" type="search" placeholder="Search ${esc(guide.itemNoun)}, items, places…" value="${esc(ui.q)}" autocomplete="off"></label>
+      ${facetHtml}
+      <div class="facet" role="group" aria-label="Status">
+        <span class="facet-label">Status</span>
+        ${[['all', 'All'], ['todo', 'Not ' + guide.doneWord.toLowerCase()], ['done', guide.doneWord]].map(([id, label]) =>
+          `<button class="chip" data-status="${id}" aria-pressed="${ui.status === id}">${esc(label)}</button>`).join('')}
+      </div>
+      <div class="toolbar-foot"><span id="shown"></span>
+        <span><button class="link-btn" id="clear">Clear filters</button> · <button class="link-btn" id="reset">Reset progress</button></span></div>
+      <div class="toolbar-foot" id="facet-hint" hidden></div>
+    </div></div>
+    <div id="list"></div>
+    <p class="foot">Data checked against the <a href="https://en.uesp.net/wiki/Skyrim:Enchanting_Effects" target="_blank" rel="noopener">UESP enchanting pages</a> and the <a href="https://skyrim.wiki.fextralife.com/Enchanting" target="_blank" rel="noopener">Skyrim wiki</a>. Progress is stored only in this browser.</p>`;
+
+  document.getElementById('q').addEventListener('input', (e) => { ui.q = e.target.value; renderList(); });
+  app.querySelectorAll('.chip[data-facet]').forEach((b) => b.addEventListener('click', () => {
+    const { facet, type, val } = b.dataset;
+    if (type === 'single') ui.single[facet] = val;
+    else {
+      const set = ui.multi[facet];
+      const i = set.indexOf(val);
+      if (i >= 0) { if (set.length > 1) set.splice(i, 1); } else set.push(val);
+    }
+    persistUi(); syncChips(); renderList();
+  }));
+  app.querySelectorAll('.chip[data-status]').forEach((b) => b.addEventListener('click', () => {
+    ui.status = b.dataset.status; persistUi(); syncChips(); renderList();
+  }));
+  document.getElementById('clear').addEventListener('click', () => {
+    current.ui = Object.assign(defaultUi(guide), { q: '' });
+    document.getElementById('q').value = '';
+    Object.assign(ui, current.ui); persistUi(); syncChips(); renderList();
+  });
+  const resetBtn = document.getElementById('reset');
+  let armed = null;
+  resetBtn.addEventListener('click', () => {
+    if (!armed) {
+      resetBtn.textContent = 'Tap again to clear all ticks';
+      armed = setTimeout(() => { armed = null; resetBtn.textContent = 'Reset progress'; }, 3000);
+      return;
+    }
+    clearTimeout(armed); armed = null;
+    store.progress[guide.id] = {}; save();
+    resetBtn.textContent = 'Reset progress';
+    renderProgress(); renderList();
+  });
+  document.getElementById('list').addEventListener('click', (e) => {
+    const btn = e.target.closest('.check');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const done = doneMap(guide.id);
+    if (done[id]) delete done[id]; else done[id] = Date.now();
+    save();
+    const card = btn.closest('.item');
+    card.classList.toggle('done', !!done[id]);
+    btn.setAttribute('aria-checked', String(!!done[id]));
+    renderProgress();
+    if (ui.status !== 'all') renderList();
+    else updateCounts();
+  });
+
+  renderProgress();
+  renderList();
+}
+
+function persistUi() {
+  const { guide, ui } = current;
+  store.ui[guide.id] = { status: ui.status, single: ui.single, multi: ui.multi };
+  save();
+}
+function syncChips() {
+  const { guide, ui } = current;
+  app.querySelectorAll('.chip[data-facet]').forEach((b) => {
+    const f = guide.facets.find((x) => x.key === b.dataset.facet);
+    const on = f.type === 'single' ? ui.single[f.key] === b.dataset.val : ui.multi[f.key].includes(b.dataset.val);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  app.querySelectorAll('.chip[data-status]').forEach((b) => b.setAttribute('aria-pressed', String(ui.status === b.dataset.status)));
+}
+
+function renderProgress() {
+  const { guide } = current;
+  const total = guide.items.length, d = countDone(guide);
+  const bars = [`<div class="prog main"><div class="row"><span class="label">${esc(guide.doneWord)}</span><span class="count">${d} / ${total} · ${pct(d, total)}%</span></div><div class="bar gold"><span style="width:${pct(d, total)}%"></span></div></div>`];
+  guide.categories.forEach((c) => {
+    const items = guide.items.filter((i) => i.category === c.id);
+    const cd = countDone(guide, items);
+    bars.push(`<div class="prog"><div class="row"><span class="label">${esc(c.label)}</span><span class="count">${cd} / ${items.length}</span></div><div class="bar"><span style="width:${pct(cd, items.length)}%"></span></div></div>`);
+  });
+  const dlcFacet = guide.facets.find((f) => f.key === 'dlc');
+  if (dlcFacet) {
+    dlcFacet.options.forEach((o) => {
+      const items = guide.items.filter((i) => i.tags.dlc === o.id);
+      if (!items.length || o.id === 'base') return;
+      const cd = countDone(guide, items);
+      bars.push(`<div class="prog"><div class="row"><span class="label">${esc(o.label)}</span><span class="count">${cd} / ${items.length}</span></div><div class="bar"><span style="width:${pct(cd, items.length)}%"></span></div></div>`);
+    });
+  }
+  document.getElementById('progress').innerHTML = bars.join('');
+}
+
+function itemHtml(guide, item, done, q) {
+  const isDone = !!done[item.id];
+  const dlcOpt = item.tags.dlc && item.tags.dlc !== 'base'
+    ? guide.facets.find((f) => f.key === 'dlc').options.find((o) => o.id === item.tags.dlc) : null;
+  const badges = [
+    dlcOpt ? `<span class="badge dlc-${esc(item.tags.dlc)}">${esc(dlcOpt.label)}</span>` : '',
+    ...(item.badges || []).map((b) => `<span class="badge special">${esc(b)}</span>`)
+  ].join('');
+  const slotChips = item.category === 'weapon'
+    ? `<div class="detail"><b>Goes on:</b> ${esc(item.goesOn)}</div>`
+    : `<div class="slots" aria-label="Goes on">${guide.allSlots.filter((s) => s !== 'Weapon').map((s) =>
+        `<span class="slot${item.slots.includes(s) ? ' on' : ''}"${item.slots.includes(s) ? '' : ' style="opacity:.35;text-decoration:line-through"'}>${esc(s)}</span>`).join('')}</div>`;
+  const details = (item.details || []).map((d) => d.list
+    ? `<div class="detail"><b>${esc(d.label)}:</b><ul>${d.list.map((l) => `<li>${highlight(l, q)}</li>`).join('')}</ul></div>`
+    : `<div class="detail"><b>${esc(d.label)}:</b> ${highlight(d.text, q)}</div>`).join('');
+  return `<article class="item${isDone ? ' done' : ''}">
+    <button class="check" role="checkbox" aria-checked="${isDone}" aria-label="${esc(guide.doneWord)}: ${esc(item.name)}" data-id="${esc(item.id)}">${CHECK_SVG}</button>
+    <div class="item-body">
+      <div class="item-head"><span class="name">${highlight(item.name, q)}</span>${badges}</div>
+      <p class="effect">${highlight(item.effect, q)}</p>
+      ${slotChips}
+      ${details}
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  const { guide, ui } = current;
+  const done = doneMap(guide.id);
+  const list = document.getElementById('list');
+  let shown = 0;
+  const sections = guide.categories.map((c) => {
+    const all = guide.items.filter((i) => i.category === c.id);
+    const items = all.filter((i) => itemMatches(guide, i, ui, done)).sort((a, b) => a.name.localeCompare(b.name));
+    shown += items.length;
+    if (!items.length) return '';
+    return `<section><div class="section-title"><h2>${esc(c.label)}</h2><span class="count" data-cat="${esc(c.id)}"></span></div>
+      <div class="items">${items.map((i) => itemHtml(guide, i, done, ui.q)).join('')}</div></section>`;
+  }).join('');
+  list.innerHTML = sections || `<div class="empty">Nothing matches those filters.</div>`;
+  document.getElementById('shown').textContent = `Showing ${shown} of ${guide.items.length} ${guide.itemNoun}`;
+  // Show a facet's hint when one of its options is selected but has no items.
+  const hint = document.getElementById('facet-hint');
+  const hints = guide.facets.filter((f) => f.hint && f.type === 'multi' &&
+    ui.multi[f.key].some((v) => !guide.items.some((i) => i.tags[f.key] === v))).map((f) => f.hint);
+  hint.hidden = !hints.length;
+  hint.textContent = hints.join(' ');
+  updateCounts();
+}
+
+function updateCounts() {
+  const { guide } = current;
+  app.querySelectorAll('.section-title .count[data-cat]').forEach((el) => {
+    const items = guide.items.filter((i) => i.category === el.dataset.cat);
+    el.textContent = `${countDone(guide, items)} / ${items.length} ${guide.doneWord.toLowerCase()}`;
+  });
+}
+
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const guide = GUIDES.find((g) => g.id === id);
+  if (guide) renderGuide(guide); else { current = null; renderHub(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
