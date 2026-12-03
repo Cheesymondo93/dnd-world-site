@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineIdle — Idle Crafting, Skilling & Combat</title>
+  <title>MineIdle — Idle Crafting, Automation & Combat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,7 +134,7 @@
           <div id="brand-logo" class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-inner"></div>
           <div>
             <h1 class="font-extrabold text-white text-lg leading-none tracking-tight">Mine<span class="text-emerald-400">Idle</span></h1>
-            <p class="text-[11px] text-slate-400 font-mono mt-0.5">v2.0 • SKILLING IDLE</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">v3.0 • AUTOMATION IDLE</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -174,13 +174,19 @@
           </span>
           <span id="nav-bank-count" class="text-xs font-mono text-slate-400">0/120</span>
         </button>
+        <button onclick="switchTab('layout')" data-tab="layout" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#8b9bb4"></span>
+            <span>Base Layout</span>
+          </span>
+          <span id="nav-layout-count" class="text-xs font-mono text-slate-400"></span>
+        </button>
 
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1">Expeditions</div>
         <button onclick="switchTab('woodcutting')" data-tab="woodcutting" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-wood"></span>
             <span>Woodcutting</span>
-            <span id="nav-lvl-woodcutting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-woodcutting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Active</span>
         </button>
@@ -189,7 +195,6 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-mine"></span>
             <span>Mining</span>
-            <span id="nav-lvl-mining" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-mining" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400">Active</span>
         </button>
@@ -198,7 +203,6 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full" style="background:#e25555"></span>
             <span>Combat</span>
-            <span id="nav-lvl-combat" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           
         </button>
@@ -208,7 +212,6 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-craft"></span>
             <span>Crafting Table</span>
-            <span id="nav-lvl-crafting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-crafting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">Queue</span>
         </button>
@@ -217,16 +220,22 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-smelt"></span>
             <span>Furnace</span>
-            <span id="nav-lvl-smelting" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-smelting" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">Lit</span>
+        </button>
+
+        <button onclick="switchTab('enchanting')" data-tab="enchanting" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#9b6bff"></span>
+            <span>Enchanting</span>
+          </span>
+          <span id="nav-xp-level" class="text-xs font-mono text-lime-300"></span>
         </button>
 
         <button onclick="switchTab('farming')" data-tab="farming" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-melvor-farm"></span>
             <span>Farming Plots</span>
-            <span id="nav-lvl-farming" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-farming" class="text-xs font-mono text-slate-400">0/2</span>
         </button>
@@ -235,12 +244,11 @@
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span>Livestock Pens</span>
-            <span id="nav-lvl-ranching" class="text-[10px] font-mono text-slate-500"></span>
           </span>
           <span id="nav-badge-pens" class="text-xs font-mono text-slate-400">0/1</span>
         </button>
 
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1">Add-ons</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 pt-3 pb-1" id="nav-pack-header">Modpack</div>
         <button onclick="switchTab('grove')" data-tab="grove" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full" style="background:#3ea35d"></span>
@@ -260,7 +268,7 @@
         <button onclick="switchTab('packs')" data-tab="packs" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition">
           <span class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full" style="background:#64748b"></span>
-            <span>Add-on Packs</span>
+            <span>Worlds</span>
             
           </span>
           
@@ -943,10 +951,14 @@ const CROPS = [
 // ----------------------------------------------------------------------------
 // 4. GAME STATE & PERSISTENCE
 // ----------------------------------------------------------------------------
-const SAVE_KEY = 'mineidle_save_v1';
+const WORLD_META_KEY = 'mineidle_active_world';
+function activeWorldId() { try { return localStorage.getItem(WORLD_META_KEY) || 'vanilla'; } catch (e) { return 'vanilla'; } }
+function worldSaveKey(w) { return !w || w === 'vanilla' ? 'mineidle_save_v1' : `mineidle_save_v1__${w}`; }
+const SAVE_KEY = worldSaveKey(activeWorldId());
 
 function createDefaultState() {
   return {
+    world: activeWorldId(),
     baseLevel: 0,
     extensions: {
       storage_cellar: 0,
@@ -1028,6 +1040,7 @@ function loadState() {
     return {
       ...def,
       ...parsed,
+      world: activeWorldId(),
       lastTickAt: typeof parsed.lastTickAt === 'number' ? parsed.lastTickAt : Date.now(),
       extensions: { ...def.extensions, ...(parsed.extensions || {}) },
       fuelBatchSelection: { ...def.fuelBatchSelection, ...(parsed.fuelBatchSelection || {}) },
@@ -1188,7 +1201,7 @@ function getToolTier(slot) {
 function getToolSpeedMult(slot) {
   const eq = state.equipped[slot];
   if (!eq) return 1.0;
-  return ITEMS[eq.id]?.speedMult || 1.0;
+  return (ITEMS[eq.id]?.speedMult || 1.0) * (1 + 0.2 * (eq.ench?.efficiency || 0));
 }
 
 function equipToolFromBank(itemId) {
@@ -1216,6 +1229,7 @@ function equipToolFromBank(itemId) {
 function consumeToolDurability(slot, amount = 1) {
   const eq = state.equipped[slot];
   if (!eq) return;
+  if (eq.ench?.unbreaking && Math.random() > 1 / (eq.ench.unbreaking + 1)) return;
   // Tool Shed extension reduces wear chance by 12% per level
   const wearSaveChance = getExtLevel('tool_shed') * 0.12;
   if (wearSaveChance > 0 && Math.random() < wearSaveChance) return;
@@ -1708,7 +1722,6 @@ function harvestPlot(plotIndex, replant = false) {
   const yieldQty = randInt(crop.yieldMin, crop.yieldMax) + hoeBonus + pantryBonus;
   addToBank(crop.yieldItem, yieldQty, true);
   state.stats.cropsHarvested++;
-  addXp('farming', crop.xp ?? Math.round(crop.growTime * 0.6));
 
   if (crop.seedReturn[1] > 0) {
     const seedsBack = randInt(crop.seedReturn[0], crop.seedReturn[1]);
@@ -1794,7 +1807,7 @@ function breedAnimalsInPen(penIndex) {
     return;
   }
   pen.count++;
-  addXp('ranching', 10);
+  gainXp(randInt(1, 7));
   playSfx('loot');
   spawnFloatingText(`❤️ Baby ${spec.name} Born!`, 'amber');
   addLog(`❤️ Bred ${spec.name}s in Pen #${penIndex + 1} with ${spec.breedCost}x ${ITEMS[spec.breedFood].name}! Herd: ${pen.count}/8.`);
@@ -1847,8 +1860,7 @@ function simulateStep(dt) {
     }
   }
   tickHpRegen(dt);
-  tickMachines(dt);
-  tickGrove(dt);
+  tickGrid(dt);
 
   // 2. Update Background Furnace
   tickFurnace(dt, base);
@@ -1941,7 +1953,6 @@ function tickWoodcutting(task, dt, base) {
           removeFromBank(luredWith, 1);
           task.pouch[wildId] = (task.pouch[wildId] || 0) + 1;
           state.stats.animalsCaptured++;
-          addXp('ranching', 15);
           playSfx('loot');
           spawnFloatingText(`🐾 Lured wild ${spec.name}!`, 'amber');
           addLog(`🐾 Encountered a wild ${spec.name} and lured it with 1x ${ITEMS[luredWith].name}!`);
@@ -1950,7 +1961,7 @@ function tickWoodcutting(task, dt, base) {
     }
   } else if (task.phase === 'chopping') {
     task.distanceRatio = 1;
-    const chopDuration = zone.chopTime / (axeMult * skillSpeed('woodcutting'));
+    const chopDuration = zone.chopTime / (axeMult);
     task.progress += dt / chopDuration;
     if (task.progress >= 1) {
       task.progress = 0;
@@ -1970,7 +1981,6 @@ function tickWoodcutting(task, dt, base) {
         if (Math.random() < zone.saplingChance) {
           task.pouch[zone.saplingItem] = (task.pouch[zone.saplingItem] || 0) + 1;
         }
-        addXp('woodcutting', zone.xp || 8);
         for (const bd of zone.bonusDrops || []) {
           if (avail(bd) && Math.random() < bd.chance) task.pouch[bd.item] = (task.pouch[bd.item] || 0) + randInt(bd.min, bd.max);
         }
@@ -2055,7 +2065,7 @@ function tickMining(task, dt, base) {
     }
   } else if (task.phase === 'mining') {
     task.distanceRatio = 1;
-    const duration = layer.mineTime / (pickMult * skillSpeed('mining'));
+    const duration = layer.mineTime / (pickMult);
     task.progress += dt / duration;
     if (task.progress >= 1) {
       task.progress = 0;
@@ -2072,13 +2082,15 @@ function tickMining(task, dt, base) {
           roll -= drop.weight;
           if (roll <= 0) { chosen = drop; break; }
         }
-        const qty = randInt(chosen.min, chosen.max);
+        let qty = randInt(chosen.min, chosen.max);
+        const fort = state.equipped.pickaxe?.ench?.fortune || 0;
+        if (fort && FORTUNE_ITEMS.has(chosen.item) && Math.random() < 0.3 * fort) qty += randInt(1, fort);
+        gainXp((ORE_XP[chosen.item] || 0) * qty);
         task.pouch[chosen.item] = (task.pouch[chosen.item] || 0) + qty;
         state.stats.blocksMined += qty;
         spawnFloatingText(`+${qty} ${ITEMS[chosen.item].name}`, 'blue');
       }
 
-      addXp('mining', layer.xp || 6);
       task.veinsMined++;
       // Return to base after mining 6 veins in this expedition
       if (task.veinsMined >= 6 || getPouchTotal(task.pouch) >= pouchCap) {
@@ -2135,7 +2147,7 @@ function tickCrafting(task, dt) {
     return;
   }
 
-  task.progress += dt * skillSpeed('crafting') / stage.recipe.time;
+  task.progress += dt / stage.recipe.time;
   if (task.progress >= 1) {
     task.progress = 0;
 
@@ -2155,7 +2167,6 @@ function tickCrafting(task, dt) {
     // Produce stage output
     addToBank(stage.recipe.out, stage.recipe.count, true);
     state.stats.itemsCrafted += stage.recipe.count;
-    addXp('crafting', recipeXp(stage.recipe));
     playSfx('craft');
 
     task.currentCraftCount++;
@@ -2275,13 +2286,13 @@ function tickFurnace(dt, base) {
     }
   }
 
-  f.progress += (dt * smeltMult * skillSpeed('smelting')) / recipe.time;
+  f.progress += (dt * smeltMult) / recipe.time;
   if (f.progress >= 1) {
     f.progress = 0;
     if (removeFromBank(recipe.inItem, 1)) {
       addToBank(recipe.outItem, recipe.count, true);
       state.stats.itemsSmelted += recipe.count;
-      addXp('smelting', smeltXp(recipe));
+      gainXp(smeltXp(recipe) * recipe.count);
       playSfx('loot');
     }
   }
@@ -2290,7 +2301,7 @@ function tickFurnace(dt, base) {
 function tickFarming(dt) {
   const unlockedPlots = getBaseInfo().farmPlots;
   const hoeMult = getToolSpeedMult('hoe');
-  const tendingBonus = (state.activeTask?.type === 'tending' ? 1.5 * hoeMult : 1.0) * skillSpeed('farming');
+  const tendingBonus = (state.activeTask?.type === 'tending' ? 1.5 * hoeMult : 1.0);
 
   for (let i = 0; i < unlockedPlots; i++) {
     const plot = state.plots[i];
@@ -2317,14 +2328,13 @@ function tickLivestockPens(dt) {
     // More animals in a pen speed up production cycle
     const herdSpeed = 1 + (pen.count - 1) * 0.35;
     const shearSpeed = (pen.species === 'sheep' && hasShears) ? 1.35 : 1.0;
-    pen.progress += (dt * herdSpeed * shearSpeed * skillSpeed('ranching')) / spec.cycleTime;
+    pen.progress += (dt * herdSpeed * shearSpeed) / spec.cycleTime;
 
     if (pen.progress >= 1) {
       pen.progress = 0;
       let qty = Math.max(1, Math.round(randInt(spec.produceMin, spec.produceMax) * yieldMult));
       if (pen.species === 'sheep' && hasShears) qty *= 2;
       addToBank(spec.produceItem, qty, false);
-      addXp('ranching', 3 + pen.count);
 
       if (spec.bonusItem && Math.random() < spec.bonusChance) {
         addToBank(spec.bonusItem, 1, false);
@@ -2698,7 +2708,7 @@ function renderSidebarTools() {
             ${getItemSvg(eq.id, 18)}
             <span class="truncate">${item.name}</span>
           </div>
-          <span class="text-[10px] font-mono text-emerald-400 shrink-0">${item.speedMult}x</span>
+          <span class="text-[10px] font-mono text-emerald-400 shrink-0">${eq.ench && Object.keys(eq.ench).length ? '✨ ' : ''}${+getToolSpeedMult(s.key).toFixed(2)}x</span>
         </div>
         <div class="mt-1 flex items-center gap-2">
           <div class="flex-1 h-1.5 bg-melvor-bg rounded-full overflow-hidden">
@@ -2737,6 +2747,8 @@ function renderAll() {
   else if (state.activeTab === 'grove') main.innerHTML = renderGroveTab();
   else if (state.activeTab === 'workshop') main.innerHTML = renderWorkshopTab();
   else if (state.activeTab === 'packs') main.innerHTML = renderPacksTab();
+  else if (state.activeTab === 'layout') main.innerHTML = renderLayoutTab();
+  else if (state.activeTab === 'enchanting') main.innerHTML = renderEnchantingTab();
 
   updateLiveUI();
 }
@@ -2998,7 +3010,7 @@ function renderWoodcuttingTab() {
               <div>
                 <h3 class="font-bold text-white text-base">${z.name}</h3>
                 <span class="inline-block mt-0.5 text-[11px] font-mono px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
-                  ${z.reqAxeTier === 0 ? 'No Axe' : `Tier ${z.reqAxeTier}+ Axe`} • Lv ${z.reqLevel || 1} • ${z.xp || 8} XP/tree
+                  ${z.reqAxeTier === 0 ? 'No Axe' : `Tier ${z.reqAxeTier}+ Axe`}
                 </span>
               </div>
             </div>
@@ -3111,7 +3123,7 @@ function renderMiningTab() {
             <div>
               <h3 class="font-bold text-white text-base">${l.name}</h3>
               <span class="inline-block mt-1 text-[11px] font-mono px-2 py-0.5 rounded ${unlocked ? 'bg-blue-500/15 text-blue-300' : 'bg-rose-500/15 text-rose-300'}">
-                ${l.reqPickTier === 0 ? 'Hand digging' : `Tier ${l.reqPickTier}+ Pickaxe`} • Lv ${l.reqLevel || 1} • ${l.xp || 6} XP/vein
+                ${l.reqPickTier === 0 ? 'Hand digging' : `Tier ${l.reqPickTier}+ Pickaxe`}
               </span>
             </div>
             <span class="text-xs font-mono text-slate-400">Descend: ${descSec}s</span>
@@ -3149,7 +3161,7 @@ function renderMiningTab() {
 // TAB 4: MULTI-STAGE CRAFTING TABLE
 // ----------------------------------------------------------------------------
 function renderCraftingTab() {
-  const order = ['Materials', 'Wooden Tools', 'Stone Tools', 'Iron Tools', 'Diamond Tools', 'Weapons', 'Armour', 'Nether & End', 'Netherite Smithing', 'Sky Grove', 'Kinetic', 'Voltage'];
+  const order = ['Materials', 'Automation', 'Wooden Tools', 'Stone Tools', 'Iron Tools', 'Diamond Tools', 'Weapons', 'Armour', 'Nether & End', 'Netherite Smithing', 'Sky Grove', 'Kinetic', 'Voltage'];
   const categories = order.filter(cat => RECIPES.some(r => r.category === cat && avail(r)));
   if (!state.craftOpen) state.craftOpen = { Materials: true, 'Wooden Tools': true, 'Stone Tools': true };
 
@@ -3632,7 +3644,6 @@ function openItemModal(itemId) {
         <div class="text-xs uppercase font-bold text-slate-400">${item.category}</div>
         <div class="text-xs text-slate-300 mt-0.5">${item.desc}</div>
         ${item.heal ? `<div class="text-[11px] text-rose-300 mt-0.5">Heals ${item.heal} HP in combat</div>` : ''}
-        ${item.req ? `<div class="text-[11px] text-amber-300 mt-0.5">Requires ${Object.entries(item.req).map(([k, v]) => `${SKILLS[k].name} ${v}`).join(', ')}</div>` : ''}
       </div>
     </div>
     <div class="flex flex-wrap gap-2 pt-2">
@@ -3693,6 +3704,13 @@ function importSaveString() {
     const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
     if (!decoded || typeof decoded !== 'object' || !decoded.bank) throw new Error('Invalid');
     state = migrateState({ ...createDefaultState(), ...decoded });
+    if (state.world !== activeWorldId()) {
+      // A save from another world goes into that world's slot
+      localStorage.setItem(worldSaveKey(state.world), JSON.stringify(state));
+      localStorage.setItem(WORLD_META_KEY, state.world);
+      location.reload();
+      return;
+    }
     saveState(true);
     closeModal();
     renderAll();
@@ -3717,6 +3735,7 @@ function confirmResetModal() {
 
 function executeReset() {
   state = migrateState(createDefaultState());
+  gridSel = null;
   saveState(true);
   closeModal();
   renderAll();
@@ -3729,12 +3748,12 @@ function closeModal() {
 }
 
 // ============================================================================
-// 13. EXPANSION (v2): FULL PROGRESSION, SKILLS, COMBAT, ADD-ON PACKS, JOURNEY
+// 13. EXPANSION (v2/v3): FULL PROGRESSION, XP & ENCHANTING, COMBAT, BASE LAYOUT, MODPACK WORLDS, JOURNEY
 // ============================================================================
 // Everything below extends the v1 data tables in place, so v1 saves keep
 // working. New state lives in fields that migrateState() adds to old saves.
 
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 // ---------------------------------------------------------------------------
 // 13a. Procedural pixel icons (original art, drawn from simple shapes)
@@ -3837,9 +3856,9 @@ const PACKS = {
 function packOn(p) {
   if (!p) return true;
   const list = Array.isArray(p) ? p : [p];
-  return list.some(x => !!(state.packs && state.packs[x]));
+  return list.includes(state.world);
 }
-function avail(x) { return !!x && packOn(x.pack); }
+function avail(x) { return !!x && packOn(x.pack) && !(x.skyless && state.world === 'bonsai'); }
 function flagOn(f) { return !f || !!(state.flags && state.flags[f]); }
 
 const FLAG_LABELS = {
@@ -3942,18 +3961,18 @@ defItem('netherite_axe', 'Netherite Axe', 'tool', 900, 'The finest axe there is.
 defItem('netherite_pickaxe', 'Netherite Pickaxe', 'tool', 900, 'The finest pickaxe there is.', null, { slot: 'pickaxe', tier: 5, speedMult: 3.7, maxDurability: 1200 });
 defItem('netherite_hoe', 'Netherite Hoe', 'tool', 800, 'The finest hoe there is.', null, { slot: 'hoe', tier: 5, speedMult: 3.2, maxDurability: 1200 });
 
-// Weapons (style, accuracy, power, attack interval, level req)
+// Weapons (style, accuracy, power, attack interval)
 const W = (id, name, value, desc, ico, stats) => defItem(id, name, 'weapon', value, desc, ico, { slot: 'weapon', ...stats });
-W('wooden_sword', 'Wooden Sword', 6, 'Better than a fist.', { s: 'sword', c: '#b8945f' }, { style: 'melee', acc: 5, power: 5, speed: 2.4, req: { attack: 1 } });
-W('stone_sword', 'Stone Sword', 12, 'A heavy stone blade.', { s: 'sword', c: '#8c8c8c' }, { style: 'melee', acc: 9, power: 9, speed: 2.4, req: { attack: 5 } });
-W('golden_sword', 'Golden Sword', 60, 'Soft but quick.', { s: 'sword', c: '#f7c825' }, { style: 'melee', acc: 14, power: 9, speed: 1.9, req: { attack: 10 } });
-W('iron_sword', 'Iron Sword', 40, 'A dependable blade.', { s: 'sword', c: '#d4d4d4' }, { style: 'melee', acc: 18, power: 18, speed: 2.4, req: { attack: 15 } });
-W('diamond_sword', 'Diamond Sword', 160, 'Cuts through most things.', { s: 'sword', c: '#3de0d2' }, { style: 'melee', acc: 30, power: 30, speed: 2.4, req: { attack: 30 } });
-W('netherite_sword', 'Netherite Sword', 950, 'The strongest sword.', { s: 'sword', c: '#4a3f44', c2: '#2a2226' }, { style: 'melee', acc: 42, power: 42, speed: 2.4, req: { attack: 45 } });
-W('mace', 'Mace', 1200, 'Slow, crushing blows. Built from a Heavy Core.', { s: 'mace', c: '#5a5d66' }, { style: 'melee', acc: 36, power: 62, speed: 3.2, req: { attack: 50, strength: 50 } });
-W('bow', 'Bow', 20, 'Needs arrows in your quiver.', { s: 'bow', c: '#9c7a48' }, { style: 'ranged', acc: 10, power: 6, speed: 2.6, ammo: true, req: { ranged: 1 } });
-W('crossbow', 'Crossbow', 90, 'Hits harder than a bow. Needs arrows.', { s: 'crossbow', c: '#7d5c32' }, { style: 'ranged', acc: 22, power: 14, speed: 3.0, ammo: true, req: { ranged: 20 } });
-W('trident', 'Trident', 800, 'Thrown and recalled. No arrows needed.', { s: 'trident', c: '#4fa39a' }, { style: 'ranged', acc: 36, power: 34, speed: 2.4, req: { ranged: 40 } });
+W('wooden_sword', 'Wooden Sword', 6, 'Better than a fist.', { s: 'sword', c: '#b8945f' }, { style: 'melee', acc: 5, power: 5, speed: 2.4 });
+W('stone_sword', 'Stone Sword', 12, 'A heavy stone blade.', { s: 'sword', c: '#8c8c8c' }, { style: 'melee', acc: 9, power: 9, speed: 2.4 });
+W('golden_sword', 'Golden Sword', 60, 'Soft but quick.', { s: 'sword', c: '#f7c825' }, { style: 'melee', acc: 14, power: 9, speed: 1.9 });
+W('iron_sword', 'Iron Sword', 40, 'A dependable blade.', { s: 'sword', c: '#d4d4d4' }, { style: 'melee', acc: 18, power: 18, speed: 2.4 });
+W('diamond_sword', 'Diamond Sword', 160, 'Cuts through most things.', { s: 'sword', c: '#3de0d2' }, { style: 'melee', acc: 30, power: 30, speed: 2.4 });
+W('netherite_sword', 'Netherite Sword', 950, 'The strongest sword.', { s: 'sword', c: '#4a3f44', c2: '#2a2226' }, { style: 'melee', acc: 42, power: 42, speed: 2.4 });
+W('mace', 'Mace', 1200, 'Slow, crushing blows. Built from a Heavy Core.', { s: 'mace', c: '#5a5d66' }, { style: 'melee', acc: 36, power: 62, speed: 3.2 });
+W('bow', 'Bow', 20, 'Needs arrows in your quiver.', { s: 'bow', c: '#9c7a48' }, { style: 'ranged', acc: 10, power: 6, speed: 2.6, ammo: true });
+W('crossbow', 'Crossbow', 90, 'Hits harder than a bow. Needs arrows.', { s: 'crossbow', c: '#7d5c32' }, { style: 'ranged', acc: 22, power: 14, speed: 3.0, ammo: true });
+W('trident', 'Trident', 800, 'Thrown and recalled. No arrows needed.', { s: 'trident', c: '#4fa39a' }, { style: 'ranged', acc: 36, power: 34, speed: 2.4 });
 
 defItem('arrow', 'Arrow', 'ammo', 1, 'Basic arrow. +4 ranged power.', { s: 'arrow', c: '#cfcfcf' }, { power: 4 });
 defItem('spectral_arrow', 'Spectral Arrow', 'ammo', 4, 'Glowing arrow. +10 ranged power.', { s: 'arrow', c: '#f7d55e' }, { power: 10 });
@@ -3978,26 +3997,25 @@ for (const [mat, matName, col, mult, defLvl] of ARMOUR_MATS) {
     const nm = mat === 'leather' ? { helmet: 'Leather Cap', chestplate: 'Leather Tunic', leggings: 'Leather Pants', boots: 'Leather Boots' }[piece] : `${matName} ${pieceName}`;
     defItem(`${mat}_${piece}`, nm, 'armour', Math.round(cost * 6 * mult * mult), `${matName} armour. +${Math.round(eva * mult)}% evasion, ${+(dr * mult).toFixed(1)}% damage reduction.`,
       { s: shape, c: col, ...(mat === 'netherite' ? { c2: '#2a2226' } : {}) },
-      { slot, eva: Math.round(eva * mult), dr: +(dr * mult).toFixed(1), req: { defence: defLvl } });
+      { slot, eva: Math.round(eva * mult), dr: +(dr * mult).toFixed(1) });
   }
 }
-defItem('shield', 'Shield', 'armour', 30, 'Blocks blows. +6% evasion, 5% damage reduction.', { s: 'shield', c: '#9c7a48', c2: '#6b6b6b' }, { slot: 'shield', eva: 6, dr: 5, req: { defence: 5 } });
+defItem('shield', 'Shield', 'armour', 30, 'Blocks blows. +6% evasion, 5% damage reduction.', { s: 'shield', c: '#9c7a48', c2: '#6b6b6b' }, { slot: 'shield', eva: 6, dr: 5 });
 
 // ---------------------------------------------------------------------------
 // 13d. World expansion: zones, layers, recipes, smelting, crops, base tiers
 // ---------------------------------------------------------------------------
-// Skill levels and XP for the v1 zones and layers
-Object.assign(WOODCUTTING_ZONES[0], { reqLevel: 1, xp: 8, bonusDrops: [{ item: 'apple', chance: 0.22, min: 1, max: 1 }, { item: 'stick', chance: 0.25, min: 1, max: 2 }] });
-Object.assign(WOODCUTTING_ZONES[1], { reqLevel: 5, xp: 14, bonusDrops: [{ item: 'sticky_resin', chance: 0.3, min: 1, max: 2, pack: 'voltage' }] });
-Object.assign(WOODCUTTING_ZONES[2], { reqLevel: 12, xp: 22, saplingItem: 'spruce_sapling', bonusDrops: [{ item: 'sticky_resin', chance: 0.35, min: 1, max: 2, pack: 'voltage' }] });
-Object.assign(WOODCUTTING_ZONES[3], { reqLevel: 22, xp: 35, saplingItem: 'dark_oak_sapling', bonusDrops: [{ item: 'apple', chance: 0.3, min: 1, max: 2 }] });
+// Bonus drops for the v1 zones
+Object.assign(WOODCUTTING_ZONES[0], { bonusDrops: [{ item: 'apple', chance: 0.22, min: 1, max: 1 }, { item: 'stick', chance: 0.25, min: 1, max: 2 }] });
+Object.assign(WOODCUTTING_ZONES[1], { bonusDrops: [{ item: 'sticky_resin', chance: 0.3, min: 1, max: 2, pack: 'voltage' }] });
+Object.assign(WOODCUTTING_ZONES[2], { saplingItem: 'spruce_sapling', bonusDrops: [{ item: 'sticky_resin', chance: 0.35, min: 1, max: 2, pack: 'voltage' }] });
+Object.assign(WOODCUTTING_ZONES[3], { saplingItem: 'dark_oak_sapling', bonusDrops: [{ item: 'apple', chance: 0.3, min: 1, max: 2 }] });
 WOODCUTTING_ZONES.push(
-  { id: 'crimson_forest', name: 'Crimson Forest', reqAxeTier: 3, reqLevel: 35, flag: 'nether', xp: 50, walkTime: 10, chopsPerTree: 8, chopTime: 2.1, logItem: 'crimson_stem', logYield: [6, 10], saplingItem: 'crimson_fungus', saplingChance: 0.4, forageItem: 'nether_wart', forageChance: 0.35, desc: 'Towering red fungi in the Nether. Hoglins roam here. Needs an Iron Axe and a lit Nether Portal.' },
-  { id: 'warped_forest', name: 'Warped Forest', reqAxeTier: 3, reqLevel: 42, flag: 'nether', xp: 62, walkTime: 11, chopsPerTree: 9, chopTime: 2.2, logItem: 'warped_stem', logYield: [7, 11], saplingItem: 'warped_fungus', saplingChance: 0.4, forageItem: 'ender_pearl', forageChance: 0.08, desc: 'Teal fungal woods full of wandering Endermen, so the odd pearl turns up.' },
-  { id: 'chorus_groves', name: 'Chorus Groves', reqAxeTier: 4, reqLevel: 50, flag: 'dragon', xp: 78, walkTime: 12, chopsPerTree: 6, chopTime: 2.4, logItem: 'chorus_fruit', logYield: [4, 8], saplingItem: 'chorus_flower', saplingChance: 0.3, forageItem: null, forageChance: 0, desc: 'Strange purple plants on the outer End islands. Needs a Diamond Axe and the Dragon defeated.' }
+  { id: 'crimson_forest', name: 'Crimson Forest', reqAxeTier: 3, flag: 'nether', walkTime: 10, chopsPerTree: 8, chopTime: 2.1, logItem: 'crimson_stem', logYield: [6, 10], saplingItem: 'crimson_fungus', saplingChance: 0.4, forageItem: 'nether_wart', forageChance: 0.35, desc: 'Towering red fungi in the Nether. Hoglins roam here. Needs an Iron Axe and a lit Nether Portal.' },
+  { id: 'warped_forest', name: 'Warped Forest', reqAxeTier: 3, flag: 'nether', walkTime: 11, chopsPerTree: 9, chopTime: 2.2, logItem: 'warped_stem', logYield: [7, 11], saplingItem: 'warped_fungus', saplingChance: 0.4, forageItem: 'ender_pearl', forageChance: 0.08, desc: 'Teal fungal woods full of wandering Endermen, so the odd pearl turns up.' },
+  { id: 'chorus_groves', name: 'Chorus Groves', reqAxeTier: 4, flag: 'dragon', walkTime: 12, chopsPerTree: 6, chopTime: 2.4, logItem: 'chorus_fruit', logYield: [4, 8], saplingItem: 'chorus_flower', saplingChance: 0.3, forageItem: null, forageChance: 0, desc: 'Strange purple plants on the outer End islands. Needs a Diamond Axe and the Dragon defeated.' }
 );
 
-Object.assign(MINING_LAYERS[0], { reqLevel: 1, xp: 6 });
 MINING_LAYERS[0].lootTable.push(
   { item: 'dirt', weight: 22, min: 1, max: 3, reqTier: 0 },
   { item: 'gravel', weight: 14, min: 1, max: 3, reqTier: 0 },
@@ -4005,17 +4023,14 @@ MINING_LAYERS[0].lootTable.push(
   { item: 'clay_ball', weight: 10, min: 1, max: 3, reqTier: 0 },
   { item: 'andesite', weight: 22, min: 1, max: 3, reqTier: 1, pack: 'kinetic' }
 );
-Object.assign(MINING_LAYERS[1], { reqLevel: 5, xp: 12 });
 MINING_LAYERS[1].lootTable.push(
   { item: 'raw_copper', weight: 24, min: 1, max: 3, reqTier: 2 },
   { item: 'raw_tin', weight: 18, min: 1, max: 2, reqTier: 2, pack: 'voltage' },
   { item: 'raw_zinc', weight: 14, min: 1, max: 2, reqTier: 2, pack: 'kinetic' }
 );
-Object.assign(MINING_LAYERS[2], { reqLevel: 15, xp: 22 });
 MINING_LAYERS[2].lootTable.push({ item: 'raw_zinc', weight: 10, min: 1, max: 3, reqTier: 2, pack: 'kinetic' });
-Object.assign(MINING_LAYERS[3], { reqLevel: 25, xp: 34 });
 MINING_LAYERS.push(
-  { id: 'nether_wastes', name: 'Nether Wastes', reqPickTier: 1, reqLevel: 30, flag: 'nether', xp: 42, descendTime: 9, stepWalkTime: 1.8, mineTime: 2.2,
+  { id: 'nether_wastes', name: 'Nether Wastes', reqPickTier: 1, flag: 'nether', descendTime: 9, stepWalkTime: 1.8, mineTime: 2.2,
     desc: 'Hellish red plains through the portal. Quartz, gold nuggets, glowstone and soul sand.',
     lootTable: [
       { item: 'netherrack', weight: 34, min: 2, max: 5, reqTier: 1 },
@@ -4025,7 +4040,7 @@ MINING_LAYERS.push(
       { item: 'soul_sand', weight: 12, min: 1, max: 3, reqTier: 0 },
       { item: 'blackstone', weight: 10, min: 1, max: 3, reqTier: 1 }
     ] },
-  { id: 'nether_depths', name: 'Nether Lava Shelf (Y=15)', reqPickTier: 4, reqLevel: 40, flag: 'nether', xp: 56, descendTime: 13, stepWalkTime: 2.3, mineTime: 3.2,
+  { id: 'nether_depths', name: 'Nether Lava Shelf (Y=15)', reqPickTier: 4, flag: 'nether', descendTime: 13, stepWalkTime: 2.3, mineTime: 3.2,
     desc: 'Scorching basalt ledges just above the lava sea, where Ancient Debris hides. Needs a Diamond Pickaxe.',
     lootTable: [
       { item: 'netherrack', weight: 30, min: 3, max: 6, reqTier: 1 },
@@ -4034,7 +4049,7 @@ MINING_LAYERS.push(
       { item: 'gold_nugget', weight: 14, min: 3, max: 6, reqTier: 1 },
       { item: 'ancient_debris', weight: 4, min: 1, max: 1, reqTier: 4 }
     ] },
-  { id: 'end_islands', name: 'Outer End Islands', reqPickTier: 2, reqLevel: 45, flag: 'dragon', xp: 64, descendTime: 12, stepWalkTime: 2.0, mineTime: 2.6,
+  { id: 'end_islands', name: 'Outer End Islands', reqPickTier: 2, flag: 'dragon', descendTime: 12, stepWalkTime: 2.0, mineTime: 2.6,
     desc: 'Floating islands of End Stone beyond the main island. Opens once the Dragon is beaten.',
     lootTable: [
       { item: 'end_stone', weight: 60, min: 2, max: 5, reqTier: 1 },
@@ -4115,59 +4130,57 @@ const WONDERS = [
 ];
 
 // ---------------------------------------------------------------------------
-// 13e. Skills & XP
+// 13e. Experience: one pool with Minecraft's level curve
 // ---------------------------------------------------------------------------
-const SKILLS = {
-  woodcutting: { name: 'Woodcutting', emoji: '🪓', color: '#3ea35d' },
-  mining:      { name: 'Mining', emoji: '⛏️', color: '#4a8fe7' },
-  crafting:    { name: 'Crafting', emoji: '🔨', color: '#e08e36' },
-  smelting:    { name: 'Smelting', emoji: '🔥', color: '#e05248' },
-  farming:     { name: 'Farming', emoji: '🌾', color: '#8ec449' },
-  ranching:    { name: 'Ranching', emoji: '🐄', color: '#f2b84b' },
-  attack:      { name: 'Attack', emoji: '🗡️', color: '#e25555', combat: true },
-  strength:    { name: 'Strength', emoji: '💪', color: '#d9822b', combat: true },
-  defence:     { name: 'Defence', emoji: '🛡️', color: '#5b8def', combat: true },
-  ranged:      { name: 'Ranged', emoji: '🏹', color: '#6cbf4b', combat: true },
-  hitpoints:   { name: 'Hitpoints', emoji: '❤️', color: '#e0457b', combat: true }
-};
-const MAX_LEVEL = 99;
-const XP_TABLE = (() => { const t = [0, 0]; for (let L = 2; L <= MAX_LEVEL + 1; L++) t[L] = Math.floor(30 * Math.pow(L - 1, 2.25)); return t; })();
-function xpForLevel(L) { return XP_TABLE[Math.max(1, Math.min(MAX_LEVEL + 1, L))]; }
-function levelFromXp(xp) {
-  let lo = 1, hi = MAX_LEVEL;
-  while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (XP_TABLE[mid] <= xp) lo = mid; else hi = mid - 1; }
-  return lo;
+function xpToReach(L) {
+  if (L <= 16) return L * L + 6 * L;
+  if (L <= 31) return 2.5 * L * L - 40.5 * L + 360;
+  return 4.5 * L * L - 162.5 * L + 2220;
 }
-function getLevel(skill) { return levelFromXp(state.skills?.[skill] || 0); }
-function skillSpeed(skill) { return 1 + (getLevel(skill) - 1) * 0.005; }
-function addXp(skill, amount) {
-  if (!state.skills || !amount || amount <= 0) return;
-  const before = getLevel(skill);
-  state.skills[skill] = (state.skills[skill] || 0) + amount;
-  const after = getLevel(skill);
+function xpLevel(points = state.xp || 0) { let L = 0; while (xpToReach(L + 1) <= points) L++; return L; }
+function xpProgress() {
+  const pts = state.xp || 0, L = xpLevel(pts), a = xpToReach(L), b = xpToReach(L + 1);
+  return { level: L, frac: (pts - a) / (b - a), into: pts - a, need: b - a };
+}
+function gainXp(points) {
+  if (!points || points <= 0 || !state) return;
+  const before = xpLevel();
+  state.xp = (state.xp || 0) + points;
+  const after = xpLevel();
   if (after > before) {
-    addLog(`⭐ ${SKILLS[skill].name} level ${after}!`);
-    if (!isCatchingUp) { showToast(`${SKILLS[skill].emoji} ${SKILLS[skill].name} reached level ${after}!`, 'emerald'); playSfx('loot'); }
+    if (after % 5 === 0) addLog(`🟢 Reached experience level ${after}.`);
+    if (!isCatchingUp) { spawnFloatingText(`🟢 Level ${after}`, 'emerald'); playSfx('loot'); }
   }
 }
-function combatLevel() {
-  const a = getLevel('attack'), s = getLevel('strength'), d = getLevel('defence'), r = getLevel('ranged'), h = getLevel('hitpoints');
-  return Math.floor((d + h) / 4 + Math.max(a + s, r * 1.5) * 0.33);
+function spendLevels(n) {
+  const p = xpProgress();
+  if (p.level < n) return false;
+  const L = p.level - n;
+  state.xp = xpToReach(L) + p.frac * (xpToReach(L + 1) - xpToReach(L));
+  return true;
+}
+// Orbs from ores (per item mined) and furnaces (per item smelted), roughly as in Minecraft
+const ORE_XP = { coal: 1, redstone: 1, lapis: 3, nether_quartz: 3, diamond: 5, emerald: 5, glowstone_dust: 0.5, ancient_debris: 2, raw_copper: 0.2, raw_iron: 0.2, raw_gold: 0.3 };
+const FORTUNE_ITEMS = new Set(['coal', 'redstone', 'lapis', 'nether_quartz', 'diamond', 'emerald', 'raw_copper', 'raw_iron', 'raw_gold', 'raw_tin', 'raw_zinc', 'glowstone_dust']);
+const SMELT_XP = { iron_ingot: 0.7, gold_ingot: 1, copper_ingot: 0.7, netherite_scrap: 2, glass: 0.1, smooth_stone: 0.1, brick: 0.3, charcoal: 0.15 };
+function smeltXp(r) { const out = r.outItem || r; return SMELT_XP[out] ?? (ITEMS[out]?.category === 'food' ? 0.35 : 0.1); }
+function monsterXp(id, m) {
+  if (id === 'ender_dragon') return (state.combat.kills.ender_dragon || 0) <= 1 ? 1200 : 500;
+  if (id === 'wither') return 50;
+  if (m.boss) return 30;
+  if (id === 'blaze') return 10;
+  if (['chicken'].includes(id)) return randInt(1, 3);
+  return 5;
 }
 
-// Why a zone / layer is locked (null = open)
+// Why a zone / layer is locked (null = open). Gated by tools and portals, not levels.
 function lockReason(z, kind) {
-  if (!avail(z)) return 'Add-on pack off';
+  if (!avail(z)) return state.world === 'bonsai' && z.skyless ? 'Not in a sky world' : 'Not in this world';
   if (z.flag && !flagOn(z.flag)) return `Needs: ${FLAG_LABELS[z.flag]}`;
   if (kind === 'wood' && getToolTier('axe') < z.reqAxeTier) return `Needs Tier ${z.reqAxeTier}+ Axe`;
   if (kind === 'mine' && getToolTier('pickaxe') < z.reqPickTier) return `Needs Tier ${z.reqPickTier}+ Pickaxe`;
-  const skill = kind === 'wood' ? 'woodcutting' : 'mining';
-  if ((z.reqLevel || 1) > getLevel(skill)) return `Needs ${SKILLS[skill].name} ${z.reqLevel}`;
   return null;
 }
-
-function recipeXp(r) { return r.xp ?? Math.max(2, Math.round(r.time * 3 + (ITEMS[r.out]?.value || 1) * r.count * 0.08)); }
-function smeltXp(r) { return r.xp ?? Math.max(3, Math.round(r.time * 2 + (ITEMS[r.outItem]?.value || 1) * 0.15)); }
 
 // ---------------------------------------------------------------------------
 // 13f. Combat
@@ -4238,10 +4251,10 @@ const COMBAT_SLOTS = [
 
 function defaultCombatState() {
   return { hp: 100, gear: { weapon: null, shield: null, head: null, body: null, legs: null, feet: null }, food: null, ammo: null,
-    focus: 'attack', eatAt: 0.5, kills: {}, clears: {}, deaths: 0 };
+    eatAt: 0.5, kills: {}, clears: {}, deaths: 0, ench: {} };
 }
 
-function getMaxHp() { return getLevel('hitpoints') * 10; }
+function getMaxHp() { return 100; }
 
 function getPlayerCombatStats() {
   const c = state.combat;
@@ -4256,13 +4269,14 @@ function getPlayerCombatStats() {
     const it = c.gear[slot] ? ITEMS[c.gear[slot]] : null;
     if (it) { eva += it.eva || 0; dr += it.dr || 0; }
   }
-  const accLvl = style === 'melee' ? getLevel('attack') : getLevel('ranged');
-  const powLvl = style === 'melee' ? getLevel('strength') : getLevel('ranged');
+  const ench = c.ench || {};
+  for (const sl of ['head', 'body', 'legs', 'feet']) dr += 3 * (ench[sl]?.protection || 0);
+  const dmgEnch = style === 'melee' ? (ench.weapon?.sharpness || 0) : (ench.weapon?.power || 0);
   return {
     style, speed, needsAmmo,
-    accuracy: Math.round((accLvl + 10) * (1 + acc / 50)),
-    maxHit: Math.max(1, Math.round((powLvl * 0.8 + 5) * (1 + power / 40))),
-    evasion: Math.round((getLevel('defence') + 10) * (1 + eva / 50)),
+    accuracy: Math.round(15 + acc * 3),
+    maxHit: Math.max(1, Math.round((3 + power * 1.5) * (1 + 0.15 * dmgEnch))),
+    evasion: Math.round(10 + eva),
     dr: Math.min(80, +dr.toFixed(1)),
     maxHp: getMaxHp()
   };
@@ -4279,12 +4293,7 @@ function playerHitChanceVs(m) {
 }
 function monsterHitChance(m) { return hitChance(monsterAccuracy(m), getPlayerCombatStats().evasion); }
 
-function canEquip(itemId) {
-  const it = ITEMS[itemId];
-  if (!it?.req) return null;
-  for (const [sk, lv] of Object.entries(it.req)) if (getLevel(sk) < lv) return `Needs ${SKILLS[sk].name} ${lv}`;
-  return null;
-}
+function canEquip(itemId) { return null; }
 
 function equipCombatItem(itemId) {
   const it = ITEMS[itemId];
@@ -4309,6 +4318,7 @@ function equipCombatItem(itemId) {
     const prev = c.gear[it.slot];
     if (prev) addToBank(prev, 1, false);
     c.gear[it.slot] = itemId;
+    if (c.ench) delete c.ench[it.slot];
     if (it.slot === 'weapon') {
       const st = it.style || 'melee';
       if (st === 'ranged' && !['ranged', 'defence'].includes(c.focus)) c.focus = 'ranged';
@@ -4328,7 +4338,7 @@ function unequipCombat(slot) {
     if (c[slot].qty <= 0) c[slot] = null;
   } else {
     if (!c.gear[slot]) return;
-    if (addToBank(c.gear[slot], 1, false) > 0) c.gear[slot] = null;
+    if (addToBank(c.gear[slot], 1, false) > 0) { c.gear[slot] = null; if (c.ench) delete c.ench[slot]; }
   }
   renderAll();
 }
@@ -4415,10 +4425,6 @@ function tickCombat(task, dt) {
       if (m.traits.includes('armoured') && p.style === 'ranged') dmg = Math.max(1, Math.round(dmg * 0.75));
       dmg = Math.min(dmg, task.enemyHp);
       task.enemyHp -= dmg;
-      const focus = c.focus;
-      const sk = p.style === 'ranged' ? (focus === 'defence' ? 'defence' : 'ranged') : (['attack', 'strength', 'defence'].includes(focus) ? focus : 'attack');
-      addXp(sk, dmg * 4);
-      addXp('hitpoints', dmg * 1.33);
       if (!isCatchingUp && state.activeTab === 'combat') spawnFloatingText(`-${dmg} ${m.name}`, 'amber');
     }
   }
@@ -4456,6 +4462,7 @@ function onMonsterKilled(task, m) {
   const c = state.combat;
   c.kills[task.monsterId] = (c.kills[task.monsterId] || 0) + 1;
   task.runKills++;
+  gainXp(monsterXp(task.monsterId, m));
   for (const [item, q] of rollDrops(m.drops)) addToBank(item, q, !isCatchingUp && state.activeTab === 'combat');
   playSfx('loot');
   if (task.dungeonId) {
@@ -4535,7 +4542,7 @@ const CLICK_TREES = [
 ];
 
 RECIPES.push(
-  { id: 'bonsai_pot', out: 'bonsai_pot', count: 1, time: 2.0, category: 'Sky Grove', pack: 'bonsai', req: { brick: 3, dirt: 1 } },
+  { id: 'bonsai_pot', out: 'bonsai_pot', count: 1, time: 2.0, category: 'Sky Grove', pack: 'bonsai', req: { planks: 5, stick: 2 } },
   { id: 'growth_module', out: 'growth_module', count: 1, time: 3.0, category: 'Sky Grove', pack: 'bonsai', req: { redstone: 6, gold_ingot: 1, bone_meal: 4 } },
   { id: 'yield_module', out: 'yield_module', count: 1, time: 3.0, category: 'Sky Grove', pack: 'bonsai', req: { lapis: 8, diamond: 1, gold_ingot: 2 } }
 );
@@ -4642,12 +4649,16 @@ const essenceRecipes = (inPer, bonus, time) => RESOURCE_TREES.map(([k, nm, , ore
 });
 const MACHINES = [
   // Sky Grove
-  { id: 'composter', pack: 'bonsai', name: 'Composter', ico: { s: 'casing', c: '#7d5c32' }, max: 2, cost: { planks: 14 },
+  { id: 'compost_barrel', pack: 'bonsai', name: 'Compost Barrel', ico: { s: 'casing', c: '#7d5c32' }, max: 4, cost: { planks: 14 },
     desc: 'Rots spare saplings, seeds and flesh into Dirt, and dirt plus bone meal into Rich Soil.',
-    recipes: [P({ oak_sapling: 4 }, { dirt: 1 }, 4), P({ birch_sapling: 4 }, { dirt: 1 }, 4), P({ apple: 4 }, { dirt: 1 }, 4), P({ wheat_seeds: 6 }, { dirt: 1 }, 4), P({ rotten_flesh: 4 }, { dirt: 1 }, 4), P({ dirt: 1, bone_meal: 2 }, { rich_soil: 1 }, 5)] },
-  { id: 'sieve', pack: 'bonsai', name: 'Essence Sieve', ico: { s: 'mesh', c: '#c9c9c9' }, max: 4, cost: { planks: 12, stick: 6, string: 6 },
-    desc: 'Shakes ore out of essence: 4 essence → 1 ore (+25% chance of a second). Better than the 9:1 hand recipe.',
-    recipes: essenceRecipes(4, 0.25, 4) },
+    recipes: [P({ oak_sapling: 4 }, { dirt: 1 }, 4), P({ birch_sapling: 4 }, { dirt: 1 }, 4), P({ spruce_sapling: 4 }, { dirt: 1 }, 4), P({ apple: 4 }, { dirt: 1 }, 4), P({ wheat_seeds: 6 }, { dirt: 1 }, 4), P({ rotten_flesh: 4 }, { dirt: 1 }, 4), P({ dirt: 1, bone_meal: 2 }, { rich_soil: 1 }, 5)] },
+  { id: 'sieve', pack: 'bonsai', name: 'Sieve', ico: { s: 'mesh', c: '#c9c9c9' }, max: 8, cost: { planks: 12, stick: 6 },
+    desc: 'Sifts dirt, gravel and sand for pebbles, seeds and ore bits, and shakes ore out of essence (4 essence → 1 ore, +25% chance of a second).',
+    recipes: [
+      P({ dirt: 1 }, {}, 3, { name: 'Sift Dirt', table: [['stone_pebble', 50, 1, 3], ['wheat_seeds', 12, 1, 1], ['oak_sapling', 6, 1, 1], ['birch_sapling', 4, 1, 1], ['spruce_sapling', 3, 1, 1], ['carrot', 2, 1, 1], ['potato', 2, 1, 1], ['', 21, 0, 0]] }),
+      P({ gravel: 1 }, {}, 3, { name: 'Sift Gravel', table: [['flint', 30, 1, 1], ['coal', 18, 1, 1], ['raw_iron', 14, 1, 1], ['raw_copper', 10, 1, 1], ['lapis', 5, 1, 2], ['raw_gold', 3, 1, 1], ['diamond', 0.5, 1, 1], ['', 19.5, 0, 0]] }),
+      P({ sand: 1 }, {}, 3, { name: 'Sift Sand', table: [['clay_ball', 30, 1, 2], ['raw_gold', 6, 1, 1], ['redstone', 8, 1, 2], ['raw_copper', 8, 1, 1], ['', 48, 0, 0]] })
+    ].concat(essenceRecipes(4, 0.25, 4)) },
   { id: 'essence_centrifuge', pack: 'bonsai', name: 'Essence Centrifuge', ico: { s: 'machine', c: '#4a8fe7' }, max: 4, cost: { iron_ingot: 16, redstone: 16, diamond: 2, hopper: 1 },
     desc: 'Spins essence apart: 2 essence → 1 ore (+10% bonus).',
     recipes: essenceRecipes(2, 0.1, 3) },
@@ -4729,87 +4740,6 @@ const MACHINES = [
 ];
 for (const m of MACHINES) (m.recipes || []).forEach((r, i) => { r.idx = i; });
 
-function machineState(id) {
-  if (!state.machines[id]) state.machines[id] = { n: 0, inst: [], fuelLeft: 0, fuelMax: 0, fuelItem: null };
-  return state.machines[id];
-}
-function machineCount(id) { return state.machines?.[id]?.n || 0; }
-
-function buildMachine(id) {
-  const m = MACHINES.find(x => x.id === id);
-  if (!m || !avail(m)) return;
-  const ms = machineState(id);
-  if (ms.n >= m.max) return;
-  for (const [it, q] of Object.entries(m.cost)) if ((state.bank[it] || 0) < q) { showToast(`Missing ${ITEMS[it]?.name}!`, 'rose'); return; }
-  for (const [it, q] of Object.entries(m.cost)) removeFromBank(it, q);
-  ms.n++;
-  if (!m.gen) ms.inst.push({ r: 0, p: 0, on: true });
-  playSfx('build');
-  addLog(`🏭 Built ${m.name}${ms.n > 1 ? ` #${ms.n}` : ''}.`);
-  renderAll();
-}
-function setMachineRecipe(id, i, r) { const ms = machineState(id); if (ms.inst[i]) { ms.inst[i].r = +r; ms.inst[i].p = 0; } renderAll(); }
-function toggleMachine(id, i) { const ms = machineState(id); if (ms.inst[i]) ms.inst[i].on = !ms.inst[i].on; renderAll(); }
-
-function findPower(line, tier) {
-  // Returns the generator state that can power this tier, refuelling if needed
-  const gens = MACHINES.filter(g => g.gen && g.gen.line === line && g.gen.tier >= tier && machineCount(g.id) > 0 && avail(g))
-    .sort((a, b) => a.gen.tier - b.gen.tier);
-  for (const g of gens) {
-    if (!g.gen.fuel) return { g, gs: machineState(g.id) };
-    const gs = machineState(g.id);
-    if (gs.fuelLeft > 0) return { g, gs };
-    for (const [fuel, secs] of Object.entries(g.gen.fuel)) {
-      if ((state.bank[fuel] || 0) > 0) {
-        removeFromBank(fuel, 1);
-        gs.fuelLeft = secs; gs.fuelMax = secs; gs.fuelItem = fuel;
-        return { g, gs };
-      }
-    }
-  }
-  return null;
-}
-
-function recipeInputsOk(r) { return Object.entries(r.in).every(([it, q]) => (state.bank[it] || 0) >= q); }
-
-function tickMachines(dt) {
-  if (!state.machines) return;
-  const burning = new Set();
-  for (const m of MACHINES) {
-    if (m.gen || !avail(m)) continue;
-    const ms = state.machines[m.id];
-    if (!ms || !ms.n) continue;
-    for (const inst of ms.inst) {
-      inst.blocked = '';
-      if (!inst.on) { inst.blocked = 'Paused'; continue; }
-      const r = m.recipes[inst.r] || m.recipes[0];
-      if (!recipeInputsOk(r)) { inst.blocked = 'Waiting for inputs'; continue; }
-      if (getStorageCap() - getTotalStoredItems() <= 0) { inst.blocked = 'Bank full'; continue; }
-      if (m.power) {
-        const pw = findPower(m.power.line, Math.max(m.power.tier, r.tier || 0));
-        if (!pw) { inst.blocked = 'No power'; continue; }
-        if (pw.g.gen.fuel) burning.add(pw.g.id);
-      }
-      inst.p += dt / r.time;
-      if (inst.p >= 1) {
-        inst.p = 0;
-        for (const [it, q] of Object.entries(r.in)) removeFromBank(it, q);
-        for (const [it, q] of Object.entries(r.out)) addToBank(it, q, false);
-        for (const b of r.bonus || []) if (Math.random() < b.chance) addToBank(b.item, b.qty, false);
-        if (r.table) {
-          const tot = r.table.reduce((s, t) => s + t[1], 0);
-          let roll = Math.random() * tot;
-          for (const [it, w, mn, mx] of r.table) { roll -= w; if (roll <= 0) { addToBank(it, randInt(mn, mx), false); break; } }
-        }
-      }
-    }
-  }
-  for (const id of burning) {
-    const gs = state.machines[id];
-    gs.fuelLeft = Math.max(0, gs.fuelLeft - dt);
-  }
-}
-
 // ---------------------------------------------------------------------------
 // 13i. Sky Grove: clicking trees and bonsai pots
 // ---------------------------------------------------------------------------
@@ -4818,14 +4748,14 @@ function getMaxPots() { return 2 + state.baseLevel * 2; }
 
 function clickTreeOk(t) {
   const z = WOODCUTTING_ZONES.find(x => x.id === t.zone);
-  return !lockReason(z, 'wood');
+  return getToolTier('axe') >= z.reqAxeTier;
 }
 function chopClickTree() {
   if (!packOn('bonsai')) return;
   const t = CLICK_TREES.find(x => x.id === state.grove.clickTree) || CLICK_TREES[0];
-  if (!clickTreeOk(t)) { showToast('You need a better axe or more Woodcutting for that tree.', 'rose'); return; }
+  if (!clickTreeOk(t)) { showToast('You need a better axe for that tree.', 'rose'); return; }
   const g = state.grove;
-  g.chop += 0.2 * getToolSpeedMult('axe') * skillSpeed('woodcutting');
+  g.chop += 0.2 * getToolSpeedMult('axe');
   playSfx('chop');
   if (g.chop >= 1) {
     g.chop = 0;
@@ -4833,157 +4763,30 @@ function chopClickTree() {
     if (state.equipped.axe && Math.random() < 0.5) consumeToolDurability('axe', 1);
     const got = rollDrops(t.drops.map(([item, min, max, chance]) => ({ item, min, max, chance })));
     for (const [it, q] of got) addToBank(it, q, true);
-    const zone = WOODCUTTING_ZONES.find(x => x.id === t.zone);
-    addXp('woodcutting', zone.xp);
     state.stats.logsChopped += got.filter(([i]) => i.endsWith('_log')).reduce((s, [, q]) => s + q, 0);
   }
   renderAll();
 }
 function setClickTree(id) { state.grove.clickTree = id; state.grove.chop = 0; renderAll(); }
 
-function placePot() {
-  if (state.grove.pots.length >= getMaxPots()) { showToast('Upgrade your Home Base for more pot space.', 'rose'); return; }
-  if (!removeFromBank('bonsai_pot', 1)) { showToast('Craft a Bonsai Pot first (Crafting → Sky Grove).', 'rose'); return; }
-  state.grove.pots.push({ sapling: null, soil: null, p: 0, hopping: false, eff: 0, fort: 0 });
-  playSfx('build');
-  addLog('🪴 Placed a Bonsai Pot in the Sky Grove.');
-  renderAll();
-}
-function plantPot(i) {
-  const pot = state.grove.pots[i];
-  if (!pot || pot.sapling) return;
-  const sap = document.getElementById(`pot-sap-${i}`)?.value;
-  const soil = document.getElementById(`pot-soil-${i}`)?.value;
-  const tree = BONSAI_TREES[sap];
-  if (!tree || !soil) return;
-  if (!tree.soils[soil]) { showToast(`${ITEMS[sap].name} won't grow on ${ITEMS[soil].name}.`, 'rose'); return; }
-  if ((state.bank[sap] || 0) < 1 || (state.bank[soil] || 0) < 1) { showToast('You need the sapling and the soil in your bank.', 'rose'); return; }
-  removeFromBank(sap, 1); removeFromBank(soil, 1);
-  pot.sapling = sap; pot.soil = soil; pot.p = 0;
-  playSfx('craft');
-  renderAll();
-}
-function clearPot(i) {
-  const pot = state.grove.pots[i];
-  if (!pot || !pot.sapling) return;
-  addToBank(pot.sapling, 1, false); addToBank(pot.soil, 1, false);
-  pot.sapling = null; pot.soil = null; pot.p = 0;
-  renderAll();
-}
-function upgradePot(i, kind) {
-  const pot = state.grove.pots[i];
-  if (!pot) return;
-  if (kind === 'hopper') {
-    if (pot.hopping) return;
-    if (!removeFromBank('hopper', 1)) { showToast('Craft a Hopper first.', 'rose'); return; }
-    pot.hopping = true;
-    addLog(`🪣 Pot #${i + 1} is now a Hopping Bonsai Pot and harvests itself.`);
-  } else {
-    const key = kind === 'growth' ? 'eff' : 'fort';
-    if (pot[key] >= 3) return;
-    if (!removeFromBank(`${kind}_module`, 1)) { showToast(`Craft a ${ITEMS[`${kind}_module`].name} first.`, 'rose'); return; }
-    pot[key]++;
-  }
-  playSfx('build');
-  renderAll();
-}
-function potSpeed(pot) {
-  const tree = BONSAI_TREES[pot.sapling];
-  if (!tree) return 0;
-  return (tree.soils[pot.soil] || 0) * (1 + 0.25 * pot.eff) * skillSpeed('farming');
-}
-function potCycleSeconds(pot) { const sp = potSpeed(pot); return sp > 0 ? BONSAI_TREES[pot.sapling].time / sp : Infinity; }
-function potDropList(pot) {
-  return BONSAI_TREES[pot.sapling].drops.map(([item, min, max, chance, pack]) => ({ item, min, max, chance, pack }));
-}
-function collectPot(pot, showPopup) {
-  const tree = BONSAI_TREES[pot.sapling];
-  const got = rollDrops(potDropList(pot), 1 + 0.25 * pot.fort);
-  for (const [it, q] of got) addToBank(it, q, showPopup);
-  addXp('farming', tree.xp);
-  state.stats.cropsHarvested++;
-}
-function harvestPot(i) {
-  const pot = state.grove.pots[i];
-  if (!pot || !pot.sapling || pot.p < 1) return;
-  collectPot(pot, true);
-  pot.p = 0;
-  playSfx('loot');
-  renderAll();
-}
-function harvestAllPots() {
-  let n = 0;
-  state.grove.pots.forEach(pot => { if (pot.sapling && !pot.hopping && pot.p >= 1) { collectPot(pot, false); pot.p = 0; n++; } });
-  if (n) { playSfx('loot'); addLog(`🪴 Harvested ${n} bonsai pot${n > 1 ? 's' : ''}.`); }
-  renderAll();
-}
-function tickGrove(dt) {
-  if (!packOn('bonsai') || !state.grove) return;
-  for (const pot of state.grove.pots) {
-    if (!pot.sapling) continue;
-    if (pot.p >= 1 && !pot.hopping) continue;
-    pot.p += dt * potSpeed(pot) / BONSAI_TREES[pot.sapling].time;
-    if (pot.p >= 1) {
-      if (pot.hopping) {
-        if (getTotalStoredItems() >= getStorageCap()) { pot.p = 1; continue; }
-        collectPot(pot, false);
-        pot.p -= 1;
-      } else pot.p = 1;
-    }
-  }
-}
-
-// Expected items per hour from pots (hopping only when onlyAuto)
-function groveRates(onlyAuto) {
-  const rates = {};
-  for (const pot of state.grove.pots) {
-    if (!pot.sapling || (onlyAuto && !pot.hopping)) continue;
-    const cyc = potCycleSeconds(pot);
-    if (!isFinite(cyc)) continue;
-    for (const d of potDropList(pot)) {
-      if (!avail(d)) continue;
-      const per = d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort);
-      rates[d.item] = (rates[d.item] || 0) + per * 3600 / cyc;
-    }
-  }
-  return rates;
-}
-// Essence consumed per hour by machines currently set to that essence
-function machineEssenceDemand() {
-  const demand = {}; const output = {};
-  for (const m of MACHINES) {
-    if (m.pack !== 'bonsai' || !avail(m)) continue;
-    const ms = state.machines[m.id];
-    if (!ms) continue;
-    for (const inst of ms.inst) {
-      if (!inst.on) continue;
-      const r = m.recipes[inst.r];
-      for (const [it, q] of Object.entries(r.in)) if (it.endsWith('_essence')) {
-        demand[it] = (demand[it] || 0) + q * 3600 / r.time;
-        const [ore] = Object.keys(r.out);
-        const bonus = (r.bonus?.[0]?.chance) || 0;
-        output[it] = (output[it] || 0) + (1 + bonus) * 3600 / r.time;
-      }
-    }
-  }
-  return { demand, output };
-}
-
 // ---------------------------------------------------------------------------
 // 13j. Journey (progression chapters)
 // ---------------------------------------------------------------------------
 const G = {
-  item: (id, n = 1) => ({ t: 'item', id, n }), level: (skill, n) => ({ t: 'level', skill, n }), base: n => ({ t: 'base', n }),
+  item: (id, n = 1) => ({ t: 'item', id, n }), xpl: n => ({ t: 'xpl', n }), base: n => ({ t: 'base', n }),
+  block: (id, n) => ({ t: 'block', id, n }), ench: n => ({ t: 'ench', n }),
   flag: id => ({ t: 'flag', id }), kill: (id, n) => ({ t: 'kill', id, n }), clear: id => ({ t: 'clear', id, n: 1 }),
   machine: id => ({ t: 'machine', id, n: 1 }), pots: (n, hopping) => ({ t: 'pots', n, hopping }), pens: n => ({ t: 'pens', n })
 };
 const JOURNEY = [
   { id: 'wood', title: 'Getting Wood', desc: 'Punch some trees, make planks and your first tools.', goals: [G.item('oak_log', 10), G.item('wooden_pickaxe'), G.item('wooden_axe')], reward: { bread: 3, wheat_seeds: 4 } },
-  { id: 'stone', title: 'Stone Age', desc: 'Dig into the quarry and upgrade to stone.', goals: [G.item('cobblestone', 32), G.item('stone_pickaxe'), G.item('coal', 8), G.level('mining', 5)], reward: { coal: 8 } },
-  { id: 'homestead', title: 'Homestead', desc: 'Rebuild your hovel, grow wheat and pen some animals.', goals: [G.base(1), G.item('wheat', 20), G.pens(1)], reward: { bone_meal: 6 } },
-  { id: 'iron', title: 'Acquire Hardware', desc: 'Smelt iron and copper and gear up.', goals: [G.item('iron_ingot', 16), G.item('copper_ingot', 8), G.item('iron_pickaxe'), G.item('shield'), G.level('smelting', 10)], reward: { iron_ingot: 6 } },
-  { id: 'fight', title: 'Monster Hunter', desc: 'Survive the night and learn to fight.', goals: [G.kill('zombie', 10), G.kill('skeleton', 10), G.level('attack', 10), G.item('bow')], reward: { cooked_porkchop: 10, arrow: 32 } },
-  { id: 'diamonds', title: 'Diamonds!', desc: 'Dig to the deep slate and bring back diamonds and obsidian.', goals: [G.item('diamond', 6), G.item('diamond_pickaxe'), G.item('obsidian', 10), G.level('mining', 25)], reward: { golden_apple: 1 } },
+  { id: 'stone', title: 'Stone Age', desc: 'Dig into the quarry and upgrade to stone.', goals: [G.item('cobblestone', 32), G.item('stone_pickaxe'), G.item('coal', 8)], reward: { coal: 8 } },
+  { id: 'homestead', title: 'Homestead', desc: 'Rebuild your hovel, grow wheat and pen some animals.', goals: [G.base(1), G.item('wheat', 20), { ...G.pens(1), skyless: true }], reward: { bone_meal: 6 } },
+  { id: 'iron', title: 'Acquire Hardware', desc: 'Smelt iron and copper and gear up.', goals: [G.item('iron_ingot', 16), G.item('copper_ingot', 8), G.item('iron_pickaxe'), G.item('shield'), G.xpl(5)], reward: { iron_ingot: 6 } },
+  { id: 'automation', title: 'Hopper Hijinks', desc: 'On the Base Layout, feed a furnace with hoppers and send its output home.', goals: [G.block('hopper', 3), G.block('furnace', 1), G.item('hopper', 3)], reward: { coal: 16, chest: 1 } },
+  { id: 'fight', title: 'Monster Hunter', desc: 'Survive the night and learn to fight.', goals: [G.kill('zombie', 10), G.kill('skeleton', 10), G.kill('creeper', 5), G.item('bow')], reward: { cooked_porkchop: 10, arrow: 32 } },
+  { id: 'diamonds', title: 'Diamonds!', desc: 'Dig to the deep slate and bring back diamonds and obsidian.', goals: [G.item('diamond', 6), G.item('diamond_pickaxe'), G.item('obsidian', 10)], reward: { golden_apple: 1 } },
+  { id: 'enchanter', title: 'Enchanter', desc: 'Build an Enchanting Table and spend your levels on your first enchantment.', goals: [G.item('enchanting_table'), G.xpl(15), G.ench(1)], reward: { lapis: 12 } },
   { id: 'monument', title: 'Under the Sea', desc: 'Clear an Ocean Monument.', goals: [G.clear('ocean_monument')], reward: { prismarine_crystals: 4 } },
   { id: 'nether', title: 'We Need to Go Deeper', desc: 'Build and light a Nether Portal at your base.', goals: [G.flag('nether')], reward: { cooked_porkchop: 10 } },
   { id: 'fortress', title: 'Into Fire', desc: 'Raid the Nether Fortress.', goals: [G.item('blaze_rod', 8), G.item('wither_skeleton_skull', 3), G.item('nether_quartz', 32)], reward: { blaze_powder: 4 } },
@@ -4994,21 +4797,21 @@ const JOURNEY = [
   { id: 'wither', title: 'Withering Heights', desc: 'Summon and defeat the Wither, then build a Beacon.', goals: [G.flag('wither'), G.item('beacon')], reward: { netherite_ingot: 1 } },
   { id: 'citadel', title: 'Beaconator', desc: 'Raise the Beacon Citadel. The core journey is complete!', goals: [G.base(6)], reward: { nether_star: 1 } },
   // Sky Grove
-  { id: 'g1', pack: 'bonsai', title: 'A Tree in a Pot', desc: 'Chop the grove tree by hand, fire bricks and pot your first sapling.', goals: [G.item('oak_sapling', 5), G.item('brick', 6), G.pots(1)], reward: { rich_soil: 2 } },
-  { id: 'g2', pack: 'bonsai', title: 'Hands-Free Harvest', desc: 'Fit hoppers so pots harvest themselves.', goals: [G.pots(2, true), G.item('rich_soil', 2), G.machine('composter')], reward: { bone_meal: 12 } },
-  { id: 'g3', pack: 'bonsai', title: 'Resource Trees', desc: 'Infuse saplings with ore and process the essence.', goals: [G.item('iron_sapling'), G.item('iron_essence', 50), G.machine('sieve')], reward: { growth_module: 1 } },
-  { id: 'g4', pack: 'bonsai', title: 'Processing Line', desc: 'Upgrade to centrifuges and grow diamonds.', goals: [G.machine('essence_centrifuge'), G.item('diamond_sapling'), G.pots(6, true)], reward: { yield_module: 1 } },
-  { id: 'g5', pack: 'bonsai', title: 'Tree of Everything', desc: 'Grow netherite on a tree and condense it.', goals: [G.item('debris_sapling'), G.machine('matter_condenser'), G.item('debris_essence', 64)], reward: { netherite_ingot: 1 } },
+  { id: 'g1', after: 'start', pack: 'bonsai', title: 'A Tree in a Pot', desc: 'Chop the grove tree by hand, craft a pot and place it on your Base Layout with a sapling.', goals: [G.item('oak_sapling', 5), G.item('bonsai_pot', 1), G.pots(1)], reward: { rich_soil: 2 } },
+  { id: 'g2', after: 'start', pack: 'bonsai', title: 'Hands-Free Harvest', desc: 'Hopping pots drop into hoppers. Compost saplings into dirt and sieve it for pebbles.', goals: [G.pots(2, true), G.machine('compost_barrel'), G.machine('sieve'), G.item('cobblestone', 16)], reward: { bone_meal: 12 } },
+  { id: 'g3', after: 'iron', pack: 'bonsai', title: 'Resource Trees', desc: 'Infuse saplings with ore and process the essence.', goals: [G.item('iron_sapling'), G.item('iron_essence', 50), G.item('raw_iron', 32)], reward: { growth_module: 1 } },
+  { id: 'g4', after: 'diamonds', pack: 'bonsai', title: 'Processing Line', desc: 'Upgrade to centrifuges and grow diamonds.', goals: [G.machine('essence_centrifuge'), G.item('diamond_sapling'), G.pots(6, true)], reward: { yield_module: 1 } },
+  { id: 'g5', after: 'netherite', pack: 'bonsai', title: 'Tree of Everything', desc: 'Grow netherite on a tree and condense it.', goals: [G.item('debris_sapling'), G.machine('matter_condenser'), G.item('debris_essence', 64)], reward: { netherite_ingot: 1 } },
   // Kinetic
-  { id: 'k1', pack: 'kinetic', title: 'Andesite Age', desc: 'Andesite alloy, a water wheel and your first saw.', goals: [G.item('andesite_alloy', 16), G.machine('water_wheel'), G.machine('mechanical_saw')], reward: { andesite_casing: 2 } },
-  { id: 'k2', pack: 'kinetic', title: 'Brass Age', desc: 'Windmill power, a mixer for brass and crushing wheels.', goals: [G.machine('windmill'), G.machine('mechanical_mixer'), G.machine('crushing_wheels'), G.item('brass_ingot', 16)], reward: { brass_casing: 2 } },
-  { id: 'k3', pack: 'kinetic', title: 'Precision Age', desc: 'A steam engine and a sequenced assembly line.', goals: [G.machine('steam_engine'), G.machine('deployer_line'), G.item('precision_mechanism', 4)], reward: { precision_mechanism: 2 } },
-  { id: 'k4', pack: 'kinetic', title: 'Full Automation', desc: 'Build a drill rig that mines by itself.', goals: [G.machine('mechanical_drill')], reward: { diamond: 4 } },
+  { id: 'k1', after: 'iron', pack: 'kinetic', title: 'Andesite Age', desc: 'Andesite alloy, a water wheel and your first saw.', goals: [G.item('andesite_alloy', 16), G.machine('water_wheel'), G.machine('mechanical_saw')], reward: { andesite_casing: 2 } },
+  { id: 'k2', after: 'diamonds', pack: 'kinetic', title: 'Brass Age', desc: 'Windmill power, a mixer for brass and crushing wheels.', goals: [G.machine('windmill'), G.machine('mechanical_mixer'), G.machine('crushing_wheels'), G.item('brass_ingot', 16)], reward: { brass_casing: 2 } },
+  { id: 'k3', after: 'nether', pack: 'kinetic', title: 'Precision Age', desc: 'A steam engine and a sequenced assembly line.', goals: [G.machine('steam_engine'), G.machine('deployer_line'), G.item('precision_mechanism', 4)], reward: { precision_mechanism: 2 } },
+  { id: 'k4', after: 'netherite', pack: 'kinetic', title: 'Full Automation', desc: 'Build a drill rig that mines by itself.', goals: [G.machine('mechanical_drill')], reward: { diamond: 4 } },
   // Voltage
-  { id: 'v1', pack: 'voltage', title: 'Steam Age', desc: 'Bronze, a boiler and a macerator.', goals: [G.item('bronze_ingot', 16), G.machine('bronze_boiler'), G.machine('steam_macerator')], reward: { bronze_plate: 4 } },
-  { id: 'v2', pack: 'voltage', title: 'Low Voltage', desc: 'Circuits and your first electric machines.', goals: [G.item('basic_circuit', 4), G.machine('lv_generator'), G.machine('electric_furnace')], reward: { basic_circuit: 2 } },
-  { id: 'v3', pack: 'voltage', title: 'Medium Voltage', desc: 'Steel from the blast furnace and good circuits.', goals: [G.item('steel_ingot', 16), G.item('good_circuit', 4), G.machine('mv_generator')], reward: { good_circuit: 1 } },
-  { id: 'v4', pack: 'voltage', title: 'High Voltage', desc: 'Advanced circuits and an ore drilling plant.', goals: [G.item('advanced_circuit', 2), G.machine('hv_generator'), G.machine('ore_drilling_plant')], reward: { diamond: 6 } }
+  { id: 'v1', after: 'iron', pack: 'voltage', title: 'Steam Age', desc: 'Bronze, a boiler and a macerator.', goals: [G.item('bronze_ingot', 16), G.machine('bronze_boiler'), G.machine('steam_macerator')], reward: { bronze_plate: 4 } },
+  { id: 'v2', after: 'diamonds', pack: 'voltage', title: 'Low Voltage', desc: 'Circuits and your first electric machines.', goals: [G.item('basic_circuit', 4), G.machine('lv_generator'), G.machine('electric_furnace')], reward: { basic_circuit: 2 } },
+  { id: 'v3', after: 'nether', pack: 'voltage', title: 'Medium Voltage', desc: 'Steel from the blast furnace and good circuits.', goals: [G.item('steel_ingot', 16), G.item('good_circuit', 4), G.machine('mv_generator')], reward: { good_circuit: 1 } },
+  { id: 'v4', after: 'dragon', pack: 'voltage', title: 'High Voltage', desc: 'Advanced circuits and an ore drilling plant.', goals: [G.item('advanced_circuit', 2), G.machine('hv_generator'), G.machine('ore_drilling_plant')], reward: { diamond: 6 } }
 ];
 
 function goalProgress(g) {
@@ -5020,19 +4823,29 @@ function goalProgress(g) {
         return { have: 1, need: 1, label: it.name, icon: g.id };
       return { have: state.gained[g.id] || 0, need: g.n, label: `${g.n > 1 ? g.n + 'x ' : ''}${ITEMS[g.id]?.name || g.id}`, icon: g.id };
     }
-    case 'level': return { have: getLevel(g.skill), need: g.n, label: `${SKILLS[g.skill].name} level ${g.n}`, emoji: SKILLS[g.skill].emoji };
+    case 'xpl': return { have: xpLevel(), need: g.n, label: `Reach experience level ${g.n}`, emoji: '🟢' };
+    case 'block': return { have: gridCount(g.id), need: g.n, label: `Place ${g.n} ${GRID_BLOCKS[g.id]?.name || g.id}${g.n > 1 ? 's' : ''} on your Base Layout`, emoji: '🧱' };
+    case 'ench': return { have: state.stats.enchants || 0, need: g.n, label: `Apply ${g.n} enchantment${g.n > 1 ? 's' : ''}`, emoji: '✨' };
     case 'base': return { have: state.baseLevel, need: g.n, label: `Home Base: ${BASE_TIERS[g.n].name}`, emoji: '🏡' };
     case 'flag': return { have: state.flags[g.id] ? 1 : 0, need: 1, label: FLAG_LABELS[g.id], emoji: '✨' };
     case 'kill': return { have: state.combat.kills[g.id] || 0, need: g.n, label: `Defeat ${g.n} ${MONSTERS[g.id].name}`, emoji: MONSTERS[g.id].emoji };
     case 'clear': return { have: state.combat.clears[g.id] || 0, need: 1, label: `Clear ${DUNGEONS.find(d => d.id === g.id).name}`, emoji: DUNGEONS.find(d => d.id === g.id).emoji };
-    case 'machine': return { have: machineCount(g.id), need: 1, label: `Build ${MACHINES.find(m => m.id === g.id).name}`, emoji: '🏭' };
-    case 'pots': return { have: state.grove.pots.filter(p => p.sapling && (!g.hopping || p.hopping)).length, need: g.n, label: `${g.n} ${g.hopping ? 'Hopping ' : ''}Bonsai Pot${g.n > 1 ? 's' : ''} growing`, emoji: '🪴' };
+    case 'machine': return { have: gridCount(g.id), need: 1, label: `Place a ${MACHINES.find(m => m.id === g.id).name}`, emoji: '🏭' };
+    case 'pots': return { have: potBlocks().filter(([, p]) => p.sapling && (!g.hopping || p.hopping)).length, need: g.n, label: `${g.n} ${g.hopping ? 'Hopping ' : ''}Bonsai Pot${g.n > 1 ? 's' : ''} growing on the layout`, emoji: '🪴' };
     case 'pens': return { have: state.pens.filter(p => p.built).length, need: g.n, label: `Build ${g.n} Livestock Pen`, emoji: '🐖' };
   }
   return { have: 0, need: 1, label: '?' };
 }
-function chapterDone(ch) { return ch.goals.every(g => { const p = goalProgress(g); return p.have >= p.need; }); }
-function visibleChapters() { return JOURNEY.filter(ch => avail(ch)); }
+function chapterGoals(ch) { return ch.goals.filter(g => !(g.skyless && state.world === 'bonsai')); }
+function chapterDone(ch) { return chapterGoals(ch).every(g => { const p = goalProgress(g); return p.have >= p.need; }); }
+// Pack chapters slot in after a core chapter (or at the start) so each world reads as one path
+function visibleChapters() {
+  const core = JOURNEY.filter(ch => !ch.pack);
+  const extra = JOURNEY.filter(ch => ch.pack && avail(ch));
+  const out = [...extra.filter(ch => ch.after === 'start')];
+  for (const ch of core) { out.push(ch); out.push(...extra.filter(x => x.after === ch.id)); }
+  return out;
+}
 function claimChapter(id) {
   const ch = JOURNEY.find(c => c.id === id);
   if (!ch || state.journal.claimed[id] || !chapterDone(ch)) return;
@@ -5099,49 +4912,7 @@ function renderWondersSection() {
 }
 
 // ---------------------------------------------------------------------------
-// 13l. Save migration (v1 → v2) and new-state defaults
-// ---------------------------------------------------------------------------
-function migrateState(s) {
-  if (!s.skills || typeof s.skills !== 'object') s.skills = {};
-  for (const k of Object.keys(SKILLS)) if (typeof s.skills[k] !== 'number') s.skills[k] = 0;
-  if (s.skills.hitpoints < xpForLevel(10)) s.skills.hitpoints = xpForLevel(10);
-  s.combat = { ...defaultCombatState(), ...(s.combat || {}) };
-  s.combat.gear = { ...defaultCombatState().gear, ...(s.combat.gear || {}) };
-  s.combat.kills = s.combat.kills || {}; s.combat.clears = s.combat.clears || {};
-  s.flags = { nether: false, end: false, dragon: false, wither: false, ...(s.flags || {}) };
-  s.packs = { bonsai: false, kinetic: false, voltage: false, ...(s.packs || {}) };
-  s.machines = s.machines || {};
-  s.grove = { ...defaultGrove(), ...(s.grove || {}) };
-  if (!Array.isArray(s.grove.pots)) s.grove.pots = [];
-  s.journal = { claimed: {}, ...(s.journal || {}) };
-  s.gained = s.gained || {};
-  while (s.plots.length < 8) s.plots.push({ cropId: null, elapsed: 0 });
-  while (s.pens.length < 8) s.pens.push({ built: false, species: null, count: 0, progress: 0 });
-
-  if (!s.saveVersion || s.saveVersion < SAVE_VERSION) {
-    const st = s.stats || {};
-    const setMin = (k, xp) => { s.skills[k] = Math.max(s.skills[k] || 0, Math.floor(xp)); };
-    setMin('woodcutting', (st.logsChopped || 0) * 3);
-    setMin('mining', (st.blocksMined || 0) * 4);
-    setMin('crafting', (st.itemsCrafted || 0) * 2);
-    setMin('smelting', (st.itemsSmelted || 0) * 4);
-    setMin('farming', (st.cropsHarvested || 0) * 12);
-    setMin('ranching', (st.animalsCaptured || 0) * 20);
-    // Never lock a v1 player out of zones their tools already reached
-    const best = slot => Math.max(ITEMS[s.equipped?.[slot]?.id]?.tier || 0,
-      ...Object.keys(s.bank || {}).filter(id => ITEMS[id]?.slot === slot && ITEMS[id]?.category === 'tool').map(id => ITEMS[id].tier));
-    const axe = best('axe'), pick = best('pickaxe');
-    setMin('woodcutting', xpForLevel([1, 5, 12, 22, 22, 22][axe] || 1));
-    setMin('mining', xpForLevel([1, 5, 15, 25, 25, 25][pick] || 1));
-    for (const [id, q] of Object.entries(s.bank || {})) s.gained[id] = Math.max(s.gained[id] || 0, q);
-    for (const slot of ['axe', 'pickaxe', 'hoe']) if (s.equipped?.[slot]?.id) s.gained[s.equipped[slot].id] = Math.max(1, s.gained[s.equipped[slot].id] || 0);
-    if (s.saveVersion === undefined && (s.stats?.logsChopped || s.baseLevel)) s.logs.unshift('[--:--] 📦 Save upgraded to v2: skills, combat, journey and add-on packs unlocked. Your progress carried over.');
-    s.saveVersion = SAVE_VERSION;
-  }
-  s.combat.hp = Math.min(Math.max(1, s.combat.hp || 0), levelFromXp(s.skills.hitpoints) * 10);
-  return s;
-}
-
+// 13l. Save migration: see 13t (migrateState)
 // ---------------------------------------------------------------------------
 // 13m. UI: shared bits
 // ---------------------------------------------------------------------------
@@ -5151,25 +4922,6 @@ function itemChip(id, qty, size = 14) {
   return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-melvor-border bg-melvor-bg text-[11px] font-mono text-slate-200">${getItemSvg(id, size)}${qty != null ? `${qty}x ` : ''}${ITEMS[id]?.name || id}</span>`;
 }
 function fmtRate(n) { return n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(1); }
-
-function skillRow(k) {
-  const xp = state.skills[k] || 0, lv = levelFromXp(xp);
-  const cur = xpForLevel(lv), nxt = xpForLevel(lv + 1);
-  const pct = lv >= MAX_LEVEL ? 100 : Math.round((xp - cur) / Math.max(1, nxt - cur) * 100);
-  return `<div class="p-2.5 rounded-lg bg-melvor-bg border border-melvor-border">
-    <div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-200">${SKILLS[k].emoji} ${SKILLS[k].name}</span><span class="font-mono font-bold text-white">Lv ${lv}</span></div>
-    <div class="mt-1.5 h-1.5 rounded-full bg-melvor-panel overflow-hidden"><div class="h-full" style="width:${pct}%;background:${SKILLS[k].color}"></div></div>
-    <div class="mt-1 text-[10px] font-mono text-slate-500">${Math.floor(xp).toLocaleString()} / ${lv >= MAX_LEVEL ? 'max' : nxt.toLocaleString()} XP</div>
-  </div>`;
-}
-
-function sidebarCombatHtml() {
-  const max = getMaxHp(), hp = Math.round(state.combat.hp);
-  return `<div class="px-2.5 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-xs">
-    <div class="flex items-center justify-between"><span class="text-slate-300">⚔️ Combat Lv ${combatLevel()}</span><span id="sb-hp-text" class="text-[10px] font-mono text-rose-300">${hp}/${max} HP</span></div>
-    <div class="mt-1 h-1.5 bg-melvor-bg rounded-full overflow-hidden"><div id="sb-hp-bar" class="h-full bg-rose-500" style="width:${Math.round(hp / max * 100)}%"></div></div>
-  </div>`;
-}
 
 // ---------------------------------------------------------------------------
 // 13n. UI: Journey tab
@@ -5182,7 +4934,7 @@ function renderJourneyTab() {
     const claimed = state.journal.claimed[ch.id];
     const complete = chapterDone(ch);
     const isCur = firstOpen && firstOpen.id === ch.id;
-    const goals = ch.goals.map(g => {
+    const goals = chapterGoals(ch).map(g => {
       const p = goalProgress(g); const ok = p.have >= p.need;
       return `<li class="flex items-center justify-between gap-2 text-xs ${ok ? 'text-emerald-300' : 'text-slate-300'}">
         <span class="flex items-center gap-1.5 min-w-0">${ok ? '✅' : '⬜'} ${p.icon ? getItemSvg(p.icon, 14) : (p.emoji || '')} <span class="truncate">${p.label}</span></span>
@@ -5202,17 +4954,14 @@ function renderJourneyTab() {
       </div>
     </div>`;
   }).join('');
-  const skillGrid = Object.keys(SKILLS).map(skillRow).join('');
+
   return `
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div><h2 class="text-xl font-extrabold text-white">Journey</h2>
-      <p class="text-xs text-slate-400">The full path from punching trees to the Beacon Citadel. Enabled add-on packs add their own chapters.</p></div>
+      <p class="text-xs text-slate-400">The full path from punching trees to the Beacon Citadel. ${state.world !== 'vanilla' ? `This ${PACKS[state.world].name} world adds its own chapters.` : 'Modpack worlds add their own chapters.'}</p></div>
       <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-amber-300">${done}/${chapters.length} chapters</span>
     </div>
-    <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-bold text-white">Skills</h3><span class="text-[11px] text-slate-400">Each level makes that skill 0.5% faster and unlocks new areas.</span></div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">${skillGrid}</div>
-    </section>
+    ${xpCardHtml()}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${cards}</div>`;
 }
 
@@ -5226,12 +4975,11 @@ function renderCombatTab() {
   const m = task ? MONSTERS[task.monsterId] : null;
   const dg = task?.dungeonId ? DUNGEONS.find(d => d.id === task.dungeonId) : null;
 
-  const focusOpts = p.style === 'ranged' ? [['ranged', 'Ranged'], ['defence', 'Defence']] : [['attack', 'Attack'], ['strength', 'Strength'], ['defence', 'Defence']];
   const slotHtml = COMBAT_SLOTS.map(([slot, label]) => {
     const id = c.gear[slot];
     return `<div class="p-2 rounded-lg bg-melvor-bg border border-melvor-border flex items-center justify-between gap-2 min-w-0">
       <div class="flex items-center gap-2 min-w-0">${id ? getItemSvg(id, 20) : '<span class="w-5 h-5 rounded bg-melvor-panel border border-melvor-border shrink-0"></span>'}
-      <div class="min-w-0"><div class="text-[10px] uppercase text-slate-500">${label}</div><div class="text-xs text-slate-200 truncate">${id ? ITEMS[id].name : 'Empty'}</div></div></div>
+      <div class="min-w-0"><div class="text-[10px] uppercase text-slate-500">${label}</div><div class="text-xs text-slate-200 truncate">${id ? ITEMS[id].name : 'Empty'}${id && c.ench?.[slot] && Object.keys(c.ench[slot]).length ? ` <span class="text-purple-300">✨ ${enchLabel(c.ench[slot])}</span>` : ''}</div></div></div>
       ${id ? `<button onclick="unequipCombat('${slot}')" class="text-slate-500 hover:text-rose-400 text-xs shrink-0" title="Unequip">✕</button>` : ''}
     </div>`;
   }).join('');
@@ -5305,8 +5053,8 @@ function renderCombatTab() {
   return `
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div><h2 class="text-xl font-extrabold text-white">Combat</h2>
-      <p class="text-xs text-slate-400">Pick a monster and fight automatically. Food is eaten when your HP drops below the threshold. Damage dealt trains your focus skill and Hitpoints.</p></div>
-      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-rose-300">Combat Lv ${combatLevel()}</span>
+      <p class="text-xs text-slate-400">Pick a monster and fight automatically. Your strength comes from your gear and its enchantments. Food is eaten when HP drops below the threshold. Kills drop experience.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-lime-300">🟢 Level ${xpLevel()}</span>
     </div>
     ${fight}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -5321,7 +5069,6 @@ function renderCombatTab() {
           <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Evasion <span class="text-white">${p.evasion}</span></div>
           <div class="p-1.5 rounded bg-melvor-bg border border-melvor-border">Dmg reduce <span class="text-white">${p.dr}%</span></div>
         </div>
-        <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Train</div><div class="flex gap-1">${focusOpts.map(([k, n]) => `<button onclick="setCombatFocus('${k}')" class="flex-1 px-2 py-1 rounded text-[11px] font-semibold ${c.focus === k ? 'bg-rose-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${n}</button>`).join('')}</div></div>
         <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Eat below</div><div class="flex gap-1">${[0.3, 0.5, 0.7].map(v => `<button onclick="setEatThreshold(${v})" class="flex-1 px-2 py-1 rounded text-[11px] font-semibold ${c.eatAt === v ? 'bg-amber-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${v * 100}%</button>`).join('')}</div></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">${slotHtml}${consumable('food', 'Food', c.food)}${consumable('ammo', 'Quiver', c.ammo)}</div>
         <div><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Armoury (from bank)</div><div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">${armouryHtml}</div></div>
@@ -5365,47 +5112,7 @@ function renderGroveTab() {
   }).join('');
   const logId = t.drops[0][0];
 
-  const maxPots = getMaxPots();
-  const potCards = g.pots.map((pot, i) => {
-    if (!pot.sapling) {
-      const saps = Object.keys(BONSAI_TREES).filter(id => avail(ITEMS[id]) && (state.bank[id] || 0) > 0);
-      const soils = SOILS.filter(id => (state.bank[id] || 0) > 0);
-      return `<div class="bg-melvor-panel border border-dashed border-melvor-border rounded-2xl p-4">
-        <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-white">🪴 Pot #${i + 1} ${pot.hopping ? '<span class="text-[10px] text-sky-300">HOPPING</span>' : ''}</h4><span class="text-[10px] text-slate-500">Empty</span></div>
-        ${saps.length && soils.length ? `
-        <label class="block text-[10px] uppercase font-bold text-slate-400 mt-3 mb-1">Sapling</label>
-        <select id="pot-sap-${i}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${saps.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]}) • likes ${Object.keys(BONSAI_TREES[id].soils).map(s => ITEMS[s].name).join('/')}</option>`).join('')}</select>
-        <label class="block text-[10px] uppercase font-bold text-slate-400 mt-2 mb-1">Soil</label>
-        <select id="pot-soil-${i}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${soils.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]})</option>`).join('')}</select>
-        <button onclick="plantPot(${i})" class="mt-3 w-full py-2 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Plant</button>` :
-        `<p class="text-xs text-slate-400 mt-3">Needs a sapling and a soil block (Dirt, Rich Soil, Sand, Gravel, Netherrack, Soul Sand or End Stone) in your bank.</p>`}
-        ${!pot.hopping ? `<button onclick="upgradePot(${i},'hopper')" class="mt-2 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
-      </div>`;
-    }
-    const tree = BONSAI_TREES[pot.sapling];
-    const cyc = potCycleSeconds(pot);
-    const ready = pot.p >= 1 && !pot.hopping;
-    const yieldLine = potDropList(pot).filter(avail).map(d => `<span class="inline-flex items-center gap-0.5">${getItemSvg(d.item, 11)}${fmtRate(d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort) * 3600 / cyc)}/h</span>`).join(' ');
-    return `<div class="bg-melvor-panel border ${pot.hopping ? 'border-sky-500/40' : 'border-melvor-border'} rounded-2xl p-4">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">${getItemSvg(pot.sapling, 26)}<div><h4 class="text-sm font-bold text-white">${ITEMS[pot.sapling].name}</h4>
-        <div class="text-[10px] text-slate-400">on ${ITEMS[pot.soil].name} (${Math.round(tree.soils[pot.soil] * 100)}% speed) • Pot #${i + 1}</div></div></div>
-        ${pot.hopping ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">HOPPING</span>' : ''}
-      </div>
-      <div class="mt-3 h-2.5 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="pot-bar-${i}" class="h-full ${pot.hopping ? 'bg-sky-500' : 'bg-emerald-500'}" style="width:${Math.min(100, pot.p * 100)}%"></div></div>
-      <div class="mt-1 flex justify-between text-[10px] font-mono text-slate-400"><span id="pot-status-${i}">${ready ? 'Ready!' : 'Growing'}</span><span>${cyc.toFixed(0)}s / harvest</span></div>
-      <div class="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-slate-300">${yieldLine}</div>
-      <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
-        <button onclick="upgradePot(${i},'growth')" ${pot.eff >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-emerald-300">Growth ${pot.eff}/3 ${pot.eff < 3 ? '+' : ''}</button>
-        <button onclick="upgradePot(${i},'yield')" ${pot.fort >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-blue-300">Yield ${pot.fort}/3 ${pot.fort < 3 ? '+' : ''}</button>
-      </div>
-      <div class="mt-2 flex gap-1.5">
-        ${ready ? `<button onclick="harvestPot(${i})" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Harvest</button>` : ''}
-        ${!pot.hopping ? `<button onclick="upgradePot(${i},'hopper')" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
-        <button onclick="clearPot(${i})" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-melvor-bg border border-melvor-border text-slate-400 hover:text-rose-300" title="Take the sapling and soil back">Remove</button>
-      </div>
-    </div>`;
-  }).join('');
+  const potCards = potBlocks().map(([key, pot]) => potCardHtml(key, pot)).join('');
 
   // Planner
   const rates = groveRates(false);
@@ -5429,13 +5136,13 @@ function renderGroveTab() {
   return `
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div><h2 class="text-xl font-extrabold text-white">Sky Grove</h2>
-      <p class="text-xs text-slate-400">Chop by hand, then pot saplings. Hopping pots harvest themselves into your bank. Resource saplings grow essence that you process into ore.</p></div>
-      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-emerald-300">Farming Lv ${getLevel('farming')} • Woodcutting Lv ${getLevel('woodcutting')}</span>
+      <p class="text-xs text-slate-400">Chop by hand, then place Bonsai Pots on your Base Layout. Hopping pots drop their harvest into whatever sits below them: a hopper, chest, sieve or your Home Chest. Resource saplings grow essence that you sieve or spin into ore.</p></div>
+
     </div>
     <section class="bg-melvor-panel border border-emerald-500/30 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
       <div>
         <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Grove Tree</div>
-        <p class="text-xs text-slate-400 mt-1">Click to chop. A better axe and higher Woodcutting chop faster. Felled trees drop logs and saplings.</p>
+        <p class="text-xs text-slate-400 mt-1">Click to chop. A better axe (and Efficiency) chops faster. Felled trees drop logs and saplings.</p>
         <div class="flex flex-wrap gap-1.5 mt-2">${treeBtns}</div>
         <div class="text-[11px] font-mono text-slate-400 mt-2">Trees felled by hand: ${g.clicks}</div>
       </div>
@@ -5446,18 +5153,18 @@ function renderGroveTab() {
     </section>
     <section>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div><h3 class="text-base font-bold text-white">Bonsai Pots <span class="text-xs font-mono text-slate-400">${g.pots.length}/${maxPots}</span></h3>
-        <p class="text-[11px] text-slate-400">Pot space grows with your Home Base tier. Growth Modules speed a pot up, Yield Modules add drops.</p></div>
+        <div><h3 class="text-base font-bold text-white">Bonsai Pots <span class="text-xs font-mono text-slate-400">${potBlocks().length} placed</span></h3>
+        <p class="text-[11px] text-slate-400">Place pots from the Base Layout palette (${state.bank.bonsai_pot || 0} in bank). Growth Modules speed a pot up, Yield Modules add drops. A Hopper upgrade makes the pot drop into the block below it.</p></div>
         <div class="flex gap-2">
           <button onclick="harvestAllPots()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-melvor-card border border-melvor-border text-emerald-300">Harvest all ready</button>
-          <button onclick="placePot()" ${g.pots.length < maxPots && (state.bank.bonsai_pot || 0) > 0 ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-bold ${g.pots.length < maxPots && (state.bank.bonsai_pot || 0) > 0 ? btnPrimary('emerald') : BTN_OFF}">Place pot (${state.bank.bonsai_pot || 0} in bank)</button>
+          <button onclick="switchTab('layout')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Open Base Layout</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${potCards || '<div class="col-span-full text-xs text-slate-500 italic p-6 text-center border border-dashed border-melvor-border rounded-2xl">No pots yet. Fire clay into Bricks, then craft a Bonsai Pot (Crafting → Sky Grove).</div>'}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${potCards || '<div class="col-span-full text-xs text-slate-500 italic p-6 text-center border border-dashed border-melvor-border rounded-2xl">No pots yet. Craft a Bonsai Pot (Crafting → Sky Grove) and place it on the Base Layout.</div>'}</div>
     </section>
     <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
       <h3 class="text-sm font-bold text-white">Setup planner</h3>
-      <p class="text-[11px] text-slate-400 mb-2">Expected output of every planted pot per hour, and whether your Workshop machines can keep up with each essence. Build Sieves, Centrifuges or Condensers in the Workshop and point them at an essence.</p>
+      <p class="text-[11px] text-slate-400 mb-2">Expected output of every planted pot per hour, and whether the sieves, centrifuges and condensers on your layout (set to that essence) can keep up.</p>
       <div class="overflow-x-auto"><table class="w-full text-xs text-slate-300"><thead><tr class="text-[10px] uppercase text-slate-500 text-left"><th class="pb-1">Item</th><th class="pb-1 text-right pr-2">Per hour</th><th class="pb-1">Processing</th></tr></thead><tbody>${rateRows || '<tr><td colspan="3" class="py-2 text-slate-500 italic">Plant something to see rates.</td></tr>'}</tbody></table></div>
       <details class="mt-3"><summary class="cursor-pointer text-xs font-semibold text-slate-300">Sapling & soil guide</summary>
         <div class="overflow-x-auto mt-2"><table class="w-full text-[11px] text-slate-300"><thead><tr class="text-[10px] uppercase text-slate-500 text-left"><th>Sapling</th><th>Base time</th><th>Soils (speed)</th></tr></thead><tbody>${soilGuide}</tbody></table></div>
@@ -5465,17 +5172,6 @@ function renderGroveTab() {
       </details>
     </section>`;
 }
-function updateGroveLive() {
-  const bar = document.getElementById('grove-chop-bar');
-  if (bar) bar.style.width = `${Math.min(100, state.grove.chop * 100)}%`;
-  state.grove.pots.forEach((pot, i) => {
-    const b = document.getElementById(`pot-bar-${i}`);
-    if (b && pot.sapling) b.style.width = `${Math.min(100, pot.p * 100)}%`;
-    const s = document.getElementById(`pot-status-${i}`);
-    if (s && pot.sapling) s.textContent = pot.p >= 1 && !pot.hopping ? 'Ready!' : 'Growing';
-  });
-}
-
 // ---------------------------------------------------------------------------
 // 13q. UI: Workshop (machines) tab
 // ---------------------------------------------------------------------------
@@ -5484,95 +5180,6 @@ function recipeLabel(r) {
   const side = o => Object.entries(o).map(([it, q]) => `${q > 1 ? q + 'x ' : ''}${ITEMS[it]?.name || it}`).join(' + ');
   return `${side(r.in)} → ${side(r.out)}${r.bonus?.length ? ` (+${Math.round(r.bonus[0].chance * 100)}% extra)` : ''}`;
 }
-function renderWorkshopTab() {
-  const packIds = Object.keys(PACKS).filter(p => state.packs[p] && MACHINES.some(m => m.pack === p));
-  if (!packIds.length) return `<div class="text-sm text-slate-400 p-8 text-center">Turn on an add-on pack to unlock machines.</div>`;
-  const sections = packIds.map(pid => {
-    const pk = PACKS[pid];
-    const cards = MACHINES.filter(m => m.pack === pid).map(m => {
-      const ms = machineState(m.id);
-      const c = costPills(m.cost);
-      const canBuild = ms.n < m.max && c.ok;
-      let body = '';
-      if (m.gen) {
-        const fuelTxt = m.gen.fuel ? (ms.fuelLeft > 0 ? `Burning ${ITEMS[ms.fuelItem]?.name} (${ms.fuelLeft.toFixed(0)}s)` : `Idle • burns ${Object.keys(m.gen.fuel).map(f => ITEMS[f].name).join(', ')}`) : 'No fuel needed';
-        body = ms.n ? `<div class="mt-2 text-[11px] font-mono text-amber-300" id="gen-${m.id}">${fuelTxt}</div>` : '';
-      } else {
-        body = ms.inst.map((inst, i) => `<div class="mt-2 p-2 rounded-lg bg-melvor-bg border border-melvor-border">
-          <div class="flex items-center gap-1.5">
-            <select onchange="setMachineRecipe('${m.id}', ${i}, this.value)" class="flex-1 min-w-0 px-1.5 py-1 rounded bg-melvor-panel border border-melvor-border text-[11px] text-white">${m.recipes.map((r, ri) => `<option value="${ri}" ${inst.r === ri ? 'selected' : ''}>${recipeLabel(r)}</option>`).join('')}</select>
-            <button onclick="toggleMachine('${m.id}', ${i})" class="px-2 py-1 rounded text-[11px] font-semibold ${inst.on ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-melvor-panel border border-melvor-border text-slate-400'}">${inst.on ? 'On' : 'Off'}</button>
-          </div>
-          <div class="mt-1.5 h-1.5 rounded-full bg-melvor-panel overflow-hidden"><div id="mach-bar-${m.id}-${i}" class="h-full bg-amber-500" style="width:${inst.p * 100}%"></div></div>
-          <div id="mach-st-${m.id}-${i}" class="mt-1 text-[10px] font-mono text-slate-500">${inst.blocked || 'Running'}</div>
-        </div>`).join('');
-      }
-      const powerTag = m.gen ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Power T${m.gen.tier}</span>` :
-        m.power ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-300">Needs T${m.power.tier}</span>` : '';
-      return `<div class="bg-melvor-card border ${ms.n ? 'border-' + pk.color + '-500/40' : 'border-melvor-border'} rounded-xl p-3.5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2">${shapeSvg(m.ico, 24)}<h4 class="font-bold text-white text-sm">${m.name}</h4></div><div class="flex items-center gap-1">${powerTag}<span class="text-[10px] font-mono text-slate-400">${ms.n}/${m.max}</span></div></div>
-          <p class="text-[11px] text-slate-400 mt-1">${m.desc}</p>
-          ${body}
-        </div>
-        ${ms.n < m.max ? `<div class="mt-2.5"><div class="flex flex-wrap gap-1">${c.html}</div>
-        <button onclick="buildMachine('${m.id}')" ${canBuild ? '' : 'disabled'} class="mt-2 w-full py-1.5 rounded-lg text-xs font-bold ${canBuild ? btnPrimary(pk.color) : BTN_OFF}">Build${ms.n ? ' another' : ''}</button></div>` : ''}
-      </div>`;
-    }).join('');
-    return `<section><h3 class="text-sm font-bold uppercase tracking-wider text-${pk.color}-300 mb-2">${pk.name}</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div></section>`;
-  }).join('');
-  return `
-    <div><h2 class="text-xl font-extrabold text-white">Workshop</h2>
-    <p class="text-xs text-slate-400">Machines run in the background (and offline) as long as their inputs are in your bank. Powered machines need a generator of the same line at the same tier or higher.</p></div>
-    <div class="space-y-6">${sections}</div>`;
-}
-function updateWorkshopLive() {
-  for (const m of MACHINES) {
-    const ms = state.machines[m.id];
-    if (!ms) continue;
-    if (m.gen && m.gen.fuel) {
-      const el = document.getElementById(`gen-${m.id}`);
-      if (el) el.textContent = ms.fuelLeft > 0 ? `Burning ${ITEMS[ms.fuelItem]?.name} (${ms.fuelLeft.toFixed(0)}s)` : `Idle • burns ${Object.keys(m.gen.fuel).map(f => ITEMS[f].name).join(', ')}`;
-    }
-    ms.inst.forEach((inst, i) => {
-      const b = document.getElementById(`mach-bar-${m.id}-${i}`); if (b) b.style.width = `${inst.p * 100}%`;
-      const s = document.getElementById(`mach-st-${m.id}-${i}`); if (s) s.textContent = inst.blocked || 'Running';
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// 13r. UI: Add-on packs tab
-// ---------------------------------------------------------------------------
-function togglePack(id) {
-  state.packs[id] = !state.packs[id];
-  addLog(`🧩 ${PACKS[id].name} ${state.packs[id] ? 'enabled' : 'disabled'}.`);
-  saveState(true);
-  renderAll();
-}
-function renderPacksTab() {
-  const cards = Object.entries(PACKS).map(([id, pk]) => {
-    const on = state.packs[id];
-    const chapters = JOURNEY.filter(c => c.pack === id).map(c => c.title).join(' → ');
-    const nMach = MACHINES.filter(m => m.pack === id).length;
-    return `<div class="bg-melvor-panel border ${on ? `border-${pk.color}-500/50` : 'border-melvor-border'} rounded-2xl p-5 flex flex-col justify-between">
-      <div>
-        <div class="flex items-center justify-between gap-2"><h3 class="text-base font-bold text-white">${pk.name}</h3>
-        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${on ? `bg-${pk.color}-500/20 text-${pk.color}-300` : 'bg-slate-700/60 text-slate-400'}">${on ? 'On' : 'Off'}</span></div>
-        <div class="text-[11px] text-${pk.color}-300 mt-0.5">${pk.tag} • ${pk.style}</div>
-        <p class="text-xs text-slate-400 mt-2 leading-relaxed">${pk.desc}</p>
-        <div class="text-[11px] text-slate-300 mt-2"><span class="text-slate-500">Chapters:</span> ${chapters}</div>
-        <div class="text-[11px] text-slate-300 mt-1"><span class="text-slate-500">Machines:</span> ${nMach}</div>
-      </div>
-      <button onclick="togglePack('${id}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold ${on ? 'bg-melvor-card border border-melvor-border text-slate-300 hover:text-white' : btnPrimary(pk.color)}">${on ? 'Turn off' : 'Turn on'}</button>
-    </div>`;
-  }).join('');
-  return `
-    <div><h2 class="text-xl font-extrabold text-white">Add-on Packs</h2>
-    <p class="text-xs text-slate-400">Optional progression layers on top of the core game. Turning a pack off hides its recipes, machines and chapters and pauses its machines; items you made stay in your bank.</p></div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${cards}</div>`;
-}
-
 // ---------------------------------------------------------------------------
 // 13s. Banner + tab glue
 // ---------------------------------------------------------------------------
@@ -5589,25 +5196,1008 @@ function updateCombatBanner(task, el) {
   el.ret.classList.add('hidden');
   el.stop.textContent = 'Flee';
 }
-function updateExpansionLive() {
-  for (const k of Object.keys(SKILLS)) {
-    const el = document.getElementById(`nav-lvl-${k}`);
-    if (el) el.textContent = `Lv ${getLevel(k)}`;
+// ---------------------------------------------------------------------------
+// 13t. v3 content: layout blocks, enchanting, sky-world bits
+// ---------------------------------------------------------------------------
+defItem('stone_pebble', 'Stone Pebble', 'resource', 1, 'Sifted from dirt. Four make a cobblestone.', { s: 'chunk', c: '#8c8c8c' }, { pack: 'bonsai' });
+defItem('furnace', 'Furnace', 'material', 10, 'Base Layout block. Items dropped in from above smelt, fuel goes in from the side, a hopper underneath takes the output.', { s: 'machine', c: '#7a7a7a' });
+defItem('blast_furnace', 'Blast Furnace', 'material', 60, 'Base Layout block. Smelts raw metal and dusts twice as fast, but nothing else.', { s: 'machine', c: '#4f535c' });
+defItem('smoker', 'Smoker', 'material', 20, 'Base Layout block. Cooks food twice as fast, but nothing else.', { s: 'machine', c: '#6b4a2b' });
+defItem('crafter', 'Crafter', 'material', 60, 'Base Layout block. Pick a recipe; hoppers bring ingredients in and a hopper below takes the results.', { s: 'casing', c: '#8b8b8b' });
+defItem('composter', 'Composter', 'material', 8, 'Base Layout block. Seeds, saplings and crops fill it up; every 7 layers makes Bone Meal.', { s: 'casing', c: '#8a6a3a' });
+defItem('enchanting_table', 'Enchanting Table', 'material', 300, 'Spend experience levels and lapis to enchant your tools, weapon and armour.', { s: 'block', c: '#5b2a86' });
+defItem('sugar_cane', 'Sugar Cane', 'seed', 2, 'Grows by water. Plant it in a farm plot, or press it into paper.', { s: 'rod', c: '#8fd16a' });
+defItem('paper', 'Paper', 'material', 3, 'Pressed sugar cane.', { s: 'plate', c: '#f2efe4' });
+defItem('book', 'Book', 'material', 12, 'Paper bound in leather. The heart of an Enchanting Table.', { s: 'block', c: '#9e542a' });
+for (const m of MACHINES) if (!ITEMS[m.id]) defItem(m.id, m.name, 'material', 60, `${m.desc} Place it on the Base Layout.`, m.ico, { pack: m.pack });
+
+for (const r of RECIPES) if (r.id === 'chest' || r.id === 'hopper') r.category = 'Automation';
+RECIPES.push(
+  { id: 'furnace_block', out: 'furnace', count: 1, time: 2.0, category: 'Automation', req: { cobblestone: 8 } },
+  { id: 'blast_furnace', out: 'blast_furnace', count: 1, time: 3.0, category: 'Automation', req: { iron_ingot: 5, furnace: 1, smooth_stone: 3 } },
+  { id: 'smoker', out: 'smoker', count: 1, time: 2.0, category: 'Automation', req: { furnace: 1, oak_log: 4 } },
+  { id: 'crafter', out: 'crafter', count: 1, time: 3.0, category: 'Automation', req: { iron_ingot: 5, redstone: 3, planks: 4 } },
+  { id: 'composter', out: 'composter', count: 1, time: 1.5, category: 'Automation', req: { planks: 7 } },
+  { id: 'enchanting_table', out: 'enchanting_table', count: 1, time: 4.0, category: 'Automation', req: { book: 1, diamond: 2, obsidian: 4 } },
+  { id: 'paper', out: 'paper', count: 3, time: 1.0, category: 'Materials', req: { sugar_cane: 3 } },
+  { id: 'book', out: 'book', count: 1, time: 1.2, category: 'Materials', req: { paper: 3, leather: 1 } },
+  { id: 'pebbles_to_cobble', out: 'cobblestone', count: 1, time: 0.6, category: 'Sky Grove', pack: 'bonsai', req: { stone_pebble: 4 } },
+  { id: 'hammer_gravel', out: 'gravel', count: 1, time: 1.2, category: 'Sky Grove', pack: 'bonsai', req: { cobblestone: 1 } },
+  { id: 'hammer_sand', out: 'sand', count: 1, time: 1.2, category: 'Sky Grove', pack: 'bonsai', req: { gravel: 1 } }
+);
+CROPS.push({ id: 'sugar_cane', name: 'Sugar Cane', growTime: 30, yieldItem: 'sugar_cane', yieldMin: 2, yieldMax: 4, seedReturn: [0, 0], desc: 'Replant the cane you harvest. Paper for books.' });
+WOODCUTTING_ZONES[0].bonusDrops.push({ item: 'sugar_cane', chance: 0.15, min: 1, max: 2 });
+MACHINES.find(m => m.id === 'sieve').recipes[0].table.splice(-1, 0, ['sugar_cane', 3, 1, 1]);
+MONSTERS.cow = M('Cow', '🐄', 1, 20, 1, 1, 1, 3.5, {}, [['leather', 1, 2, 0.7], ['raw_beef', 1, 3, 1]]);
+COMBAT_AREAS[0].monsters.unshift('cow');
+// Sky worlds have no overworld to chop or mine; the Nether and End still generate
+for (const z of WOODCUTTING_ZONES) if (!z.flag) z.skyless = true;
+for (const l of MINING_LAYERS) if (!l.flag) l.skyless = true;
+// Obsidian has to grow on a tree in the sky
+RESOURCE_TREES.push(['obsidian', 'Obsidian', '#2a1b3d', 'obsidian', 9, 220, { gravel: 1, rich_soil: 1.1 }, { coal_sapling: 1, cobblestone: 32, lapis: 4 }]);
+{
+  const [k, nm, col, ore, hand, time, soils, recipe] = RESOURCE_TREES[RESOURCE_TREES.length - 1];
+  defItem(`${k}_sapling`, `${nm} Sapling`, 'seed', 50, `A resource sapling. Pot it to grow ${nm} Essence.`, { s: 'sapling', c: '#3d8b37', dot: col }, { pack: 'bonsai' });
+  defItem(`${k}_essence`, `${nm} Essence`, 'resource', 4, `Leafy essence from a ${nm} tree. Process it into ${ITEMS[ore].name}.`, { s: 'leaves', c: '#4b3570' }, { pack: 'bonsai' });
+  BONSAI_TREES[`${k}_sapling`] = { time, soils, drops: [[`${k}_essence`, 2, 4, 1], ['oak_log', 1, 2, 0.4], [`${k}_sapling`, 1, 1, 0.03]] };
+  RECIPES.push({ id: `${k}_sapling`, out: `${k}_sapling`, count: 1, time: 4.0, category: 'Sky Grove', pack: 'bonsai', req: recipe });
+  RECIPES.push({ id: `${k}_essence_hand`, out: ore, count: 1, time: 1.5, category: 'Sky Grove', pack: 'bonsai', req: { [`${k}_essence`]: hand } });
+  for (const mid of ['sieve', 'essence_centrifuge', 'matter_condenser']) {
+    const m = MACHINES.find(x => x.id === mid);
+    const base = m.recipes.find(r => r.in.coal_essence);
+    const per = base.in.coal_essence;
+    m.recipes.push(P({ obsidian_essence: per }, { obsidian: 1 }, base.time, { name: `Obsidian Essence → Obsidian`, bonus: base.bonus?.length ? [{ item: 'obsidian', chance: base.bonus[0].chance, qty: 1 }] : [] }));
   }
-  const cl = document.getElementById('nav-lvl-combat'); if (cl) cl.textContent = `Lv ${combatLevel()}`;
+}
+for (const m of MACHINES) (m.recipes || []).forEach((r, i) => { r.idx = i; });
+
+Object.assign(PACKS.bonsai, { desc: 'A sky world. There is no overworld to chop or mine: you start on one tree above the void. Chop it by hand, pot saplings, sieve dirt and gravel for stone and ore, grow resource trees for everything else and build hopper lines that process it all. The Nether and the End still open up later.' });
+Object.assign(PACKS.kinetic, { desc: 'The full Minecraft world plus rotational power. Water wheels and windmills turn saws, millstones, presses and crushing wheels laid out on your base; brass mixers and assembly lines lead to drill rigs that mine by themselves.' });
+Object.assign(PACKS.voltage, { desc: 'The full Minecraft world plus tiered tech. Bronze steam machines, then LV, MV and HV generators powering macerators, blast furnaces and circuit assemblers on your base, up to an ore drilling plant.' });
+const WORLDS = {
+  vanilla: { name: 'Vanilla', tag: 'The base game', style: 'Minecraft progression', color: 'slate',
+    desc: 'Punch trees, dig down, build a hopper-fed base, enchant your gear, light the portal and take on the Dragon and the Wither.' },
+  ...PACKS
+};
+
+// ---------------------------------------------------------------------------
+// 13u. Enchanting
+// ---------------------------------------------------------------------------
+const ENCHANTS = {
+  efficiency: { name: 'Efficiency', slots: ['axe', 'pickaxe', 'hoe'], desc: '+20% tool speed per level.' },
+  unbreaking: { name: 'Unbreaking', slots: ['axe', 'pickaxe', 'hoe'], desc: 'The tool wears out 2x, 3x or 4x slower.' },
+  fortune: { name: 'Fortune', slots: ['pickaxe'], desc: '30% chance per level of extra ore, coal and gems.' },
+  sharpness: { name: 'Sharpness', slots: ['weapon'], style: 'melee', desc: '+15% max hit per level (melee weapons).' },
+  power: { name: 'Power', slots: ['weapon'], style: 'ranged', desc: '+15% max hit per level (bows, crossbows, tridents).' },
+  protection: { name: 'Protection', slots: ['head', 'body', 'legs', 'feet'], desc: '+3% damage reduction per level on each piece.' }
+};
+const ENCH_TIERS = [null, { lv: 5, cost: 1, lapis: 1 }, { lv: 15, cost: 2, lapis: 2 }, { lv: 30, cost: 3, lapis: 3 }];
+const ROMAN = ['', 'I', 'II', 'III'];
+const ENCH_SLOTS = [['axe', 'Axe'], ['pickaxe', 'Pickaxe'], ['hoe', 'Hoe'], ['weapon', 'Weapon'], ['head', 'Head'], ['body', 'Body'], ['legs', 'Legs'], ['feet', 'Feet']];
+function enchLabel(e) { return Object.entries(e || {}).map(([k, v]) => `${ENCHANTS[k].name} ${ROMAN[v]}`).join(', '); }
+function enchTarget(slot) {
+  if (['axe', 'pickaxe', 'hoe'].includes(slot)) {
+    const eq = state.equipped[slot];
+    return eq ? { id: eq.id, get: () => eq.ench || (eq.ench = {}) } : null;
+  }
+  const id = state.combat.gear[slot];
+  if (!id) return null;
+  return { id, get: () => state.combat.ench[slot] || (state.combat.ench[slot] = {}) };
+}
+function enchBlockReason(slot, key, tier) {
+  const t = enchTarget(slot), en = ENCHANTS[key], tt = ENCH_TIERS[tier];
+  if ((state.bank.enchanting_table || 0) < 1) return 'Needs an Enchanting Table';
+  if (!t) return 'Nothing equipped';
+  if (en.style && (ITEMS[t.id].style || 'melee') !== en.style) return `Only for ${en.style} weapons`;
+  if ((t.get()[key] || 0) >= tier) return 'Already has it';
+  if (xpLevel() < tt.lv) return `Needs level ${tt.lv}`;
+  if ((state.bank.lapis || 0) < tt.lapis) return `Needs ${tt.lapis} lapis`;
+  return null;
+}
+function applyEnchant(slot, key, tier) {
+  if (enchBlockReason(slot, key, tier)) return;
+  const tt = ENCH_TIERS[tier];
+  if (!spendLevels(tt.cost)) return;
+  removeFromBank('lapis', tt.lapis);
+  enchTarget(slot).get()[key] = tier;
+  state.stats.enchants = (state.stats.enchants || 0) + 1;
+  playSfx('loot');
+  addLog(`✨ Enchanted ${ITEMS[enchTarget(slot).id].name} with ${ENCHANTS[key].name} ${ROMAN[tier]}.`);
+  showToast(`✨ ${ENCHANTS[key].name} ${ROMAN[tier]}!`, 'emerald');
+  renderAll();
+}
+
+// ---------------------------------------------------------------------------
+// 13v. Base Layout: a 2D side-view grid of blocks and hoppers
+// ---------------------------------------------------------------------------
+const HOPPER_TIME = 0.4;      // Minecraft hoppers move 2.5 items a second
+const HOPPER_SIZE = 5;
+const CHEST_CAP = 27 * 64;
+const SLOT_CAP = 64;
+const DIRS = { down: [0, 1], left: [-1, 0], right: [1, 0] };
+const DIR_ARROW = { down: '↓', left: '←', right: '→' };
+const COMPOST = { wheat_seeds: 0.3, oak_sapling: 0.3, birch_sapling: 0.3, spruce_sapling: 0.3, dark_oak_sapling: 0.3, sugar_cane: 0.5, wheat: 0.65, apple: 0.65, carrot: 0.65, potato: 0.65, nether_wart: 0.65, crimson_fungus: 0.65, warped_fungus: 0.65, chorus_flower: 0.65, baked_potato: 0.85, bread: 0.85 };
+const GRID_FUEL = { ...FUEL_BURN_TIMES, crimson_stem: 12, warped_stem: 12, stick: 4, coal_block: 400 };
+const GRID_BLOCKS = {
+  home: { name: 'Home Chest', emoji: '🏠', desc: 'Your bank. Anything dropped into it is banked. A hopper underneath only pulls the item set as its filter, so it never drains your bank by accident.' },
+  chest: { name: 'Chest', item: 'chest', desc: 'Holds up to 1,728 items. Hoppers fill it; a hopper underneath empties it.' },
+  hopper: { name: 'Hopper', item: 'hopper', desc: 'Pulls an item from the block above and pushes it the way it faces, one item every 0.4s. Holds 5. Set a filter to move only one item.' },
+  furnace: { name: 'Furnace', item: 'furnace', smelt: { mult: 1 }, desc: 'Smelts anything a furnace can. Input from a hopper above, fuel from a hopper at the side, output pulled by a hopper below. Gives experience.' },
+  blast_furnace: { name: 'Blast Furnace', item: 'blast_furnace', smelt: { mult: 2, only: 'ore' }, desc: 'Twice as fast, raw metal and dusts only. Same hopper sides as a furnace.' },
+  smoker: { name: 'Smoker', item: 'smoker', smelt: { mult: 2, only: 'food' }, desc: 'Twice as fast, food only. Same hopper sides as a furnace.' },
+  crafter: { name: 'Crafter', item: 'crafter', desc: 'Set a recipe. Hoppers from any side bring ingredients; a hopper below takes the results.' },
+  composter: { name: 'Composter', item: 'composter', desc: 'Seeds, saplings and crops raise its level. At 7 it makes Bone Meal for a hopper below.' },
+  pot: { name: 'Bonsai Pot', item: 'bonsai_pot', pack: 'bonsai', desc: 'Grows a sapling on a soil block. With a Hopper upgrade it drops each harvest into the block below.' }
+};
+for (const m of MACHINES) GRID_BLOCKS[m.id] = { name: m.name, item: m.id, pack: m.pack, machine: m, desc: m.desc + (m.gen ? ' Powers every machine on its line at its tier or lower.' : ' Inputs from hoppers above or at the sides; results drop into the block below.') };
+
+function defaultGrid() { return { cells: {}, home: null }; }
+function gridSize(baseLevel = state.baseLevel) { return { w: 9 + 2 * baseLevel, h: 6 + baseLevel }; }
+function newBlock(t) {
+  const def = GRID_BLOCKS[t];
+  if (t === 'chest') return { t, inv: {} };
+  if (t === 'hopper') return { t, d: 'down', f: null, buf: {}, cd: 0 };
+  if (def.smelt) return { t, in: null, inQ: 0, fuel: null, fuelQ: 0, out: null, outQ: 0, burn: 0, burnMax: 0, p: 0 };
+  if (t === 'crafter') return { t, r: null, inb: {}, out: null, outQ: 0, p: 0 };
+  if (t === 'composter') return { t, lvl: 0, outQ: 0, p: 0 };
+  if (t === 'pot') return { t, sapling: null, soil: null, p: 0, hopping: false, eff: 0, fort: 0, buf: {} };
+  if (def.machine?.gen) return { t, fuel: {}, burn: 0, burnMax: 0, item: null };
+  if (def.machine) return { t, r: 0, inb: {}, outb: {}, p: 0, on: true, st: '' };
+  return { t };
+}
+const sumQ = o => { let n = 0; for (const k in o) n += o[k]; return n; };
+function addQ(o, it, q = 1) { o[it] = (o[it] || 0) + q; }
+function takeQ(o, it, q = 1) { o[it] -= q; if (o[it] <= 0) delete o[it]; }
+function firstKey(o, f) { for (const k in o) if (o[k] > 0 && (!f || f === k)) return k; return null; }
+function smeltRecipeFor(it, sm) {
+  const r = SMELTING_RECIPES.find(x => x.inItem === it && avail(x));
+  if (!r) return null;
+  if (sm?.only === 'ore' && !/^(raw_|crushed_)|_dust$|ancient_debris/.test(it)) return null;
+  if (sm?.only === 'food' && ITEMS[r.outItem]?.category !== 'food') return null;
+  return r;
+}
+
+// Cached list of placed blocks, rebuilt when the layout changes
+let gridCache = null;
+function gridList() {
+  if (!gridCache || gridCache.cells !== state.grid.cells) {
+    const all = Object.entries(state.grid.cells).map(([k, b]) => { const [x, y] = k.split(',').map(Number); return { k, x, y, b }; });
+    all.sort((a, b) => a.y - b.y || a.x - b.x);
+    gridCache = { cells: state.grid.cells, all, n: all.length };
+  }
+  return gridCache.all;
+}
+function gridChanged() { gridCache = null; }
+function gridCount(t) { return gridList().filter(e => e.b.t === t).length; }
+function machineCount(id) { return gridCount(id) + (state.bank[id] || 0); }
+function cellAt(x, y) { return state.grid.cells[`${x},${y}`]; }
+
+function gridInsert(b, it, from) {
+  if (!b) return false;
+  const def = GRID_BLOCKS[b.t];
+  if (!def || (def.pack && !packOn(def.pack))) return false;
+  switch (b.t) {
+    case 'home': return addToBank(it, 1, false) > 0;
+    case 'chest': if (sumQ(b.inv) >= CHEST_CAP) return false; addQ(b.inv, it); return true;
+    case 'hopper': if (sumQ(b.buf) >= HOPPER_SIZE || (b.f && b.f !== it)) return false; addQ(b.buf, it); return true;
+    case 'crafter': {
+      const r = RECIPES.find(x => x.id === b.r);
+      if (!r || !avail(r) || !r.req[it] || (b.inb[it] || 0) >= r.req[it] * 2) return false;
+      addQ(b.inb, it); return true;
+    }
+    case 'composter': {
+      const ch = COMPOST[it];
+      if (!ch || b.lvl >= 7) return false;
+      if (Math.random() < ch) b.lvl++;
+      return true;
+    }
+    case 'pot': return false;
+  }
+  if (def.smelt) {
+    if (from === 'top') {
+      if (!smeltRecipeFor(it, def.smelt)) return false;
+      if (b.in && (b.in !== it || b.inQ >= SLOT_CAP)) return false;
+      b.in = it; b.inQ++; return true;
+    }
+    if (!GRID_FUEL[it]) return false;
+    if (b.fuel && (b.fuel !== it || b.fuelQ >= SLOT_CAP)) return false;
+    b.fuel = it; b.fuelQ++; return true;
+  }
+  if (def.machine) {
+    const m = def.machine;
+    if (m.gen) {
+      if (!m.gen.fuel || !m.gen.fuel[it] || sumQ(b.fuel) >= SLOT_CAP) return false;
+      addQ(b.fuel, it); return true;
+    }
+    const r = m.recipes[b.r] || m.recipes[0];
+    if (!r.in[it] || (b.inb[it] || 0) >= Math.max(8, r.in[it] * 4)) return false;
+    addQ(b.inb, it); return true;
+  }
+  return false;
+}
+function gridExtract(b, f) {
+  if (!b) return null;
+  const def = GRID_BLOCKS[b.t];
+  if (!def || (def.pack && !packOn(def.pack))) return null;
+  let k = null;
+  switch (b.t) {
+    case 'home': if (f && (state.bank[f] || 0) > 0) { removeFromBank(f, 1); return f; } return null;
+    case 'chest': k = firstKey(b.inv, f); if (k) takeQ(b.inv, k); return k;
+    case 'hopper': k = firstKey(b.buf, f); if (k) takeQ(b.buf, k); return k;
+    case 'pot': k = firstKey(b.buf, f); if (k) takeQ(b.buf, k); return k;
+    case 'composter': if (b.outQ > 0 && (!f || f === 'bone_meal')) { b.outQ--; return 'bone_meal'; } return null;
+  }
+  if (def.smelt || b.t === 'crafter') {
+    if (b.outQ > 0 && (!f || f === b.out)) { k = b.out; if (--b.outQ <= 0) b.out = null; return k; }
+    return null;
+  }
+  if (def.machine && !def.machine.gen) { k = firstKey(b.outb, f); if (k) takeQ(b.outb, k); return k; }
+  return null;
+}
+
+// Power: generators on the layout feed their whole line
+let gridPowerUsed = new Set();
+function gridPower(line, tier) {
+  const gens = gridList().filter(e => GRID_BLOCKS[e.b.t]?.machine?.gen?.line === line && GRID_BLOCKS[e.b.t].machine.gen.tier >= tier && avail(GRID_BLOCKS[e.b.t].machine))
+    .sort((a, b) => GRID_BLOCKS[a.b.t].machine.gen.tier - GRID_BLOCKS[b.b.t].machine.gen.tier);
+  for (const e of gens) {
+    const g = GRID_BLOCKS[e.b.t].machine.gen, b = e.b;
+    if (!g.fuel || b.burn > 0) return e;
+    const k = firstKey(b.fuel);
+    if (k) { takeQ(b.fuel, k); b.burn = b.burnMax = g.fuel[k]; b.item = k; return e; }
+  }
+  return null;
+}
+function linePowerTier(line) {
+  let best = 0;
+  for (const e of gridList()) {
+    const g = GRID_BLOCKS[e.b.t]?.machine?.gen;
+    if (g && g.line === line && avail(GRID_BLOCKS[e.b.t].machine) && (!g.fuel || e.b.burn > 0 || sumQ(e.b.fuel) > 0)) best = Math.max(best, g.tier);
+  }
+  return best;
+}
+
+function rollTable(table) {
+  const tot = table.reduce((s, t) => s + t[1], 0);
+  let roll = Math.random() * tot;
+  for (const [it, w, mn, mx] of table) { roll -= w; if (roll <= 0) return it ? [it, randInt(mn, mx)] : null; }
+  return null;
+}
+
+function tickBlock(e, dt) {
+  const b = e.b, def = GRID_BLOCKS[b.t];
+  if (!def || (def.pack && !packOn(def.pack))) return;
+  if (def.smelt) {
+    const r = b.in ? smeltRecipeFor(b.in, def.smelt) : null;
+    const outOk = r && (!b.out || (b.out === r.outItem && b.outQ + r.count <= SLOT_CAP));
+    if (r && outOk) {
+      if (b.burn <= 0 && b.fuelQ > 0) { b.burn = b.burnMax = GRID_FUEL[b.fuel] || 10; if (--b.fuelQ <= 0) b.fuel = null; }
+      if (b.burn > 0) {
+        b.p += dt * def.smelt.mult * getSmeltSpeedMult() / r.time;
+        if (b.p >= 1) {
+          b.p = 0;
+          if (--b.inQ <= 0) { b.in = null; b.inQ = 0; }
+          b.out = r.outItem; b.outQ += r.count;
+          state.stats.itemsSmelted += r.count;
+          gainXp(smeltXp(r) * r.count);
+        }
+      }
+    } else b.p = 0;
+    if (b.burn > 0) b.burn = Math.max(0, b.burn - dt * def.smelt.mult);
+    return;
+  }
+  if (b.t === 'crafter') {
+    const r = RECIPES.find(x => x.id === b.r);
+    if (!r || !avail(r)) { b.p = 0; return; }
+    const ready = Object.entries(r.req).every(([k, q]) => (b.inb[k] || 0) >= q);
+    const outOk = !b.out || (b.out === r.out && b.outQ + r.count <= SLOT_CAP);
+    if (!ready || !outOk) { b.p = 0; return; }
+    b.p += dt / r.time;
+    if (b.p >= 1) {
+      b.p = 0;
+      for (const [k, q] of Object.entries(r.req)) takeQ(b.inb, k, q);
+      b.out = r.out; b.outQ += r.count;
+      state.stats.itemsCrafted += r.count;
+    }
+    return;
+  }
+  if (b.t === 'composter') {
+    if (b.lvl >= 7 && b.outQ < SLOT_CAP) { b.p += dt; if (b.p >= 1) { b.p = 0; b.lvl = 0; b.outQ++; } }
+    return;
+  }
+  if (b.t === 'pot') { tickPot(e, dt); return; }
+  if (def.machine && !def.machine.gen) {
+    const m = def.machine;
+    if (!b.on) { b.st = 'Paused'; return; }
+    const r = m.recipes[b.r] || m.recipes[0];
+    // Pack machines push their results straight into the block below
+    if (sumQ(b.outb)) {
+      const below = cellAt(e.x, e.y + 1);
+      let n = 0;
+      for (let k = firstKey(b.outb); k && n < 8 && gridInsert(below, k, 'top'); k = firstKey(b.outb)) { takeQ(b.outb, k); n++; }
+    }
+    if (!Object.entries(r.in).every(([k, q]) => (b.inb[k] || 0) >= q)) { b.st = 'Waiting for inputs'; return; }
+    if (sumQ(b.outb) >= SLOT_CAP) { b.st = 'Output full'; return; }
+    if (m.power) {
+      const pw = gridPower(m.power.line, Math.max(m.power.tier, r.tier || 0));
+      if (!pw) { b.st = `No T${Math.max(m.power.tier, r.tier || 0)} power`; return; }
+      gridPowerUsed.add(pw.b);
+    }
+    b.st = 'Running';
+    b.p += dt / r.time;
+    if (b.p >= 1) {
+      b.p = 0;
+      for (const [k, q] of Object.entries(r.in)) takeQ(b.inb, k, q);
+      for (const [k, q] of Object.entries(r.out)) addQ(b.outb, k, q);
+      for (const bo of r.bonus || []) if (Math.random() < bo.chance) addQ(b.outb, bo.item, bo.qty);
+      if (r.table) { const got = rollTable(r.table); if (got) addQ(b.outb, got[0], got[1]); }
+    }
+  }
+}
+
+function tickHopper(e, dt) {
+  const b = e.b;
+  b.cd = (b.cd || 0) - dt;
+  let n = 0;
+  while (b.cd <= 0 && n < 4) {
+    b.cd += HOPPER_TIME; n++;
+    let moved = false;
+    if (sumQ(b.buf)) {
+      // Like Minecraft, try each stack in turn until the target accepts one
+      const [dx, dy] = DIRS[b.d] || DIRS.down;
+      const tgt = cellAt(e.x + dx, e.y + dy);
+      if (tgt) for (const k of Object.keys(b.buf)) if (gridInsert(tgt, k, b.d === 'down' ? 'top' : 'side')) { takeQ(b.buf, k); moved = true; break; }
+    }
+    if (sumQ(b.buf) < HOPPER_SIZE) {
+      const up = cellAt(e.x, e.y - 1);
+      if (up) { const it = gridExtract(up, b.f); if (it) { addQ(b.buf, it); moved = true; } }
+    }
+    if (!moved) { b.cd = Math.max(b.cd, 0); break; }
+  }
+}
+
+function tickGrid(dt) {
+  if (!state.grid) return;
+  const list = gridList();
+  if (list.length <= 1) return;
+  gridPowerUsed = new Set();
+  for (const e of list) if (e.b.t !== 'hopper') tickBlock(e, dt);
+  for (const e of list) if (e.b.t === 'hopper') tickHopper(e, dt);
+  for (const b of gridPowerUsed) b.burn = Math.max(0, b.burn - dt);
+}
+
+// Placing and picking up
+let gridTool = 'inspect';
+let gridSel = null;
+let gridDir = 'down';
+function placeableBlocks() {
+  return Object.entries(GRID_BLOCKS).filter(([t, d]) => t !== 'home' && (!d.pack || packOn(d.pack)) && ((state.bank[d.item] || 0) > 0 || !d.machine));
+}
+function setGridTool(t) { gridTool = t; renderAll(); }
+function setGridDir(d) { gridDir = d; renderAll(); }
+function gridClick(x, y) {
+  const key = `${x},${y}`;
+  const b = state.grid.cells[key];
+  if (gridTool === 'pickup') { if (b) pickUpBlock(key); return; }
+  if (gridTool === 'inspect' || b) { gridSel = b ? key : null; renderAll(); return; }
+  const def = GRID_BLOCKS[gridTool];
+  if (!def) return;
+  if (!removeFromBank(def.item, 1)) { showToast(`No ${ITEMS[def.item]?.name || def.name} in your bank. Craft one first.`, 'rose'); return; }
+  const nb = newBlock(gridTool);
+  if (nb.t === 'hopper') nb.d = gridDir;
+  state.grid.cells[key] = nb;
+  gridChanged();
+  gridSel = key;
+  playSfx('build');
+  if ((state.bank[def.item] || 0) <= 0) gridTool = 'inspect';
+  renderAll();
+}
+function blockContents(b) {
+  const out = {};
+  const add = (k, q) => { if (k && q > 0) out[k] = (out[k] || 0) + q; };
+  for (const o of [b.inv, b.buf, b.inb, b.outb, b.fuel && typeof b.fuel === 'object' ? b.fuel : null]) if (o) for (const k in o) add(k, o[k]);
+  if (typeof b.fuel === 'string') add(b.fuel, b.fuelQ);
+  if (b.in) add(b.in, b.inQ);
+  if (b.out) add(b.out, b.outQ);
+  if (b.t === 'composter') add('bone_meal', b.outQ);
+  if (b.t === 'pot') { add(b.sapling, 1); add(b.soil, 1); if (b.hopping) add('hopper', 1); add('growth_module', b.eff); add('yield_module', b.fort); }
+  return out;
+}
+function pickUpBlock(key) {
+  const b = state.grid.cells[key];
+  if (!b || b.t === 'home') { if (b) showToast('The Home Chest stays put.', 'rose'); return; }
+  const def = GRID_BLOCKS[b.t];
+  let lost = 0;
+  for (const [k, q] of Object.entries(blockContents(b))) lost += q - addToBank(k, q, false);
+  lost += 1 - addToBank(def.item, 1, false);
+  if (lost > 0) addLog(`⚠️ Bank full: ${lost} item${lost > 1 ? 's' : ''} from the ${def.name} were lost.`);
+  delete state.grid.cells[key];
+  gridChanged();
+  if (gridSel === key) gridSel = null;
+  playSfx('break');
+  renderAll();
+}
+function emptyBlockToBank(key) {
+  const b = state.grid.cells[key];
+  if (!b) return;
+  let moved = 0;
+  const take = (o) => { for (const k of Object.keys(o)) { const got = addToBank(k, o[k], false); moved += got; takeQ(o, k, got); } };
+  if (b.inv) take(b.inv);
+  if (b.outb) take(b.outb);
+  if (b.buf) take(b.buf);
+  if (b.out && b.outQ) { const got = addToBank(b.out, b.outQ, false); moved += got; b.outQ -= got; if (b.outQ <= 0) { b.out = null; b.outQ = 0; } }
+  if (b.t === 'composter' && b.outQ) { const got = addToBank('bone_meal', b.outQ, false); moved += got; b.outQ -= got; }
+  if (moved) { playSfx('loot'); showToast(`Moved ${moved} items to your bank.`, 'emerald'); }
+  renderAll();
+}
+function setHopperDir(key, d) { const b = state.grid.cells[key]; if (b?.t === 'hopper') b.d = d; renderAll(); }
+function setHopperFilter(key, f) { const b = state.grid.cells[key]; if (b?.t === 'hopper') b.f = f || null; renderAll(); }
+function setCrafterRecipe(key, rid) {
+  const b = state.grid.cells[key];
+  if (b?.t !== 'crafter') return;
+  for (const [k, q] of Object.entries(b.inb)) addToBank(k, q, false);
+  b.inb = {}; b.r = rid || null; b.p = 0;
+  renderAll();
+}
+function setBlockRecipe(key, ri) {
+  const b = state.grid.cells[key];
+  if (!b || !GRID_BLOCKS[b.t]?.machine) return;
+  for (const [k, q] of Object.entries(b.inb)) addToBank(k, q, false);
+  b.inb = {}; b.r = +ri; b.p = 0;
+  renderAll();
+}
+function toggleBlock(key) { const b = state.grid.cells[key]; if (b && 'on' in b) b.on = !b.on; renderAll(); }
+
+// ---------------------------------------------------------------------------
+// 13w. Bonsai pots live on the layout
+// ---------------------------------------------------------------------------
+function potBlocks() { return state.grid ? gridList().filter(e => e.b.t === 'pot').map(e => [e.k, e.b]) : []; }
+const potKid = key => key.replace(',', '_');
+function potSpeed(pot) {
+  const tree = BONSAI_TREES[pot.sapling];
+  if (!tree) return 0;
+  return (tree.soils[pot.soil] || 0) * (1 + 0.25 * pot.eff);
+}
+function potCycleSeconds(pot) { const sp = potSpeed(pot); return sp > 0 ? BONSAI_TREES[pot.sapling].time / sp : Infinity; }
+function potDropList(pot) { return BONSAI_TREES[pot.sapling].drops.map(([item, min, max, chance, pack]) => ({ item, min, max, chance, pack })); }
+function tickPot(e, dt) {
+  const pot = e.b;
+  if (pot.hopping && sumQ(pot.buf)) {
+    const below = cellAt(e.x, e.y + 1);
+    let n = 0;
+    for (let k = firstKey(pot.buf); k && n < 8 && gridInsert(below, k, 'top'); k = firstKey(pot.buf)) { takeQ(pot.buf, k); n++; }
+  }
+  if (!pot.sapling) return;
+  if (pot.p >= 1) {
+    if (!pot.hopping || sumQ(pot.buf) >= SLOT_CAP) return;
+    for (const [it, q] of rollDrops(potDropList(pot), 1 + 0.25 * pot.fort)) addQ(pot.buf, it, q);
+    state.stats.cropsHarvested++;
+    pot.p -= 1;
+    return;
+  }
+  pot.p += dt * potSpeed(pot) / BONSAI_TREES[pot.sapling].time;
+  if (pot.p > 1) pot.p = 1;
+}
+function plantPot(key) {
+  const pot = state.grid.cells[key];
+  if (!pot || pot.t !== 'pot' || pot.sapling) return;
+  const sap = document.getElementById(`pot-sap-${potKid(key)}`)?.value;
+  const soil = document.getElementById(`pot-soil-${potKid(key)}`)?.value;
+  const tree = BONSAI_TREES[sap];
+  if (!tree || !soil) return;
+  if (!tree.soils[soil]) { showToast(`${ITEMS[sap].name} won't grow on ${ITEMS[soil].name}.`, 'rose'); return; }
+  if ((state.bank[sap] || 0) < 1 || (state.bank[soil] || 0) < 1) { showToast('You need the sapling and the soil in your bank.', 'rose'); return; }
+  removeFromBank(sap, 1); removeFromBank(soil, 1);
+  pot.sapling = sap; pot.soil = soil; pot.p = 0;
+  playSfx('craft');
+  renderAll();
+}
+function clearPot(key) {
+  const pot = state.grid.cells[key];
+  if (!pot?.sapling) return;
+  addToBank(pot.sapling, 1, false); addToBank(pot.soil, 1, false);
+  pot.sapling = null; pot.soil = null; pot.p = 0;
+  renderAll();
+}
+function upgradePot(key, kind) {
+  const pot = state.grid.cells[key];
+  if (!pot || pot.t !== 'pot') return;
+  if (kind === 'hopper') {
+    if (pot.hopping) return;
+    if (!removeFromBank('hopper', 1)) { showToast('Craft a Hopper first.', 'rose'); return; }
+    pot.hopping = true;
+    addLog('🪣 A Bonsai Pot is now hopping: it drops each harvest into the block below.');
+  } else {
+    const k = kind === 'growth' ? 'eff' : 'fort';
+    if (pot[k] >= 3) return;
+    if (!removeFromBank(`${kind}_module`, 1)) { showToast(`Craft a ${ITEMS[`${kind}_module`].name} first.`, 'rose'); return; }
+    pot[k]++;
+  }
+  playSfx('build');
+  renderAll();
+}
+function harvestPotToBank(pot) {
+  for (const [it, q] of rollDrops(potDropList(pot), 1 + 0.25 * pot.fort)) addToBank(it, q, !isCatchingUp);
+  state.stats.cropsHarvested++;
+  pot.p = 0;
+}
+function harvestPot(key) {
+  const pot = state.grid.cells[key];
+  if (!pot?.sapling || pot.p < 1 || pot.hopping) return;
+  harvestPotToBank(pot);
+  playSfx('loot');
+  renderAll();
+}
+function harvestAllPots() {
+  let n = 0;
+  for (const [, pot] of potBlocks()) if (pot.sapling && !pot.hopping && pot.p >= 1) { harvestPotToBank(pot); n++; }
+  if (n) { playSfx('loot'); addLog(`🪴 Harvested ${n} bonsai pot${n > 1 ? 's' : ''}.`); }
+  renderAll();
+}
+function groveRates(onlyAuto) {
+  const rates = {};
+  for (const [, pot] of potBlocks()) {
+    if (!pot.sapling || (onlyAuto && !pot.hopping)) continue;
+    const cyc = potCycleSeconds(pot);
+    if (!isFinite(cyc)) continue;
+    for (const d of potDropList(pot)) {
+      if (!avail(d)) continue;
+      rates[d.item] = (rates[d.item] || 0) + d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort) * 3600 / cyc;
+    }
+  }
+  return rates;
+}
+function machineEssenceDemand() {
+  const demand = {}, output = {};
+  for (const e of gridList()) {
+    const m = GRID_BLOCKS[e.b.t]?.machine;
+    if (!m || m.pack !== 'bonsai' || !e.b.on) continue;
+    const r = m.recipes[e.b.r] || m.recipes[0];
+    for (const [it, q] of Object.entries(r.in)) if (it.endsWith('_essence')) {
+      demand[it] = (demand[it] || 0) + q * 3600 / r.time;
+      output[it] = (output[it] || 0) + (1 + ((r.bonus?.[0]?.chance) || 0)) * 3600 / r.time;
+    }
+  }
+  return { demand, output };
+}
+function potCardHtml(key, pot) {
+  const kid = potKid(key);
+  const [x, y] = key.split(',').map(Number);
+  const below = cellAt(x, y + 1);
+  const where = `Layout ${x + 1},${y + 1}`;
+  if (!pot.sapling) {
+    const saps = Object.keys(BONSAI_TREES).filter(id => avail(ITEMS[id]) && (state.bank[id] || 0) > 0);
+    const soils = SOILS.filter(id => (state.bank[id] || 0) > 0);
+    return `<div class="bg-melvor-panel border border-dashed border-melvor-border rounded-2xl p-4">
+      <div class="flex items-center justify-between"><h4 class="text-sm font-bold text-white">🪴 Empty pot ${pot.hopping ? '<span class="text-[10px] text-sky-300">HOPPING</span>' : ''}</h4><span class="text-[10px] text-slate-500">${where}</span></div>
+      ${saps.length && soils.length ? `
+      <label class="block text-[10px] uppercase font-bold text-slate-400 mt-3 mb-1">Sapling</label>
+      <select id="pot-sap-${kid}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${saps.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]}) • likes ${Object.keys(BONSAI_TREES[id].soils).map(s => ITEMS[s].name).join('/')}</option>`).join('')}</select>
+      <label class="block text-[10px] uppercase font-bold text-slate-400 mt-2 mb-1">Soil</label>
+      <select id="pot-soil-${kid}" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${soils.map(id => `<option value="${id}">${ITEMS[id].name} (${state.bank[id]})</option>`).join('')}</select>
+      <button onclick="plantPot('${key}')" class="mt-3 w-full py-2 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Plant</button>` :
+      `<p class="text-xs text-slate-400 mt-3">Needs a sapling and a soil block (Dirt, Rich Soil, Sand, Gravel, Netherrack, Soul Sand or End Stone) in your bank.</p>`}
+      ${!pot.hopping ? `<button onclick="upgradePot('${key}','hopper')" class="mt-2 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
+    </div>`;
+  }
+  const tree = BONSAI_TREES[pot.sapling];
+  const cyc = potCycleSeconds(pot);
+  const ready = pot.p >= 1 && !pot.hopping;
+  const stuck = pot.hopping && sumQ(pot.buf) >= SLOT_CAP;
+  const yieldLine = potDropList(pot).filter(avail).map(d => `<span class="inline-flex items-center gap-0.5">${getItemSvg(d.item, 11)}${fmtRate(d.chance * (d.min + d.max) / 2 * (1 + 0.25 * pot.fort) * 3600 / cyc)}/h</span>`).join(' ');
+  const outTo = pot.hopping ? (below ? `drops into the ${GRID_BLOCKS[below.t]?.name || 'block'} below` : '⚠ nothing below it to drop into') : 'harvest by hand';
+  return `<div class="bg-melvor-panel border ${pot.hopping ? 'border-sky-500/40' : 'border-melvor-border'} rounded-2xl p-4">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">${getItemSvg(pot.sapling, 26)}<div class="min-w-0"><h4 class="text-sm font-bold text-white truncate">${ITEMS[pot.sapling].name}</h4>
+      <div class="text-[10px] text-slate-400">on ${ITEMS[pot.soil].name} (${Math.round(tree.soils[pot.soil] * 100)}% speed) • ${where}</div></div></div>
+      ${pot.hopping ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 shrink-0">HOPPING</span>' : ''}
+    </div>
+    <div class="mt-3 h-2.5 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="pot-bar-${kid}" class="h-full ${pot.hopping ? 'bg-sky-500' : 'bg-emerald-500'}" style="width:${Math.min(100, pot.p * 100)}%"></div></div>
+    <div class="mt-1 flex justify-between text-[10px] font-mono text-slate-400"><span id="pot-status-${kid}">${stuck ? 'Full: nothing takes its drops' : ready ? 'Ready!' : 'Growing'}</span><span>${cyc.toFixed(0)}s / harvest</span></div>
+    <div class="mt-1 text-[10px] ${pot.hopping && !below ? 'text-amber-300' : 'text-slate-500'}">${outTo}</div>
+    <div class="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-slate-300">${yieldLine}</div>
+    <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+      <button onclick="upgradePot('${key}','growth')" ${pot.eff >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-emerald-300">Growth ${pot.eff}/3 ${pot.eff < 3 ? '+' : ''}</button>
+      <button onclick="upgradePot('${key}','yield')" ${pot.fort >= 3 ? 'disabled' : ''} class="px-2 py-1 rounded bg-melvor-bg border border-melvor-border text-blue-300">Yield ${pot.fort}/3 ${pot.fort < 3 ? '+' : ''}</button>
+    </div>
+    <div class="mt-2 flex gap-1.5">
+      ${ready ? `<button onclick="harvestPot('${key}')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${btnPrimary('emerald')}">Harvest</button>` : ''}
+      ${!pot.hopping ? `<button onclick="upgradePot('${key}','hopper')" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-sky-300">+ Hopper (${state.bank.hopper || 0})</button>` : ''}
+      <button onclick="clearPot('${key}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-melvor-bg border border-melvor-border text-slate-400 hover:text-rose-300" title="Take the sapling and soil back">Remove</button>
+    </div>
+  </div>`;
+}
+function updateGroveLive() {
+  const bar = document.getElementById('grove-chop-bar');
+  if (bar) bar.style.width = `${Math.min(100, state.grove.chop * 100)}%`;
+  for (const [key, pot] of potBlocks()) {
+    const kid = potKid(key);
+    const b = document.getElementById(`pot-bar-${kid}`);
+    if (b && pot.sapling) b.style.width = `${Math.min(100, pot.p * 100)}%`;
+    const s = document.getElementById(`pot-status-${kid}`);
+    if (s && pot.sapling) s.textContent = pot.hopping && sumQ(pot.buf) >= SLOT_CAP ? 'Full: nothing takes its drops' : pot.p >= 1 && !pot.hopping ? 'Ready!' : 'Growing';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 13x. Worlds, migration and starting kits
+// ---------------------------------------------------------------------------
+function readWorldSummary(w) {
+  if (w === state.world) return { base: state.baseLevel, chapters: Object.keys(state.journal.claimed).length, level: xpLevel(), last: Date.now() };
+  try {
+    const raw = localStorage.getItem(worldSaveKey(w));
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    return { base: p.baseLevel || 0, chapters: Object.keys(p.journal?.claimed || {}).length, level: xpLevel(p.xp || 0), last: p.lastTickAt };
+  } catch (e) { return null; }
+}
+function playWorld(w) {
+  if (!WORLDS[w]) return;
+  if (w === state.world) { switchTab('journey'); return; }
+  saveState(true);
+  try { localStorage.setItem(WORLD_META_KEY, w); } catch (e) { showToast('Could not switch worlds (storage blocked).', 'rose'); return; }
+  location.reload();
+}
+
+function migrateState(s) {
+  s.world = s.world || activeWorldId();
+  const st = s.stats = { ...(s.stats || {}) };
+  const fresh = !s.saveVersion && !s.started && !(st.logsChopped || st.blocksMined || st.itemsCrafted || s.baseLevel);
+  s.combat = { ...defaultCombatState(), ...(s.combat || {}) };
+  s.combat.gear = { ...defaultCombatState().gear, ...(s.combat.gear || {}) };
+  s.combat.kills = s.combat.kills || {}; s.combat.clears = s.combat.clears || {}; s.combat.ench = s.combat.ench || {};
+  delete s.combat.focus;
+  s.flags = { nether: false, end: false, dragon: false, wither: false, ...(s.flags || {}) };
+  s.grove = { ...defaultGrove(), ...(s.grove || {}) };
+  s.grid = s.grid && s.grid.cells ? s.grid : defaultGrid();
+  s.journal = { claimed: {}, ...(s.journal || {}) };
+  s.gained = s.gained || {};
+  st.enchants = st.enchants || 0;
+  while (s.plots.length < 8) s.plots.push({ cropId: null, elapsed: 0 });
+  while (s.pens.length < 8) s.pens.push({ built: false, species: null, count: 0, progress: 0 });
+
+  if (!s.saveVersion && !fresh) {
+    // v1 save: record what was already made so Journey goals count it
+    for (const [id, q] of Object.entries(s.bank || {})) s.gained[id] = Math.max(s.gained[id] || 0, q);
+    for (const slot of ['axe', 'pickaxe', 'hoe']) if (s.equipped?.[slot]?.id) s.gained[s.equipped[slot].id] = Math.max(1, s.gained[s.equipped[slot].id] || 0);
+  }
+  if (typeof s.xp !== 'number') {
+    const kills = Object.values(s.combat.kills).reduce((a, b) => a + b, 0);
+    s.xp = Math.round((st.blocksMined || 0) * 0.3 + (st.itemsSmelted || 0) * 0.3 + (st.animalsCaptured || 0) * 2 + kills * 3);
+  }
+  if (s.saveVersion === 2) {
+    // v2 machines and pots go back to the bank, ready to place on the Base Layout
+    const give = (id, q) => { if (q > 0) { s.bank[id] = (s.bank[id] || 0) + q; } };
+    for (const [id, ms] of Object.entries(s.machines || {})) give(id === 'composter' ? 'compost_barrel' : id, ms?.n || 0);
+    for (const pot of s.grove.pots || []) {
+      give('bonsai_pot', 1); give(pot.sapling, pot.sapling ? 1 : 0); give(pot.soil, pot.soil ? 1 : 0);
+      give('hopper', pot.hopping ? 1 : 0); give('growth_module', pot.eff || 0); give('yield_module', pot.fort || 0);
+    }
+  }
+  if (!s.saveVersion && !fresh) s.logs.unshift('[--:--] 📦 Save upgraded: one experience bar, enchanting, combat and the Base Layout are here. Your progress carried over.');
+  else if (s.saveVersion === 2) s.logs.unshift('[--:--] 📦 Save upgraded: skill levels became one experience bar. Machines and bonsai pots are back in your bank to place on the new Base Layout.');
+  delete s.skills; delete s.machines; delete s.packs; delete s.grove.pots;
+
+  if (!s.started) {
+    s.started = true;
+    if (fresh && s.world === 'bonsai') {
+      s.bank = { dirt: 3, oak_sapling: 2, wheat_seeds: 2 };
+      s.logs = ['Welcome to the Sky Grove: one oak tree on a few blocks of dirt above the void. Chop it by hand in the Sky Grove tab, craft a Bonsai Pot and place it on your Base Layout.'];
+    } else if (fresh && s.world !== 'vanilla') {
+      s.logs = [`Welcome to a ${WORLDS[s.world].name} world: full Minecraft progression plus ${WORLDS[s.world].style.toLowerCase()}. Open the Journey tab for your path.`];
+    }
+  }
+  if (!s.grid.home) {
+    const { w, h } = gridSize(s.baseLevel || 0);
+    const k = `${Math.floor(w / 2)},${h - 1}`;
+    s.grid.home = k;
+    s.grid.cells[k] = { t: 'home' };
+  }
+  s.combat.hp = Math.min(Math.max(1, s.combat.hp || 0), 100);
+  s.saveVersion = SAVE_VERSION;
+  gridChanged();
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// 13y. UI: experience, sidebar, enchanting, layout, workshop, worlds
+// ---------------------------------------------------------------------------
+function xpBarHtml(idPrefix) {
+  const p = xpProgress();
+  return `<div class="flex items-center gap-2"><span id="${idPrefix}-lvl" class="text-sm font-extrabold text-lime-300 font-mono w-8 text-center">${p.level}</span>
+    <div class="flex-1 h-2 rounded-full bg-melvor-bg border border-melvor-border overflow-hidden"><div id="${idPrefix}-bar" class="h-full bg-lime-400" style="width:${Math.round(p.frac * 100)}%"></div></div></div>`;
+}
+function xpCardHtml() {
+  const p = xpProgress();
+  return `<section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4">
+    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><h3 class="text-sm font-bold text-white">Experience</h3><span class="text-[11px] text-slate-400">${Math.floor(p.into)} / ${p.need} to level ${p.level + 1}</span></div>
+    ${xpBarHtml('jx')}
+    <p class="text-[11px] text-slate-400 mt-2">Like Minecraft, there are no skills. You get orbs from mining coal, redstone, lapis, quartz and diamonds, from smelting, from monsters and from breeding animals. Spend levels at the Enchanting Table. Everything else is unlocked by the tools you craft, the blocks you build and the portals you light.</p>
+  </section>`;
+}
+function sidebarCombatHtml() {
+  const max = getMaxHp(), hp = Math.round(state.combat.hp);
+  return `<div class="px-2.5 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-xs space-y-1.5">
+    <div><div class="flex items-center justify-between"><span class="text-slate-300">❤️ Health</span><span id="sb-hp-text" class="text-[10px] font-mono text-rose-300">${hp}/${max}</span></div>
+    <div class="mt-1 h-1.5 bg-melvor-bg rounded-full overflow-hidden"><div id="sb-hp-bar" class="h-full bg-rose-500" style="width:${Math.round(hp / max * 100)}%"></div></div></div>
+    <div><div class="flex items-center justify-between"><span class="text-slate-300">🟢 Experience</span><span id="sb-xp-text" class="text-[10px] font-mono text-lime-300">Level ${xpLevel()}</span></div>
+    <div class="mt-1 h-1.5 bg-melvor-bg rounded-full overflow-hidden"><div id="sb-xp-bar" class="h-full bg-lime-400" style="width:${Math.round(xpProgress().frac * 100)}%"></div></div></div>
+  </div>`;
+}
+
+function renderEnchantingTab() {
+  const hasTable = (state.bank.enchanting_table || 0) > 0;
+  const cards = ENCH_SLOTS.map(([slot, label]) => {
+    const t = enchTarget(slot);
+    const cur = t ? t.get() : {};
+    const opts = Object.entries(ENCHANTS).filter(([, en]) => en.slots.includes(slot) && (!en.style || !t || (ITEMS[t.id].style || 'melee') === en.style));
+    const rows = opts.map(([key, en]) => `<div class="mt-2">
+      <div class="text-[11px]"><span class="text-slate-200 font-semibold">${en.name} <span class="text-purple-300">${cur[key] ? ROMAN[cur[key]] : ''}</span></span><div class="text-[10px] text-slate-500">${en.desc}</div></div>
+      <div class="grid grid-cols-3 gap-1 mt-1">${[1, 2, 3].map(tier => {
+        const why = enchBlockReason(slot, key, tier), tt = ENCH_TIERS[tier];
+        return `<button onclick="applyEnchant('${slot}','${key}',${tier})" ${why ? 'disabled' : ''} title="${why || ''}" class="px-1 py-1 rounded text-[10px] font-semibold leading-tight ${why ? BTN_OFF : 'bg-purple-600/30 hover:bg-purple-600 text-purple-100 border border-purple-500/50'}">${ROMAN[tier]}<br><span class="font-mono font-normal">${tt.cost} lvl • ${tt.lapis} lapis</span>${(cur[key] || 0) >= tier ? '<br>✓' : xpLevel() < tt.lv ? `<br>needs ${tt.lv}` : ''}</button>`;
+      }).join('')}</div></div>`).join('');
+    return `<div class="bg-melvor-panel border ${t && Object.keys(cur).length ? 'border-purple-500/40' : 'border-melvor-border'} rounded-2xl p-4">
+      <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">${t ? getItemSvg(t.id, 22) : '<span class="w-5 h-5 rounded bg-melvor-bg border border-melvor-border"></span>'}
+        <div class="min-w-0"><div class="text-[10px] uppercase text-slate-500">${label}</div><div class="text-sm font-bold text-white truncate">${t ? ITEMS[t.id].name : 'Nothing equipped'}</div></div></div></div>
+      ${t && Object.keys(cur).length ? `<div class="text-[11px] text-purple-300 mt-1">✨ ${enchLabel(cur)}</div>` : ''}
+      ${t ? rows : `<p class="text-[11px] text-slate-500 mt-2">Equip ${['axe', 'pickaxe', 'hoe'].includes(slot) ? 'a tool from your bank' : 'gear in the Combat tab'} to enchant it.</p>`}
+    </div>`;
+  }).join('');
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div><h2 class="text-xl font-extrabold text-white">Enchanting</h2>
+      <p class="text-xs text-slate-400">Spend experience levels and lapis on what you have equipped. Tier I needs level 5, II needs 15, III needs 30. Enchantments stay with the item while it is equipped and are lost if it breaks or you take it off.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-lime-300">🟢 Level ${xpLevel()} • ${state.bank.lapis || 0} lapis</span>
+    </div>
+    ${hasTable ? '' : `<section class="bg-purple-950/30 border border-purple-500/40 rounded-2xl p-4 text-xs text-purple-100">📕 You need an <b>Enchanting Table</b> in your bank: a Book (3 Paper + Leather), 2 Diamonds and 4 Obsidian (Crafting → Automation). Paper comes from Sugar Cane.</section>`}
+    ${xpCardHtml()}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">${cards}</div>`;
+}
+
+function blockIcon(b, size) {
+  const def = GRID_BLOCKS[b.t];
+  if (b.t === 'home') return `<span style="font-size:${Math.round(size * 0.8)}px;line-height:1">🏠</span>`;
+  if (b.t === 'pot' && b.sapling) return getItemSvg(b.sapling, size);
+  if (def?.machine) return shapeSvg(def.machine.ico, size);
+  return getItemSvg(def?.item || 'chest', size);
+}
+function blockProgress(b) {
+  if (b.t === 'composter') return b.lvl / 7;
+  if (b.t === 'pot') return b.sapling ? Math.min(1, b.p) : 0;
+  if (GRID_BLOCKS[b.t]?.machine?.gen) return b.burnMax ? b.burn / b.burnMax : 0;
+  return typeof b.p === 'number' ? b.p : 0;
+}
+function blockState(b) {
+  const def = GRID_BLOCKS[b.t];
+  if (!def) return '';
+  if (def.pack && !packOn(def.pack)) return 'off';
+  if (def.smelt) return b.burn > 0 && b.in ? 'run' : b.in && !b.fuel && b.burn <= 0 ? 'warn' : '';
+  if (def.machine?.gen) return b.burn > 0 || !def.machine.gen.fuel ? 'run' : '';
+  if (def.machine) return b.st === 'Running' ? 'run' : b.st && b.st !== 'Waiting for inputs' ? 'warn' : '';
+  if (b.t === 'pot') return b.sapling ? (b.hopping && sumQ(b.buf) >= SLOT_CAP ? 'warn' : 'run') : '';
+  if (b.t === 'hopper') return sumQ(b.buf) ? 'run' : '';
+  return '';
+}
+function renderGridBoard() {
+  const { w, h } = gridSize();
+  const cells = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const key = `${x},${y}`, b = state.grid.cells[key];
+    const sel = gridSel === key;
+    const st = b ? blockState(b) : '';
+    const ring = sel ? 'ring-2 ring-amber-400 z-10' : '';
+    const bg = !b ? 'bg-melvor-bg/60 hover:bg-melvor-card' : b.t === 'home' ? 'bg-emerald-900/40' : 'bg-melvor-card hover:bg-melvor-cardHover';
+    const dot = st === 'run' ? 'bg-emerald-400' : st === 'warn' ? 'bg-amber-400' : st === 'off' ? 'bg-rose-500' : '';
+    const pr = b ? blockProgress(b) : 0;
+    cells.push(`<button onclick="gridClick(${x},${y})" title="${b ? GRID_BLOCKS[b.t]?.name || b.t : `Empty (${x + 1},${y + 1})`}" class="relative w-9 h-9 rounded-[3px] border border-melvor-border/60 flex items-center justify-center ${bg} ${ring}">
+      ${b ? blockIcon(b, 22) : ''}
+      ${b?.t === 'hopper' ? `<span class="absolute -bottom-0.5 right-0 text-[11px] font-bold text-amber-300 leading-none">${DIR_ARROW[b.d]}</span>${b.f ? '<span class="absolute top-0 left-0.5 text-[8px] text-sky-300">F</span>' : ''}` : ''}
+      ${dot ? `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full ${dot}"></span>` : ''}
+      ${b && b.t !== 'hopper' && b.t !== 'home' && b.t !== 'chest' ? `<span class="absolute bottom-0 left-0 h-0.5 bg-amber-400" id="gc-${x}-${y}" style="width:${Math.round(pr * 100)}%"></span>` : ''}
+    </button>`);
+  }
+  return `<div class="overflow-x-auto pb-1"><div class="grid gap-0.5 w-max mx-auto p-2 rounded-xl bg-[#0b0f17] border border-melvor-border" style="grid-template-columns:repeat(${w}, 2.25rem)">${cells.join('')}</div></div>`;
+}
+function itemChips(o, size = 12) {
+  const e = Object.entries(o || {}).filter(([, q]) => q > 0);
+  return e.length ? e.map(([k, q]) => itemChip(k, q, size)).join(' ') : '<span class="text-[11px] text-slate-500 italic">empty</span>';
+}
+function inspectLiveHtml(key) {
+  const b = state.grid.cells[key];
+  if (!b) return '';
+  const def = GRID_BLOCKS[b.t];
+  const bar = (p, col = 'bg-amber-500') => `<div class="h-1.5 rounded-full bg-melvor-bg overflow-hidden mt-1"><div class="h-full ${col}" style="width:${Math.round(Math.min(1, p) * 100)}%"></div></div>`;
+  const slot = (label, it, q) => `<div class="p-1.5 rounded bg-melvor-bg border border-melvor-border text-[11px]"><div class="text-[9px] uppercase text-slate-500">${label}</div>${it && q ? itemChip(it, q, 12) : '<span class="text-slate-500 italic">empty</span>'}</div>`;
+  if (b.t === 'home') return `<div class="text-[11px] text-slate-300">${getTotalStoredItems()} / ${getStorageCap()} items in your bank.</div>`;
+  if (b.t === 'chest') return `<div class="text-[11px] text-slate-400 mb-1">${sumQ(b.inv)} / ${CHEST_CAP} items</div><div class="flex flex-wrap gap-1">${itemChips(b.inv)}</div>`;
+  if (b.t === 'hopper') return `<div class="text-[11px] text-slate-400 mb-1">Holding ${sumQ(b.buf)}/${HOPPER_SIZE}</div><div class="flex flex-wrap gap-1">${itemChips(b.buf)}</div>`;
+  if (def.smelt) return `<div class="grid grid-cols-3 gap-1">${slot('Input (top)', b.in, b.inQ)}${slot('Fuel (side)', b.fuel, b.fuelQ)}${slot('Output (below)', b.out, b.outQ)}</div>
+    <div class="text-[10px] text-slate-400 mt-1.5">Smelting</div>${bar(b.p)}<div class="text-[10px] text-slate-400 mt-1">Fire</div>${bar(b.burnMax ? b.burn / b.burnMax : 0, 'bg-orange-500')}`;
+  if (b.t === 'crafter') return `<div class="text-[10px] uppercase text-slate-500">Ingredients</div><div class="flex flex-wrap gap-1 mt-0.5">${itemChips(b.inb)}</div>
+    <div class="mt-1.5">${slot('Output (below)', b.out, b.outQ)}</div>${bar(b.p)}`;
+  if (b.t === 'composter') return `<div class="text-[11px] text-slate-300">Level ${b.lvl}/7 • ${b.outQ} Bone Meal waiting</div>${bar(b.lvl / 7, 'bg-lime-500')}`;
+  if (b.t === 'pot') return `<div class="text-[11px] text-slate-300">${b.sapling ? `${ITEMS[b.sapling].name}: ${Math.round(Math.min(1, b.p) * 100)}%` : 'Empty'}${b.hopping ? ` • holding ${sumQ(b.buf)}` : ''}</div>${b.sapling ? bar(b.p, 'bg-emerald-500') : ''}`;
+  if (def.machine?.gen) {
+    const g = def.machine.gen;
+    return `<div class="text-[11px] text-amber-300">${g.fuel ? (b.burn > 0 ? `Burning ${ITEMS[b.item]?.name} (${b.burn.toFixed(0)}s left)` : 'Idle until a machine needs power') : 'Turning, no fuel needed'}</div>
+      ${g.fuel ? `<div class="text-[10px] uppercase text-slate-500 mt-1.5">Fuel</div><div class="flex flex-wrap gap-1 mt-0.5">${itemChips(b.fuel)}</div>` : ''}`;
+  }
+  if (def.machine) return `<div class="text-[11px] ${b.st === 'Running' ? 'text-emerald-300' : 'text-amber-300'}">${b.st || 'Idle'}</div>${bar(b.p)}
+    <div class="text-[10px] uppercase text-slate-500 mt-1.5">Inputs</div><div class="flex flex-wrap gap-1 mt-0.5">${itemChips(b.inb)}</div>
+    <div class="text-[10px] uppercase text-slate-500 mt-1.5">Output</div><div class="flex flex-wrap gap-1 mt-0.5">${itemChips(b.outb)}</div>`;
+  return '';
+}
+function renderInspect() {
+  const key = gridSel, b = key ? state.grid.cells[key] : null;
+  if (!b) return `<div class="text-xs text-slate-400">Click a block to inspect it. Pick a block in the palette, then click an empty cell to place it.</div>`;
+  const def = GRID_BLOCKS[b.t];
+  const [x, y] = key.split(',').map(Number);
+  let controls = '';
+  if (b.t === 'hopper') {
+    const opts = [...new Set([...Object.keys(state.bank).filter(k => state.bank[k] > 0), ...Object.keys(b.buf), b.f].filter(Boolean))].sort((a, c) => (ITEMS[a]?.name || a).localeCompare(ITEMS[c]?.name || c));
+    controls = `<div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Facing</div>
+      <div class="flex gap-1">${Object.keys(DIRS).map(d => `<button onclick="setHopperDir('${key}','${d}')" class="flex-1 py-1 rounded text-xs font-bold ${b.d === d ? 'bg-amber-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${DIR_ARROW[d]} ${d}</button>`).join('')}</div>
+      <div class="text-[10px] uppercase font-bold text-slate-400 mt-2 mb-1">Filter</div>
+      <select onchange="setHopperFilter('${key}', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white"><option value="">Anything</option>${opts.map(k => `<option value="${k}" ${b.f === k ? 'selected' : ''}>${ITEMS[k]?.name || k}</option>`).join('')}</select>
+      ${cellAt(x, y - 1)?.t === 'home' && !b.f ? '<p class="text-[10px] text-amber-300 mt-1">Set a filter to pull that item out of your Home Chest.</p>' : ''}`;
+  } else if (b.t === 'crafter') {
+    const list = RECIPES.filter(avail).slice().sort((a, c) => (ITEMS[a.out]?.name || '').localeCompare(ITEMS[c.out]?.name || ''));
+    const r = RECIPES.find(z => z.id === b.r);
+    controls = `<div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Recipe</div>
+      <select onchange="setCrafterRecipe('${key}', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white"><option value="">None</option>${list.map(rc => `<option value="${rc.id}" ${b.r === rc.id ? 'selected' : ''}>${ITEMS[rc.out]?.name}${rc.count > 1 ? ' x' + rc.count : ''} (${Object.entries(rc.req).map(([k, q]) => `${q} ${ITEMS[k]?.name}`).join(', ')})</option>`).join('')}</select>
+      ${r ? `<div class="text-[10px] text-slate-400 mt-1">Needs ${Object.entries(r.req).map(([k, q]) => `${q}x ${ITEMS[k]?.name}`).join(', ')} per craft.</div>` : ''}`;
+  } else if (b.t === 'pot') {
+    controls = potCardHtml(key, b);
+  } else if (def.machine && !def.machine.gen) {
+    const m = def.machine;
+    controls = `<div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Recipe</div>
+      <div class="flex gap-1"><select onchange="setBlockRecipe('${key}', this.value)" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-melvor-bg border border-melvor-border text-xs text-white">${m.recipes.map((rc, i) => `<option value="${i}" ${b.r === i ? 'selected' : ''}>${recipeLabel(rc)}</option>`).join('')}</select>
+      <button onclick="toggleBlock('${key}')" class="px-2 py-1 rounded text-[11px] font-semibold ${b.on ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-melvor-bg border border-melvor-border text-slate-400'}">${b.on ? 'On' : 'Off'}</button></div>
+      ${m.power ? `<div class="text-[10px] text-slate-400 mt-1">Needs Tier ${m.power.tier} ${m.power.line} power (line has T${linePowerTier(m.power.line)}).</div>` : ''}`;
+  }
+  const canEmpty = ['chest', 'crafter', 'composter'].includes(b.t) || def.smelt || (def.machine && !def.machine.gen) || b.t === 'hopper';
+  return `<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2">${blockIcon(b, 26)}<div><div class="text-sm font-bold text-white">${def.name}</div><div class="text-[10px] font-mono text-slate-500">cell ${x + 1},${y + 1}</div></div></div>
+    ${b.t !== 'home' ? `<button onclick="pickUpBlock('${key}')" class="px-2 py-1 rounded text-[11px] bg-melvor-bg border border-melvor-border text-slate-300 hover:text-rose-300">Pick up</button>` : ''}</div>
+    <p class="text-[11px] text-slate-400 mt-1.5">${def.desc}</p>
+    ${controls ? `<div class="mt-3">${controls}</div>` : ''}
+    <div id="grid-inspect-live" class="mt-3">${b.t === 'pot' ? '' : inspectLiveHtml(key)}</div>
+    ${canEmpty ? `<button onclick="emptyBlockToBank('${key}')" class="mt-2 w-full py-1.5 rounded-lg text-[11px] font-semibold bg-melvor-bg border border-melvor-border text-emerald-300">Take the output to my bank</button>` : ''}`;
+}
+function renderLayoutTab() {
+  const { w, h } = gridSize();
+  const pal = placeableBlocks();
+  const toolBtn = (id, label, icon, count) => `<button onclick="setGridTool('${id}')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold ${gridTool === id ? 'bg-amber-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300 hover:text-white'}">${icon}<span>${label}</span>${count != null ? `<span class="font-mono text-[10px] ${count ? 'text-emerald-300' : 'text-slate-500'}">${count}</span>` : ''}</button>`;
+  const palette = [toolBtn('inspect', 'Inspect', '🔍'), toolBtn('pickup', 'Pick up', '✋'),
+    ...pal.map(([t, d]) => toolBtn(t, d.name, d.machine ? shapeSvg(d.machine.ico, 16) : getItemSvg(d.item, 16), state.bank[d.item] || 0))].join('');
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div><h2 class="text-xl font-extrabold text-white">Base Layout</h2>
+      <p class="text-xs text-slate-400">A side view of your base. Hoppers pull from the block above and push the way they face. Furnaces take items from above, fuel from the side, and give output to a hopper below. Everything runs while you're away. The plot grows with your Home Base tier.</p></div>
+      <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-melvor-panel border border-melvor-border text-slate-300">${w}×${h} • ${gridList().length - 1} blocks</span>
+    </div>
+    <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-3">
+      <div class="flex flex-wrap gap-1.5">${palette}</div>
+      ${gridTool === 'hopper' ? `<div class="flex items-center gap-1.5 mt-2 text-[11px] text-slate-400">New hoppers face: ${Object.keys(DIRS).map(d => `<button onclick="setGridDir('${d}')" class="px-2 py-0.5 rounded font-bold ${gridDir === d ? 'bg-amber-600 text-white' : 'bg-melvor-bg border border-melvor-border text-slate-300'}">${DIR_ARROW[d]}</button>`).join('')}</div>` : ''}
+      ${gridTool !== 'inspect' && gridTool !== 'pickup' && GRID_BLOCKS[gridTool] ? `<p class="text-[11px] text-amber-200 mt-2">Placing: ${GRID_BLOCKS[gridTool].name}. Click an empty cell.</p>` : ''}
+      ${!pal.length ? '<p class="text-[11px] text-slate-500 mt-2">Craft Chests, Hoppers and Furnaces (Crafting → Automation) to start building.</p>' : ''}
+    </section>
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <section class="xl:col-span-2" id="grid-board">${renderGridBoard()}</section>
+      <section class="bg-melvor-panel border border-melvor-border rounded-2xl p-4" id="grid-inspect">${renderInspect()}</section>
+    </div>
+    <details class="bg-melvor-panel border border-melvor-border rounded-2xl p-4 text-[11px] text-slate-300">
+      <summary class="cursor-pointer text-xs font-bold text-white">How to build a smelting line</summary>
+      <ol class="list-decimal ml-4 mt-2 space-y-1">
+        <li>Place a Chest at the top, then a Hopper facing ↓ under it, then a Furnace under that. Ore in the chest drops into the furnace.</li>
+        <li>Put a second chest of coal next to the furnace with a Hopper facing ← or → into the furnace's side. That's fuel.</li>
+        <li>Under the furnace, a Hopper facing ↓ pulls the ingots out. Point it into your Home Chest, or into another chest.</li>
+        <li>To feed a line from your bank, put a Hopper under the Home Chest and give it a filter. It only pulls that item.</li>
+        <li>Mixed drops (a bonsai pot gives essence and logs) can jam a machine that only takes one of them. Let them fall into a chest or your Home Chest first, then pull what each machine needs out with a filtered hopper underneath.</li>
+      </ol>
+    </details>`;
+}
+function updateLayoutLive() {
+  for (const e of gridList()) {
+    const el = document.getElementById(`gc-${e.x}-${e.y}`);
+    if (el) el.style.width = `${Math.round(blockProgress(e.b) * 100)}%`;
+  }
+  const live = document.getElementById('grid-inspect-live');
+  if (live && gridSel && state.grid.cells[gridSel] && state.grid.cells[gridSel].t !== 'pot') live.innerHTML = inspectLiveHtml(gridSel);
+  if (gridSel && state.grid.cells[gridSel]?.t === 'pot') {
+    const pot = state.grid.cells[gridSel], b = document.getElementById(`pot-bar-${potKid(gridSel)}`);
+    if (b && pot.sapling) b.style.width = `${Math.min(100, pot.p * 100)}%`;
+  }
+}
+
+function buildMachine(id) {
+  const m = MACHINES.find(x => x.id === id);
+  if (!m || !avail(m)) return;
+  for (const [it, q] of Object.entries(m.cost)) if ((state.bank[it] || 0) < q) { showToast(`Missing ${ITEMS[it]?.name}!`, 'rose'); return; }
+  for (const [it, q] of Object.entries(m.cost)) removeFromBank(it, q);
+  addToBank(m.id, 1, true);
+  playSfx('build');
+  addLog(`🏭 Built a ${m.name}. Place it on the Base Layout.`);
+  renderAll();
+}
+function renderWorkshopTab() {
+  const pid = state.world;
+  const pk = PACKS[pid];
+  if (!pk) return `<div class="text-sm text-slate-400 p-8 text-center">Machines belong to modpack worlds. Start one from the Worlds tab.</div>`;
+  const cards = MACHINES.filter(m => m.pack === pid).map(m => {
+    const c = costPills(m.cost);
+    const placed = gridCount(m.id), inBank = state.bank[m.id] || 0;
+    const powerTag = m.gen ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Power T${m.gen.tier}</span>` :
+      m.power ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-300">Needs T${m.power.tier}</span>` : '';
+    const rec = m.recipes ? `<details class="mt-2"><summary class="cursor-pointer text-[11px] text-slate-300">${m.recipes.length} recipe${m.recipes.length > 1 ? 's' : ''}</summary><ul class="mt-1 space-y-0.5 text-[10px] text-slate-400">${m.recipes.map(r => `<li>• ${recipeLabel(r)} <span class="font-mono text-slate-500">${r.time}s</span></li>`).join('')}</ul></details>` :
+      `<div class="text-[11px] text-slate-400 mt-2">${m.gen.fuel ? `Burns ${Object.entries(m.gen.fuel).map(([f, sec]) => `${ITEMS[f].name} (${sec}s)`).join(', ')}` : 'Needs no fuel.'}</div>`;
+    return `<div class="bg-melvor-card border ${placed ? 'border-' + pk.color + '-500/40' : 'border-melvor-border'} rounded-xl p-3.5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">${shapeSvg(m.ico, 24)}<h4 class="font-bold text-white text-sm truncate">${m.name}</h4></div>${powerTag}</div>
+        <p class="text-[11px] text-slate-400 mt-1">${m.desc}</p>
+        <div class="text-[11px] font-mono text-slate-400 mt-1">${placed} placed • ${inBank} in bank</div>
+        ${rec}
+      </div>
+      <div class="mt-2.5"><div class="flex flex-wrap gap-1">${c.html}</div>
+      <button onclick="buildMachine('${m.id}')" ${c.ok ? '' : 'disabled'} class="mt-2 w-full py-1.5 rounded-lg text-xs font-bold ${c.ok ? btnPrimary(pk.color) : BTN_OFF}">Build</button></div>
+    </div>`;
+  }).join('');
+  return `
+    <div><h2 class="text-xl font-extrabold text-white">Workshop</h2>
+    <p class="text-xs text-slate-400">Build ${pk.name} machines here, then place them on the Base Layout and feed them with hoppers. Results drop into the block below. Powered machines need a generator of the same line, at the same tier or higher, somewhere on the layout.</p></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div>`;
+}
+
+function renderPacksTab() {
+  const cards = Object.entries(WORLDS).map(([id, wd]) => {
+    const cur = id === state.world;
+    const sum = readWorldSummary(id);
+    const chapters = JOURNEY.filter(c => c.pack === id).map(c => c.title).join(' → ');
+    return `<div class="bg-melvor-panel border ${cur ? `border-${wd.color}-500/60` : 'border-melvor-border'} rounded-2xl p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2"><h3 class="text-base font-bold text-white">${wd.name}</h3>
+        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${cur ? `bg-${wd.color}-500/20 text-${wd.color}-300` : 'bg-slate-700/60 text-slate-400'}">${cur ? 'Playing' : sum ? 'Saved' : 'New'}</span></div>
+        <div class="text-[11px] text-${wd.color}-300 mt-0.5">${wd.tag} • ${wd.style}</div>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">${wd.desc}</p>
+        ${chapters ? `<div class="text-[11px] text-slate-300 mt-2"><span class="text-slate-500">Own chapters:</span> ${chapters}</div>` : ''}
+        ${sum ? `<div class="text-[11px] font-mono text-slate-400 mt-2">${BASE_TIERS[sum.base]?.name || 'Base ' + sum.base} • ${sum.chapters} chapters • level ${sum.level}</div>` : ''}
+      </div>
+      <button onclick="playWorld('${id}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold ${cur ? 'bg-melvor-card border border-melvor-border text-slate-300' : btnPrimary(wd.color === 'slate' ? 'emerald' : wd.color)}">${cur ? 'Current world' : sum ? 'Play this world' : 'Start this world'}</button>
+    </div>`;
+  }).join('');
+  return `
+    <div><h2 class="text-xl font-extrabold text-white">Worlds</h2>
+    <p class="text-xs text-slate-400">MineIdle is the platform; each modpack is its own game with its own save. Switching worlds saves this one and loads the other. Nothing carries over between them. Export and Reset only touch the world you're in.</p></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">${cards}</div>`;
+}
+
+function updateExpansionLive() {
   const nj = document.getElementById('nav-journey-count');
   if (nj) { const ch = visibleChapters(); nj.textContent = `${ch.filter(c => state.journal.claimed[c.id]).length}/${ch.length}`; }
+  const p = xpProgress();
+  const nx = document.getElementById('nav-xp-level'); if (nx) nx.textContent = `Lv ${p.level}`;
+  const nl = document.getElementById('nav-layout-count'); if (nl) nl.textContent = `${gridList().length - 1}`;
+  for (const pre of ['sb-xp', 'jx']) {
+    const bar = document.getElementById(`${pre}-bar`); if (bar) bar.style.width = `${Math.round(p.frac * 100)}%`;
+  }
+  const sx = document.getElementById('sb-xp-text'); if (sx) sx.textContent = `Level ${p.level}`;
+  const jl = document.getElementById('jx-lvl'); if (jl) jl.textContent = p.level;
   updateCombatLive();
   if (state.activeTab === 'grove') updateGroveLive();
-  if (state.activeTab === 'workshop') updateWorkshopLive();
+  if (state.activeTab === 'layout') updateLayoutLive();
 }
 function syncNavVisibility() {
-  const groveBtn = document.querySelector('[data-tab="grove"]');
-  const wsBtn = document.querySelector('[data-tab="workshop"]');
-  if (groveBtn) groveBtn.classList.toggle('hidden', !state.packs.bonsai);
-  const anyMach = Object.keys(PACKS).some(p => state.packs[p]);
-  if (wsBtn) wsBtn.classList.toggle('hidden', !anyMach);
-  if ((state.activeTab === 'grove' && !state.packs.bonsai) || (state.activeTab === 'workshop' && !anyMach)) state.activeTab = 'packs';
+  const w = state.world, sky = w === 'bonsai';
+  const show = {
+    grove: sky, workshop: w !== 'vanilla', woodcutting: !sky, pens: !sky, mining: !sky || !!state.flags.nether
+  };
+  for (const [tab, on] of Object.entries(show)) {
+    const btn = document.querySelector(`[data-tab="${tab}"]`);
+    if (btn) btn.classList.toggle('hidden', !on);
+    if (!on && state.activeTab === tab) state.activeTab = 'journey';
+  }
+  const hdr = document.getElementById('nav-pack-header');
+  if (hdr) hdr.textContent = `World: ${WORLDS[w]?.name || w}`;
 }
 
 // ----------------------------------------------------------------------------
