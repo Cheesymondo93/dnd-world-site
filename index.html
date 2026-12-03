@@ -548,12 +548,12 @@
         theme: 'violet'
       },
       {
-        id: 'print-forge',
-        title: 'Print Forge',
-        subtitle: 'Image to Multicolour 3D Print',
-        href: './print-forge.html',
-        icon: 'cube',
-        theme: 'orange'
+        id: 'game-guides',
+        title: 'Game Guides',
+        subtitle: 'Interactive Checklists',
+        href: './game-guides.html',
+        icon: 'checklist',
+        theme: 'teal'
       }
     ];
 
@@ -631,7 +631,7 @@
       shield: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
       map: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>`,
       film: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>`,
-      cube: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`
+      checklist: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`
     };
 
     // High-contrast glowing glass themes for floating pills
@@ -671,10 +671,10 @@
         badge: 'bg-violet-500/25 text-violet-300 border-violet-400/40',
         pill: 'hover:bg-violet-950/90 hover:border-violet-300 hover:shadow-[0_20px_50px_rgba(139,92,246,0.65)]'
       },
-      orange: {
-        accent: '251, 146, 60',
-        badge: 'bg-orange-500/25 text-orange-300 border-orange-400/40',
-        pill: 'hover:bg-orange-950/90 hover:border-orange-300 hover:shadow-[0_20px_50px_rgba(251,146,60,0.65)]'
+      teal: {
+        accent: '45, 212, 191',
+        badge: 'bg-teal-500/25 text-teal-300 border-teal-400/40',
+        pill: 'hover:bg-teal-950/90 hover:border-teal-300 hover:shadow-[0_20px_50px_rgba(45,212,191,0.65)]'
       }
     };
 
@@ -1273,7 +1273,7 @@
                 <option value="game" ${app.icon === 'game' ? 'selected' : ''}>Icon: Game</option>
                 <option value="shield" ${app.icon === 'shield' ? 'selected' : ''}>Icon: Shield</option>
                 <option value="film" ${app.icon === 'film' ? 'selected' : ''}>Icon: Film</option>
-                <option value="cube" ${app.icon === 'cube' ? 'selected' : ''}>Icon: Cube</option>
+                <option value="checklist" ${app.icon === 'checklist' ? 'selected' : ''}>Icon: Checklist</option>
               </select>
               <select
                 data-field="theme"
@@ -1286,7 +1286,7 @@
                 <option value="amber" ${app.theme === 'amber' ? 'selected' : ''}>Glow: Amber</option>
                 <option value="cyan" ${app.theme === 'cyan' ? 'selected' : ''}>Glow: Cyan</option>
                 <option value="violet" ${app.theme === 'violet' ? 'selected' : ''}>Glow: Violet</option>
-                <option value="orange" ${app.theme === 'orange' ? 'selected' : ''}>Glow: Orange</option>
+                <option value="teal" ${app.theme === 'teal' ? 'selected' : ''}>Glow: Teal</option>
               </select>
             </div>
           </div>
