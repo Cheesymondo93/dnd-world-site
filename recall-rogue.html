@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recall Rogue</title>
+<meta name="description" content="A revision card roguelite: answer your study questions to fight deeper, race your ghost and upgrade your cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@700&family=Pirata+One&family=Orbitron:wght@600&family=Caveat:wght@600&family=Press+Start+2P&family=Creepster&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens (dark game palette, matches the study app's look) ---------- */
+:root {
+  --bg: #090c16;
+  --panel: rgba(20, 26, 42, .82);
+  --panel-2: rgba(32, 40, 64, .72);
+  --line: rgba(148, 163, 184, .16);
+  --line-strong: rgba(148, 163, 184, .32);
+  --text: #e8ecf5;
+  --text-2: #a7b0c5;
+  --text-3: #6f7a93;
+  --accent: #8b8cf8;
+  --gold: #fbbf24;
+  --ok: #34d399;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, .14);
+  --ghost: #93c5fd;
+  --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--sans); color: var(--text); line-height: 1.5;
+  background:
+    radial-gradient(900px 520px at 15% -10%, rgba(139, 92, 246, .20), transparent 60%),
+    radial-gradient(700px 520px at 100% 10%, rgba(251, 191, 36, .08), transparent 60%),
+    radial-gradient(800px 600px at 50% 120%, rgba(56, 189, 248, .10), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+a { color: var(--accent); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 64px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+kbd { font-family: var(--mono); font-size: .75em; padding: .1em .45em; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--panel-2); color: var(--text-2); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  padding: .62em 1.1em; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--panel-2); font-weight: 600; font-size: .92rem; text-decoration: none; color: var(--text);
+  transition: background .15s, border-color .15s, transform .1s, opacity .15s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: linear-gradient(135deg, #a78bfa, #6366f1); border-color: transparent; color: #fff; box-shadow: 0 8px 24px -10px rgba(99, 102, 241, .9); }
+.btn-primary:hover { border-color: transparent; filter: brightness(1.1); }
+.btn-gold { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #1c1203; border-color: transparent; }
+.btn-gold:hover { border-color: transparent; filter: brightness(1.08); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn-ghost:hover { color: var(--text); background: var(--panel-2); border-color: transparent; }
+.btn-big { font-size: 1.1rem; padding: .85em 1.6em; border-radius: 14px; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; filter: none; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.gold-txt { color: var(--gold); font-weight: 700; }
+.coin { display: inline-block; width: .9em; height: .9em; border-radius: 50%; vertical-align: -.1em; background: radial-gradient(circle at 35% 35%, #fff7c2, #fbbf24 45%, #b45309); box-shadow: inset 0 0 0 1.5px rgba(120, 53, 15, .5); }
+
+/* ---------- Header ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 42px; height: 42px; border-radius: 12px; position: relative; background: conic-gradient(from 210deg, #a78bfa, #f472b6, #fbbf24, #34d399, #60a5fa, #a78bfa); box-shadow: 0 6px 20px -6px rgba(167, 139, 250, .8); }
+.logo::after { content: ""; position: absolute; inset: 5px; border-radius: 8px; background: #11162a; clip-path: polygon(50% 8%, 92% 50%, 50% 92%, 8% 50%); }
+.brand h1 { font-size: 1.35rem; }
+.brand small { display: block; color: var(--text-3); font-size: .78rem; font-weight: 500; }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- Hub ---------- */
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.hero-main { padding: 24px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+.hero-main h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.hero-main p { color: var(--text-2); max-width: 520px; }
+.hero-main .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ghost-line { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--text-2); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px; }
+.stat { padding: 12px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+.stat b { display: block; font-family: var(--display); font-size: 1.45rem; }
+.stat span { font-size: .78rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+.section { padding: 18px; margin-bottom: 18px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.section-head h3 { font-size: 1.1rem; }
+.section-head p { color: var(--text-3); font-size: .85rem; }
+.deck-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.coll-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.empty { color: var(--text-3); font-size: .9rem; }
+.source { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.src-opt { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--panel-2); cursor: pointer; font-size: .92rem; }
+.src-opt:has(input:checked) { border-color: var(--accent); background: rgba(139, 140, 248, .14); }
+.src-opt input { accent-color: var(--accent); }
+.src-opt.off { opacity: .45; cursor: not-allowed; }
+.note { font-size: .82rem; color: var(--text-3); margin-top: 10px; }
+.how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.how div { padding: 12px; border-radius: 12px; background: var(--panel-2); font-size: .86rem; color: var(--text-2); }
+.how b { display: block; color: var(--text); margin-bottom: 2px; }
+
+/* ---------- Card art ---------- */
+.gcard {
+  --rc: #9aa3b2; --rc2: #4b5563; --fs: 1; --font: var(--display);
+  position: relative; width: 210px; aspect-ratio: 5 / 7; border-radius: 16px; padding: 3px;
+  background: linear-gradient(150deg, var(--rc), var(--rc2) 55%, var(--rc));
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9), 0 0 calc(var(--glow, 0) * 1px) color-mix(in srgb, var(--rc) 60%, transparent);
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .2s ease-out, box-shadow .2s;
+  user-select: none; flex: none; text-align: left; color: var(--text); border: 0;
+}
+button.gcard:hover { transform: perspective(700px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+button.gcard:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.gc-in {
+  position: relative; height: 100%; border-radius: 13px; overflow: hidden; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 70% at 50% 0%, hsl(var(--h) 45% 22%), transparent 70%),
+    linear-gradient(180deg, #151a2e, #0d1020);
+}
+.gc-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 0; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.gc-rar { color: var(--rc); }
+.gc-stars { letter-spacing: 1px; color: #fde68a; font-size: .8rem; }
+.gc-stars i { font-style: normal; color: rgba(255, 255, 255, .18); }
+.gc-art { position: relative; height: 40%; display: grid; place-items: center; margin: 6px 10px 0; border-radius: 10px; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, hsl(var(--h) 60% 30% / .7), transparent 70%), repeating-linear-gradient(45deg, rgba(255, 255, 255, .03) 0 6px, transparent 6px 12px);
+  border: 1px solid rgba(255, 255, 255, .07); }
+.sigil { position: absolute; width: 74%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(from var(--rot, 0deg), hsl(var(--h) 85% 65%) 0 var(--sa, 8deg), transparent var(--sa, 8deg) var(--sb, 30deg));
+  -webkit-mask: radial-gradient(circle, transparent 0 40%, #000 41% 47%, transparent 48% 55%, #000 56% 66%, transparent 67%);
+  mask: radial-gradient(circle, transparent 0 40%, #000 41% 47%, transparent 48% 55%, #000 56% 66%, transparent 67%);
+  animation: spin 24s linear infinite; opacity: .9; }
+.sigil.s2 { width: 92%; animation-direction: reverse; animation-duration: 40s; opacity: .35; }
+.core { position: relative; width: 34%; aspect-ratio: 1; background: linear-gradient(160deg, hsl(var(--h) 90% 75%), hsl(calc(var(--h) + 60) 80% 45%));
+  filter: drop-shadow(0 0 8px hsl(var(--h) 90% 60% / .8)); animation: bob 4s ease-in-out infinite; }
+.core.c0 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.core.c1 { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.core.c2 { clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.core.c3 { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.core.c4 { border-radius: 50%; -webkit-mask: radial-gradient(circle at 68% 35%, transparent 34%, #000 35%); mask: radial-gradient(circle at 68% 35%, transparent 34%, #000 35%); }
+.core.c5 { clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(-4px) scale(1.04); } }
+.gc-q { flex: 1; padding: 10px 12px 4px; font-family: var(--font); font-size: calc(.86rem * var(--fs)); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.gc-foot { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 9px; font-size: .74rem; color: var(--text-2); font-weight: 600; }
+.gc-dmg { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .35); color: #fecaca; }
+.gc-fin { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
+.gc-shine { position: absolute; inset: 3px; border-radius: 13px; pointer-events: none; }
+
+/* rarity tiers */
+.r1 { --rc: #4ade80; --rc2: #166534; --glow: 6; }
+.r2 { --rc: #60a5fa; --rc2: #1e3a8a; --glow: 10; }
+.r3 { --rc: #c084fc; --rc2: #581c87; --glow: 16; }
+.r4 { --rc: #fbbf24; --rc2: #9a3412; --glow: 22; }
+.r5 { --rc: #fb7185; --rc2: #6d28d9; --glow: 30; background: linear-gradient(120deg, #fb7185, #f59e0b, #34d399, #60a5fa, #a78bfa, #fb7185); background-size: 300% 300%; animation: mythic 5s linear infinite; }
+@keyframes mythic { to { background-position: 300% 0; } }
+
+/* finishes */
+.f1 .gc-shine { background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, .1) 52%, transparent 62%); background-size: 260% 100%; animation: sheen 3.2s ease-in-out infinite; mix-blend-mode: overlay; }
+@keyframes sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.f2 .gc-shine, .f3 .gc-shine {
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .35), transparent 45%),
+    linear-gradient(125deg, #ff3b8d, #ffb13b, #f8ff3b, #3bff9a, #3bd5ff, #b13bff, #ff3b8d);
+  background-size: 100% 100%, 400% 400%;
+  background-position: 0 0, var(--mx, 50%) var(--my, 50%);
+  mix-blend-mode: color-dodge; opacity: .38; animation: holo 6s linear infinite;
+}
+@keyframes holo { 50% { filter: hue-rotate(80deg); } }
+.f3 .gc-shine::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background-image: radial-gradient(circle, #fff 0 1px, transparent 2px), radial-gradient(circle, #fff 0 1px, transparent 2px);
+  background-size: 34px 38px, 52px 46px; background-position: 4px 6px, 20px 24px; animation: twinkle 1.8s ease-in-out infinite alternate; mix-blend-mode: screen; }
+@keyframes twinkle { from { opacity: .15; } to { opacity: .9; } }
+.f3 { box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9), 0 0 26px rgba(244, 114, 182, .45), 0 0 46px rgba(96, 165, 250, .3); }
+
+.gcard.mini { width: 150px; border-radius: 13px; }
+.gcard.mini .gc-in, .gcard.mini .gc-shine { border-radius: 10px; }
+.gcard.mini .gc-q { font-size: calc(.7rem * var(--fs)); -webkit-line-clamp: 5; padding: 6px 9px 2px; }
+.gcard.mini .gc-top { font-size: .56rem; padding: 6px 8px 0; }
+.gcard.mini .gc-foot { font-size: .64rem; padding: 4px 8px 7px; }
+.gcard.tiny { width: 104px; border-radius: 11px; }
+.gcard.tiny .gc-in, .gcard.tiny .gc-shine { border-radius: 9px; }
+.gcard.tiny .gc-q, .gcard.tiny .gc-foot { display: none; }
+.gcard.tiny .gc-art { height: 62%; margin-top: 4px; }
+.gcard.tiny .gc-top { font-size: .5rem; padding: 5px 6px 0; }
+.gcard.big { width: min(240px, 62vw); }
+.gcard.big .gc-q { font-size: calc(.95rem * var(--fs)); -webkit-line-clamp: 7; }
+
+/* ---------- Run ---------- */
+.hud { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 12px 16px; margin-bottom: 14px; }
+.hud-l, .hud-r { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.hearts { display: flex; gap: 4px; }
+.heart { width: 22px; height: 20px; position: relative; }
+.heart::before { content: ""; position: absolute; inset: 0; background: #f43f5e; clip-path: path("M11 19 C 3 13 0 9 0 5.5 C 0 2.4 2.4 0 5.4 0 C 7.6 0 9.6 1.3 11 3.4 C 12.4 1.3 14.4 0 16.6 0 C 19.6 0 22 2.4 22 5.5 C 22 9 19 13 11 19 Z"); filter: drop-shadow(0 0 4px rgba(244, 63, 94, .7)); }
+.heart.lost::before { background: rgba(255, 255, 255, .14); filter: none; }
+.heart.pop { animation: hpop .5s ease-out; }
+@keyframes hpop { 40% { transform: scale(1.5) rotate(-12deg); } }
+.hud-item { font-size: .82rem; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.hud-item b { color: var(--text); font-family: var(--display); font-size: 1.15rem; letter-spacing: -.01em; text-transform: none; margin-left: 4px; }
+.clock { font-family: var(--mono); font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock.paused { color: var(--text-3); }
+
+.race { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.track { position: relative; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); }
+.tick { position: absolute; top: 2px; bottom: 2px; width: 1px; background: rgba(255, 255, 255, .12); }
+.tick.boss { background: rgba(251, 113, 133, .5); width: 2px; }
+.mk { position: absolute; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border-radius: 50%; transition: left .25s linear; }
+.mk.you { background: radial-gradient(circle at 35% 35%, #ddd6fe, #8b5cf6); box-shadow: 0 0 10px rgba(139, 92, 246, .9); z-index: 2; }
+.mk.ghost { border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%; background: rgba(191, 219, 254, .55); box-shadow: 0 0 12px rgba(147, 197, 253, .8); z-index: 1; animation: float 1.6s ease-in-out infinite; }
+.mk.ghost::before, .mk.ghost::after { content: ""; position: absolute; top: 8px; width: 3px; height: 4px; border-radius: 50%; background: #0b1020; }
+.mk.ghost::before { left: 7px; } .mk.ghost::after { right: 7px; }
+.mk.ghost.gone { opacity: .25; animation: none; }
+@keyframes float { 50% { transform: translateY(-3px); } }
+.race-txt { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--text-2); flex-wrap: wrap; }
+.race-txt .ahead { color: var(--ok); font-weight: 700; }
+.race-txt .behind { color: var(--danger); font-weight: 700; }
+.race-txt .gh { color: var(--ghost); font-weight: 600; }
+@media (max-width: 720px) {
+  .hud { grid-template-columns: 1fr auto; }
+  .race { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.arena { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .arena { grid-template-columns: 1fr; } }
+.foe-panel { padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; overflow: hidden; min-height: 280px; }
+.foe-name { font-family: var(--display); font-weight: 700; font-size: 1.05rem; text-align: center; }
+.foe-floor { font-size: .72rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.foe-floor.boss { color: #fb7185; }
+.hpbar { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; position: relative; }
+.hpbar i { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #f43f5e, #fb923c); transition: transform .35s ease-out; }
+.hpbar.lag i.lagbar { background: rgba(255, 255, 255, .5); transition: transform .8s .25s ease-out; }
+.hp-num { font-size: .78rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.foe-stage { position: relative; width: 100%; height: 160px; display: grid; place-items: center; }
+.foe { --fh: 260; position: relative; width: 120px; height: 104px; border-radius: 50% 50% 44% 44% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 34% 28%, hsl(var(--fh) 75% 72%), hsl(var(--fh) 60% 42%) 55%, hsl(var(--fh) 55% 22%));
+  box-shadow: inset -8px -10px 20px rgba(0, 0, 0, .35), 0 18px 30px -12px hsl(var(--fh) 70% 30% / .9);
+  animation: morph 3.4s ease-in-out infinite; }
+.foe::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -26px; height: 14px; border-radius: 50%; background: rgba(0, 0, 0, .35); filter: blur(4px); }
+.foe.boss { width: 150px; height: 128px; --fh: 345; }
+.foe.boss::before { content: ""; position: absolute; left: 14%; right: 14%; top: -22px; height: 30px; background: linear-gradient(#fde68a, #f59e0b);
+  clip-path: polygon(0 100%, 6% 20%, 22% 70%, 36% 0, 50% 62%, 64% 0, 78% 70%, 94% 20%, 100% 100%); filter: drop-shadow(0 0 6px rgba(251, 191, 36, .7)); }
+.eye { position: absolute; top: 34%; width: 24px; height: 26px; border-radius: 50%; background: #fff; overflow: hidden; animation: blinkeye 4.2s infinite; }
+.eye.l { left: 24%; } .eye.r { right: 24%; }
+.foe.boss .eye { width: 28px; height: 22px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; }
+.eye i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #0b1020; left: 50%; top: 50%; transform: translate(calc(-50% + var(--lx, 0px)), calc(-50% + var(--ly, 0px))); transition: transform .3s; }
+.mouth { position: absolute; left: 50%; bottom: 20%; width: 26px; height: 10px; margin-left: -13px; border-radius: 0 0 14px 14px; background: rgba(11, 16, 32, .75); }
+.foe.boss .mouth { height: 12px; width: 40px; margin-left: -20px; background: repeating-linear-gradient(90deg, #0b1020 0 6px, #f8fafc 6px 9px); border-radius: 2px 2px 14px 14px; }
+@keyframes morph {
+  0%, 100% { border-radius: 50% 50% 44% 44% / 62% 62% 38% 38%; transform: translateY(0) scale(1, 1); }
+  50% { border-radius: 46% 54% 48% 42% / 56% 60% 40% 44%; transform: translateY(-6px) scale(1.03, .97); }
+}
+@keyframes blinkeye { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.foe.hit { animation: hit .4s ease-out; }
+@keyframes hit { 0% { filter: brightness(3) saturate(0); } 30% { transform: translateX(-10px) rotate(-6deg); } 60% { transform: translateX(8px) rotate(4deg); } 100% { filter: none; } }
+.foe.lunge { animation: lunge .45s ease-in-out; }
+@keyframes lunge { 40% { transform: translateY(18px) scale(1.25); } }
+.foe.dead { animation: die .6s ease-in forwards; }
+@keyframes die { to { transform: scale(.2) rotate(40deg); opacity: 0; filter: blur(4px) brightness(2); } }
+.foe.enter { animation: enter .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes enter { from { transform: translateY(-40px) scale(.4); opacity: 0; } }
+.dmg { position: absolute; left: 50%; top: 0; font-family: var(--display); font-weight: 700; font-size: 1.9rem; color: #fff; text-shadow: 0 2px 0 #7c2d12, 0 0 12px rgba(251, 146, 60, .9); pointer-events: none; animation: dmgup 1s ease-out forwards; white-space: nowrap; transform: translateX(-50%); }
+.dmg.crit { color: #fde68a; font-size: 2.4rem; }
+.dmg.miss { color: #cbd5e1; text-shadow: 0 2px 0 #1e293b; font-size: 1.4rem; }
+@keyframes dmgup { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -60px) scale(1); } }
+.burst { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; pointer-events: none; animation: burst .7s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--bx), var(--by)) scale(.2); opacity: 0; } }
+
+.play { padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+@media (max-width: 620px) {
+  .play { grid-template-columns: 96px 1fr; gap: 12px; padding: 14px; }
+  .play .play-r { display: contents; }
+  .play-r > .typebox, .play-r > .play-foot, .play-r > .fb { grid-column: 1 / -1; }
+  #play-card { grid-row: 1 / 3; grid-column: 1; }
+  .play-r > .mode { grid-column: 2; grid-row: 1; align-self: start; }
+  .play-r > .qline { grid-column: 2; grid-row: 2; font-size: 1.02rem; }
+  .play .gcard.big { width: 96px; border-radius: 11px; }
+  .play .gcard.big .gc-in, .play .gcard.big .gc-shine { border-radius: 9px; }
+  .play .gcard.big .gc-q, .play .gcard.big .gc-foot { display: none; }
+  .play .gcard.big .gc-art { height: 66%; margin-top: 4px; }
+  .play .gcard.big .gc-top { font-size: .5rem; padding: 5px 6px 0; }
+  .play .gcard.big .gc-stars, .gcard.tiny .gc-stars { display: none; }
+  .foe-panel { min-height: 0; padding: 12px; gap: 6px; }
+  .foe-stage { height: 120px; }
+  .foe { transform-origin: 50% 100%; scale: .8; }
+}
+.play .gcard.big.lunge { animation: clunge .4s ease-out; }
+@keyframes clunge { 40% { transform: perspective(700px) translate(-30px, -18px) rotate(-6deg) scale(1.04); } }
+.play-r { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.qline { font-family: var(--display); font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 700; overflow-wrap: anywhere; }
+.mode { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mode .st { color: #fde68a; letter-spacing: 1px; font-size: .9rem; }
+.mode .st i { font-style: normal; color: rgba(255, 255, 255, .2); }
+.mode .pill { padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--text-2); }
+.typebox { position: relative; border-radius: 14px; border: 1px solid var(--line-strong); background: rgba(10, 14, 28, .6); transition: border-color .15s, box-shadow .15s; cursor: text; }
+.typebox.focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 140, 248, .2); }
+.typed, .typein { font-family: var(--mono); font-size: 1.05rem; line-height: 1.85; padding: 14px 16px; white-space: pre-wrap; word-break: break-word; min-height: 7.5rem; margin: 0; }
+.typed { color: var(--text-3); }
+.typed .g { opacity: .75; }
+.typed .ok { color: var(--text); }
+.typed .bad { color: var(--danger); background: var(--danger-bg); border-radius: 3px; }
+.typed .x { color: var(--danger); text-decoration: line-through; }
+.caret { display: inline-block; width: 2px; height: 1.2em; margin: 0 -1px; vertical-align: -.22em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+.typebox:not(.focus) .caret { opacity: .35; animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.typein { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none; border: 0; background: transparent; color: transparent; caret-color: transparent; outline: none; overflow: hidden; font-size: 16px; }
+.play-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .82rem; color: var(--text-3); }
+
+.fb { border-radius: 14px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel-2); display: grid; gap: 10px; animation: rise .25s ease-out; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+.fb-title { font-family: var(--display); font-weight: 700; font-size: 1.2rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb[data-tone="perfect"] { border-color: rgba(253, 230, 138, .5); background: rgba(251, 191, 36, .08); }
+.fb[data-tone="perfect"] .fb-title { color: #fde68a; }
+.fb[data-tone="hit"] .fb-title { color: var(--ok); }
+.fb[data-tone="glance"] .fb-title { color: #fdba74; }
+.fb[data-tone="miss"] { border-color: rgba(248, 113, 113, .45); background: var(--danger-bg); }
+.fb[data-tone="miss"] .fb-title { color: var(--danger); }
+.fb-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.fb-stat { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 0, .25); color: var(--text-2); }
+.fb-stat b { color: var(--text); }
+.fb-ans { font-size: .95rem; line-height: 1.6; color: var(--text-2); overflow-wrap: anywhere; }
+.fb-ans .miss { color: var(--danger); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fb-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: .7rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tag.up { background: rgba(52, 211, 153, .15); color: var(--ok); }
+.tag.down { background: var(--danger-bg); color: var(--danger); }
+.tag.max { background: linear-gradient(90deg, #fde68a, #f472b6, #93c5fd); color: #111; }
+
+body.flash-red::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; box-shadow: inset 0 0 120px 30px rgba(244, 63, 94, .55); animation: fade .6s ease-out forwards; }
+@keyframes fade { to { opacity: 0; } }
+.shake { animation: scr .35s ease-in-out; }
+@keyframes scr { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, 0); } }
+
+/* ---------- Overlay ---------- */
+.ov { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(5, 7, 15, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadein .2s ease-out; overflow-y: auto; }
+@keyframes fadein { from { opacity: 0; } }
+.ov-box { width: min(640px, 100%); padding: 22px; display: grid; gap: 16px; animation: popin .3s cubic-bezier(.2, 1.3, .4, 1); max-height: calc(100vh - 32px); overflow-y: auto; }
+@keyframes popin { from { transform: scale(.9) translateY(10px); opacity: 0; } }
+.ov-box h2 { font-size: 1.5rem; text-align: center; }
+.ov-sub { text-align: center; color: var(--text-2); font-size: .92rem; }
+.ov-cards { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.ov-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.arrow { font-size: 1.6rem; color: var(--text-3); }
+.split { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 12px; border-radius: 999px; background: var(--panel-2); font-family: var(--mono); font-size: .9rem; }
+.split.ahead { color: var(--ok); } .split.behind { color: var(--danger); }
+.loot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .loot { grid-template-columns: 1fr; } }
+.loot-opt { text-align: left; padding: 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--panel-2); display: grid; gap: 6px; align-content: start; transition: transform .12s, border-color .15s, background .15s; }
+.loot-opt:hover, .loot-opt:focus-visible { transform: translateY(-3px); border-color: var(--gold); background: rgba(251, 191, 36, .08); outline: none; }
+.loot-opt .lk { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.loot-opt b { font-family: var(--display); font-size: 1.05rem; }
+.loot-opt span.d { font-size: .82rem; color: var(--text-2); overflow-wrap: anywhere; }
+.loot-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-family: var(--display); }
+.ic-dmg { background: rgba(248, 113, 113, .18); color: #fca5a5; }
+.ic-all { background: rgba(251, 146, 60, .18); color: #fdba74; }
+.ic-heal { background: rgba(244, 63, 94, .18); color: #fda4af; }
+.ic-gold { background: rgba(251, 191, 36, .18); color: var(--gold); }
+.ic-max { background: rgba(167, 139, 250, .2); color: #c4b5fd; }
+.chest { width: 120px; height: 96px; position: relative; margin: 6px auto 0; cursor: pointer; border: 0; background: none; padding: 0; }
+.chest .lid { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 40px 40px 6px 6px; background: linear-gradient(#b45309, #78350f); border: 3px solid #fbbf24; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); z-index: 2; }
+.chest .box { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; border-radius: 6px; background: linear-gradient(#92400e, #451a03); border: 3px solid #fbbf24; }
+.chest .box::after { content: ""; position: absolute; left: 50%; top: -6px; width: 18px; height: 22px; margin-left: -9px; border-radius: 4px; background: #fde68a; box-shadow: 0 0 10px rgba(251, 191, 36, .8); }
+.chest:not(.open) { animation: wiggle 1.4s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); } }
+.chest.open .lid { transform: translateY(-10px) rotateX(70deg) rotate(-12deg); }
+.chest.open::before { content: ""; position: absolute; left: 50%; top: 40%; width: 220px; height: 220px; margin: -110px; background: conic-gradient(from 0deg, transparent 0 10deg, rgba(253, 230, 138, .5) 10deg 20deg, transparent 20deg 40deg); -webkit-mask: radial-gradient(circle, #000, transparent 70%); mask: radial-gradient(circle, #000, transparent 70%); animation: spin 6s linear infinite; z-index: 0; pointer-events: none; }
+.reveal { animation: revealcard .6s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes revealcard { from { transform: perspective(700px) rotateY(180deg) scale(.6); opacity: 0; } }
+
+.forge-grid { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+@media (max-width: 560px) { .forge-grid { grid-template-columns: 1fr; justify-items: center; } }
+.forge-opts { display: grid; gap: 10px; width: 100%; }
+.f-row { padding: 12px 14px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); display: grid; gap: 8px; }
+.f-row h4 { margin: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
+.f-row .fr { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.fonts { display: flex; flex-wrap: wrap; gap: 6px; }
+.font-btn { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .2); font-size: .9rem; }
+.font-btn.on { border-color: var(--accent); background: rgba(139, 140, 248, .18); }
+.font-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.sum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 70; padding: 10px 16px; border-radius: 12px; background: #1b2238; border: 1px solid var(--line-strong); font-size: .9rem; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div><h1>Recall Rogue</h1><small>Revision card roguelite</small></div>
+    </div>
+    <nav class="nav">
+      <a class="btn btn-ghost" href="./index.html">Home</a>
+      <a class="btn btn-ghost" href="./memory-revision.html">Study app</a>
+    </nav>
+  </header>
+
+  <!-- ================= HUB ================= -->
+  <section id="hub">
+    <div class="hero">
+      <div class="panel hero-main">
+        <h2>Descend the Dungeon of Forgetting</h2>
+        <p>Every question is a card. Type the answer to strike. Get it wrong and you lose a heart. Lose three and the run ends. Race your ghost, max out cards to swap in new ones, and spend your gold making them shine.</p>
+        <div class="ghost-line" id="ghost-line"></div>
+        <div class="row">
+          <button class="btn btn-primary btn-big" id="start-btn">Start run</button>
+          <span class="note" style="margin:0">or press <kbd>Enter</kbd></span>
+        </div>
+      </div>
+      <div class="panel stats" id="stats"></div>
+    </div>
+
+    <div class="panel section">
+      <div class="section-head">
+        <h3>Your deck</h3>
+        <p>Tap a card to open the Forge and spend gold on it.</p>
+      </div>
+      <div class="deck-row" id="deck-row"></div>
+    </div>
+
+    <div class="panel section">
+      <div class="section-head">
+        <h3>Hall of Mastery</h3>
+        <p id="coll-note">Cards you've maxed out (3 stars) retire here and a new card joins your deck.</p>
+      </div>
+      <div class="coll-row" id="coll-row"></div>
+    </div>
+
+    <div class="panel section">
+      <div class="section-head"><h3>Questions</h3></div>
+      <div class="source" id="source"></div>
+      <p class="note">The game reads your study app questions but never changes your study progress. Question files use the same JSON format as the study app.</p>
+    </div>
+
+    <div class="panel section">
+      <div class="section-head"><h3>How it works</h3></div>
+      <div class="how">
+        <div><b>Strike</b>Type the answer. 100% is a critical hit (1.5x), 95%+ hits, 70%+ glances for half damage. Below 70% you miss and lose a heart.</div>
+        <div><b>Stars</b>Each clean hit gives the card a star and takes away its hints. Harder hints hit harder. At 3 stars the card is mastered and swapped for a new one.</div>
+        <div><b>Ghost</b>The clock runs while you type. Your best run comes back as a ghost, racing you floor by floor in real time.</div>
+        <div><b>Loot</b>Clear a floor to pick a reward: more damage, a heart or gold. Bosses drop chests that upgrade a card's rarity, finish or font for good.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RUN ================= -->
+  <section id="run" hidden>
+    <div class="panel hud">
+      <div class="hud-l">
+        <div class="hearts" id="hearts" aria-label="Hearts"></div>
+        <span class="hud-item">Floor<b id="h-floor">1</b></span>
+      </div>
+      <div class="race">
+        <div class="track" id="track"><div class="mk ghost" id="mk-ghost" title="Your ghost"></div><div class="mk you" id="mk-you" title="You"></div></div>
+        <div class="race-txt"><span id="race-l"></span><span id="race-r"></span></div>
+      </div>
+      <div class="hud-r">
+        <span class="hud-item"><span class="coin"></span><b id="h-gold">0</b></span>
+        <span class="clock paused" id="clock">0:00.0</span>
+        <button class="btn btn-ghost" id="quit-btn" title="Retreat (ends the run)">Retreat</button>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="panel foe-panel" id="foe-panel">
+        <span class="foe-floor" id="foe-floor">Floor 1</span>
+        <span class="foe-name" id="foe-name"></span>
+        <div class="foe-stage" id="foe-stage"><div class="foe" id="foe"><span class="eye l"><i></i></span><span class="eye r"><i></i></span><span class="mouth"></span></div></div>
+        <div class="hpbar" id="hpbar"><i class="lagbar" id="hp-lag"></i><i id="hp-fill"></i></div>
+        <span class="hp-num" id="hp-num"></span>
+      </div>
+
+      <div class="panel play">
+        <div id="play-card"></div>
+        <div class="play-r">
+          <div class="mode" id="mode"></div>
+          <div class="qline" id="qline"></div>
+          <div class="typebox" id="typebox">
+            <pre class="typed" id="typed"></pre>
+            <textarea class="typein" id="typein" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the answer"></textarea>
+          </div>
+          <div class="play-foot" id="play-foot"><span>The clock starts on your first key. <kbd>Enter</kbd> to strike early.</span><span id="errs">0 errors</span></div>
+          <div class="fb" id="fb" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="ov-root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="upload-file" accept=".json,application/json" class="sr" tabindex="-1">
+
+<script>
+(() => {
+'use strict';
+
+/* ======================================================================
+   SAVE DATA
+   Reads the study app's cards from 'conveyancing-lms-v8' (read only:
+   the game never writes to that key). Game progress lives in its own key.
+   ====================================================================== */
+const STUDY_KEY = 'conveyancing-lms-v8';
+const GAME_KEY = 'recall-rogue-v1';
+const DECK_SIZE = 5;
+const MAX_STARS = 3;
+const START_HEARTS = 3;
+const PASS = 95, HOLD = 70;
+
+const DEFAULT_QUESTIONS = [
+  { q: "What does the legal doctrine of caveat emptor mean?", a: '"Let the buyer beware"—the buyer takes the property in its existing physical state, and the seller has no general duty to disclose physical defects.', id: "q1", level: 0 },
+  { q: "What is the primary common law exception to the rule of caveat emptor regarding property condition?", a: "Deliberate concealment or masking of a physical defect by the seller, which constitutes fraudulent misrepresentation (Gordon v Selico).", id: "q2", level: 0 },
+  { q: "Does a conveyancer inspect the physical property on behalf of the buyer?", a: "No, conveyancers do not visit or inspect the property on site; checking physical condition and boundaries is the client's responsibility.", id: "q3", level: 0 },
+  { q: "When must a conveyancer explicitly advise a buyer client to re-inspect a property before exchange?", a: "Whenever search results, survey reports, seller replies, or valuation reports reveal matters that create doubt or concern.", id: "q4", level: 0 },
+  { q: "What is the primary purpose of a mortgage valuation report?", a: "It assesses the property purely as financial security for the mortgage lender, not its physical condition for the buyer.", id: "q5", level: 0 }
+];
+
+const RARITY = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+const FINISH = ['Plain', 'Shiny', 'Holographic', 'Prismatic'];
+const FONTS = [
+  { name: 'Classic', css: "'Space Grotesk', Inter, sans-serif", fs: 1 },
+  { name: 'Regal', css: "'Cinzel', Georgia, serif", fs: .95 },
+  { name: 'Pirate', css: "'Pirata One', Georgia, serif", fs: 1.12 },
+  { name: 'Circuit', css: "'Orbitron', sans-serif", fs: .86 },
+  { name: 'Scribble', css: "'Caveat', cursive", fs: 1.28 },
+  { name: 'Pixel', css: "'Press Start 2P', monospace", fs: .64 },
+  { name: 'Ghoul', css: "'Creepster', cursive", fs: 1.1 }
+];
+const RARITY_COST = [15, 30, 55, 90, 140];
+const FINISH_COST = [35, 80, 140];
+const FONT_COST = 20;
+const HINT_MODES = ['every_other_word', 'first_letters', 'hardcore'];
+const HINT_LABEL = { every_other_word: 'Every other word hinted', first_letters: 'First letters only', hardcore: 'No hints' };
+const STAR_MULT = [1, 1.3, 1.7];
+
+/* ---------------- helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+const isAlnum = (c) => /[a-zA-Z0-9]/.test(c);
+const rand = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[rand(arr.length)];
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = rand(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function fmt(ms) {
+  if (!Number.isFinite(ms) || ms < 0) ms = 0;
+  const t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+  return `${m}:${String(s).padStart(2, '0')}.${d}`;
+}
+const signed = (ms) => (ms < 0 ? '−' : '+') + (Math.abs(ms) / 1000).toFixed(1) + 's';
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------------- question sources ---------------- */
+function cleanCards(list) {
+  const out = [], seen = new Set();
+  if (!Array.isArray(list)) return out;
+  for (const c of list) {
+    if (!c || typeof c !== 'object' || c.q == null || c.a == null) continue;
+    const q = String(c.q).trim(), a = String(c.a).trim();
+    if (!q || !a) continue;
+    let id = c.id == null || c.id === '' ? 'h' + hash(q).toString(36) : String(c.id);
+    while (seen.has(id)) id += '_';
+    seen.add(id);
+    const lvl = Number(c.level);
+    out.push({ q, a, id, level: Number.isInteger(lvl) ? lvl : 0 });
+  }
+  return out;
+}
+function studyCards() {
+  try { const raw = localStorage.getItem(STUDY_KEY); if (raw) return cleanCards(JSON.parse(raw)); } catch (e) {}
+  return [];
+}
+
+/* ---------------- game save ---------------- */
+let G;
+function freshSave() { return { v: 1, gold: 0, source: 'study', upload: [], decks: {}, meta: {}, best: null, runs: 0, mastered: 0 }; }
+function loadGame() {
+  G = freshSave();
+  try {
+    const raw = localStorage.getItem(GAME_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        G.gold = Math.max(0, Math.floor(Number(p.gold) || 0));
+        G.source = ['study', 'upload', 'sample'].includes(p.source) ? p.source : 'study';
+        G.upload = cleanCards(p.upload);
+        G.decks = p.decks && typeof p.decks === 'object' ? p.decks : {};
+        G.meta = p.meta && typeof p.meta === 'object' ? p.meta : {};
+        G.runs = Number(p.runs) || 0;
+        G.mastered = Number(p.mastered) || 0;
+        if (p.best && Array.isArray(p.best.splits) && Number.isFinite(p.best.end)) G.best = p.best;
+      }
+    }
+  } catch (e) {}
+}
+function saveGame() {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(G)); }
+  catch (e) { toast('Could not save game progress in this browser.'); }
+}
+
+let POOL = [];       // cards for the current source
+let byId = new Map();
+function poolFor(src) {
+  if (src === 'upload') return G.upload;
+  if (src === 'study') { const s = studyCards(); return s.length ? s : cleanCards(DEFAULT_QUESTIONS); }
+  return cleanCards(DEFAULT_QUESTIONS);
+}
+function refreshPool() {
+  if (G.source === 'upload' && !G.upload.length) G.source = 'study';
+  POOL = poolFor(G.source);
+  byId = new Map(POOL.map((c) => [c.id, c]));
+}
+const mkey = (id) => G.source + ':' + id;
+function meta(id) {
+  const k = mkey(id);
+  let m = G.meta[k];
+  if (!m || typeof m !== 'object') {
+    const c = byId.get(id), lvl = c ? c.level : 0;
+    m = G.meta[k] = { s: lvl >= 4 ? 2 : lvl >= 2 ? 1 : 0, r: 0, f: 0, font: 0, done: false, wins: 0 };
+  }
+  m.s = Math.min(MAX_STARS, Math.max(0, m.s | 0));
+  m.r = Math.min(5, Math.max(0, m.r | 0));
+  m.f = Math.min(3, Math.max(0, m.f | 0));
+  m.font = Math.min(FONTS.length - 1, Math.max(0, m.font | 0));
+  return m;
+}
+function deck() {
+  let d = Array.isArray(G.decks[G.source]) ? G.decks[G.source].filter((id) => byId.has(id) && !meta(id).done) : [];
+  d = [...new Set(d)];
+  G.decks[G.source] = d;
+  return d;
+}
+// Fill the deck with fresh cards. Cards the study app knows better come first.
+function fillDeck() {
+  const d = deck();
+  const want = Math.min(DECK_SIZE, POOL.length);
+  let cands = shuffle(POOL.filter((c) => !d.includes(c.id) && !meta(c.id).done)).sort((a, b) => b.level - a.level);
+  if (d.length < want && !cands.length && !d.length) {
+    // Everything mastered: bring the collection back for an encore at 2 stars.
+    for (const c of POOL) { const m = meta(c.id); m.done = false; m.s = 2; }
+    cands = shuffle(POOL.slice());
+    toast('Every card mastered! Your collection returns for an encore.');
+  }
+  const added = [];
+  while (d.length < want && cands.length) { const c = cands.shift(); d.push(c.id); added.push(c.id); }
+  return added;
+}
+
+/* ---------------- card rendering ---------------- */
+function cardStyle(id, m) {
+  const h = hash(id);
+  const f = FONTS[m.font];
+  return `--h:${h % 360};--rot:${(h >>> 9) % 360}deg;--sa:${4 + ((h >>> 3) % 10)}deg;--sb:${18 + ((h >>> 5) % 30)}deg;--font:${f.css};--fs:${f.fs}`;
+}
+function dmgOf(id) {
+  const m = meta(id);
+  return 10 + m.r * 2 + (R ? (R.bonus[id] || 0) + R.allBonus : 0);
+}
+function stars(n) { let s = ''; for (let i = 0; i < MAX_STARS; i++) s += i < n ? '★' : '<i>★</i>'; return s; }
+function cardHTML(id, size = 'mini', tag = 'div', extra = '') {
+  const c = byId.get(id) || { q: '?', a: '' };
+  const m = meta(id);
+  const shape = hash(id + 'x') % 6;
+  const attrs = tag === 'button' ? ` type="button" data-id="${esc(id)}" aria-label="${esc('Forge: ' + c.q)}"` : '';
+  return `<${tag} class="gcard ${size} r${m.r} f${m.f} ${extra}" style="${cardStyle(id, m)}"${attrs}>
+    <div class="gc-in">
+      <div class="gc-top"><span class="gc-rar">${RARITY[m.r]}</span><span class="gc-stars">${m.done ? '★★★' : stars(m.s)}</span></div>
+      <div class="gc-art"><div class="sigil s2"></div><div class="sigil"></div><div class="core c${shape}"></div></div>
+      <div class="gc-q">${esc(c.q)}</div>
+      <div class="gc-foot"><span class="gc-dmg">⚔ ${dmgOf(id)}</span><span class="gc-fin">${m.f ? FINISH[m.f] : ''}</span></div>
+    </div>
+    <div class="gc-shine"></div>
+  </${tag}>`;
+}
+// Holo cards follow the pointer.
+document.addEventListener('pointermove', (e) => {
+  const card = e.target.closest && e.target.closest('.gcard');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+  card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+  card.style.setProperty('--ry', ((x - .5) * 16).toFixed(1) + 'deg');
+  card.style.setProperty('--rx', ((.5 - y) * 12).toFixed(1) + 'deg');
+});
+document.addEventListener('pointerout', (e) => {
+  const card = e.target.closest && e.target.closest('.gcard');
+  if (card && !card.contains(e.relatedTarget)) { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); }
+});
+
+/* ---------------- hub ---------------- */
+function renderHub() {
+  refreshPool();
+  fillDeck();
+  saveGame();
+  const d = deck();
+  const done = POOL.filter((c) => meta(c.id).done);
+  const b = G.best;
+  $('stats').innerHTML = `
+    <div class="stat"><span>Gold</span><b class="gold-txt"><span class="coin"></span> ${G.gold}</b></div>
+    <div class="stat"><span>Deepest floor</span><b>${b ? b.floors : 0}</b></div>
+    <div class="stat"><span>Runs</span><b>${G.runs}</b></div>
+    <div class="stat"><span>Mastered</span><b>${done.length}<small style="font-size:.9rem;color:var(--text-3)"> / ${POOL.length}</small></b></div>`;
+  $('ghost-line').innerHTML = b
+    ? `<span class="mk ghost" style="position:relative;left:auto;top:auto;margin:0;flex:none"></span><span>Your ghost cleared <b>${b.floors}</b> floor${b.floors === 1 ? '' : 's'} in <b>${fmt(b.splits[b.splits.length - 1] || b.end)}</b>. Beat it.</span>`
+    : `<span>No ghost yet. Your first run sets the pace to beat.</span>`;
+  $('deck-row').innerHTML = d.length ? d.map((id) => cardHTML(id, 'mini', 'button')).join('') : '<p class="empty">No questions yet. Add some in the study app or upload a question file.</p>';
+  $('coll-row').innerHTML = done.length ? done.map((id) => cardHTML(id.id, 'tiny', 'button')).join('') : '<p class="empty">Nothing mastered yet.</p>';
+  const st = studyCards().length, up = G.upload.length;
+  $('source').innerHTML = `
+    <label class="src-opt"><input type="radio" name="src" value="study" ${G.source === 'study' ? 'checked' : ''}> Study app deck <span class="note" style="margin:0">(${st || 5}${st ? '' : ' sample'} cards)</span></label>
+    <label class="src-opt ${up ? '' : 'off'}"><input type="radio" name="src" value="upload" ${G.source === 'upload' ? 'checked' : ''} ${up ? '' : 'disabled'}> Uploaded file <span class="note" style="margin:0">(${up} cards)</span></label>
+    <button class="btn" id="upload-btn" type="button">Upload question file</button>`;
+  $('start-btn').disabled = !d.length;
+}
+$('deck-row').addEventListener('click', (e) => { const b = e.target.closest('.gcard'); if (b) openForge(b.dataset.id); });
+$('coll-row').addEventListener('click', (e) => { const b = e.target.closest('.gcard'); if (b) openForge(b.dataset.id); });
+$('source').addEventListener('change', (e) => { if (e.target.name === 'src') { G.source = e.target.value; saveGame(); renderHub(); } });
+$('source').addEventListener('click', (e) => { if (e.target.id === 'upload-btn') $('upload-file').click(); });
+$('upload-file').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let list = [];
+    try { list = cleanCards(JSON.parse(r.result)); } catch (err) {}
+    if (!list.length) { toast('That file has no questions in the study app format.'); return; }
+    G.upload = list; G.source = 'upload'; G.decks.upload = [];
+    saveGame(); renderHub();
+    toast(`Loaded ${list.length} questions.`);
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+$('start-btn').addEventListener('click', () => startRun());
+
+/* ---------------- overlay ---------------- */
+let ovOpen = false;
+function overlay(html, wire, escValue) {
+  return new Promise((resolve) => {
+    const root = $('ov-root');
+    root.innerHTML = `<div class="ov"><div class="panel ov-box" role="dialog" aria-modal="true">${html}</div></div>`;
+    ovOpen = true;
+    const opened = performance.now();
+    const box = root.querySelector('.ov-box');
+    let closed = false;
+    const onKey = (e) => { if (e.key === 'Escape' && escValue != null) done(escValue); };
+    const done = (v) => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey); root.innerHTML = ''; ovOpen = false; resolve(v); };
+    document.addEventListener('keydown', onKey);
+    // Ignore presses in the first moment so a held Enter can't pick loot by accident.
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b && !b.disabled && performance.now() - opened > 300) done(b.dataset.v); });
+    if (wire) wire(box, done);
+    const first = box.querySelector('[data-focus]') || box.querySelector('button');
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 30);
+  });
+}
+
+/* ---------------- forge ---------------- */
+function openForge(id) {
+  if (!byId.has(id)) return;
+  const render = (box) => {
+    const m = meta(id);
+    const rc = m.r < 5 ? RARITY_COST[m.r] : null, fc = m.f < 3 ? FINISH_COST[m.f] : null;
+    box.innerHTML = `
+      <h2>The Forge</h2>
+      <p class="ov-sub">You have <span class="gold-txt"><span class="coin"></span> ${G.gold}</span> gold.</p>
+      <div class="forge-grid">
+        <div>${cardHTML(id, 'big')}</div>
+        <div class="forge-opts">
+          <div class="f-row"><h4>Rarity · ${RARITY[m.r]}</h4>
+            <div class="fr"><span>${rc != null ? `${RARITY[m.r + 1]}: new colours and +2 damage` : 'Mythic. As high as it goes.'}</span>
+            ${rc != null ? `<button class="btn btn-gold" data-act="r" ${G.gold < rc ? 'disabled' : ''}><span class="coin"></span> ${rc}</button>` : ''}</div></div>
+          <div class="f-row"><h4>Finish · ${FINISH[m.f]}</h4>
+            <div class="fr"><span>${fc != null ? `Make it ${FINISH[m.f + 1].toLowerCase()}` : 'Prismatic. Fully dazzling.'}</span>
+            ${fc != null ? `<button class="btn btn-gold" data-act="f" ${G.gold < fc ? 'disabled' : ''}><span class="coin"></span> ${fc}</button>` : ''}</div></div>
+          <div class="f-row"><h4>Font · ${FONTS[m.font].name} <span style="text-transform:none;letter-spacing:0;font-weight:500">(${FONT_COST} gold to change)</span></h4>
+            <div class="fonts">${FONTS.map((f, i) => `<button class="font-btn ${i === m.font ? 'on' : ''}" data-font="${i}" style="font-family:${f.css};font-size:${(.9 * f.fs).toFixed(2)}rem" ${i !== m.font && G.gold < FONT_COST ? 'disabled' : ''}>${f.name}</button>`).join('')}</div></div>
+        </div>
+      </div>
+      <div class="ov-btns"><button class="btn" data-v="close" data-focus>Done</button></div>`;
+  };
+  overlay('', (box, done) => {
+    render(box);
+    box.addEventListener('click', (e) => {
+      const m = meta(id);
+      const a = e.target.closest('[data-act]'), fb = e.target.closest('[data-font]');
+      if (a && !a.disabled) {
+        if (a.dataset.act === 'r' && m.r < 5 && G.gold >= RARITY_COST[m.r]) { G.gold -= RARITY_COST[m.r]; m.r++; toast(`Upgraded to ${RARITY[m.r]}!`); }
+        if (a.dataset.act === 'f' && m.f < 3 && G.gold >= FINISH_COST[m.f]) { G.gold -= FINISH_COST[m.f]; m.f++; toast(`Now ${FINISH[m.f].toLowerCase()}!`); }
+        saveGame(); render(box);
+      } else if (fb && !fb.disabled) {
+        const i = Number(fb.dataset.font);
+        if (i !== m.font && G.gold >= FONT_COST) { G.gold -= FONT_COST; m.font = i; saveGame(); render(box); }
+      }
+    });
+  }, 'close').then(renderHub);
+}
+
+/* ======================================================================
+   RUN
+   ====================================================================== */
+let R = null;
+const ADJ = ['Murky', 'Hazy', 'Fading', 'Hollow', 'Drifting', 'Tangled', 'Sleepy', 'Muddled', 'Vague', 'Restless', 'Fuzzy', 'Wandering'];
+const NOUN = ['Doubt', 'Blank', 'Fog', 'Haze', 'Smudge', 'Lapse', 'Muddle', 'Mumble', 'Gloom', 'Wisp', 'Hiccup', 'Daydream'];
+const BOSSES = ['The Mind Blank', 'Lord of Lapses', 'The Great Forgetting', 'Queen of Cram', 'The Exam Hall Wraith', 'The Tip of the Tongue'];
+const isBoss = (f) => f % 5 === 0;
+const hpFor = (f) => Math.round((14 + f * 6) * (isBoss(f) ? 1.6 : 1));
+
+function startRun() {
+  refreshPool();
+  fillDeck();
+  if (!deck().length) { toast('Add some questions first.'); return; }
+  R = {
+    floor: 1, hearts: START_HEARTS, maxHearts: START_HEARTS, gold: 0,
+    clock: 0, clockStart: 0, splits: [], bonus: {}, allBonus: 0,
+    cardId: null, lastId: null, phase: 'type', played: 0, perfects: 0, masteredNow: [],
+    ghost: G.best ? { splits: G.best.splits.slice(), end: G.best.end, floors: G.best.floors } : null
+  };
+  G.runs++;
+  saveGame();
+  $('hub').hidden = true; $('run').hidden = false;
+  window.scrollTo(0, 0);
+  newFoe();
+  renderHearts();
+  renderHud();
+  nextCard();
+  requestAnimationFrame(tick);
+}
+
+function newFoe() {
+  const f = R.floor, boss = isBoss(f);
+  R.foe = { name: boss ? BOSSES[Math.floor(f / 5 - 1) % BOSSES.length] : `${pick(ADJ)} ${pick(NOUN)}`, hp: hpFor(f), max: hpFor(f), boss };
+  const el = $('foe');
+  el.className = 'foe enter' + (boss ? ' boss' : '');
+  el.style.setProperty('--fh', boss ? 340 + (f * 7) % 30 : (200 + f * 47) % 360);
+  $('foe-name').textContent = R.foe.name;
+  $('foe-floor').textContent = boss ? `Floor ${f} · Boss` : `Floor ${f}`;
+  $('foe-floor').classList.toggle('boss', boss);
+  renderHP(true);
+}
+function renderHP(instant) {
+  const p = Math.max(0, R.foe.hp) / R.foe.max;
+  const fill = $('hp-fill'), lag = $('hp-lag');
+  if (instant) { fill.style.transition = lag.style.transition = 'none'; }
+  fill.style.transform = `scaleX(${p})`;
+  lag.style.transform = `scaleX(${p})`;
+  if (instant) { void fill.offsetWidth; fill.style.transition = lag.style.transition = ''; }
+  $('hpbar').classList.add('lag');
+  $('hp-num').textContent = `${Math.max(0, R.foe.hp)} / ${R.foe.max} HP`;
+}
+function renderHearts(lostIdx) {
+  let h = '';
+  for (let i = 0; i < R.maxHearts; i++) h += `<span class="heart ${i >= R.hearts ? 'lost' : ''} ${i === lostIdx ? 'pop' : ''}"></span>`;
+  $('hearts').innerHTML = h;
+}
+function renderHud() {
+  $('h-floor').textContent = R.floor;
+  $('h-gold').textContent = R.gold;
+}
+
+function nextCard() {
+  const d = deck();
+  let choices = d.filter((id) => id !== R.lastId);
+  if (!choices.length) choices = d;
+  R.cardId = pick(choices);
+  R.lastId = R.cardId;
+  const c = byId.get(R.cardId), m = meta(R.cardId);
+  R.mode = HINT_MODES[Math.min(m.s, 2)];
+  R.hint = hintFor(c.a, R.mode);
+  R.mistakes = 0; R.lastLen = 0; R.failed = {};
+  R.phase = 'type';
+  $('play-card').innerHTML = cardHTML(R.cardId, 'big');
+  $('qline').textContent = c.q;
+  $('mode').innerHTML = `<span class="st">${stars(m.s)}</span><span class="pill">${HINT_LABEL[R.mode]}</span><span class="pill">⚔ ${dmgOf(R.cardId)} × ${STAR_MULT[Math.min(m.s, 2)]}</span>`;
+  $('fb').hidden = true;
+  $('play-foot').hidden = false;
+  $('typebox').hidden = false;
+  typein.value = '';
+  typein.disabled = false;
+  $('errs').textContent = '0 errors';
+  renderTyped();
+  typein.focus({ preventScroll: true });
+}
+
+/* ----- typing (same rules as the study app) ----- */
+function hintFor(answer, mode) {
+  if (mode === 'hardcore') return answer.replace(/[a-zA-Z0-9]/g, '_');
+  if (mode === 'first_letters') {
+    let out = '';
+    for (let i = 0; i < answer.length; i++) { const c = answer[i]; out += (!isAlnum(c) || i === 0 || !isAlnum(answer[i - 1])) ? c : '_'; }
+    return out;
+  }
+  return answer.split(' ').map((w, i) => i % 2 === 0 ? w : w.split('').map((c, j) => (j === 0 || !isAlnum(c)) ? c : '_').join('')).join(' ');
+}
+function norm(c) {
+  if (!c) return c;
+  const t = c.toLowerCase();
+  if (t === '—' || t === '–') return '-';
+  if (t === '‘' || t === '’' || t === '“' || t === '”' || t === '"') return "'";
+  return t;
+}
+const match = (a, b) => !!a && !!b && norm(a) === norm(b);
+const typein = $('typein'), typed = $('typed'), typebox = $('typebox');
+
+function renderTyped() {
+  if (!R || !R.cardId) return;
+  const val = typein.value, target = byId.get(R.cardId).a, hint = R.hint;
+  let html = '';
+  for (let i = 0; i < val.length; i++) {
+    if (i >= target.length) html += `<span class="x">${esc(val[i])}</span>`;
+    else if (match(val[i], target[i])) html += `<span class="ok">${esc(target[i])}</span>`;
+    else html += `<span class="bad">${esc(val[i] === ' ' ? '·' : val[i])}</span>`;
+  }
+  html += '<span class="caret"></span>';
+  if (val.length < target.length) html += `<span class="g">${esc(hint.slice(val.length))}</span>`;
+  typed.innerHTML = html;
+}
+typein.addEventListener('input', () => {
+  if (!R || R.phase !== 'type') return;
+  const val = typein.value, target = byId.get(R.cardId).a;
+  if (val.length && !R.clockStart) { R.clockStart = performance.now(); $('clock').classList.remove('paused'); }
+  if (val.length > R.lastLen) {
+    for (let i = R.lastLen; i < val.length; i++) {
+      if (i >= target.length || !match(val[i], target[i])) { R.mistakes++; R.failed[i] = true; }
+    }
+    $('errs').textContent = `${R.mistakes} error${R.mistakes === 1 ? '' : 's'}`;
+  }
+  R.lastLen = val.length;
+  renderTyped();
+  clearTimeout(R.finishTimer);
+  if (val.length >= target.length) R.finishTimer = setTimeout(strike, 150);
+});
+typein.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (R && R.phase === 'type') strike(); }
+  else if (/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) e.preventDefault();
+});
+const pinCaret = () => { const l = typein.value.length; typein.setSelectionRange(l, l); };
+typein.addEventListener('click', pinCaret);
+typein.addEventListener('select', pinCaret);
+typein.addEventListener('focus', () => typebox.classList.add('focus'));
+typein.addEventListener('blur', () => typebox.classList.remove('focus'));
+
+function clockNow() { return R.clock + (R.clockStart ? performance.now() - R.clockStart : 0); }
+function stopClock() { if (R.clockStart) { R.clock += performance.now() - R.clockStart; R.clockStart = 0; } $('clock').classList.add('paused'); }
+
+/* ----- strike: score the answer and resolve the hit ----- */
+function strike() {
+  if (!R || R.phase !== 'type') return;
+  clearTimeout(R.finishTimer);
+  R.phase = 'result';
+  const secs = R.clockStart ? (performance.now() - R.clockStart) / 1000 : 0;
+  stopClock();
+  typein.disabled = true;
+  const id = R.cardId, c = byId.get(id), m = meta(id), val = typein.value, target = c.a;
+  const errors = R.mistakes + Math.max(0, target.length - val.length);
+  const score = Math.max(0, Math.min(100, 100 - Math.round((errors / target.length) * 100)));
+  const starsBefore = m.s;
+  const mult = STAR_MULT[Math.min(starsBefore, 2)];
+  let tone, label, accMult, starChange = 0;
+  if (score === 100) { tone = 'perfect'; label = 'Critical hit!'; accMult = 1.5; }
+  else if (score >= PASS) { tone = 'hit'; label = 'Hit!'; accMult = 1; }
+  else if (score >= HOLD) { tone = 'glance'; label = 'Glancing blow'; accMult = .5; }
+  else { tone = 'miss'; label = 'Missed!'; accMult = 0; }
+  const dmg = Math.round(dmgOf(id) * mult * accMult);
+  R.played++;
+  if (tone === 'perfect') R.perfects++;
+  if (score >= PASS) { m.s = Math.min(MAX_STARS, m.s + 1); m.wins = (m.wins || 0) + 1; starChange = 1; }
+  else if (tone === 'miss') { if (m.s > 0) { m.s--; starChange = -1; } }
+  const maxed = m.s >= MAX_STARS;
+
+  if (dmg > 0) {
+    R.foe.hp -= dmg;
+    const cardEl = $('play-card').firstElementChild;
+    if (cardEl) { cardEl.classList.remove('lunge'); void cardEl.offsetWidth; cardEl.classList.add('lunge'); }
+    const foe = $('foe');
+    foe.classList.remove('enter', 'hit', 'lunge'); void foe.offsetWidth; foe.classList.add('hit');
+    floatText(tone === 'perfect' ? `${dmg}!` : String(dmg), tone === 'perfect' ? 'crit' : '');
+    renderHP();
+  } else {
+    floatText('miss', 'miss');
+    const foe = $('foe');
+    foe.classList.remove('enter', 'hit', 'lunge'); void foe.offsetWidth; foe.classList.add('lunge');
+    R.hearts--;
+    renderHearts(R.hearts);
+    document.body.classList.remove('flash-red'); void document.body.offsetWidth; document.body.classList.add('flash-red');
+    const app = $('app'); app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+  }
+  if (maxed) { m.done = true; m.s = MAX_STARS; R.masteredNow.push(id); G.mastered++; }
+  saveGame();
+
+  // Feedback: show the real answer with any missed letters marked.
+  const missed = new Set(Object.keys(R.failed).map(Number));
+  for (let i = val.length; i < target.length; i++) missed.add(i);
+  let ans = '';
+  for (let i = 0; i < target.length; i++) ans += missed.has(i) ? `<span class="miss">${esc(target[i])}</span>` : esc(target[i]);
+  const tag = maxed ? '<span class="tag max">Mastered!</span>' : starChange > 0 ? '<span class="tag up">+1 star</span>' : starChange < 0 ? '<span class="tag down">−1 star</span>' : '';
+  const foeDead = R.foe.hp <= 0, dead = R.hearts <= 0;
+  const next = dead ? 'See results' : foeDead ? 'Claim loot' : 'Next card';
+  const fb = $('fb');
+  fb.dataset.tone = tone;
+  fb.innerHTML = `
+    <div class="fb-title">${label} ${tag}</div>
+    <div class="fb-stats"><span class="fb-stat">Accuracy <b>${score}%</b></span><span class="fb-stat">Damage <b>${dmg}</b></span><span class="fb-stat">Time <b>${secs.toFixed(1)}s</b></span>${tone === 'miss' ? '<span class="fb-stat">Heart <b>−1</b></span>' : ''}</div>
+    ${score < 100 ? `<div class="fb-ans">${ans}</div>` : ''}
+    <div class="fb-row"><span class="note" style="margin:0"><kbd>Enter</kbd> to continue</span><button class="btn btn-primary" id="next-btn">${next}</button></div>`;
+  fb.hidden = false;
+  $('play-foot').hidden = true;
+  $('typebox').hidden = score < 100;
+  $('play-card').innerHTML = cardHTML(id, 'big');
+  $('next-btn').onclick = advance;
+  setTimeout(() => { if (R && R.phase === 'result') $('next-btn').focus({ preventScroll: true }); }, 50);
+  if (foeDead) setTimeout(() => { $('foe').classList.add('dead'); burst(); }, 250);
+}
+function floatText(text, cls) {
+  const s = document.createElement('span');
+  s.className = 'dmg ' + cls;
+  s.textContent = text;
+  $('foe-stage').appendChild(s);
+  setTimeout(() => s.remove(), 1000);
+}
+function burst() {
+  const stage = $('foe-stage');
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('span');
+    b.className = 'burst';
+    const a = (i / 14) * Math.PI * 2, d = 60 + rand(40);
+    b.style.setProperty('--bx', Math.cos(a) * d + 'px');
+    b.style.setProperty('--by', Math.sin(a) * d + 'px');
+    b.style.background = `hsl(${(i * 40) % 360} 90% 70%)`;
+    stage.appendChild(b);
+    setTimeout(() => b.remove(), 700);
+  }
+}
+
+let advancing = false;
+async function advance() {
+  if (!R || R.phase !== 'result' || advancing) return;
+  advancing = true;
+  try {
+    // 1. Swap mastered cards for new ones.
+    if (R.masteredNow.length) {
+      const gone = R.masteredNow.splice(0);
+      const added = fillDeck();
+      saveGame();
+      await overlay(`
+        <h2>Card mastered!</h2>
+        <p class="ov-sub">It retires to the Hall of Mastery with <span class="gold-txt"><span class="coin"></span> 10</span> bonus gold.${added.length ? ' A new card joins your deck.' : ''}</p>
+        <div class="ov-cards">${gone.map((id) => cardHTML(id, 'mini')).join('')}${added.length ? '<span class="arrow">→</span>' + added.map((id) => cardHTML(id, 'mini', 'div', 'reveal')).join('') : ''}</div>
+        <div class="ov-btns"><button class="btn btn-primary" data-v="ok" data-focus>Onward</button></div>`);
+      gainGold(10 * gone.length);
+      if (!deck().length) { fillDeck(); saveGame(); }
+    }
+    // 2. Out of hearts: run over.
+    if (R.hearts <= 0) { await runOver(); return; }
+    // 3. Foe down: split, loot, next floor.
+    if (R.foe.hp <= 0) { await floorCleared(); }
+    nextCard();
+  } finally { advancing = false; }
+}
+function gainGold(n) { R.gold += n; G.gold += n; saveGame(); renderHud(); }
+
+async function floorCleared() {
+  const f = R.floor, t = R.clock, boss = isBoss(f);
+  R.splits.push(t);
+  const gh = R.ghost && R.ghost.splits[f - 1];
+  const gold = 4 + f * 2 + (boss ? 15 : 0);
+  gainGold(gold);
+  const splitHTML = gh != null
+    ? `<span class="split ${t <= gh ? 'ahead' : 'behind'}">${signed(t - gh)} vs ghost</span>`
+    : R.ghost ? `<span class="split ahead">Past your ghost!</span>` : '';
+  const chest = boss || Math.random() < .25;
+
+  if (chest) {
+    const reward = chestReward();
+    saveGame();
+    await overlay(`
+      <h2>${boss ? 'Boss defeated!' : 'A treasure chest!'}</h2>
+      <p class="ov-sub">Floor ${f} cleared in ${fmt(t)} ${splitHTML}</p>
+      <button class="chest" id="chest" aria-label="Open the chest" data-focus><span class="lid"></span><span class="box"></span></button>
+      <div id="chest-out" class="ov-cards" hidden></div>
+      <p class="ov-sub" id="chest-txt">Tap the chest to open it.</p>
+      <div class="ov-btns"><button class="btn btn-primary" data-v="ok" id="chest-ok" hidden>Choose your loot</button></div>`,
+      (box) => {
+        const open = () => {
+          const ch = box.querySelector('#chest');
+          if (ch.classList.contains('open')) return;
+          ch.classList.add('open');
+          setTimeout(() => {
+            const out = box.querySelector('#chest-out');
+            out.innerHTML = reward.id ? cardHTML(reward.id, 'mini', 'div', 'reveal') : '';
+            out.hidden = !reward.id;
+            box.querySelector('#chest-txt').innerHTML = reward.text;
+            const ok = box.querySelector('#chest-ok'); ok.hidden = false; ok.focus();
+          }, 450);
+        };
+        box.querySelector('#chest').addEventListener('click', open);
+      });
+  }
+
+  const opts = lootOptions();
+  const choice = await overlay(`
+    <h2>Floor ${f} cleared</h2>
+    <p class="ov-sub">${chest ? '' : `${fmt(t)} ${splitHTML} · `}<span class="gold-txt">+${gold} gold</span></p>
+    <div class="loot">${opts.map((o, i) => `
+      <button class="loot-opt" data-v="${i}" ${i === 0 ? 'data-focus' : ''}>
+        <span class="lk"><span class="loot-ic ${o.ic}">${o.sym}</span>${o.kind}</span>
+        <b>${o.title}</b><span class="d">${o.desc}</span>
+      </button>`).join('')}</div>`);
+  opts[Number(choice)].apply();
+  R.floor++;
+  saveGame();
+  renderHud();
+  newFoe();
+}
+
+function lootOptions() {
+  const d = deck();
+  const all = [];
+  const id = pick(d), c = byId.get(id);
+  const short = c.q.length > 70 ? c.q.slice(0, 67) + '…' : c.q;
+  all.push({ ic: 'ic-dmg', sym: '⚔', kind: 'Sharpen', title: '+5 damage to one card', desc: esc(short), apply: () => { R.bonus[id] = (R.bonus[id] || 0) + 5; } });
+  all.push({ ic: 'ic-all', sym: '✦', kind: 'Whetstone', title: '+2 damage to every card', desc: 'Lasts for the rest of this run.', apply: () => { R.allBonus += 2; } });
+  if (R.hearts < R.maxHearts) all.push({ ic: 'ic-heal', sym: '♥', kind: 'Rest', title: 'Restore a heart', desc: `You have ${R.hearts} of ${R.maxHearts}.`, apply: () => { R.hearts++; renderHearts(); } });
+  else all.push({ ic: 'ic-max', sym: '+', kind: 'Vigour', title: '+1 max heart', desc: 'Raise your heart limit and fill it.', apply: () => { R.maxHearts++; R.hearts++; renderHearts(); } });
+  const g = 12 + R.floor * 3;
+  all.push({ ic: 'ic-gold', sym: '◎', kind: 'Pouch', title: `+${g} gold`, desc: 'Spend it in the Forge after the run.', apply: () => gainGold(g) });
+  // Always offer the heart option when hurt, plus two others.
+  const heart = all.find((o) => o.kind === 'Rest');
+  const rest = shuffle(all.filter((o) => o !== heart));
+  return heart ? [heart, ...rest.slice(0, 2)] : rest.slice(0, 3);
+}
+
+// Chests give a permanent cosmetic upgrade to a card in the deck.
+function chestReward() {
+  const d = shuffle(deck().slice());
+  for (const id of d) {
+    const m = meta(id);
+    const opts = [];
+    if (m.r < 5) opts.push('r');
+    if (m.f < 3) opts.push('f');
+    opts.push('font');
+    const o = pick(opts);
+    if (o === 'r') { m.r++; return { id, text: `Rarity up: now <b>${RARITY[m.r]}</b> (+2 damage).` }; }
+    if (o === 'f') { m.f++; return { id, text: `New finish: <b>${FINISH[m.f]}</b>!` }; }
+    let nf = m.font; while (nf === m.font) nf = rand(FONTS.length);
+    m.font = nf;
+    return { id, text: `New font: <b style="font-family:${FONTS[nf].css}">${FONTS[nf].name}</b>!` };
+  }
+  gainGold(25);
+  return { id: null, text: '25 gold!' };
+}
+
+async function runOver() {
+  R.phase = 'over';
+  const floors = R.splits.length, end = R.clock;
+  const prev = G.best;
+  const better = !prev || floors > prev.floors || (floors === prev.floors && floors > 0 && R.splits[floors - 1] < prev.splits[floors - 1]) || (floors === 0 && prev.floors === 0 && end > prev.end);
+  if (better) G.best = { floors, splits: R.splits.slice(), end };
+  saveGame();
+  const vs = prev
+    ? (better ? '<span class="split ahead">New best! This run is your new ghost.</span>' : `<span class="split behind">Ghost reached floor ${prev.floors + 1}. So close.</span>`)
+    : '<span class="split ahead">Your first ghost is set.</span>';
+  const v = await overlay(`
+    <h2>${R.hearts <= 0 ? 'You were forgotten…' : 'You retreated'}</h2>
+    <p class="ov-sub">${vs}</p>
+    <div class="sum-grid">
+      <div class="stat"><span>Floors cleared</span><b>${floors}</b></div>
+      <div class="stat"><span>Time</span><b>${fmt(end)}</b></div>
+      <div class="stat"><span>Gold earned</span><b class="gold-txt">${R.gold}</b></div>
+      <div class="stat"><span>Critical hits</span><b>${R.perfects}/${R.played}</b></div>
+    </div>
+    <div class="ov-btns"><button class="btn" data-v="hub">Back to camp</button><button class="btn btn-primary" data-v="again" data-focus>Run again</button></div>`);
+  R = null;
+  if (v === 'again') startRun(); else showHub();
+}
+function showHub() { R = null; $('run').hidden = true; $('hub').hidden = false; renderHub(); window.scrollTo(0, 0); }
+
+$('quit-btn').addEventListener('click', async () => {
+  if (!R || ovOpen || R.phase === 'over') return;
+  const wasTyping = R.phase === 'type';
+  if (wasTyping) stopClock();
+  const v = await overlay(`<h2>Retreat?</h2><p class="ov-sub">The run ends here. Gold you've earned is kept.</p>
+    <div class="ov-btns"><button class="btn" data-v="stay" data-focus>Keep fighting</button><button class="btn btn-primary" data-v="quit">Retreat</button></div>`, null, 'stay');
+  if (v === 'quit') { clearTimeout(R.finishTimer); await runOver(); }
+  else if (wasTyping) { if (typein.value.length) { R.clockStart = performance.now(); $('clock').classList.remove('paused'); } typein.focus(); }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (ovOpen || e.isComposing) return;
+  if (e.key !== 'Enter') return;
+  if (!R && !$('hub').hidden && e.target === document.body) { e.preventDefault(); startRun(); }
+  else if (R && R.phase === 'result' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); advance(); }
+});
+$('typebox').addEventListener('click', () => typein.focus());
+
+/* ----- live ghost race ----- */
+function ghostProgress(t) {
+  const g = R.ghost;
+  if (!g) return null;
+  const s = g.splits;
+  let prev = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (t < s[i]) return i + (t - prev) / Math.max(1, s[i] - prev);
+    prev = s[i];
+  }
+  if (t < g.end) return s.length + .9 * (t - prev) / Math.max(1, g.end - prev);
+  return s.length + .9;
+}
+function tick() {
+  if (!R) return;
+  const t = clockNow();
+  $('clock').textContent = fmt(t);
+  const cleared = R.splits.length;
+  const you = cleared + (R.foe ? 1 - Math.max(0, R.foe.hp) / R.foe.max : 0);
+  const gp = ghostProgress(t);
+  const span = Math.max(5, Math.ceil(Math.max(you, R.ghost ? R.ghost.floors + 1 : 0)) + 1);
+  const track = $('track');
+  if (track.dataset.span !== String(span)) {
+    track.dataset.span = span;
+    track.querySelectorAll('.tick').forEach((x) => x.remove());
+    for (let i = 1; i < span; i++) { const k = document.createElement('span'); k.className = 'tick' + (isBoss(i) ? ' boss' : ''); k.style.left = (i / span * 100) + '%'; track.appendChild(k); }
+  }
+  $('mk-you').style.left = (Math.min(you, span) / span * 100) + '%';
+  const gEl = $('mk-ghost');
+  gEl.hidden = gp == null;
+  if (gp != null) { gEl.style.left = (Math.min(gp, span) / span * 100) + '%'; gEl.classList.toggle('gone', t >= R.ghost.end); }
+
+  let l = 'You', r = '';
+  if (!R.ghost) r = '<span class="gh">No ghost yet. This run sets the pace.</span>';
+  else {
+    const gs = R.ghost.splits[R.floor - 1];
+    if (cleared > R.ghost.floors) r = '<span class="ahead">Ghost beaten! Every floor now is a new record.</span>';
+    else if (gs == null) r = `<span class="gh">Ghost fell on floor ${R.floor}. Clear it to pass.</span>`;
+    else if (t < gs) r = `<span class="gh">Ghost clears floor ${R.floor} in ${((gs - t) / 1000).toFixed(1)}s</span>`;
+    else r = `<span class="behind">Ghost cleared floor ${R.floor} ${((t - gs) / 1000).toFixed(1)}s ago</span>`;
+    const last = cleared ? R.splits[cleared - 1] - (R.ghost.splits[cleared - 1] ?? Infinity) : null;
+    if (last != null && Number.isFinite(last)) l = `Last split <span class="${last <= 0 ? 'ahead' : 'behind'}">${signed(last)}</span>`;
+    else if (cleared) l = `Floor ${cleared} split <span class="ahead">new ground</span>`;
+  }
+  const lEl = $('race-l'), rEl = $('race-r');
+  if (lEl.innerHTML !== l) lEl.innerHTML = l;
+  if (rEl.innerHTML !== r) rEl.innerHTML = r;
+  // Foe eyes follow the action a little.
+  const lx = Math.sin(t / 700) * 3, ly = Math.cos(t / 900) * 2;
+  $('foe').style.setProperty('--lx', lx.toFixed(1) + 'px');
+  $('foe').style.setProperty('--ly', ly.toFixed(1) + 'px');
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- boot ---------------- */
+loadGame();
+renderHub();
+window.addEventListener('storage', (e) => { if (!R && (e.key === STUDY_KEY || e.key === GAME_KEY)) { loadGame(); renderHub(); } });
+})();
+</script>
+</body>
+</html>
