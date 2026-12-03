@@ -47,6 +47,8 @@ label{display:inline-flex;align-items:center;gap:6px}
 .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(35,132,90,.12);color:var(--ok);border:1px solid rgba(35,132,90,.35);white-space:nowrap}
 .grow{flex:1}
+.save-as{width:220px;font-size:13px}
+@media (max-width:700px){.save-as{width:100%}}
 @media (max-width:700px){.topbar{position:static}}
 .topbar .ctl{font-size:13px;color:var(--muted)}
 .topbar .ctl select{color:var(--text)}
@@ -171,6 +173,7 @@ details.help{margin-top:8px;font-size:13px}
     </select>
   </label>
   <button id="openBtn" type="button">Open file&hellip;</button>
+  <input type="text" id="saveAs" class="save-as" placeholder="Save as&hellip; (optional)" spellcheck="false" title="Paste a file name (for example one Gemini suggests). .docx or .txt is added for you." disabled>
   <div class="dl-wrap">
     <button id="downloadBtn" class="primary" type="button" disabled>Download &#9662;</button>
     <div id="dlMenu" class="dl-menu hidden">
@@ -1047,11 +1050,19 @@ function detectWillLine(L, emit) {
     }
   }
   // shortened "aforesaid" addresses: "12 High Street aforesaid", "Rose Cottage aforesaid"
-  const afore = /\b((?:\d+[A-Za-z]?\s+\p{Lu}[\p{L}0-9'’ -]{2,45}?|(?:The\s+)?\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){0,2}\s+(?:Cottage|House|Farm|Lodge|Villa|Manor|Hall|Barn|Mill|Court|Close|Lane|Road|Street|Avenue|Drive|Way|Gardens|Park|Place|Terrace|Hill|Grove|Square|Rectory|Grange)))\s+(?:aforesaid|AFORESAID)\b/gu;
+  const afore = /\b((?:\d+[A-Za-z]?\s+\p{Lu}[\p{L}0-9'’ -]{2,45}?|(?:The\s+)?\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){0,2}\s+(?:Cottage|House|Farm|Lodge|Villa|Manor|Hall|Barn|Mill|Court|Close|Lane|Road|Street|Avenue|Drive|Way|Gardens|Park|Place|Terrace|Hill|Grove|Square|Rectory|Grange|COTTAGE|HOUSE|FARM|LODGE|VILLA|MANOR|HALL|BARN|MILL|COURT|CLOSE|LANE|ROAD|STREET|AVENUE|DRIVE|WAY|GARDENS|PARK|PLACE|TERRACE|HILL|GROVE|SQUARE|RECTORY|GRANGE)))\s+(?:aforesaid|AFORESAID)\b/gu;
   while ((m = afore.exec(text))) {
-    const c = m[1].trim();
+    let c = m[1].trim(), at = m.index;
+    // "10 I direct that 99 ACACIA AVENUE aforesaid": start at the last house number, not the clause number
+    const nums = [...c.matchAll(/(?:^|\s)(\d+[A-Za-z]?\s+\p{Lu})/gu)];
+    if (nums.length > 1) {
+      const last = nums[nums.length - 1];
+      const off = last.index + last[0].length - last[1].length;
+      at += off; c = c.slice(off);
+    }
+    if (/^\d/.test(c) && /\s\p{Ll}/u.test(c)) continue;
     if (/\b(?:APPOINT|HEREBY|REVOKE|of|OF)\b/.test(c)) continue;
-    emit(m.index, m.index + c.length, 'ADDRESS', 'will.aforesaid', PRI.address + 2);
+    emit(at, at + c.length, 'ADDRESS', 'will.aforesaid', PRI.address + 2);
   }
 }
 
@@ -1350,7 +1361,16 @@ function buildEntities(spans) {
     const last = stripPoss(ws[ws.length - 1]);
     const U = last.toUpperCase();
     if (last.length < 3 || HARD_STOP.has(U) || FIRST_NAMES.has(U) || ADDRESS_WORDS.has(U) || SOFT_ADDRESS.has(U) || AMBIG_NAMES.has(U)) continue;
-    if (!surnames.has(U)) surnames.set(U, { text: titleCase(last), owners: new Set() });
+    if (!surnames.has(U)) surnames.set(U, { text: titleCase(last), owners: new Set(), det: 'name.surname-alone' });
+    surnames.get(U).owners.add(p.group);
+  }
+  // a known first name on its own ("pass to David"), only for names in the first-name list
+  for (const p of persons) {
+    const ws = p.text.split(/\s+/).filter((w) => !/^\p{Lu}\.?$/u.test(w));
+    if (ws.length < 2) continue;
+    const U = stripPoss(ws[0]).toUpperCase();
+    if (!FIRST_NAMES.has(U) || AMBIG_NAMES.has(U) || HARD_STOP.has(U)) continue;
+    if (!surnames.has(U)) surnames.set(U, { text: titleCase(U), owners: new Set(), det: 'name.first-name-alone' });
     surnames.get(U).owners.add(p.group);
   }
   if (surnames.size) {
@@ -1365,18 +1385,17 @@ function buildEntities(spans) {
       const re = new RegExp('(?<![\\p{L}\\p{N}])(?:' + escRe(info.text) + '|' + escRe(U) + ')(?![\\p{L}\\p{N}])', 'u');
       if (!re.test(residual) || byKey.has(normKey(info.text))) continue;
       const owners = [...info.owners];
-      const e = newEntity(info.text, persons.find((p) => p.group === owners[0]).cat === 'TESTATOR' ? 'TESTATOR' : 'NAME', 'auto', { det: 'name.surname-alone', pri: PRI.name - 5 });
+      const e = newEntity(info.text, owners.length === 1 ? persons.find((p) => p.group === owners[0]).cat : 'NAME', 'auto', { det: info.det, pri: PRI.name - 5 });
       e.group = owners.length === 1 ? owners[0] : 'G' + e.id;
       byKey.set(normKey(info.text), e);
       ents.push(e);
     }
   }
-  // short forms of a full address ("Rose Cottage" used later for "Rose Cottage, Mill Lane, Holt NR25 6AB")
-  const longAddr = ents.filter((e) => e.cat.endsWith('ADDRESS') && e.text.includes(','));
+  // short forms of a full address ("Rose Cottage" or "14 Larkspur Close" used later for the full address)
+  const longAddr = ents.filter((e) => e.cat.endsWith('ADDRESS') && addrWords(e.text).length >= 3);
   if (longAddr.length) {
     // leave out pieces of a longer address so a fuller short form can still be found
-    const pieceKeys = new Set(longAddr.flatMap((a) => shortAddressKey(a.text).split(',')));
-    const m = buildMatcher(ents.filter((e) => !(e.cat.endsWith('ADDRESS') && pieceKeys.has(shortAddressKey(e.text)))));
+    const m = buildMatcher(ents.filter((e) => !(e.cat.endsWith('ADDRESS') && longAddr.some((a) => a !== e && isShortOf(e.text, a.text)))));
     const residual = S.doc.lines.map((L) => {
       let t = L.text;
       const ms = m.find(t);
@@ -1384,47 +1403,85 @@ function buildEntities(spans) {
       return t;
     }).join('\n');
     for (const a of longAddr) {
-      const parts = a.text.split(',').map((x) => x.trim());
-      // candidates: first line ("14 Larkspur Close"), first two lines ("Flat 2, 9 Quay Street") and a house name
-      const cands = [parts[0], parts.slice(0, 2).join(', ')].filter((c) => c && c !== a.text.trim());
-      for (const c of cands) {
-        const ws = c.split(/\s+/);
-        if (c.length < 6 || ws.length < 2 || byKey.has(normKey(c))) continue;
-        if (!/\d/.test(c) && !ws.some((w) => ADDRESS_WORDS.has(w.toUpperCase()) || SOFT_ADDRESS.has(w.toUpperCase()))) continue;
-        const re = new RegExp('(?<![\\p{L}\\p{N}])' + flexPattern(c) + '(?![\\p{L}\\p{N}])', 'iu');
+      for (const c of shortCandidates(a.text)) {
+        if (byKey.has(normKey(c))) continue;
+        const pat = '(?<![\\p{L}\\p{N}])' + flexPattern(c) + '(?![\\p{L}\\p{N}])';
+        const single = !/\s/.test(c);
+        // a one-word house name only counts when the document calls it "aforesaid"
+        const re = new RegExp(single ? pat + '\\s+(?:aforesaid|AFORESAID)' : pat, 'iu');
         if (!re.test(residual)) continue;
         const e = newEntity(c, a.cat, 'auto', { det: 'address.short-form', pri: PRI.address - 5 });
         byKey.set(normKey(c), e);
         ents.push(e);
       }
     }
-  }
-  // drop address pieces that a fuller short form has made redundant (they would show 0 hits)
-  if (longAddr.length) {
-    const m = buildMatcher(ents), hit = new Set();
-    for (const L of S.doc.lines) for (const x of m.find(L.text)) hit.add(x.ent);
+    // drop address pieces that a fuller short form has made redundant (they would show 0 hits)
+    const m2 = buildMatcher(ents), hit = new Set();
+    for (const L of S.doc.lines) for (const x of m2.find(L.text)) hit.add(x.ent);
     for (let i = ents.length - 1; i >= 0; i--) if (ents[i].cat.endsWith('ADDRESS') && !hit.has(ents[i])) ents.splice(i, 1);
   }
   linkShortAddresses(ents);
   return ents;
 }
 
-// An address that is the opening part (or one line) of a longer address shares its number: [ADDRESS-1-SHORT].
-function shortAddressKey(t) { return normKey(t).replace(/[.()]/g, '').replace(/\s*,\s*/g, ',').replace(/\s+aforesaid$/, ''); }
+const RE_POSTCODE_END = /[\s(]*(?:GIR ?0AA|[A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]? ?\d[ABD-HJLNP-UW-Z]{2})\)?$/i;
+const addrWords = (t) => normKey(t).replace(/\baforesaid\b/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const isAddrWord = (w) => ADDRESS_WORDS.has(w.toUpperCase()) || SOFT_ADDRESS.has(w.toUpperCase());
+// Ways a full address can be shortened later in a document.
+function shortCandidates(full) {
+  const out = new Set();
+  const segs = full.split(/\s*[,\n;]\s*/).map((x) => x.replace(RE_POSTCODE_END, '').trim())
+    .filter((x) => x && !/^(?:UK|U\.K\.|United Kingdom|England|Wales|Scotland|Northern Ireland|GB)$/i.test(x));
+  const ws = full.replace(RE_POSTCODE_END, '').split(/[\s,]+/).filter(Boolean);
+  if (segs.length <= 1) {
+    // no commas: everything up to the last street word ("14 Larkspur Close Little Snoring" -> "14 Larkspur Close")
+    let last = -1;
+    ws.forEach((w, i) => { if (isAddrWord(w.replace(/\.$/, ''))) last = i; });
+    if (last >= 1) out.add(ws.slice(0, last + 1).join(' '));
+    if (ws.length > 1) out.add(ws[0]);
+  } else {
+    for (let i = 1; i <= segs.length; i++) out.add(segs.slice(0, i).join(', ')); // first line, first two lines, ..., without town/postcode
+    segs.forEach((seg, i) => { if (i === 0 || /\d/.test(seg) || seg.split(/\s+/).some(isAddrWord)) out.add(seg); });
+  }
+  for (const c of [...out]) {
+    const m = /^(?:(?:Flat|Apartment|Unit|Suite)\s+\d+[A-Za-z]?\s*,?\s*)?\d+[A-Za-z]?(?:[-–]\d+[A-Za-z]?)?,?\s+(.+)$/i.exec(c);
+    if (m && m[1].split(/\s+/).some(isAddrWord)) out.add(m[1]); // street without the house number
+  }
+  return [...out].filter((c) => {
+    const w = addrWords(c);
+    if (!w.length || normKey(c) === normKey(full) || c.length < 4) return false;
+    if (/^\d+[A-Za-z]?$/.test(c)) return false;
+    if (w.length === 1) return /^\p{Lu}/u.test(c) && !isAddrWord(c) && !HARD_STOP.has(c.toUpperCase());
+    return /\d/.test(c) || w.some(isAddrWord) || c === segs[0];
+  });
+}
+// true when `short` is a run of words from `full` that starts at its beginning, at a new line/comma, or right after the house number
+function isShortOf(short, full) {
+  const s = addrWords(short), l = addrWords(full);
+  if (!s.length || s.length >= l.length) return false;
+  if (s.length === 1 && /^[a-z]{1,2}\d/.test(s[0])) return false; // a postcode on its own
+  const starts = new Set([0]);
+  let idx = 0;
+  for (const seg of full.split(/[,\n;]/)) { const n = addrWords(seg).length; if (n) { starts.add(idx); if (/^\d/.test(addrWords(seg)[0])) starts.add(idx + 1); } idx += n; }
+  if (/^\d/.test(l[0])) starts.add(1);
+  for (const i of starts) if (i + s.length <= l.length && s.every((w, j) => w === l[i + j])) return true;
+  return false;
+}
+
+// An address that is part of a longer address shares its number: [ADDRESS-1-SHORT].
 function linkShortAddresses(ents) {
   const addrs = ents.filter((e) => e.cat.endsWith('ADDRESS') && e.text.trim());
+  const was = new Map(addrs.map((e) => [e, e.shortOf || e.twinOf]));
+  for (const e of addrs) { e.shortOf = null; e.twinOf = null; }
   for (const e of addrs) {
-    const k = shortAddressKey(e.text);
-    // the same address written slightly differently ("Fakenham (NR21 0AB)") is the same address
-    const twin = addrs.find((o) => o !== e && o.id < e.id && !o.shortOf && shortAddressKey(o.text) === k);
-    if (twin) { e.group = twin.group; e.cat = twin.cat; e.shortOf = null; continue; }
-    const owner = addrs.filter((o) => o !== e && !o.shortOf && o.text.length > e.text.length).find((o) => {
-      const ok = shortAddressKey(o.text), parts = ok.split(',');
-      if (ok.startsWith(k + ',')) return true;
-      return parts.includes(k);
-    });
-    if (owner) { e.group = owner.group; e.cat = owner.cat; e.shortOf = owner.id; }
-    else if (e.shortOf) { e.shortOf = null; e.group = 'G' + e.id; }
+    const k = addrWords(e.text).join(' ');
+    // the same address written slightly differently ("Fakenham (NR21 0AB)", ALL CAPS) is the same address
+    const twin = addrs.find((o) => o !== e && o.id < e.id && !o.shortOf && addrWords(o.text).join(' ') === k);
+    if (twin) { e.group = twin.group; e.cat = twin.cat; e.twinOf = twin.id; continue; }
+    const owner = addrs.filter((o) => o !== e && addrWords(o.text).length > addrWords(e.text).length)
+      .sort((x, y) => x.id - y.id).find((o) => isShortOf(e.text, o.text));
+    if (owner) { e.shortOf = owner.id; e.group = owner.group; e.cat = owner.cat; }
+    else if (was.get(e)) e.group = 'G' + e.id; // no longer part of another address
   }
 }
 
@@ -1949,6 +2006,7 @@ const shapeStyle = (s) => /^[A-Za-z][A-Za-z0-9 ]{0,30}$/.test(s) && /(?:heading|
 function boundaryNote(e) {
   const o = e.origText.trim(), n = e.text.trim();
   if (o === n) return '';
+  if (!n) return 'cleared: you emptied this box (treat as a wrong detection)';
   const at = o.indexOf(n);
   if (n && at >= 0) {
     const l = o.slice(0, at).trim(), r = o.slice(at + n.length).trim();
@@ -2145,6 +2203,7 @@ function openDoc(doc) {
   $('landing').classList.add('hidden');
   $('workspace').classList.remove('hidden');
   $('downloadBtn').disabled = false;
+  $('saveAs').disabled = false; $('saveAs').value = '';
   $('dlDocx').textContent = doc.kind === 'docx' ? 'Anonymised Word document (.docx)' : 'Anonymised text as a Word document (.docx)';
   runDetection(false);
   showNotices();
@@ -2539,7 +2598,12 @@ async function copyText(text) {
   ta.remove();
   toast(ok ? 'Anonymised text copied.' : 'Copy was blocked by the browser. Use Download > plain text instead.');
 }
-const outName = (ext) => S.doc.name.replace(/\.[a-z0-9]+$/i, '') + '_ANONYMISED.' + ext;
+// File name for downloads: the "Save as" box if filled in, otherwise "<original>_ANONYMISED".
+function cleanFileName(raw) {
+  return String(raw || '').trim().replace(/^["'“”‘’`]+|["'“”‘’`]+$/g, '').replace(/\.(?:docx?|txt|pdf)$/i, '')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 150);
+}
+const outName = (ext) => (cleanFileName($('saveAs').value) || S.doc.name.replace(/\.[a-z0-9]+$/i, '') + '_ANONYMISED') + '.' + ext;
 async function doDownload(kind) {
   $('dlMenu').classList.add('hidden');
   if (!S.doc) return;
@@ -2650,6 +2714,7 @@ function init() {
   $('rescanBtn').onclick = () => { runDetection(true); toast('Scanned again. Your own additions and choices were kept.'); };
   $('downloadBtn').onclick = (e) => { e.stopPropagation(); $('dlMenu').classList.toggle('hidden'); };
   $('dlDocx').onclick = () => doDownload('docx');
+  $('saveAs').onkeydown = (e) => { if (e.key === 'Enter') doDownload('docx'); };
   $('dlTxt').onclick = () => doDownload('txt');
   $('copyTxt').onclick = () => doDownload('copy');
   $('copyAnonBtn').onclick = () => doDownload('copy');
