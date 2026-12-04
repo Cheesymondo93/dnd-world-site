@@ -503,6 +503,7 @@ const CATEGORIES = {
   'COMPANY-NO':       { label: 'Company number',    hue: 250 },
   'CHARITY-NO':       { label: 'Charity number',    hue: 305 },
   'DATE':             { label: 'Date',              hue: 95 },
+  'TIME':             { label: 'Time',              hue: 75 },
   'PRICE':            { label: 'Price / amount',    hue: 120 },
   'BANK-DETAILS':     { label: 'Bank details',      hue: 0 },
   'EMAIL':            { label: 'Email',             hue: 220 },
@@ -660,6 +661,11 @@ const REGEX_DETECTORS = [
   { id: 'date.month-year', cat: 'DATE', pri: PRI.date - 1, re: new RegExp(`\\b(?:${MONTHS})\\s+(?:19|20)\\d{2}\\b`, 'g') },
   { id: 'date.words', cat: 'DATE', pri: PRI.date,
     re: new RegExp(`\\b(?:(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?|${ORDINAL_WORDS})\\s+day\\s+of\\s+(?:${MONTHS})(?:,?\\s+(?:in\\s+the\\s+year\\s+)?(?:\\d{4}|(?:one|two)\\s+thousand(?:[\\s-]+(?:${NUM_WORDS}))*))?)`, 'gi') },
+  // times: "at 10:23:45" on an official copy, "10.30 am", "3pm", "ten o'clock", "1430 hrs"
+  { id: 'time.clock', cat: 'TIME', pri: PRI.date, re: /(?<![\d:.])(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:\s?(?:[AaPp]\.?[Mm]\.?|hrs|hours|BST|GMT|UTC)(?![\p{L}]))?(?![\d:])/gu },
+  { id: 'time.am-pm', cat: 'TIME', pri: PRI.date, re: /(?<![\d:.£$€])(?:1[0-2]|0?[1-9])(?:[.:][0-5]\d)?\s?(?:[AaPp]\.[Mm]\.|[AaPp][Mm])(?![\p{L}])/gu },
+  { id: 'time.oclock', cat: 'TIME', pri: PRI.date, re: /\b(?:1[0-2]|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+o['’]clock\b/gi },
+  { id: 'time.24h', cat: 'TIME', pri: PRI.date, re: /\b(?:[01]\d|2[0-3])[0-5]\d\s?(?:hrs|hours)\b/g },
   { id: 'price', cat: 'PRICE', pri: PRI.date,
     re: /(?:£|GBP\s?|€|\$|US\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?(?:\s?(?:million|m|k|bn)\b)?|\b\d{1,3}(?:,\d{3})+(?:\.\d{2})?\s?(?:pounds|GBP)\b/gi }
 ];
@@ -2096,6 +2102,117 @@ function boundaryNote(e) {
   return 'rewritten';
 }
 
+/* Format notes: how an item is written, never what it says. */
+const RE_MONTH_FULL = new RegExp(`^(?:${MONTHS})$`, 'i');
+const RE_MONTH_SHORT = new RegExp(`^(?:${MONTHS_SHORT})\\.?$`, 'i');
+const caseOf = (t) => {
+  const L = t.replace(/[^\p{L}]/gu, '');
+  if (!L) return 'no letters';
+  if (L === L.toUpperCase()) return 'ALL CAPS';
+  if (L === L.toLowerCase()) return 'lower case';
+  const ws = t.split(/[\s,]+/).filter((w) => /\p{L}/u.test(w));
+  if (ws.every((w) => /^[^\p{L}]*\p{Lu}/u.test(w))) return 'Name Case';
+  return 'mixed case';
+};
+const caseOfWord = (w) => /^\p{Lu}+\.?$/u.test(w) && w.replace(/\W/g, '').length > 1 ? 'ALL CAPS' : /^\p{Lu}\p{Ll}/u.test(w) ? 'Name Case' : /^\p{Ll}+/u.test(w) ? 'lower case' : 'mixed';
+function describeFormat(text, cat) {
+  const t = text.trim().replace(/\s+/g, ' ');
+  const f = [];
+  if (cat === 'DATE') {
+    const ws = t.split(/[\s,]+/).filter(Boolean);
+    const num = /^(\d{1,4})([\/.\-])(\d{1,2})\2(\d{2,4})$/.exec(t);
+    if (num) {
+      const [, a, sep, b, c] = num;
+      const order = a.length === 4 ? 'year-month-day' : (+a > 12 ? 'day-month-year' : +b > 12 ? 'month-day-year' : 'day-month-year (or month-day: both 12 or under)');
+      f.push('numbers only', order, `separator "${sep}"`, `${a.length === 4 ? 'YYYY' : a.length === 2 ? 'DD' : 'D'}${sep}${b.length === 2 ? 'MM' : 'M'}${sep}${a.length === 4 ? c.length === 2 ? 'DD' : 'D' : c.length === 4 ? 'YYYY' : 'YY'}`);
+      if (/^0/.test(a) || /^0/.test(b)) f.push('zero-padded');
+    } else {
+      const parts = [];
+      for (const w of ws) {
+        const c = w.replace(/[.,]$/, '');
+        if (RE_MONTH_FULL.test(c)) parts.push(`month in full (${caseOfWord(c)})`);
+        else if (RE_MONTH_SHORT.test(w)) parts.push(`month as 3 letters (${caseOfWord(c) === 'ALL CAPS' ? 'ALL CAPS, like DEC' : caseOfWord(c) === 'Name Case' ? 'like Dec' : 'like dec'})${/\.$/.test(w) ? ' with a full stop' : ''}`);
+        else if (/^\d{4}$/.test(c)) parts.push('year 4 digits');
+        else if (/^\d{1,2}(?:st|nd|rd|th)$/i.test(c)) parts.push('day with st/nd/rd/th');
+        else if (/^\d{2}$/.test(c) && c[0] === '0') parts.push('day 2 digits, zero-padded');
+        else if (/^\d{1,2}$/.test(c)) parts.push(`day ${c.length === 2 ? '2 digits' : '1 digit'}`);
+        else if (/^(?:day|of|the|in|year)$/i.test(c)) { if (!parts.includes('words "day of"') && /^(?:day|of)$/i.test(c)) parts.push('words "day of"'); }
+        else if (/^\p{L}+$/u.test(c)) { if (!parts.includes('number written in words')) parts.push('number written in words'); }
+      }
+      f.push(...parts);
+      if (/,/.test(t)) f.push('comma');
+    }
+  } else if (cat === 'TIME') {
+    const m = /^(\d{1,2})(?:([:.])(\d{2}))?(?:([:.])(\d{2})(?:\.(\d+))?)?\s?(.*)$/.exec(t);
+    if (/o['’]clock/i.test(t)) f.push(`"o'clock"`, /^\d/.test(t) ? 'hour in digits' : 'hour in words');
+    else if (/^(\d{4})\s?(hrs|hours)$/i.test(t)) f.push('HHMM with no separator, 24-hour', 'followed by "hrs"');
+    else if (m) {
+      f.push(m[5] ? (m[6] ? 'hour:minute:second.fraction' : 'hour:minute:second (HH:MM:SS)') : m[3] ? 'hour:minute (HH:MM)' : 'hour only');
+      if (m[2]) f.push(`separator "${m[2]}"`);
+      f.push(m[1].length === 2 && m[1][0] === '0' ? 'hour zero-padded' : m[1].length === 2 ? 'hour 2 digits' : 'hour 1 digit');
+      const suf = (m[7] || '').trim();
+      if (/^[ap]\.?m\.?$/i.test(suf)) f.push(`12-hour, written "${suf}"`, /\d\s+[ap]/i.test(t) ? 'space before am/pm' : 'no space before am/pm');
+      else if (suf) f.push(`followed by "${suf}"`);
+      else f.push(+m[1] > 12 || m[1][0] === '0' ? '24-hour' : '12 or 24-hour (no am/pm)');
+    }
+  } else if (PERSON_CATS.has(cat)) {
+    const maiden = /\(?\s*n[éÉeE][eE]\.?\s+[^)]*\)?\s*$/.test(t);
+    const base = t.replace(/\s*,?\s*\(?\s*n[éÉeE][eE]\.?\s+[^)]*\)?\s*$/, '');
+    const ws = base.split(/\s+/).filter(Boolean);
+    const title = ws.length && TITLES.has(ws[0].replace(/\.$/, '').toUpperCase());
+    f.push(caseOf(base));
+    const core = title ? ws.slice(1) : ws;
+    f.push(`${core.length} word${core.length === 1 ? '' : 's'}`);
+    if (title) f.push(`starts with a title (${ws[0]})`);
+    if (/,/.test(base)) f.push('comma inside (surname first?)');
+    const inits = core.filter((w) => /^\p{Lu}\.?$/u.test(w));
+    if (inits.length) f.push(`${inits.length} initial${inits.length > 1 ? 's' : ''}${inits.some((w) => /\.$/.test(w)) ? ' with full stops' : ' without full stops'}`);
+    if (core.some((w) => /-/.test(w))) f.push('hyphenated part');
+    if (core.some((w) => /^(?:Mc|Mac|O['’])\p{Lu}/u.test(w))) f.push('Mc/Mac/O\' prefix');
+    if (core.some((w) => /['’]s$/.test(w))) f.push("ends with 's");
+    if (maiden) f.push('maiden name in brackets after "nee"');
+  } else if (cat.endsWith('ADDRESS')) {
+    const pc = /(\()?\s*((?:GIR ?0AA|[A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]? ?\d[ABD-HJLNP-UW-Z]{2}))\s*(\))?[\s.,]*$/i.exec(t);
+    const before = pc ? t.slice(0, pc.index).replace(/[\s,]+$/, '') : t;
+    const segs = before.split(/\s*,\s*/).filter(Boolean);
+    const wordsN = before.split(/[\s,]+/).filter(Boolean).length;
+    f.push(caseOf(before || t));
+    if (/^(?:flat|apartment|unit|suite)\b/i.test(t)) f.push('starts with a flat/unit');
+    else if (/^\d+[A-Za-z]?\b/.test(t)) f.push(/^\d+[A-Za-z]\b/.test(t) ? 'starts with a house number with a letter (like 12a)' : 'starts with a house number');
+    else if (/^(?:No\.?|Number)\s*\d/i.test(t)) f.push('starts with "No" + number');
+    else f.push('starts with a house name or street name');
+    if (segs.length > 1) f.push(`${segs.length} parts separated by commas`);
+    else f.push(`no commas (${wordsN} words before ${pc ? 'the postcode' : 'the end'})`);
+    if (pc) {
+      f.push(`UK postcode at the end${pc[1] && pc[3] ? ' in brackets' : ''}`, pc[2] === pc[2].toUpperCase() ? 'postcode in capitals' : 'postcode not in capitals', /\s/.test(pc[2]) ? 'postcode with a space' : 'postcode without a space');
+      const streetOnly = segs.length <= 1 && wordsN <= 4 && /\b(?:STREET|ROAD|AVENUE|CLOSE|LANE|DRIVE|WAY|CRESCENT|GARDENS|PLACE|TERRACE|COURT|SQUARE|ST|RD|AVE)\b/i.test(before);
+      if (streetOnly) f.push('looks like first line + postcode only (no town)');
+    } else f.push(cat === 'OVERSEAS-ADDRESS' ? 'no UK postcode' : 'no postcode');
+    if (RE_COUNTRY_END.test(t)) f.push('ends with a country name');
+    if (/\d{4,5}/.test(before) && !pc) f.push('has a 4-5 digit postal code');
+  } else if (cat === 'PRICE') {
+    const cur = /^(£|€|\$|US\$|GBP)/.exec(t);
+    f.push(cur ? `currency sign "${cur[1]}" first` : /pounds|GBP/i.test(t) ? 'currency in words after the number' : 'no currency sign');
+    if (/\d,\d{3}/.test(t)) f.push('thousands separated by commas');
+    if (/\.\d{2}\b/.test(t)) f.push('pence shown (.99)');
+    if (/(?:million|m|k|bn)\b/i.test(t)) f.push('shortened (k/m/million)');
+  } else if (cat === 'EMAIL') {
+    const [loc, dom] = t.split('@');
+    f.push(`name part: ${/[._-]/.test(loc) ? 'has . _ or -' : 'one block'}${/\d/.test(loc) ? ', has digits' : ''}`, `ends ${(/\.(?:co\.uk|org\.uk|gov\.uk|ac\.uk|com|org|net|uk|co)$/i.exec(dom || '') || ['.other'])[0]}`);
+  }
+  else if (['COMPANY', 'CHARITY', 'LOCATION'].includes(cat)) {
+    const ws = t.split(/\s+/).filter(Boolean);
+    f.push(caseOf(t), `${ws.length} word${ws.length === 1 ? '' : 's'}`);
+    if (/[(),:&]/.test(t)) f.push('has punctuation ( ) , : or &');
+  }
+  // codes and numbers (title numbers, phone, company numbers, references, bank details): the shape is the format
+  if (!f.length || ['TITLE-NO', 'COMPANY-NO', 'CHARITY-NO', 'PHONE', 'ID-NO', 'REF', 'BANK-DETAILS'].includes(cat)) {
+    f.push(`pattern ${t.replace(/\p{Lu}/gu, 'A').replace(/\p{Ll}/gu, 'a').replace(/\d/g, '9')}`);
+    if (cat === 'PHONE') f.push(/^\+/.test(t) ? 'international +' : /^\(/.test(t) ? 'area code in brackets' : 'starts with 0');
+  }
+  return f.join(' · ');
+}
+
 function buildReport() {
   const doc = S.doc, R = S.render, E = S.entities;
   const L = [];
@@ -2188,7 +2305,24 @@ function buildReport() {
   if (!shapes.size) L.push('None.');
   [...shapes.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([k, n]) => L.push(`   ${n > 1 ? n + '× ' : ''}${k}`));
   L.push('');
-  L.push('Hint for the AI reading this: detector ids map to functions in the page source (regex list REGEX_DETECTORS, detectOrgs, detectNames, detectAddresses, detectWillLine, detectRegisterLine). Word lists are HARD_STOP, ADDRESS_WORDS, FIRST_NAMES and SAFE_WORDS at the top of the script.');
+  L.push(`--- 8. HOW THE INFORMATION LOOKS (format of every item being removed; no real text) ---`);
+  const kept = E.filter((e) => e.enabled && e.text.trim());
+  if (!kept.length) L.push('None.');
+  const byCat = new Map();
+  for (const e of kept) {
+    const c = contextFor(e);
+    const cue = !c ? '' : c.before === '<start of paragraph>' ? 'start of paragraph' : c.before.split(' ').filter((w) => w && w !== '…').slice(-2).join(' ');
+    const k = `${describeFormat(e.text, e.cat)}${cue ? ' · comes after «' + cue + '»' : ''} · shape «${shapeText(e.text)}»`;
+    if (!byCat.has(e.cat)) byCat.set(e.cat, new Map());
+    const m = byCat.get(e.cat); m.set(k, (m.get(k) || 0) + 1);
+  }
+  for (const [cat, m] of [...byCat.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const n = [...m.values()].reduce((x, y) => x + y, 0);
+    L.push(`${cat} (${n} item${n === 1 ? '' : 's'})`);
+    [...m.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, c]) => L.push(`   ${c > 1 ? c + '× ' : ''}${k}`));
+  }
+  L.push('');
+  L.push('Hint for the AI reading this: detector ids map to functions in the page source (regex list REGEX_DETECTORS, detectOrgs, detectNames, detectAddresses, detectWillLine, detectRegisterLine). Word lists are HARD_STOP, ADDRESS_WORDS, FIRST_NAMES and SAFE_WORDS at the top of the script. Section 8 says how each kind of item is written (date order, month style, time precision, name case, address layout); use it to tighten or add patterns.');
   return L.join('\n');
 }
 function renderReport() {
