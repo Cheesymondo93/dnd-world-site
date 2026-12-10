@@ -188,6 +188,22 @@ select.line { cursor: pointer; }
 .tag.warn { background: #ffe4b5; color: #8a5a00; }
 .tag.bad { background: #ffd6d2; color: var(--bad); }
 .tag.good { background: #d9f2df; color: #2f6f43; }
+.mchip.link { cursor: pointer; text-decoration: underline dotted; }
+.link-btn { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: .95rem; cursor: pointer; }
+.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 14px; }
+.key-item { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 16px; box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
+.key-item.later { border-style: dashed; box-shadow: none; background: rgba(255,255,255,.6); }
+.key-item.got { background: #f1fbf3; }
+.key-item.got::after { content: "✓"; position: absolute; right: 10px; top: 6px; font-family: var(--hand); font-size: 1.8rem; color: var(--ok); }
+.ki-open { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: none; text-align: left; padding: 0; }
+.ki-ic { font-size: 2rem; line-height: 1; }
+.ki-ic.big { font-size: 3.2rem; }
+.ki-n { font-family: var(--hand); font-size: 1.6rem; line-height: 1; }
+.ki-w { color: var(--ink-2); font-size: .95rem; }
+.ki-unl { font-family: var(--ui); font-size: .7rem; font-weight: 800; color: #2f6f8f; }
+.ki-tick { font-size: .98rem; border-top: 1px dashed var(--rule); padding-top: 4px; }
+.item-head { display: flex; gap: 14px; align-items: center; }
+.ki-tip { background: #fff3b0; padding: 8px 12px; border-radius: 10px; transform: rotate(-.5deg); }
 .mchips { display: inline-flex; flex-wrap: wrap; gap: 3px; vertical-align: middle; }
 .mchip { font-family: var(--ui); font-size: .64rem; font-weight: 800; padding: 0 6px; border-radius: 6px; background: #eef5e9; color: #3d6b3a; white-space: nowrap; }
 .mchip.locked { background: #f1ebe3; color: var(--ink-3); }
@@ -357,6 +373,11 @@ select.line { cursor: pointer; }
   .tabs { right: 0; left: 0; top: -50px; flex-direction: row; justify-content: center; gap: 4px; }
   .tab { writing-mode: horizontal-tb; width: auto; flex: 1; max-width: 120px; height: 44px; padding: 0 4px; border-radius: 12px 12px 0 0; font-size: .66rem; flex-direction: column; gap: 1px; }
   .tab[aria-selected="true"] { width: auto; height: 50px; margin-top: -6px; }
+  .tab span { display: none; }
+  .tab[aria-selected="true"] { flex: 2.2; }
+  .tab[aria-selected="true"] span { display: inline; }
+  .bag-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+  .ki-n { font-size: 1.35rem; }
   .page { padding: 18px 14px 30px 34px; background-image: linear-gradient(90deg, transparent 24px, var(--margin) 24px 25.5px, transparent 25.5px), repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); }
   .diary::before { left: 4px; width: 12px; }
   .form-grid { grid-template-columns: 1fr; }
@@ -408,7 +429,7 @@ const NATURES = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','R
  * Stages follow the story battles: an area or group opens once that battle is won.
  * CATCH_LIMIT[badges] = highest level you can catch in the wild with that many badges. */
 const STAGES = [
-  { id: '', t: 'From the very start', s: 'Once Hop hands you Poké Balls on Route 1. Your Fishing Rod works from day one.' },
+  { id: '', t: 'From the very start', s: 'Your mum slips 5 Poké Balls into your Bag before Route 1, and the Fishing Rod is in there from day one.' },
   { id: '1', t: 'After the Grass Badge', s: 'Milo beaten. Your Rotom Bike arrives on Route 5.' },
   { id: '2', t: 'After the Water Badge', s: 'Nessa beaten. Back towards Motostoke.' },
   { id: '3', t: 'After the Fire Badge', s: 'Kabu beaten. The northern Wild Area and Hammerlocke open up.' },
@@ -420,9 +441,53 @@ const STAGES = [
   { id: 'dlc', t: 'Expansion pass', s: 'Isle of Armor and Crown Tundra areas.' }
 ];
 const GATE = {
-  water: { stage: '6a', text: 'Needs the Water Mode Rotom Bike (Route 9, after the Rock Badge)' },
+  water: { stage: '6a', item: 'water-mode', text: 'Needs the Water Mode Rotom Bike (Route 9, after the Rock Badge)' },
   champion: { stage: 'ca', text: 'Only after you become Champion' }
 };
+/* ---------- Key items ----------
+ * when = stage id it becomes available; method = encounter method it unlocks (links the 🎣/🌊 chips).
+ * Sources: Marriland walkthrough, DittoBase item pages, RankedBoost key item list, PowerPyx (Water Mode). */
+const KEY_ITEMS = [
+  { id: 'poke-balls', icon: '🔴', name: 'Poké Balls', when: '', where: 'Postwick, then Route 2',
+    how: 'Your mum quietly puts 5 Poké Balls in your Bag before you set off down Route 1 (it’s easy to miss). On Route 2, Leon shows you how to catch a Wooloo and gives you 20 more. There are 3 more lying in the Route 2 grass.',
+    tip: 'Route 1 is your first chance to catch. The Slumbering Weald comes before you have any Poké Balls, so it can’t be your first encounter.' },
+  { id: 'fishing-rod', icon: '🎣', name: 'Fishing Rod', when: '', method: 'fish', where: 'Already in your Bag in Postwick',
+    how: 'You don’t need to fetch it: the Fishing Rod is in your Bag from the very start. Look for bubbling, splashing spots in rivers, lakes and the sea, walk up to one and press A, then press A again when the line twitches.',
+    tip: 'Fishing counts as an encounter in the area, so decide before you cast whether you want to spend that area on a fish.' },
+  { id: 'endorsement', icon: '📜', name: 'Endorsement', when: '', where: 'Route 2',
+    how: 'Leon, the Champion, writes you an Endorsement on Route 2 near the start of your journey. It lets you enter the Gym Challenge.' },
+  { id: 'wishing-star', icon: '🌠', name: 'Wishing Star', when: '', where: 'Route 2',
+    how: 'One falls near Route 2 and Hop hands it to you during the story. Take it to Professor Magnolia to have it made into a Dynamax Band.' },
+  { id: 'dynamax-band', icon: '⌚', name: 'Dynamax Band', when: '', where: 'Professor Magnolia’s house, past Route 2',
+    how: 'Professor Magnolia makes it for you from the Wishing Star. It lets your Pokémon Dynamax at Power Spots, like the gym stadiums.',
+    tip: 'Playing with the No Dynamax rule? You still get the band, you just don’t press the button.' },
+  { id: 'camping-gear', icon: '⛺', name: 'Camping Gear', when: '', where: 'Wedgehurst Station',
+    how: 'Your mum and Hop’s mum give you each a set inside Wedgehurst Station, just before you board the train to Motostoke. Use it at camping spots or anywhere in the Wild Area to play with your team and cook curry.',
+    tip: 'Curry heals and can even revive fainted Pokémon, so check the No camp curry heals rule if you want it to stay fair.' },
+  { id: 'escape-rope', icon: '🪢', name: 'Escape Rope', when: '', where: 'Route 3',
+    how: 'Sonia gives you one on Route 3. It’s reusable, and it’s the only one in the game.' },
+  { id: 'rotom-bike', icon: '🚲', name: 'Rotom Bike', when: '1', where: 'Route 5',
+    how: 'Halfway along Route 5, after the Grass Badge, you’re given the Rotom Bike so you can zoom around the Wild Area.' },
+  { id: 'water-mode', icon: '🌊', name: 'Rotom Bike: Water Mode', when: '6a', method: 'water', where: 'Route 9',
+    how: 'After you beat Gordie at Circhester (and see the scene at the Circhester restaurant), head onto Route 9. The man who gave you the bike is being pestered by Team Yell. Beat them and he upgrades your bike so it can ride on water.',
+    tip: 'This opens every 🌊 surfing spot, plus Circhester Bay, Route 2’s lakeside and Axew’s Eye. They’re listed under “New spots in places you’ve already been”.' },
+  { id: 'catching-charm', icon: '🍀', name: 'Catching Charm', when: '5', where: 'Circhester',
+    how: 'Handed to you in Circhester once you’ve built up a good record of catching Pokémon. It makes critical captures happen more often.' },
+  { id: 'rotom-catalog', icon: '📱', name: 'Rotom Catalog', when: '8', where: 'Wyndon',
+    how: 'League Staff Isaac gives it to you in Wyndon after you beat him. It lets you change Rotom’s form.' },
+  { id: 'oval-charm', icon: '🥚', name: 'Oval Charm', when: 'ca', where: 'Hotel Ionia, Circhester',
+    how: 'Morimoto gives it to you at Hotel Ionia in Circhester the first time you beat him in battle, after you become Champion. Eggs turn up at the Nursery more often.',
+    tip: 'Handy if you play with the Nursery eggs rule.' },
+  { id: 'shiny-charm', icon: '✨', name: 'Shiny Charm', when: 'ca', where: 'Hotel Ionia, Circhester',
+    how: 'A reward at Hotel Ionia in Circhester for completing the Galar Pokédex. Shiny Pokémon appear more often.' },
+  { id: 'armor-pass', icon: '🎫', name: 'Armor Pass', when: 'dlc', where: 'Wedgehurst Station',
+    how: 'Added to your Bag automatically if you own the Expansion Pass. Show it at Wedgehurst Station to travel to the Isle of Armor. You’re offered a Galarian Slowpoke on the platform.' },
+  { id: 'exp-charm', icon: '💪', name: 'Exp. Charm', when: 'dlc', where: 'Master Dojo, Isle of Armor',
+    how: 'Given at the Master Dojo on the Isle of Armor. Every Pokémon earns a little more Exp. from battles.',
+    tip: 'Watch your level caps: extra Exp. makes it easier to overlevel.' },
+  { id: 'crown-pass', icon: '👑', name: 'Crown Pass', when: 'dlc', where: 'Wedgehurst Station',
+    how: 'Added to your Bag automatically if you own the Expansion Pass. Show it at Wedgehurst Station to travel to the Crown Tundra.' }
+];
 const METHODS = { land: ['🌿', 'grass'], fish: ['🎣', 'rod'], water: ['🌊', 'surf'], strong: ['⭐', 'strong'], gift: ['🎁', 'gift'] };
 const CATCH_LIMIT = [20, 25, 30, 35, 40, 45, 50, 55, 100];
 const spriteUrl = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
@@ -503,6 +568,7 @@ const ICONS = {
   rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>',
   brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
 const TABS = [
@@ -510,6 +576,7 @@ const TABS = [
   { id: 'team', label: 'Team', icon: 'team', color: '#4a90c2' },
   { id: 'challenges', label: 'Challenges', icon: 'sword', color: '#e39a3b' },
   { id: 'rules', label: 'Rules', icon: 'rules', color: '#5fa86b' },
+  { id: 'bag', label: 'Bag', icon: 'bag', color: '#3d9a8f' },
   { id: 'memorial', label: 'Memorial', icon: 'heart', color: '#8a7f99' },
   { id: 'cover', label: 'Cover', icon: 'brush', color: '#b06ab3' }
 ];
@@ -660,6 +727,9 @@ function battleMons(b) {
 function visibleBattles() { return BATTLES.filter((b) => D().opts.dlc || !['ioa', 'ct'].includes(b.ch)); }
 function badges() { return BATTLES.filter((b) => b.badge && D().defeated[b.id]).length; }
 const stageReached = (id) => id === '' || id === 'dlc' || !!D().defeated[id];
+const hasItem = (id) => !!(D().bag || {})[id];
+const gateOpen = (gate) => stageReached(GATE[gate].stage) || (GATE[gate].item && hasItem(GATE[gate].item));
+const stageName = (id) => (STAGES.find((s) => s.id === id) || STAGES[0]).t;
 const catchLimit = () => CATCH_LIMIT[Math.min(8, badges())];
 const badgesFor = (lv) => CATCH_LIMIT.findIndex((x) => lv <= x);
 const lvMin = (lv) => parseInt(String(lv), 10) || 0;
@@ -733,7 +803,7 @@ function openDiary(t) {
   document.title = `${d.title} · Pokémon Sword Nuzlocke`;
   root.innerHTML = `<div class="diary-wrap"><div class="diary">
     <div class="tabs" role="tablist" aria-label="Diary sections">${TABS.map((x) =>
-      `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
+      `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}" aria-label="${x.label}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
     <div class="page" id="page"></div>
   </div></div>`;
   root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; syncTabs(); renderPage(); }));
@@ -749,7 +819,7 @@ function headHtml(title, sub) {
 }
 function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
-  ({ encounters: renderEncounters, team: renderTeam, challenges: renderChallenges, rules: renderRules, memorial: renderMemorial, cover: renderSettings })[tab](page);
+  ({ encounters: renderEncounters, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, cover: renderSettings })[tab](page);
 }
 
 /* ---------- Encounters ---------- */
@@ -763,7 +833,8 @@ function encRow(a) {
   if (a.g) {
     const seen = new Set();
     const chips = a.g.filter((g) => { const id = g.m + (g.gate || ''); if (seen.has(id)) return false; seen.add(id); return true; })
-      .map((g) => { const locked = g.gate && !stageReached(GATE[g.gate].stage); return `<span class="mchip ${locked ? 'locked' : ''}" title="${esc(g.l)}${g.gate ? ' · ' + esc(GATE[g.gate].text) : ''}">${METHODS[g.m][0]} ${METHODS[g.m][1]}${g.gate ? (locked ? ' 🔒' : ' ✓') : ''}</span>`; }).join('');
+      .map((g) => { const locked = g.gate && !gateOpen(g.gate); const item = KEY_ITEMS.find((it) => it.method === g.m || (g.gate && it.id === GATE[g.gate].item));
+        return `<span class="mchip ${locked ? 'locked' : ''} ${item ? 'link' : ''}" ${item ? `data-item="${item.id}" role="button" tabindex="0"` : ''} title="${esc(g.l)}${g.gate ? ' · ' + esc(GATE[g.gate].text) : ''}">${METHODS[g.m][0]} ${METHODS[g.m][1]}${g.gate ? (locked ? ' 🔒' : ' ✓') : ''}</span>`; }).join('');
     sub = (sub ? sub + ' · ' : '') + `<span class="mchips">${chips}</span>`;
   }
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
@@ -805,6 +876,7 @@ function renderEncounters(page) {
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
   page.querySelector('#dlc').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
   page.querySelector('#add-extra').addEventListener('click', addExtraPage);
+  wireItemLinks(page);
   page.querySelector('#order').addEventListener('change', (ev) => { d.opts.order = ev.target.value; save(); renderPage(); });
   page.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const a = allAreas().find((x) => x.k === b.dataset.jump); if (a) openPicker(a); }));
   wireEncRows(page);
@@ -900,9 +972,11 @@ function openPicker(area) {
           const list = g.k.map((k) => (Array.isArray(k) ? k : [k, 0])).filter(([k]) => match(k));
           if (!list.length) return '';
           any = true;
-          const locked = g.gate && !stageReached(GATE[g.gate].stage);
+          const locked = g.gate && !gateOpen(g.gate);
           const min = lvMin(g.lv), tooHigh = min && min > limit;
+          const gItem = g.gate ? GATE[g.gate].item : g.m === 'fish' ? 'fishing-rod' : '';
           const notes = [g.gate ? `<span class="tag ${locked ? 'warn' : 'good'}">${locked ? '🔒 ' : '✓ '}${esc(GATE[g.gate].text)}</span>` : '',
+            gItem ? `<button class="link-btn" data-item="${gItem}">Where do I get the ${esc(KEY_ITEMS.find((x) => x.id === gItem).name)}?</button>` : '',
             tooHigh && g.m !== 'gift' ? `<span class="tag bad">Too strong to catch until ${badgesFor(min)} badges</span>` : ''].join(' ');
           return `<div class="pk-group ${locked ? 'locked' : ''}" style="grid-column:1/-1"><span class="pk-gh">${METHODS[g.m][0]} ${esc(g.l)}</span>${g.lv ? ` <span class="note">Lv ${esc(g.lv)}</span>` : ''} ${notes}</div>`
             + list.map(([k, lv]) => card(k, lv, locked)).join('');
@@ -916,6 +990,7 @@ function openPicker(area) {
     };
     draw();
     q.addEventListener('input', draw);
+    grid.addEventListener('click', (ev) => { const l = ev.target.closest('[data-item]'); if (l) { ev.stopPropagation(); openItem(l.dataset.item); } }, true);
     const all = box.querySelector('#pk-all'); if (all) all.addEventListener('change', () => { showAll = all.checked; draw(); });
     const clr = box.querySelector('#pk-clear'); if (clr) clr.addEventListener('click', () => { setEnc(area.k, { species: null }); close(); renderPage(); });
     grid.addEventListener('click', (ev) => {
@@ -1168,6 +1243,58 @@ function renderRules(page) {
   page.querySelector('#mono-type')?.addEventListener('click', (ev) => ev.preventDefault());
   page.querySelector('#mono-type')?.addEventListener('change', (ev) => { d.monoType = ev.target.value; save(); });
   page.querySelector('#begin')?.addEventListener('click', () => { d.setupDone = true; save(); tab = 'encounters'; syncTabs(); renderPage(); confetti(); });
+}
+
+/* ---------- Bag (key items) ---------- */
+function itemState(it) {
+  if (hasItem(it.id)) return { cls: 'got', text: 'In my Bag' };
+  if (stageReached(it.when)) return { cls: 'now', text: it.when === 'dlc' ? 'Expansion pass' : it.when === '' ? 'From the start' : 'Available now' };
+  return { cls: 'later', text: stageName(it.when) };
+}
+function renderBag(page) {
+  const d = D(); d.bag = d.bag || {};
+  const items = KEY_ITEMS.filter((it) => it.when !== 'dlc' || d.opts.dlc);
+  const got = items.filter((it) => hasItem(it.id)).length;
+  let html = headHtml('My Bag', `${got} of ${items.length} key items collected. Tap one to see where and when to get it.`);
+  html += `<div class="bag-grid">${items.map((it) => {
+    const st = itemState(it);
+    return `<div class="key-item ${st.cls}"><button class="ki-open" data-item="${it.id}"><span class="ki-ic">${it.icon}</span><span class="ki-n">${esc(it.name)}</span><span class="ki-w">${esc(it.where)}</span>
+      <span class="tag ${st.cls === 'got' ? 'good' : st.cls === 'now' ? '' : 'warn'}">${st.cls === 'later' ? '🔒 ' : ''}${esc(st.text)}</span>${it.method ? `<span class="ki-unl">Unlocks ${METHODS[it.method][0]} ${esc(it.method === 'fish' ? 'fishing' : 'surfing')}</span>` : ''}</button>
+      <label class="toggle ki-tick"><input type="checkbox" data-got="${it.id}" ${hasItem(it.id) ? 'checked' : ''}> Got it</label></div>`;
+  }).join('')}</div>`;
+  if (!d.opts.dlc) html += '<p class="source">Turn on “Include Isle of Armor & Crown Tundra” on the Encounters page to see the expansion items too.</p>';
+  page.innerHTML = html;
+  wireItemLinks(page);
+  page.querySelectorAll('[data-got]').forEach((c) => c.addEventListener('change', () => {
+    if (c.checked) { d.bag[c.dataset.got] = Date.now(); const it = KEY_ITEMS.find((x) => x.id === c.dataset.got); toast(`${it.icon} ${it.name} added to your Bag!`); } else delete d.bag[c.dataset.got];
+    save(); renderPage();
+  }));
+}
+function wireItemLinks(scope) {
+  scope.querySelectorAll('[data-item]').forEach((el) => {
+    const go = (ev) => { ev.preventDefault(); ev.stopPropagation(); openItem(el.dataset.item); };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') go(ev); });
+  });
+}
+function openItem(id) {
+  const it = KEY_ITEMS.find((x) => x.id === id); if (!it) return;
+  const d = D(); d.bag = d.bag || {};
+  const st = itemState(it);
+  let unl = '';
+  if (it.method) {
+    const areas = allAreas().filter((a) => a.slot !== 2 && a.g && a.g.some((g) => g.m === it.method || (g.gate && GATE[g.gate].item === it.id)));
+    unl = `<h3 class="revisit-h">${METHODS[it.method][0]} Where you can use it (${areas.length} areas)</h3><p class="note">${areas.map((a) => {
+      const e = encOf(a.k) || {}; return `${esc(a.n)}${e.status ? ' <span class="tag">used</span>' : ' <span class="tag good">free</span>'}`; }).join(' · ')}</p>`;
+  }
+  modal(`<div class="item-head"><span class="ki-ic big">${it.icon}</span><div><h2>${esc(it.name)}</h2><span class="tag ${st.cls === 'got' ? 'good' : st.cls === 'later' ? 'warn' : ''}">${esc(st.text)}</span></div></div>
+    <p><b>Where:</b> ${esc(it.where)}</p>
+    <p><b>When:</b> ${it.when === '' ? 'Right at the start of your adventure.' : it.when === 'dlc' ? 'Once you own the Expansion Pass.' : esc(stageName(it.when)) + ` (${esc((STAGES.find((s) => s.id === it.when) || {}).s || '')})`}</p>
+    <p><b>How:</b> ${esc(it.how)}</p>
+    ${it.tip ? `<p class="ki-tip">✿ ${esc(it.tip)}</p>` : ''}${unl}
+    <div class="toolbar"><label class="toggle"><input type="checkbox" id="ki-got" ${hasItem(it.id) ? 'checked' : ''}> It’s in my Bag</label></div>`, (box) => {
+    box.querySelector('#ki-got').addEventListener('change', (ev) => { if (ev.target.checked) d.bag[it.id] = Date.now(); else delete d.bag[it.id]; save(); });
+  }, () => { if (!document.querySelector('.modal-back')) renderPage(); });
 }
 
 /* ---------- Memorial ---------- */
