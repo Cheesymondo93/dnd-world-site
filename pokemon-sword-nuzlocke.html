@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
+<meta name="diary-version" content="26 (Extras tab), 10 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -886,6 +887,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
+  html += `<p class="source">Diary version 26 · Extras tab, 10 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
