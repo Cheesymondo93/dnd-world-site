@@ -43,7 +43,9 @@
 
   #main { display: grid; grid-template-columns: 290px minmax(0, 1fr) 340px; min-height: 0; }
   aside { background: var(--panel); overflow-y: auto; padding: 12px 14px 20px; min-height: 0; }
-  aside.left { border-right: 1px solid var(--line); }
+  aside.left { border-right: 1px solid var(--line); grid-column: 1; grid-row: 1; }
+  #view { grid-column: 2; grid-row: 1; }
+  aside.right { grid-column: 3; grid-row: 1; }
   aside.right { border-left: 1px solid var(--line); }
   section { padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
   section:last-child { border-bottom: 0; }
@@ -119,6 +121,35 @@
   #download { width: 100%; padding: 10px; font-size: 14px; margin-top: 8px; }
   #flavourHelp { line-height: 1.5; }
 
+  .apptabs { display: flex; gap: 3px; margin-left: 8px; background: #0e0e16; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .apptabs button { border: 0; background: none; padding: 4px 12px; border-radius: 7px; color: var(--muted); }
+  .apptabs button.on { background: #3a1f0d; color: var(--text); }
+  body[data-app=case] .pic-only, body[data-app=picture] .case-only { display: none !important; }
+  #caseCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #caseCanvas[hidden] { display: none; }
+  .vbar label.vt { display: flex; align-items: center; gap: 6px; background: #14141dcc; backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  .btnlike { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+  .btnlike:hover { border-color: var(--accent); }
+  .wh { display: flex; align-items: center; gap: 5px; }
+  .wh input { width: 62px; }
+  #assetList { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .arow { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel2); border-radius: 9px; padding: 4px 6px; cursor: pointer; }
+  .arow.sel { border-color: var(--accent); background: #24180f; }
+  .arow .th { width: 30px; height: 30px; flex: none; border-radius: 6px; background: repeating-conic-gradient(#222 0 25%, #2b2b2b 0 50%) 0 0/8px 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; }
+  .arow .th img { max-width: 100%; max-height: 100%; }
+  .arow .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .arow .nm b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow .nm small { color: var(--muted); font-size: 11px; }
+  .arow .badge { color: var(--accent); }
+  #apTextVal { width: 100%; min-height: 54px; resize: vertical; background: #0e0e16; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; color: inherit; font: inherit; }
+  .crow { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .crow input[type=color] { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; flex: none; }
+  .crow .fil { width: 24px; }
+  .crow small { color: var(--muted); font-size: 11px; }
+  .crow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .crow b { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; }
+  #caseDownload { width: 100%; padding: 10px; font-size: 14px; margin-top: 8px; }
+
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: #1c1c28f2; border: 1px solid var(--line); padding: 9px 16px; border-radius: 999px; transition: all .2s; pointer-events: none; z-index: 20; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -139,17 +170,19 @@
   }
 </style>
 </head>
-<body data-mode="raised">
+<body data-mode="raised" data-app="picture">
 <div id="app">
   <header>
     <a class="home" href="./index.html" title="Back to home" aria-label="Back to home">←</a>
     <h1>Print <span>Forge</span></h1>
-    <span class="tag">Picture or SVG → multicolour 3MF</span>
+    <nav class="apptabs" aria-label="Mode"><button type="button" data-app="picture">Picture</button><button type="button" data-app="case">Game case</button></nav>
+    <span class="tag pic-only">Picture or SVG → multicolour 3MF</span>
+    <span class="tag case-only">Design a game case → multicolour 3MF</span>
     <span class="spacer"></span>
     <span class="private" title="Nothing is uploaded">● Runs in your browser</span>
   </header>
   <div id="main">
-    <aside class="left">
+    <aside class="left pic-only">
       <section>
         <h3>Picture</h3>
         <label class="drop">
@@ -204,13 +237,26 @@
 
     <div id="view">
       <canvas id="gl"></canvas>
-      <canvas id="flat" hidden></canvas>
-      <div class="vbar">
+      <canvas id="flat" class="pic-only" hidden></canvas>
+      <canvas id="caseCanvas" class="case-only" tabindex="0" aria-label="Case design: front, spine and back"></canvas>
+      <div class="vbar case-only">
+        <button type="button" id="cvDesign" class="on">Design</button>
+        <button type="button" id="cvClosed">3D closed</button>
+        <button type="button" id="cvOpen">3D print layout</button>
+        <button type="button" id="cvReset" hidden>Reset view</button>
+        <label class="vt" id="cvQuantWrap"><input type="checkbox" id="cvQuant">Print colours</label>
+      </div>
+      <div class="empty case-only" id="caseEmpty" hidden>
+        <b>Design your own game case</b>
+        <span>Add pictures and text to the front, spine and back on the left, or</span>
+        <button type="button" id="caseSample">Try a sample case</button>
+      </div>
+      <div class="vbar pic-only">
         <button type="button" id="v3d" class="on">3D</button>
         <button type="button" id="v2d">Flat</button>
         <button type="button" id="resetView">Reset view</button>
       </div>
-      <div class="empty">
+      <div class="empty pic-only">
         <b>Make a picture printable</b>
         <span>Choose a photo, logo or SVG on the left, or</span>
         <button type="button" id="sample">Try the sample badge</button>
@@ -218,7 +264,7 @@
       <span id="buildTime"></span>
     </div>
 
-    <aside class="right">
+    <aside class="right pic-only">
       <section>
         <h3>Colour list <span class="count" id="palCount"></span></h3>
         <div id="palette"><p class="hint">Colours appear here once you add a picture.</p></div>
@@ -241,6 +287,121 @@
         <div class="row"><label for="fileName">File name</label><input type="text" id="fileName" value="print-forge" spellcheck="false"></div>
         <button type="button" class="primary" id="download" disabled>Download .3mf</button>
         <p class="hint" id="flavourHelp"></p>
+      </section>
+    </aside>
+
+    <aside class="left case-only">
+      <section>
+        <h3>Case</h3>
+        <div class="row"><label for="casePreset">Shape</label><select id="casePreset">
+          <option value="140x140">Square PC CD (140 × 140)</option>
+          <option value="142x125">Jewel case (142 × 125)</option>
+          <option value="135x190">DVD style (135 × 190)</option>
+          <option value="105x105">Small square (105 × 105)</option>
+          <option value="custom">Custom size</option>
+        </select></div>
+        <div class="row"><label>Width × height</label><span class="wh"><input type="number" id="caseW" min="60" max="250" step="1" aria-label="Width in mm">×<input type="number" id="caseH" min="60" max="250" step="1" aria-label="Height in mm"></span><span class="unit">mm</span></div>
+        <div class="row"><label for="caseD">Depth</label><input type="number" id="caseD" min="6" max="60" step="0.5"><span class="unit">mm</span></div>
+        <div class="row"><label for="caseInsert">Inside</label><select id="caseInsert">
+          <option value="cd">CD / DVD disc</option>
+          <option value="gc">GameCube mini disc</option>
+          <option value="cd2">Double disc (2 × CD)</option>
+          <option value="ds">DS cartridges</option>
+          <option value="gb">Game Boy cartridges</option>
+          <option value="gba">Game Boy Advance cartridges</option>
+          <option value="3ds">3DS cartridges</option>
+          <option value="switch">Switch cartridges</option>
+          <option value="none">Empty (no holder)</option>
+        </select></div>
+        <div class="row" id="caseSlotsRow"><label for="caseSlots">How many</label><select id="caseSlots"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="row"><label for="caseHinge">Lid</label><select id="caseHinge">
+          <option value="pip">Print-in-place hinge</option>
+          <option value="pin">Hinge with a filament pin</option>
+          <option value="none">Lift-off lid</option>
+        </select></div>
+        <p class="hint" id="caseHingeHint"></p>
+        <div class="row"><label for="caseFit">Lid fit</label><select id="caseFit"><option value="0.1">Snug</option><option value="0.2">Normal</option><option value="0.3">Loose</option></select></div>
+        <p class="hint" id="caseInsertHint"></p>
+      </section>
+      <section>
+        <h3>Artwork</h3>
+        <div class="row"><label for="caseAddFace">Add to</label><select id="caseAddFace"><option value="front">Front</option><option value="spine">Spine</option><option value="back">Back</option></select></div>
+        <div class="pal-actions">
+          <label class="btnlike">+ Picture<input type="file" id="caseFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.svg" multiple hidden></label>
+          <button type="button" id="caseAddText">+ Text</button>
+        </div>
+        <div id="assetList"></div>
+        <p class="hint">Drag things around on the faces, even from one face to another. Drag a corner to resize, the round knob to turn. You can also drop or paste pictures anywhere.</p>
+      </section>
+      <section id="assetProps" hidden>
+        <h3>Selected <span class="count" id="apName"></span></h3>
+        <div id="apTextBox">
+          <textarea id="apTextVal" spellcheck="false" aria-label="Text"></textarea>
+          <div class="row"><label for="apFont">Font</label><select id="apFont">
+            <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+            <option value="Inter, sans-serif">Inter</option>
+            <option value="Impact, 'Arial Black', sans-serif">Impact</option>
+            <option value="'Arial Black', Arial, sans-serif">Arial Black</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+            <option value="'Courier New', monospace">Courier</option>
+          </select></div>
+          <div class="row"><label for="apColour">Colour</label><input type="color" id="apColour"><label class="check" style="margin:0"><input type="checkbox" id="apBold">Bold</label></div>
+        </div>
+        <div class="row"><label for="apFace">Face</label><select id="apFace"><option value="front">Front</option><option value="spine">Spine</option><option value="back">Back</option></select></div>
+        <div class="row"><label for="apW">Width</label><input type="number" id="apW" min="1" max="300" step="0.5"><span class="unit">mm</span></div>
+        <div class="row"><label for="apRot">Turn</label><input type="range" id="apRot" min="-180" max="180" step="1"><span class="val" id="apRotVal"></span></div>
+        <label class="check"><input type="checkbox" id="apBadge">System badge (goes in with this console every time)</label>
+        <div class="pal-actions">
+          <button type="button" id="apFit" title="Fit inside the face">Fit</button>
+          <button type="button" id="apFill" title="Cover the whole face">Fill</button>
+          <button type="button" id="apCentre">Centre</button>
+          <button type="button" id="apTurn">Turn 90°</button>
+          <button type="button" id="apFlip">Mirror</button>
+          <button type="button" id="apDup">Duplicate</button>
+          <button type="button" id="apDel">Delete</button>
+        </div>
+      </section>
+      <section>
+        <h3>System badge <span class="count" id="badgeSys"></span></h3>
+        <label class="check"><input type="checkbox" id="badgeAuto">Add this console's badge automatically</label>
+        <p class="hint" id="badgeInfo"></p>
+        <div class="pal-actions">
+          <button type="button" id="badgeSave" title="Save every item ticked as a system badge, in its current place, as this console's default">Save badges as default</button>
+          <button type="button" id="badgeReset" title="Go back to the built-in badge for this console">Use built-in</button>
+        </div>
+      </section>
+      <section>
+        <h3>Backgrounds</h3>
+        <div class="row"><label for="bgFront">Front</label><input type="color" id="bgFront"><button type="button" class="icon" data-bgreset="front" title="Match the case colour">↺</button></div>
+        <div class="row"><label for="bgSpine">Spine</label><input type="color" id="bgSpine"><button type="button" class="icon" data-bgreset="spine" title="Match the case colour">↺</button></div>
+        <div class="row"><label for="bgBack">Back</label><input type="color" id="bgBack"><button type="button" class="icon" data-bgreset="back" title="Match the case colour">↺</button></div>
+        <p class="hint">Unset backgrounds follow the case colour (F1).</p>
+      </section>
+    </aside>
+
+    <aside class="right case-only">
+      <section>
+        <h3>Colours <span class="count" id="casePalCount"></span></h3>
+        <div class="row"><label for="caseMode">Print with</label><select id="caseMode"><option value="ams">Multicolour (AMS)</option><option value="glue">One colour at a time</option></select></div>
+        <p class="hint" id="caseModeHint"></p>
+        <div class="row"><label for="caseColours">Colours</label><select id="caseColours"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+        <div class="row"><label for="caseArtPx">Art detail</label><select id="caseArtPx"><option value="0.2">0.2 mm (finest)</option><option value="0.3">0.3 mm</option><option value="0.4">0.4 mm</option><option value="0.6">0.6 mm</option><option value="0.8">0.8 mm (bold)</option></select></div>
+        <div id="casePalette"></div>
+        <div class="pal-actions"><button type="button" id="caseRedetect" title="Find the art colours again">Re-detect colours</button></div>
+        <p class="hint">F1 is the case itself (walls, floor, lid and holders). The art is matched to the rest. Change a swatch to your real filament and the art re-maps to it.</p>
+      </section>
+      <section>
+        <h3>Model</h3>
+        <div id="caseStats"><p class="hint">Building…</p></div>
+      </section>
+      <section>
+        <h3>Download</h3>
+        <div class="row"><label for="caseFlavour">Slicer</label><select id="caseFlavour"><option value="bambu">Bambu Studio / OrcaSlicer</option><option value="prusa">PrusaSlicer</option></select></div>
+        <div class="row"><label for="caseObjects">Pieces</label><select id="caseObjects"><option value="both">Tray and lid</option><option value="tray">Tray only</option><option value="lid">Lid only</option></select></div>
+        <div class="row"><label for="caseFileName">File name</label><input type="text" id="caseFileName" value="game-case" spellcheck="false"></div>
+        <button type="button" class="primary" id="caseDownload">Download .3mf</button>
+        <p class="hint" id="caseHelp"></p>
       </section>
     </aside>
   </div>
@@ -2361,50 +2522,72 @@ const MESH_STAT = 'edges_fixed="0" degenerate_facets="0" facets_removed="0" face
 // parts: [{name, filament (1-based), positions, indices}]
 // flavour 'bambu': one object made of components (Bambu Studio / OrcaSlicer layout + model_settings.config)
 // flavour 'prusa': one mesh object split into volumes by Slic3r_PE_model.config
-async function build3MF(parts, { flavour = 'bambu', title = 'Print Forge model', plate = [128, 128], thumbnail = null } = {}) {
+async function build3MF(parts, opts = {}) {
+  return build3MFObjects([{ name: opts.title || 'Print Forge model', parts }], opts);
+}
+// objects: [{name, parts}]. Each object keeps its own coordinates; every build item gets the plate offset.
+async function build3MFObjects(objects, { flavour = 'bambu', title = 'Print Forge model', plate = [128, 128], thumbnail = null } = {}) {
   const files = [{ name: '[Content_Types].xml', data: CONTENT_TYPES }, { name: '_rels/.rels', data: rootRels(!!thumbnail) }];
   const [px, py] = plate;
   if (flavour === 'prusa') {
-    const out = [`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="${NS_CORE}">\n`, headerMeta(title), ' <resources>\n  <object id="1" type="model">\n'];
-    meshXml(out, parts, '   ');
-    out.push(`  </object>\n </resources>\n <build>\n  <item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${num(px)} ${num(py)} 0" printable="1"/>\n </build>\n</model>\n`);
+    const out = [`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="${NS_CORE}">\n`, headerMeta(title), ' <resources>\n'];
+    objects.forEach((o, k) => {
+      out.push(`  <object id="${k + 1}" type="model">\n`);
+      meshXml(out, o.parts, '   ');
+      out.push('  </object>\n');
+    });
+    out.push(' </resources>\n <build>\n');
+    objects.forEach((o, k) => out.push(`  <item objectid="${k + 1}" transform="1 0 0 0 1 0 0 0 1 ${num(px)} ${num(py)} 0" printable="1"/>\n`));
+    out.push(' </build>\n</model>\n');
     files.push({ name: '3D/3dmodel.model', data: out.join('') });
-    let cfg = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n <object id="1" instances_count="1">\n  <metadata type="object" key="name" value="${esc(title)}"/>\n`;
-    let first = 0;
-    for (const p of parts) {
-      const n = p.indices.length / 3;
-      cfg += `  <volume firstid="${first}" lastid="${first + n - 1}">\n`;
-      cfg += `   <metadata type="volume" key="name" value="${esc(p.name)}"/>\n`;
-      cfg += `   <metadata type="volume" key="volume_type" value="ModelPart"/>\n`;
-      cfg += `   <metadata type="volume" key="extruder" value="${p.filament}"/>\n`;
-      cfg += `   <mesh ${MESH_STAT}/>\n  </volume>\n`;
-      first += n;
-    }
-    cfg += ' </object>\n</config>\n';
+    let cfg = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n`;
+    objects.forEach((o, k) => {
+      cfg += ` <object id="${k + 1}" instances_count="1">\n  <metadata type="object" key="name" value="${esc(o.name)}"/>\n`;
+      let first = 0;
+      for (const p of o.parts) {
+        const n = p.indices.length / 3;
+        cfg += `  <volume firstid="${first}" lastid="${first + n - 1}">\n`;
+        cfg += `   <metadata type="volume" key="name" value="${esc(p.name)}"/>\n`;
+        cfg += `   <metadata type="volume" key="volume_type" value="ModelPart"/>\n`;
+        cfg += `   <metadata type="volume" key="extruder" value="${p.filament}"/>\n`;
+        cfg += `   <mesh ${MESH_STAT}/>\n  </volume>\n`;
+        first += n;
+      }
+      cfg += ' </object>\n';
+    });
+    cfg += '</config>\n';
     files.push({ name: 'Metadata/Slic3r_PE_model.config', data: cfg });
   } else {
-    const ids = parts.map((_, i) => i + 1);
-    const asm = parts.length + 1;
-    const sub = [`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="${NS_CORE}" xmlns:p="${NS_PROD}" requiredextensions="p">\n <resources>\n`];
-    parts.forEach((p, i) => {
-      sub.push(`  <object id="${ids[i]}" p:UUID="${uuid()}" type="model">\n`);
-      meshXml(sub, [p], '   ');
-      sub.push('  </object>\n');
+    let nextId = 1;
+    let rootRes = '', items = '', rels = '', cfg = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n`;
+    objects.forEach((o, k) => {
+      const path = `/3D/Objects/object_${k + 1}.model`;
+      const ids = o.parts.map(() => nextId++);
+      const asm = nextId++;
+      const sub = [`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="${NS_CORE}" xmlns:p="${NS_PROD}" requiredextensions="p">\n <resources>\n`];
+      o.parts.forEach((p, i) => {
+        sub.push(`  <object id="${ids[i]}" p:UUID="${uuid()}" type="model">\n`);
+        meshXml(sub, [p], '   ');
+        sub.push('  </object>\n');
+      });
+      sub.push(' </resources>\n <build/>\n</model>\n');
+      files.push({ name: path.slice(1), data: sub.join('') });
+      rels += ` <Relationship Target="${path}" Id="rel-${k + 1}" Type="${REL_MODEL}"/>\n`;
+      rootRes += `  <object id="${asm}" p:UUID="${uuid()}" type="model">\n   <components>\n`;
+      for (const id of ids) rootRes += `    <component p:path="${path}" objectid="${id}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n`;
+      rootRes += '   </components>\n  </object>\n';
+      items += `  <item objectid="${asm}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 ${num(px)} ${num(py)} 0" printable="1"/>\n`;
+      cfg += `  <object id="${asm}">\n    <metadata key="name" value="${esc(o.name)}"/>\n    <metadata key="extruder" value="${o.parts[0] ? o.parts[0].filament : 1}"/>\n`;
+      o.parts.forEach((p, i) => {
+        cfg += `    <part id="${ids[i]}" subtype="normal_part">\n      <metadata key="name" value="${esc(p.name)}"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n      <metadata key="extruder" value="${p.filament}"/>\n      <mesh_stat ${MESH_STAT}/>\n    </part>\n`;
+      });
+      cfg += '  </object>\n';
     });
-    sub.push(' </resources>\n <build/>\n</model>\n');
     let root = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="${NS_CORE}" xmlns:p="${NS_PROD}" requiredextensions="p">\n`;
     root += headerMeta(title);
-    root += ` <resources>\n  <object id="${asm}" p:UUID="${uuid()}" type="model">\n   <components>\n`;
-    for (const id of ids) root += `    <component p:path="/3D/Objects/object_1.model" objectid="${id}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n`;
-    root += `   </components>\n  </object>\n </resources>\n <build p:UUID="${uuid()}">\n  <item objectid="${asm}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 ${num(px)} ${num(py)} 0" printable="1"/>\n </build>\n</model>\n`;
-    files.push({ name: '3D/3dmodel.model', data: root });
-    files.push({ name: '3D/_rels/3dmodel.model.rels', data: `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/Objects/object_1.model" Id="rel-1" Type="${REL_MODEL}"/>\n</Relationships>\n` });
-    files.push({ name: '3D/Objects/object_1.model', data: sub.join('') });
-    let cfg = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="${asm}">\n    <metadata key="name" value="${esc(title)}"/>\n    <metadata key="extruder" value="${parts[0] ? parts[0].filament : 1}"/>\n`;
-    parts.forEach((p, i) => {
-      cfg += `    <part id="${ids[i]}" subtype="normal_part">\n      <metadata key="name" value="${esc(p.name)}"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n      <metadata key="extruder" value="${p.filament}"/>\n      <mesh_stat ${MESH_STAT}/>\n    </part>\n`;
-    });
-    cfg += '  </object>\n</config>\n';
+    root += ` <resources>\n${rootRes} </resources>\n <build p:UUID="${uuid()}">\n${items} </build>\n</model>\n`;
+    files.splice(2, 0, { name: '3D/3dmodel.model', data: root }, { name: '3D/_rels/3dmodel.model.rels', data: `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n${rels}</Relationships>\n` });
+    cfg += '</config>\n';
     files.push({ name: 'Metadata/model_settings.config', data: cfg });
   }
   if (thumbnail) files.push({ name: 'Metadata/thumbnail.png', data: thumbnail, compress: false });
@@ -2426,6 +2609,10 @@ const DEFAULTS = {
   borderOn: false, borderW: 2, borderH: 1,
   keyOn: false, keyD: 5, keyPos: 'center',
   flavour: 'bambu',
+  app: 'picture',
+  casePreset: '140x140', caseW: 140, caseH: 140, caseD: 15, caseInsert: 'cd', caseSlots: 1, caseFit: '0.2',
+  caseColours: 4, caseArtPx: '0.4', caseObjects: 'both', caseBody: '#24242e', caseBadgeAuto: true,
+  caseHinge: 'pip', caseMode: 'ams',
 };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* private mode */ }
@@ -2713,9 +2900,10 @@ function resize() {
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
   drawFlat();
+  if (typeof drawCase === 'function') drawCase();
 }
 new ResizeObserver(resize).observe(view);
-(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+(function loop() { if (!renderer.domElement.hidden) { controls.update(); renderer.render(scene, camera); } requestAnimationFrame(loop); })();
 
 function highlight(id) {
   for (const m of partMeshes) {
@@ -2745,6 +2933,7 @@ function showParts(parts, info) {
   if (bed) { scene.remove(bed); bed.geometry.dispose(); }
   bed = new THREE.GridHelper(bedSize, bedSize / 10, 0x3a3a55, 0x24243a);
   bed.rotation.x = Math.PI / 2; bed.position.z = -0.02; scene.add(bed);
+  bed.visible = modelGroup.visible;
   if (firstFrame) { frame(size); firstFrame = false; }
 }
 function frame(size) {
@@ -2888,11 +3077,16 @@ $('#download').onclick = async () => {
 
 // ---------- wiring ----------
 $('#file').addEventListener('change', (e) => loadFile(e.target.files[0]));
+const caseMode = () => document.body.dataset.app === 'case';
 const drop = document.body;
 drop.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dragging'); });
 drop.addEventListener('dragleave', (e) => { if (e.target === document.body || !e.relatedTarget) document.body.classList.remove('dragging'); });
-drop.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dragging'); loadFile(e.dataTransfer.files[0]); });
-window.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) loadFile(f); });
+drop.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dragging'); if (caseMode()) caseAddFiles([...e.dataTransfer.files]); else loadFile(e.dataTransfer.files[0]); });
+window.addEventListener('paste', (e) => {
+  const fs = [...(e.clipboardData?.files || [])];
+  if (!fs.length) return;
+  if (caseMode()) caseAddFiles(fs); else loadFile(fs[0]);
+});
 
 const cRange = $('#colours'); cRange.value = S.colours;
 cRange.addEventListener('input', () => { S.colours = +cRange.value; syncLabels(); });
@@ -2932,6 +3126,1154 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200
 <circle cx="112" cy="108" r="9" fill="#e0991a"/><circle cx="138" cy="96" r="6" fill="#e0991a"/><circle cx="84" cy="122" r="6" fill="#e0991a"/><circle cx="146" cy="120" r="5" fill="#e0991a"/>
 <path d="M70 52 q8 -14 16 0 q8 14 16 0" fill="none" stroke="#1f2a44" stroke-width="6" stroke-linecap="round"/>
 </svg>`;
+
+// ===================================================================
+// Game case designer: a square case (tray + lift-off lid) with art on the
+// front, spine and back, inserts for discs or cartridges, multicolour 3MF.
+// ===================================================================
+const FACES = ['back', 'spine', 'front'];
+const FACE_NAMES = { front: 'Front', spine: 'Spine', back: 'Back' };
+const CG = 0.2;                 // structural grid (mm)
+const WALL = 2, FLOOR = 2, LID = 2;
+const INSERTS = {
+  cd: { label: 'CD / DVD disc', disc: 60, sys: 'PC CD-ROM', short: 'CD' },
+  gc: { label: 'GameCube mini disc', disc: 40, sys: 'GameCube', short: 'GC' },
+  cd2: { label: 'Double disc', disc: 60, lidDisc: true, sys: 'PC CD-ROM', short: 'CD', sysKey: 'cd' },
+  ds: { cart: [35, 33, 3.8], name: 'DS card', sys: 'Nintendo DS', short: 'DS' },
+  gb: { cart: [57, 65, 7.8], name: 'Game Boy cartridge', sys: 'Game Boy', short: 'GB' },
+  gba: { cart: [57, 35, 7.8], name: 'GBA cartridge', sys: 'Game Boy Advance', short: 'GBA' },
+  '3ds': { cart: [35, 33, 4], name: '3DS card', sys: 'Nintendo 3DS', short: '3DS' },
+  switch: { cart: [21, 31, 3.3], name: 'Switch card', sys: 'Nintendo Switch', short: 'NS' },
+  none: { sys: null },
+};
+const CART_CLEAR = 0.6, CART_FRAME = 1.6, CART_GAP = 3;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const FACE_TAG = { back: 1, front: 2, spine: 3 };
+const TAG_FACE = { 1: 'back', 2: 'front', 3: 'spine' };
+
+function caseDims() {
+  const W = clampN(+S.caseW || 140, 60, 250), H = clampN(+S.caseH || 140, 60, 250);
+  const ins = INSERTS[S.caseInsert] || INSERTS.none;
+  const glue = S.caseMode === 'glue';
+  const hinge = ['pip', 'pin', 'none'].includes(S.caseHinge) ? S.caseHinge : 'pip';
+  let minInside = 2.4;
+  if (ins.disc) minInside = ins.lidDisc ? 7.2 : 3.8;
+  if (ins.cart) minInside = ins.cart[2] + 1;
+  minInside = Math.max(minInside, 2.4); // room for the lid ledge
+  const minD = Math.ceil((FLOOR + LID + minInside) * 2) / 2;
+  const D = Math.round(Math.max(clampN(+S.caseD || 15, 6, 60), minD) / CG) * CG;
+  return { W, H, D, minD, ins, fit: +S.caseFit || 0.2, glue, hinge, A: glue ? 1 : 0.6 };
+}
+function faceSize(face, d) { return face === 'spine' ? [d.D, d.H] : [d.W, d.H]; }
+
+// Hinge along the spine: knuckles alternate tray / lid / tray ... along the spine, all turning about one axis.
+// Every knuckle has the same cross-section P = (disc of radius rho round the axis) cut flat by the spine
+// face, the back and the front, so the closed spine is flat and a 180° turn maps P onto itself.
+// Proven print-in-place numbers: 0.6 mm round each knuckle's swing, 0.6 mm between knuckles, 45° cone pins.
+function hingeGeo(d) {
+  const xa = 4.6, rho = Math.hypot(xa, d.D / 2), clr = 0.6, gap = 0.6;
+  const Xh = xa + rho + clr + 0.4;
+  let n = Math.floor(d.H / 12); if (n % 2 === 0) n--; n = Math.max(3, n);
+  const s = d.H / n;
+  return { xa, za: d.D / 2, rho, clr, gap, Xh, n, s, r0: 2.6, hc: 2.2, sock: 0.6, pinR: 1.0 };
+}
+function hingeSeg(hg, y) {
+  const i = clampN(Math.floor(y / hg.s), 0, hg.n - 1);
+  const b0 = i * hg.s, b1 = (i + 1) * hg.s;
+  if ((i > 0 && y - b0 < hg.gap / 2) || (i < hg.n - 1 && b1 - y < hg.gap / 2)) return { own: 'gap' };
+  const own = i % 2 ? 'L' : 'T';
+  return { own, depth: Math.min(y - (b0 + hg.gap / 2), b1 - hg.gap / 2 - y) };
+}
+
+// ---------- geometry helpers ----------
+// Extrude a grid mask (row 0 = top) from e0 to e1 and place it with an affine map(gx, gyUp, e) -> [x, y, z].
+function placedPrism(mb, mask, w, h, e0, e1, map) {
+  const tmp = new MeshBuilder();
+  const tris = slabFromMask(tmp, mask, w, h, e0, e1, (x, y) => [x, y]);
+  if (!tris) return 0;
+  const o = map(0, 0, 0), a = map(1, 0, 0), b = map(0, 1, 0), c = map(0, 0, 1);
+  const A = [a[0] - o[0], a[1] - o[1], a[2] - o[2]], B = [b[0] - o[0], b[1] - o[1], b[2] - o[2]], C = [c[0] - o[0], c[1] - o[1], c[2] - o[2]];
+  const det = A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]);
+  const base = mb.vcount;
+  const P = tmp.pos;
+  for (let i = 0; i < P.length; i += 3) { const q = map(P[i], P[i + 1], P[i + 2]); mb.pos.push(q[0], q[1], q[2]); }
+  const I = tmp.idx;
+  for (let i = 0; i < I.length; i += 3) {
+    if (det < 0) mb.idx.push(base + I[i], base + I[i + 2], base + I[i + 1]);
+    else mb.idx.push(base + I[i], base + I[i + 1], base + I[i + 2]);
+  }
+  return tris;
+}
+function cellsWhere(Nx, Ny, fn) {
+  const out = [];
+  for (let r = 0; r < Ny; r++) for (let c = 0; c < Nx; c++) if (fn(c, r)) out.push(r * Nx + c);
+  return Int32Array.from(out);
+}
+function makeGrid(w, h, fn) { const g = new Int16Array(w * h); for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) g[r * w + c] = fn(c, r); return g; }
+const mbFor = (mbs, c) => { let m = mbs.get(c); if (!m) { m = new MeshBuilder(); mbs.set(c, m); } return m; };
+// collects colour grids band by band, merges equal neighbours and extrudes each colour once per run
+function bandEmitter(Nx, Ny, map, mbs) {
+  const n = Nx * Ny;
+  let prev = null, z0 = 0, z1 = 0;
+  const emit = () => {
+    if (!prev) return;
+    const used = new Set();
+    for (let i = 0; i < n; i++) if (prev[i] >= 0) used.add(prev[i]);
+    for (const c of used) {
+      const m = new Uint8Array(n);
+      for (let i = 0; i < n; i++) if (prev[i] === c) m[i] = 1;
+      placedPrism(mbFor(mbs, c), m, Nx, Ny, z0, z1, map);
+    }
+  };
+  return {
+    push(a, b, g) {
+      if (prev && Math.abs(a - z1) < 1e-9) {
+        let same = true;
+        for (let i = 0; i < n; i++) if (prev[i] !== g[i]) { same = false; break; }
+        if (same) { z1 = b; return; }
+      }
+      emit(); prev = g; z0 = a; z1 = b;
+    },
+    end() { emit(); prev = null; },
+  };
+}
+// feature: {z0, z1, cells: Int32Array, col: colour | Int16Array per cell | -1 to cut}; later features win
+function buildZStack(features, Nx, Ny, map, mbs) {
+  const zs = [...new Set(features.flatMap((f) => [f.z0, f.z1]))].sort((a, b) => a - b);
+  const n = Nx * Ny;
+  const out = bandEmitter(Nx, Ny, map, mbs);
+  for (let k = 0; k < zs.length - 1; k++) {
+    const a = zs[k], b = zs[k + 1];
+    if (b - a < 1e-6) continue;
+    const g = new Int16Array(n).fill(-1);
+    for (const f of features) {
+      if (f.z0 > a + 1e-9 || f.z1 < b - 1e-9) continue;
+      const cells = f.cells;
+      if (typeof f.col === 'number') { for (let i = 0; i < cells.length; i++) g[cells[i]] = f.col; }
+      else { for (let i = 0; i < cells.length; i++) g[cells[i]] = f.col[cells[i]]; }
+    }
+    out.push(a, b, g);
+  }
+  out.end();
+}
+function sampleFace(art, u, v) {
+  const { w, h, lab, fw, fh } = art;
+  const x = Math.min(w - 1, Math.max(0, Math.floor((u / fw) * w)));
+  const y = Math.min(h - 1, Math.max(0, Math.floor((v / fh) * h)));
+  return lab[y * w + x];
+}
+// glue-in mode: shrink every art piece by one cell (0.2 mm gap all round) and tag it with its face,
+// so pieces of one colour on different faces can be laid flat the right way up
+function prepArt(g, w, h, d, face) {
+  if (!d.glue) return g;
+  const out = new Int16Array(g.length);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = r * w + c, v = g[i];
+    if (v <= 0) { out[i] = v; continue; }
+    const diff = (c > 0 && g[i - 1] !== v) || (c < w - 1 && g[i + 1] !== v) || (r > 0 && g[i - w] !== v) || (r < h - 1 && g[i + w] !== v);
+    out[i] = diff ? -1 : v + 100 * FACE_TAG[face];
+  }
+  return out;
+}
+// disc holder pieces around (cx, cy)
+function discFeatures(Nx, Ny, xy, cx, cy, rd, interiorOk) {
+  const at = (fn) => cellsWhere(Nx, Ny, (c, r) => { const [x, y] = xy(c, r); return fn(x - cx, y - cy, c, r); });
+  const slot = (dx, dy) => Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6;
+  return {
+    support: at((dx, dy) => { const r = Math.hypot(dx, dy); return r >= 11 && r <= 16.5; }),
+    hub: at((dx, dy) => { const r = Math.hypot(dx, dy); return r >= 5.6 && r <= 7.35 && !slot(dx, dy); }),
+    lip: at((dx, dy) => { const r = Math.hypot(dx, dy); return r >= 5.6 && r <= 7.7 && !slot(dx, dy); }),
+    guide: at((dx, dy, c, r) => { const R = Math.hypot(dx, dy); return R >= rd + 0.6 && R <= rd + 1.8 && Math.abs(dy) > 0.5 * R && interiorOk(c, r); }),
+  };
+}
+function cartLayout(ins, n, IW, IH) {
+  const pw = ins.cart[0] + CART_CLEAR, ph = ins.cart[1] + CART_CLEAR, f = CART_FRAME;
+  for (let k = n; k >= 1; k--) {
+    let best = null;
+    for (let cols = 1; cols <= k; cols++) {
+      const rows = Math.ceil(k / cols);
+      const tw = cols * (pw + 2 * f) + (cols - 1) * CART_GAP, th = rows * (ph + 2 * f) + (rows - 1) * CART_GAP;
+      if (tw > IW || th > IH) continue;
+      const score = Math.abs(tw / IW - th / IH);
+      if (!best || score < best.score) best = { cols, rows, tw, th, score };
+    }
+    if (best) return { count: k, pw, ph, ...best };
+  }
+  return { count: 0, pw, ph };
+}
+
+// art: {front, spine, back: {w, h, lab, fw, fh}}. Everything is built closed: tray from z = 0, lid on top.
+function buildCase(art, d) {
+  const { W, H, D, ins, fit, A: At } = d;
+  const hinged = d.hinge !== 'none';
+  const hg = hinged ? hingeGeo(d) : null;
+  const warnings = [];
+  const Nx = Math.round(W / CG), Ny = Math.round(H / CG);
+  const cx = W / Nx, cy = H / Ny;
+  const a = Math.max(1, Math.round(At / cx)), wt = Math.round(WALL / cx);
+  const Ax = a * cx, Wx = wt * cx, Wy = wt * cy;
+  const T = FLOOR, L = D - LID;
+  const Nz = Math.round(D / CG), bz = D / Nz;
+  const ch = hinged ? Math.ceil(hg.Xh / cx) : 0;
+  const Xh = ch * cx;
+  const c0 = hinged ? ch : a;           // first column of the main tray region
+  const innerL = hinged ? ch : wt;      // first inside column
+  const xyT = (c, r) => [(c + 0.5) * cx, H - (r + 0.5) * cy];
+  const mapT = (gx, gy, e) => [gx * cx, gy * cy, e];
+  const tray = new Map(), lid = new Map();
+
+  // per-cell art colours on the tray grid
+  const backG = prepArt(makeGrid(Nx, Ny, (c, r) => sampleFace(art.back, W - (c + 0.5) * cx, (r + 0.5) * cy)), Nx, Ny, d, 'back');
+  const frontG = prepArt(makeGrid(Nx, Ny, (c, r) => sampleFace(art.front, (c + 0.5) * cx, (r + 0.5) * cy)), Nx, Ny, d, 'front');
+  const spineG = prepArt(makeGrid(Nz, Ny, (c, r) => sampleFace(art.spine, (c + 0.5) * bz, (r + 0.5) * cy)), Nz, Ny, d, 'spine');
+
+  const inner = (c, r) => c >= innerL && c < Nx - wt && r >= wt && r < Ny - wt;
+  const ledgeDist = (c, r) => Math.min(hinged ? 1e9 : c - wt, Nx - wt - 1 - c, r - wt, Ny - wt - 1 - r);
+  const wallDist = (c, r) => Math.min(c - innerL, Nx - wt - 1 - c, r - wt, Ny - wt - 1 - r);
+  const F = cellsWhere(Nx, Ny, (c) => c >= c0);
+  const ring = cellsWhere(Nx, Ny, (c, r) => c >= c0 && (r < wt || r >= Ny - wt || c >= Nx - wt || (!hinged && c < wt)));
+  const ledgeCells = (w) => cellsWhere(Nx, Ny, (c, r) => inner(c, r) && ledgeDist(c, r) < w);
+  const feats = [
+    { z0: 0, z1: At, cells: F, col: backG },
+    { z0: At, z1: T, cells: F, col: 0 },
+    { z0: T, z1: D - At, cells: ring, col: 0 },
+    { z0: L - 1.2, z1: L - 0.8, cells: ledgeCells(2), col: 0 },
+    { z0: L - 0.8, z1: L - 0.4, cells: ledgeCells(4), col: 0 },
+    { z0: L - 0.4, z1: L, cells: ledgeCells(6), col: 0 },
+  ];
+  // inserts, centred in the space inside the walls (and clear of the hinge)
+  const IX0 = innerL * cx, IX1 = W - Wx;
+  const IW = IX1 - IX0, IH = H - 2 * Wy;
+  const icx = (IX0 + IX1) / 2, icy = H / 2;
+  const info = { inside: L - T };
+  if (ins.disc) {
+    const half = Math.min(IW, IH) / 2;
+    if (ins.disc + 0.6 > half) warnings.push(`A ${ins.disc * 2} mm disc needs the inside to be at least ${Math.ceil(ins.disc * 2 + 1.2)} mm across (it is ${IW.toFixed(0)} × ${IH.toFixed(0)} mm). Make the case bigger.`);
+    const ok = (c, r) => inner(c, r) && wallDist(c, r) >= 8;
+    const df = discFeatures(Nx, Ny, xyT, icx, icy, ins.disc, ok);
+    feats.push({ z0: T, z1: T + 1, cells: df.support, col: 0 }, { z0: T, z1: T + 2.2, cells: df.hub, col: 0 }, { z0: T + 2.2, z1: T + 3, cells: df.lip, col: 0 }, { z0: T, z1: T + 1.6, cells: df.guide, col: 0 });
+    info.holder = ins.lidDisc ? 'Two discs: one in the tray, one clipped under the lid' : `${ins.label}: clips onto the centre hub`;
+  } else if (ins.cart) {
+    const n = +S.caseSlots || 1;
+    const lay = cartLayout(ins, n, IW - 3.2, IH - 3.2);
+    if (lay.count < n) warnings.push(lay.count ? `Only ${lay.count} ${ins.name}${lay.count === 1 ? '' : 's'} fit in this case.` : `A ${ins.name} does not fit in this case.`);
+    if (lay.count) {
+      const f = CART_FRAME, hf = clampN(ins.cart[2] * 0.7, 1.5, L - T - 0.6);
+      const x0 = icx - lay.tw / 2, ytop = icy + lay.th / 2;
+      const gapW = Math.min(18, lay.pw * 0.6);
+      const rects = [];
+      for (let i = 0; i < lay.count; i++) {
+        const col = i % lay.cols, row = Math.floor(i / lay.cols);
+        const ox = x0 + col * (lay.pw + 2 * f + CART_GAP) + f, oyTop = ytop - row * (lay.ph + 2 * f + CART_GAP) - f;
+        rects.push([ox, oyTop - lay.ph, ox + lay.pw, oyTop]);
+      }
+      const frames = cellsWhere(Nx, Ny, (c, r) => {
+        const [x, y] = xyT(c, r);
+        for (const [px0, py0, px1, py1] of rects) {
+          if (x < px0 - f || x > px1 + f || y < py0 - f || y > py1 + f) continue;
+          if (x >= px0 && x <= px1 && y >= py0 && y <= py1) return false;
+          if (y < py0 && Math.abs(x - (px0 + px1) / 2) < gapW / 2) return false; // finger gap
+          return true;
+        }
+        return false;
+      });
+      feats.push({ z0: T, z1: T + hf, cells: frames, col: 0 });
+      info.holder = `${lay.count} × ${ins.name} (${ins.cart[0]} × ${ins.cart[1]} mm slots)`;
+    }
+  } else info.holder = 'Empty, no holder';
+  feats.push({ z0: D - At, z1: D, cells: ring, col: frontG });
+  feats.push({ z0: L - 2.4, z1: D, cells: cellsWhere(Nx, Ny, (c, r) => c >= Nx - wt - 7 && Math.abs(xyT(c, r)[1] - H / 2) < 9), col: -1 });
+  buildZStack(feats, Nx, Ny, mapT, tray);
+
+  if (!hinged) {
+    // lift-off lid: the spine is a thin art slab on the x = 0 side of the tray wall
+    const used = new Set(spineG);
+    for (const col of used) {
+      if (col < 0) continue;
+      const m = new Uint8Array(Nz * Ny);
+      for (let i = 0; i < m.length; i++) if (spineG[i] === col) m[i] = 1;
+      placedPrism(mbFor(tray, col), m, Nz, Ny, 0, Ax, (gx, gy, e) => [e, gy * cy, gx * bz]);
+    }
+  }
+
+  // lid: its own grid so the fit gap can be finer than the tray grid
+  const lx0 = hinged ? Xh : Wx + fit, ly0 = Wy + fit, lx1 = W - Wx - fit, lh = H - 2 * ly0, lw = lx1 - lx0;
+  const Lx = Math.round(lw / CG), Ly = Math.round(lh / CG), lcx = lw / Lx, lcy = lh / Ly;
+  const xyL = (c, r) => [lx0 + (c + 0.5) * lcx, ly0 + lh - (r + 0.5) * lcy];
+  const lidFront = prepArt(makeGrid(Lx, Ly, (c, r) => { const [x, y] = xyL(c, r); return sampleFace(art.front, x, H - y); }), Lx, Ly, d, 'front');
+  const all = cellsWhere(Lx, Ly, () => true);
+  const lf = [
+    { z0: L, z1: D - At, cells: all, col: 0 },
+    { z0: D - At, z1: D, cells: all, col: lidFront },
+  ];
+  if (ins.lidDisc) {
+    const df = discFeatures(Lx, Ly, xyL, icx, icy, ins.disc, () => false);
+    lf.push({ z0: L - 1, z1: L, cells: df.support, col: 0 }, { z0: L - 2.2, z1: L, cells: df.hub, col: 0 }, { z0: L - 3, z1: L - 2.2, cells: df.lip, col: 0 });
+  }
+  buildZStack(lf, Lx, Ly, (gx, gy, e) => [lx0 + gx * lcx, ly0 + gy * lcy, e], lid);
+
+  if (hinged) {
+    const pip = d.hinge === 'pip';
+    const zc = D / 2;
+    // the strip of tray and lid along the spine, painted 0.2 mm slice by slice
+    const strip = (rows, yOf, isLid, grids, map, mbs) => {
+      const out = bandEmitter(ch, rows, map, mbs);
+      for (let k = 0; k < Nz; k++) {
+        const z = (k + 0.5) * bz;
+        const g = new Int16Array(ch * rows).fill(-1);
+        for (let r = 0; r < rows; r++) {
+          const y = yOf(r), sg = hingeSeg(hg, y);
+          for (let c = 0; c < ch; c++) {
+            const x = (c + 0.5) * cx;
+            const dz = Math.hypot(x - hg.xa, z - zc);
+            if (d.hinge === 'pin' && dz <= hg.pinR) continue;
+            const inP = dz <= hg.rho;
+            let solid;
+            if (isLid) {
+              if (sg.own === 'L') {
+                solid = inP || z >= L;
+                if (solid && pip && sg.depth <= hg.hc + hg.sock && dz <= hg.r0 + hg.sock - sg.depth) solid = false; // cone socket
+              } else solid = z >= L && dz > hg.rho + hg.clr;
+            } else {
+              const body = z < T || y < Wy || y > H - Wy;
+              if (sg.own === 'T') solid = inP || body;
+              else {
+                solid = body && dz > hg.rho + hg.clr;
+                if (pip && (sg.own === 'gap' ? dz <= hg.r0 : sg.depth <= hg.hc && dz <= hg.r0 - sg.depth)) solid = true; // cone pin
+              }
+            }
+            if (!solid) continue;
+            let col = 0;
+            if (x < Ax) col = grids.spine[r * Nz + k];
+            else if (z < At) col = grids.back[r * ch + c];
+            else if (z > D - At) col = grids.front[r * ch + c];
+            g[r * ch + c] = col;
+          }
+        }
+        out.push(k * bz, (k + 1) * bz, g);
+      }
+      out.end();
+    };
+    const sub = (G, w) => makeGrid(ch, Ny, (c, r) => G[r * w + c]);
+    strip(Ny, (r) => H - (r + 0.5) * cy, false, { spine: spineG, back: sub(backG, Nx), front: sub(frontG, Nx) }, mapT, tray);
+    const lyOf = (r) => ly0 + lh - (r + 0.5) * lcy;
+    const lg = {
+      spine: prepArt(makeGrid(Nz, Ly, (c, r) => sampleFace(art.spine, (c + 0.5) * bz, H - lyOf(r))), Nz, Ly, d, 'spine'),
+      back: prepArt(makeGrid(ch, Ly, (c, r) => sampleFace(art.back, W - (c + 0.5) * cx, H - lyOf(r))), ch, Ly, d, 'back'),
+      front: prepArt(makeGrid(ch, Ly, (c, r) => sampleFace(art.front, (c + 0.5) * cx, H - lyOf(r))), ch, Ly, d, 'front'),
+    };
+    strip(Ly, lyOf, true, lg, (gx, gy, e) => [gx * cx, ly0 + gy * lcy, e], lid);
+    info.hinge = d.hinge === 'pip'
+      ? `Print-in-place, ${hg.n} knuckles, cone pins, ${hg.clr} mm clearance`
+      : `${hg.n} knuckles for a 1.75 mm filament pin (${hg.pinR * 2} mm hole)`;
+  } else info.hinge = 'None, the lid lifts off';
+
+  const toParts = (mbs, prefix) => [...mbs.entries()].sort((p, q) => p[0] - q[0]).map(([key, mb]) => {
+    const c = key % 100, tag = Math.floor(key / 100);
+    return { name: `${prefix} F${c + 1}${tag ? ' ' + TAG_FACE[tag] + ' inlay' : ''}`, colorIdx: c, tag, filament: c + 1, ...mb.finish() };
+  });
+  Object.assign(info, { W, H, D, lidW: lw, lidH: lh, wall: Wx, gap: fit });
+  return { tray: toParts(tray, 'Tray'), lid: toParts(lid, 'Lid'), info, warnings, hg, d };
+}
+function mapParts(parts, fn) {
+  return parts.map((p) => {
+    const P = new Float32Array(p.positions.length);
+    for (let i = 0; i < P.length; i += 3) { const q = fn(p.positions[i], p.positions[i + 1], p.positions[i + 2]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; }
+    return { ...p, positions: P };
+  });
+}
+function centred(objs) {
+  const bb = partsBounds(objs.flatMap((o) => o.parts));
+  const mx = (bb.min[0] + bb.max[0]) / 2, my = (bb.min[1] + bb.max[1]) / 2;
+  return objs.map((o) => ({ name: o.name, parts: mapParts(o.parts, (x, y, z) => [x - mx, y - my, z]) }));
+}
+// pieces in print position: tray back-down, lid opened flat (front down) on the spine side
+function printLayout(model, which = 'both', bodyOnly = false) {
+  const { D } = model.info;
+  const keep = (ps) => (bodyOnly ? ps.filter((p) => !p.tag) : ps);
+  const tray = keep(model.tray), lidParts = keep(model.lid);
+  let lid;
+  if (model.hg) {
+    const xa = model.hg.xa, shift = model.d.hinge === 'pip' ? 0 : -10;
+    lid = mapParts(lidParts, (x, y, z) => [2 * xa - x + shift, y, D - z]); // the hinge opened 180°
+  } else {
+    const b = partsBounds(lidParts);
+    const s = (which === 'lid' ? 0 : model.info.W + 10) + b.max[0];
+    lid = mapParts(lidParts, (x, y, z) => [s - x, y, D - z]);
+  }
+  if (model.hg && model.d.hinge === 'pip') return centred([{ name: 'Hinged case', parts: [...tray, ...lid] }]);
+  const out = [];
+  if (which !== 'lid') out.push({ name: 'Case tray', parts: tray });
+  if (which !== 'tray') out.push({ name: 'Case lid', parts: lid });
+  return centred(out);
+}
+// glue-in pieces of one colour, each face's pieces turned show-side down and set out in a row
+function inlayObjects(model, colour) {
+  const { D } = model.info;
+  const all = [...model.tray, ...model.lid].filter((p) => p.tag && p.colorIdx === colour);
+  const turn = { 1: (x, y, z) => [x, y, z], 2: (x, y, z) => [x, -y, D - z], 3: (x, y, z) => [-z, y, x] };
+  const objs = []; let cursor = 0;
+  for (const tag of [2, 1, 3]) {
+    const ps = all.filter((p) => p.tag === tag);
+    if (!ps.length) continue;
+    let moved = mapParts(ps, turn[tag]);
+    const b = partsBounds(moved);
+    const dx = cursor - b.min[0], dy = -(b.min[1] + b.max[1]) / 2, dz = -b.min[2];
+    moved = mapParts(moved, (x, y, z) => [x + dx, y + dy, z + dz]).map((p) => ({ ...p, filament: 1 }));
+    cursor += b.max[0] - b.min[0] + 8;
+    objs.push({ name: `F${colour + 1} ${TAG_FACE[tag]} pieces`, parts: moved });
+  }
+  return objs.length ? centred(objs) : [];
+}
+
+// ---------- design state ----------
+let assets = [];      // {id, face, kind:'image'|'text', name, x, y, w, h, rot, flip, ar, img, blob, text, font, colour, bold, badge}
+let assetSeq = 1, selId = null;
+let faceBg = { front: null, spine: null, back: null };
+let casePal = [];     // hex list, [0] = case body
+let caseAuto = true;
+let caseView = 'design', caseQuant = false;
+let caseArt = null, caseModel = null, caseLabelCounts = null;
+let caseBusy = false;
+const bgOf = (face) => faceBg[face] || S.caseBody;
+const sel = () => assets.find((a) => a.id === selId) || null;
+
+// ---------- drawing the faces ----------
+const textCanvas = document.createElement('canvas').getContext('2d');
+function textBox(a) {
+  const lines = String(a.text || ' ').split('\n');
+  textCanvas.font = `${a.bold ? 700 : 400} 100px ${a.font}`;
+  const w = Math.max(10, ...lines.map((l) => textCanvas.measureText(l || ' ').width));
+  return { lines, w: w + 8, h: lines.length * 118 };
+}
+function drawAsset(ctx, a, s) {
+  ctx.save();
+  ctx.translate(a.x * s, a.y * s);
+  ctx.rotate((a.rot * Math.PI) / 180);
+  if (a.flip) ctx.scale(-1, 1);
+  const w = a.w * s, h = a.h * s;
+  if (a.kind === 'image') { if (a.img) ctx.drawImage(a.img, -w / 2, -h / 2, w, h); }
+  else {
+    const m = textBox(a);
+    ctx.scale(w / m.w, h / m.h);
+    ctx.font = `${a.bold ? 700 : 400} 100px ${a.font}`;
+    ctx.fillStyle = a.colour; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    m.lines.forEach((l, i) => ctx.fillText(l, 0, (i - (m.lines.length - 1) / 2) * 118 + 4));
+  }
+  ctx.restore();
+}
+function drawFace(ctx, face, s, d) {
+  const [fw, fh] = faceSize(face, d);
+  ctx.fillStyle = bgOf(face); ctx.fillRect(0, 0, fw * s, fh * s);
+  for (const a of assets) if (a.face === face) drawAsset(ctx, a, s);
+}
+function renderArt(d) {
+  const px = +S.caseArtPx || 0.4;
+  const out = {};
+  for (const face of FACES) {
+    const [fw, fh] = faceSize(face, d);
+    const w = Math.max(4, Math.round(fw / px)), h = Math.max(4, Math.round(fh / px));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.scale(w / fw, h / fh);
+    drawFace(ctx, face, 1, d);
+    out[face] = { w, h, fw, fh, data: ctx.getImageData(0, 0, w, h).data };
+  }
+  return out;
+}
+function detectCasePalette(art) {
+  const N = +S.caseColours || 4;
+  const body = hexToLab(S.caseBody);
+  const keep = [];
+  for (const face of FACES) {
+    const { data } = art[face];
+    const { lab } = pixelsToLab(data, 0);
+    for (let i = 0; i < data.length / 4; i++) {
+      const dl = lab[i * 3] - body[0], da = lab[i * 3 + 1] - body[1], db = lab[i * 3 + 2] - body[2];
+      if (dl * dl + da * da + db * db > 100) keep.push(i, face);
+    }
+  }
+  const buf = new Uint8ClampedArray((keep.length / 2) * 4);
+  for (let k = 0; k < keep.length; k += 2) { const i = keep[k], d = art[keep[k + 1]].data, o = (k / 2) * 4; buf[o] = d[i * 4]; buf[o + 1] = d[i * 4 + 1]; buf[o + 2] = d[i * 4 + 2]; buf[o + 3] = 255; }
+  const list = N > 1 && buf.length ? kmeansPalette(buf, N - 1) : [];
+  casePal = [S.caseBody, ...list.filter((p) => p.share >= 0.01).map((p) => p.hex)]; // drop slivers from soft edges
+}
+function assignCaseLabels(art) {
+  caseLabelCounts = new Array(casePal.length).fill(0);
+  for (const face of FACES) {
+    const f = art[face];
+    f.lab = despeckle(assignLabels(f.data, casePal), f.w, f.h, 1);
+    for (const v of f.lab) if (v >= 0) caseLabelCounts[v]++;
+    const c = document.createElement('canvas'); c.width = f.w; c.height = f.h;
+    const cx = c.getContext('2d'); const id = cx.createImageData(f.w, f.h);
+    const rgb = casePal.map(hexToRgb);
+    for (let i = 0; i < f.lab.length; i++) { const q = rgb[f.lab[i]] || [0, 0, 0]; id.data[i * 4] = q[0]; id.data[i * 4 + 1] = q[1]; id.data[i * 4 + 2] = q[2]; id.data[i * 4 + 3] = 255; }
+    cx.putImageData(id, 0, 0);
+    f.quant = c;
+  }
+}
+
+// ---------- pipeline ----------
+let casePending = 0, caseTimer = 0;
+function scheduleCase(level = 2, ms = 220) { casePending = Math.max(casePending, level); clearTimeout(caseTimer); caseTimer = setTimeout(runCase, ms); }
+function runCase() {
+  if (caseBusy) { scheduleCase(casePending, 120); return; }
+  const level = casePending; casePending = 0;
+  caseBusy = true;
+  try {
+    const t0 = performance.now();
+    const d = caseDims();
+    if (level >= 2 || !caseArt) caseArt = renderArt(d);
+    if (caseAuto || !casePal.length) detectCasePalette(caseArt);
+    casePal[0] = S.caseBody;
+    assignCaseLabels(caseArt);
+    renderCasePalette();
+    caseModel = buildCase(caseArt, d);
+    caseModel.ms = performance.now() - t0;
+    showCaseModel();
+    renderCaseStats();
+    drawCase();
+  } catch (e) { console.error(e); toast('Could not build the case: ' + e.message); }
+  finally { caseBusy = false; }
+}
+function caseChanged(level = 2) { drawCase(); scheduleCase(level); saveDesignSoon(); }
+
+// ---------- 3D ----------
+const caseGroup = new THREE.Group(); scene.add(caseGroup); caseGroup.visible = false;
+let caseMeshes = [], caseBed = null, caseFramed = '';
+function showCaseModel() {
+  for (const m of caseMeshes) { m.geometry.dispose(); m.material.dispose(); caseGroup.remove(m); }
+  caseMeshes = [];
+  if (!caseModel) return;
+  const objs = caseView === 'open' ? printLayout(caseModel, 'both') : [{ parts: caseModel.tray }, { parts: caseModel.lid }];
+  const all = objs.flatMap((o) => o.parts);
+  for (const p of all) {
+    let g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p.positions, 3));
+    g.setIndex(new THREE.BufferAttribute(p.indices, 1));
+    g = g.toNonIndexed(); g.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(casePal[p.colorIdx] || '#888'), roughness: 0.6, metalness: 0.02 });
+    const mesh = new THREE.Mesh(g, mat); mesh.userData.colorIdx = p.colorIdx;
+    caseGroup.add(mesh); caseMeshes.push(mesh);
+  }
+  const b = partsBounds(all);
+  caseGroup.position.set(-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, 0);
+  const size = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]);
+  if (caseBed) { scene.remove(caseBed); caseBed.geometry.dispose(); }
+  const bs = Math.ceil((size * 1.3) / 10) * 10;
+  caseBed = new THREE.GridHelper(bs, bs / 10, 0x3a3a55, 0x24243a);
+  caseBed.rotation.x = Math.PI / 2; caseBed.position.z = -0.02; caseBed.visible = caseGroup.visible; scene.add(caseBed);
+  const key = caseView + Math.round(size);
+  if (caseView !== 'design' && caseFramed !== key) { frame(size * 1.05); caseFramed = key; }
+}
+function setCaseView(v) {
+  caseView = v;
+  for (const [id, k] of [['#cvDesign', 'design'], ['#cvClosed', 'closed'], ['#cvOpen', 'open']]) $(id).classList.toggle('on', v === k);
+  $('#caseCanvas').hidden = v !== 'design';
+  $('#gl').hidden = v === 'design';
+  $('#cvReset').hidden = v === 'design';
+  $('#cvQuantWrap').hidden = v !== 'design';
+  caseFramed = '';
+  showCaseModel();
+  drawCase();
+}
+$('#cvDesign').onclick = () => setCaseView('design');
+$('#cvClosed').onclick = () => setCaseView('closed');
+$('#cvOpen').onclick = () => setCaseView('open');
+$('#cvReset').onclick = () => { caseFramed = ''; showCaseModel(); };
+$('#cvQuant').onchange = (e) => { caseQuant = e.target.checked; drawCase(); };
+
+// ---------- the 2D editor ----------
+const cc = $('#caseCanvas');
+const GAP = 10;
+function layout() {
+  const d = caseDims();
+  const rects = { back: { x: 0, y: 0, w: d.W, h: d.H }, spine: { x: d.W + GAP, y: 0, w: d.D, h: d.H }, front: { x: d.W + GAP + d.D + GAP, y: 0, w: d.W, h: d.H } };
+  const tw = 2 * d.W + d.D + 2 * GAP;
+  const r = view.getBoundingClientRect();
+  const top = 64, pad = 22, lab = 22;
+  const s = Math.max(0.2, Math.min((r.width - 2 * pad) / tw, (r.height - top - pad - lab) / d.H));
+  const ox = (r.width - tw * s) / 2, oy = top + lab + Math.max(0, (r.height - top - pad - lab - d.H * s) / 2);
+  return { d, rects, s, ox, oy, cw: r.width, ch: r.height };
+}
+function assetScreen(a, L) {
+  const R = L.rects[a.face];
+  const cx = L.ox + (R.x + a.x) * L.s, cy = L.oy + (R.y + a.y) * L.s;
+  const th = (a.rot * Math.PI) / 180, co = Math.cos(th), si = Math.sin(th);
+  const hw = (a.w * L.s) / 2, hh = (a.h * L.s) / 2;
+  const pt = (lx, ly) => [cx + lx * co - ly * si, cy + lx * si + ly * co];
+  return { cx, cy, co, si, hw, hh, pt, corners: [pt(-hw, -hh), pt(hw, -hh), pt(hw, hh), pt(-hw, hh)], knob: pt(0, -hh - 24) };
+}
+function drawCase() {
+  if (document.body.dataset.app !== 'case') return;
+  $('#caseEmpty').hidden = !(caseView === 'design' && !assets.some((a) => !a.badge));
+  if (caseView !== 'design') return;
+  const r = view.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cc.width = Math.max(1, r.width * dpr); cc.height = Math.max(1, r.height * dpr);
+  const ctx = cc.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, r.width, r.height);
+  const L = layout();
+  for (const face of FACES) {
+    const R = L.rects[face];
+    const x = L.ox + R.x * L.s, y = L.oy + R.y * L.s, w = R.w * L.s, h = R.h * L.s;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.translate(x, y);
+    if (caseQuant && caseArt && caseArt[face].quant) { ctx.imageSmoothingEnabled = false; ctx.drawImage(caseArt[face].quant, 0, 0, w, h); }
+    else drawFace(ctx, face, L.s, L.d);
+    ctx.restore();
+    ctx.strokeStyle = '#3d3d55'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ffffff40';
+    const hgd = L.d.hinge !== 'none' ? hingeGeo(L.d) : null;
+    if (face === 'front') { // where the lid meets the wall tops (and the hinge)
+      const inset = (WALL + L.d.fit) * L.s, left = hgd ? hgd.Xh * L.s : inset;
+      ctx.strokeRect(x + left, y + inset, w - left - inset, h - 2 * inset);
+    }
+    if (hgd && face !== 'back') { // gaps between hinge knuckles
+      const span = face === 'spine' ? w : hgd.Xh * L.s;
+      for (let i = 1; i < hgd.n; i++) { const yy = y + h - i * hgd.s * L.s; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + span, yy); ctx.stroke(); }
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#9393ab'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = face === 'spine' ? 'center' : 'left'; ctx.textBaseline = 'bottom';
+    const label = face === 'spine' ? 'Spine' : `${FACE_NAMES[face]} · ${R.w} × ${R.h} mm`;
+    ctx.fillText(label, face === 'spine' ? x + w / 2 : x, y - 6);
+    if (face === 'back') { ctx.textAlign = 'right'; ctx.fillText('spine side →', x + w, y - 6); }
+    if (face === 'front') { ctx.textAlign = 'left'; ctx.fillStyle = '#6a6a85'; ctx.font = '11px Inter, sans-serif'; ctx.textBaseline = 'top'; ctx.fillText('← spine side · dashed lines are the lid edge and hinge gaps', x, y + h + 6); }
+  }
+  const a = sel();
+  if (a) {
+    const g = assetScreen(a, L);
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); g.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+    const tm = g.pt(0, -g.hh);
+    ctx.beginPath(); ctx.moveTo(tm[0], tm[1]); ctx.lineTo(g.knob[0], g.knob[1]); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    for (const [x, y] of g.corners) { ctx.fillRect(x - 5, y - 5, 10, 10); ctx.strokeRect(x - 5, y - 5, 10, 10); }
+    ctx.beginPath(); ctx.arc(g.knob[0], g.knob[1], 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+function hitAsset(px, py, L) {
+  for (let i = assets.length - 1; i >= 0; i--) {
+    const a = assets[i], g = assetScreen(a, L);
+    const dx = px - g.cx, dy = py - g.cy;
+    const lx = dx * g.co + dy * g.si, ly = -dx * g.si + dy * g.co;
+    if (Math.abs(lx) <= g.hw + 2 && Math.abs(ly) <= g.hh + 2) return a;
+  }
+  return null;
+}
+function faceAt(mx, my, L) {
+  for (const f of FACES) { const R = L.rects[f]; if (mx >= R.x && mx <= R.x + R.w && my >= R.y && my <= R.y + R.h) return f; }
+  return null;
+}
+let drag = null;
+cc.addEventListener('pointerdown', (e) => {
+  const L = layout(); const rb = cc.getBoundingClientRect();
+  const px = e.clientX - rb.left, py = e.clientY - rb.top;
+  const a = sel();
+  if (a) {
+    const g = assetScreen(a, L);
+    if (Math.hypot(px - g.knob[0], py - g.knob[1]) < 12) drag = { mode: 'rot', a };
+    else if (g.corners.some(([x, y]) => Math.abs(px - x) < 10 && Math.abs(py - y) < 10)) drag = { mode: 'scale', a, d0: Math.hypot(px - g.cx, py - g.cy), w0: a.w, h0: a.h };
+  }
+  if (!drag) {
+    const hit = hitAsset(px, py, L);
+    if (hit) {
+      selId = hit.id;
+      const R = L.rects[hit.face];
+      drag = { mode: 'move', a: hit, offX: R.x + hit.x - (px - L.ox) / L.s, offY: R.y + hit.y - (py - L.oy) / L.s };
+    } else selId = null;
+    renderAssetList(); syncProps();
+  }
+  if (drag) { cc.setPointerCapture(e.pointerId); drag.moved = false; }
+  cc.focus({ preventScroll: true });
+  drawCase();
+});
+cc.addEventListener('pointermove', (e) => {
+  const L = layout(); const rb = cc.getBoundingClientRect();
+  const px = e.clientX - rb.left, py = e.clientY - rb.top;
+  if (!drag) {
+    const a = sel(); let cur = 'default';
+    if (a) { const g = assetScreen(a, L); if (Math.hypot(px - g.knob[0], py - g.knob[1]) < 12) cur = 'grab'; else if (g.corners.some(([x, y]) => Math.abs(px - x) < 10 && Math.abs(py - y) < 10)) cur = 'nwse-resize'; }
+    if (cur === 'default' && hitAsset(px, py, L)) cur = 'move';
+    cc.style.cursor = cur;
+    return;
+  }
+  const a = drag.a; drag.moved = true;
+  if (drag.mode === 'move') {
+    const mx = (px - L.ox) / L.s, my = (py - L.oy) / L.s;
+    const f = faceAt(mx, my, L);
+    if (f && f !== a.face) a.face = f;
+    const R = L.rects[a.face];
+    a.x = mx + drag.offX - R.x; a.y = my + drag.offY - R.y;
+  } else if (drag.mode === 'scale') {
+    const g = assetScreen(a, L);
+    const k = Math.max(0.02, Math.hypot(px - g.cx, py - g.cy) / Math.max(1, drag.d0));
+    a.w = Math.max(1, drag.w0 * k); a.h = a.w / a.ar;
+  } else {
+    const g = assetScreen(a, L);
+    let deg = (Math.atan2(py - g.cy, px - g.cx) * 180) / Math.PI + 90;
+    if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+    else { const n = Math.round(deg / 90) * 90; if (Math.abs(deg - n) < 5) deg = n; }
+    a.rot = ((deg + 540) % 360) - 180;
+  }
+  syncProps(); drawCase();
+});
+const endDrag = () => { if (drag) { const moved = drag.moved; drag = null; if (moved) { renderAssetList(); caseChanged(); } } };
+cc.addEventListener('pointerup', endDrag);
+cc.addEventListener('pointercancel', endDrag);
+cc.addEventListener('wheel', (e) => {
+  const a = sel(); if (!a) return;
+  e.preventDefault();
+  a.w = Math.max(1, a.w * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); a.h = a.w / a.ar;
+  syncProps(); caseChanged();
+}, { passive: false });
+window.addEventListener('keydown', (e) => {
+  if (!caseMode() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  const a = sel(); if (!a) return;
+  const step = e.shiftKey ? 5 : 0.5;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (moves[e.key]) { a.x += moves[e.key][0]; a.y += moves[e.key][1]; e.preventDefault(); syncProps(); caseChanged(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeAsset(a.id); }
+});
+
+// ---------- assets ----------
+function placeNew(a, face, fill = 0.7) {
+  const d = caseDims(); const [fw, fh] = faceSize(face, d);
+  a.face = face;
+  const rot90 = Math.abs(Math.abs(a.rot) - 90) < 1;
+  const bw = rot90 ? fh : fw, bh = rot90 ? fw : fh;
+  a.w = Math.min(bw * fill, bh * fill * a.ar); a.h = a.w / a.ar;
+  a.x = fw / 2; a.y = fh / 2;
+  return a;
+}
+function newAsset(props) { return { id: assetSeq++, rot: 0, flip: false, badge: false, ...props }; }
+async function rasterise(file) {
+  let url, img;
+  if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '')) img = await svgTextToImage(await file.text());
+  else { url = URL.createObjectURL(file); img = await loadImage(url); }
+  const k = Math.min(1, 2048 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  if (url) URL.revokeObjectURL(url);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  return { blob, img: await loadImage(URL.createObjectURL(blob)), ar: c.width / c.height };
+}
+async function svgTextToImage(text) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('bad svg');
+  svg.querySelectorAll('script, foreignObject').forEach((n) => n.remove());
+  let vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+  let w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+  if (vb.length === 4 && vb.every(Number.isFinite)) { if (!w || /%/.test(svg.getAttribute('width') || '')) w = vb[2]; if (!h || /%/.test(svg.getAttribute('height') || '')) h = vb[3]; }
+  w = w || 512; h = h || 512;
+  if (vb.length !== 4 || !vb.every(Number.isFinite)) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const k = 1600 / Math.max(w, h);
+  svg.setAttribute('width', w * k); svg.setAttribute('height', h * k);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+  return loadImage(url);
+}
+async function caseAddFiles(files, face = $('#caseAddFace').value) {
+  let added = 0;
+  for (const f of files) {
+    if (!/^image\//.test(f.type) && !/\.svg$/i.test(f.name || '')) continue;
+    try {
+      const r = await rasterise(f);
+      const a = placeNew(newAsset({ kind: 'image', name: f.name || 'Picture', ar: r.ar, img: r.img, blob: r.blob }), face);
+      assets.push(a); selId = a.id; added++;
+    } catch (e) { console.error(e); toast(`Could not read ${f.name || 'that file'}.`); }
+  }
+  if (added) { if (caseView !== 'design') setCaseView('design'); renderAssetList(); syncProps(); caseChanged(); }
+}
+function addText(face = $('#caseAddFace').value, text) {
+  const a = newAsset({ kind: 'text', name: 'Text', text: text || (face === 'back' ? 'Your blurb here' : 'GAME TITLE'), font: "'Space Grotesk', sans-serif", colour: '#ffffff', bold: true, rot: face === 'spine' ? 90 : 0 });
+  const m = textBox(a); a.ar = m.w / m.h;
+  placeNew(a, face, face === 'spine' ? 0.6 : 0.7);
+  if (face === 'spine') { const d = caseDims(); a.h = Math.min(a.h, d.D * 0.6); a.w = a.h * a.ar; }
+  assets.push(a); selId = a.id;
+  renderAssetList(); syncProps(); caseChanged();
+  return a;
+}
+function removeAsset(id) {
+  assets = assets.filter((a) => a.id !== id);
+  if (selId === id) selId = null;
+  renderAssetList(); syncProps(); caseChanged();
+}
+function renderAssetList() {
+  const el = $('#assetList'); el.innerHTML = '';
+  [...assets].reverse().forEach((a) => {
+    const row = document.createElement('div');
+    row.className = 'arow' + (a.id === selId ? ' sel' : '');
+    const th = document.createElement('div'); th.className = 'th';
+    if (a.kind === 'image' && a.img) { const im = document.createElement('img'); im.src = a.img.src; im.alt = ''; th.appendChild(im); } else { th.textContent = 'T'; th.style.color = a.colour || '#fff'; }
+    const nm = document.createElement('div'); nm.className = 'nm';
+    const b = document.createElement('b'); b.textContent = a.kind === 'text' ? (a.text || '').split('\n')[0] || 'Text' : a.name;
+    const sm = document.createElement('small'); sm.innerHTML = FACE_NAMES[a.face] + (a.badge ? ' · <span class="badge">system badge</span>' : '');
+    nm.append(b, sm);
+    const btns = document.createElement('div'); btns.className = 'pbtns';
+    btns.innerHTML = '<button type="button" class="icon" title="Bring forward">▲</button><button type="button" class="icon" title="Send back">▼</button><button type="button" class="icon" title="Delete">✕</button>';
+    const [up, dn, rm] = btns.querySelectorAll('button');
+    const i = assets.indexOf(a);
+    up.disabled = i === assets.length - 1; dn.disabled = i === 0;
+    up.onclick = (e) => { e.stopPropagation(); assets.splice(i + 1, 0, assets.splice(i, 1)[0]); renderAssetList(); caseChanged(); };
+    dn.onclick = (e) => { e.stopPropagation(); assets.splice(i - 1, 0, assets.splice(i, 1)[0]); renderAssetList(); caseChanged(); };
+    rm.onclick = (e) => { e.stopPropagation(); removeAsset(a.id); };
+    row.onclick = () => { selId = a.id; renderAssetList(); syncProps(); drawCase(); };
+    row.append(th, nm, btns);
+    el.appendChild(row);
+  });
+  if (!assets.length) el.innerHTML = '<p class="hint">Nothing added yet.</p>';
+}
+function syncProps() {
+  const a = sel();
+  $('#assetProps').hidden = !a;
+  if (!a) return;
+  $('#apName').textContent = a.kind === 'text' ? 'Text' : a.name;
+  $('#apTextBox').hidden = a.kind !== 'text';
+  if (a.kind === 'text') {
+    if (document.activeElement !== $('#apTextVal')) $('#apTextVal').value = a.text;
+    $('#apFont').value = a.font; $('#apColour').value = a.colour; $('#apBold').checked = !!a.bold;
+  }
+  $('#apFace').value = a.face;
+  if (document.activeElement !== $('#apW')) $('#apW').value = a.w.toFixed(1);
+  $('#apRot').value = Math.round(a.rot); $('#apRotVal').textContent = Math.round(a.rot) + '°';
+  $('#apBadge').checked = !!a.badge;
+}
+function editSel(fn, level = 2) { const a = sel(); if (!a) return; fn(a); syncProps(); renderAssetList(); caseChanged(level); }
+function refitText(a) { const m = textBox(a); a.ar = m.w / m.h; a.w = a.h * a.ar; }
+$('#apTextVal').addEventListener('input', (e) => editSel((a) => { a.text = e.target.value; refitText(a); }));
+$('#apFont').onchange = (e) => editSel((a) => { a.font = e.target.value; refitText(a); });
+$('#apColour').addEventListener('input', (e) => editSel((a) => { a.colour = e.target.value; }));
+$('#apBold').onchange = (e) => editSel((a) => { a.bold = e.target.checked; refitText(a); });
+$('#apFace').onchange = (e) => editSel((a) => { const d = caseDims(); a.face = e.target.value; const [fw, fh] = faceSize(a.face, d); a.x = clampN(a.x, 0, fw); a.y = clampN(a.y, 0, fh); });
+$('#apW').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (v > 0) editSel((a) => { a.w = v; a.h = v / a.ar; }); });
+$('#apRot').addEventListener('input', (e) => editSel((a) => { a.rot = +e.target.value; }));
+$('#apBadge').onchange = (e) => editSel((a) => { a.badge = e.target.checked; });
+function fitTo(a, cover) {
+  const d = caseDims(); const [fw, fh] = faceSize(a.face, d);
+  const r90 = Math.abs(Math.abs(a.rot) - 90) < 1;
+  const bw = r90 ? fh : fw, bh = r90 ? fw : fh;
+  a.w = cover ? Math.max(bw, bh * a.ar) : Math.min(bw, bh * a.ar);
+  a.h = a.w / a.ar; a.x = fw / 2; a.y = fh / 2;
+}
+$('#apFit').onclick = () => editSel((a) => fitTo(a, false));
+$('#apFill').onclick = () => editSel((a) => fitTo(a, true));
+$('#apCentre').onclick = () => editSel((a) => { const [fw, fh] = faceSize(a.face, caseDims()); a.x = fw / 2; a.y = fh / 2; });
+$('#apTurn').onclick = () => editSel((a) => { a.rot = ((Math.round(a.rot / 90) * 90 + 90 + 540) % 360) - 180; });
+$('#apFlip').onclick = () => editSel((a) => { a.flip = !a.flip; });
+$('#apDup').onclick = () => editSel((a) => { const b = { ...a, id: assetSeq++, x: a.x + 4, y: a.y + 4 }; assets.push(b); selId = b.id; });
+$('#apDel').onclick = () => { const a = sel(); if (a) removeAsset(a.id); };
+$('#caseFile').addEventListener('change', (e) => { caseAddFiles([...e.target.files]); e.target.value = ''; });
+$('#caseAddText').onclick = () => { if (caseView !== 'design') setCaseView('design'); addText(); };
+
+// ---------- system badges ----------
+const sysKey = (ins = INSERTS[S.caseInsert]) => (ins && ins.sys ? ins.sysKey || S.caseInsert : null);
+const BADGE_COLOURS = { cd: ['#e8e8ee', '#1d4ed8'], gc: ['#4c3a8f', '#ffffff'], ds: ['#d9d9de', '#222228'], gb: ['#8b8f98', '#2a2a6a'], gba: ['#3b2f8f', '#ffffff'], '3ds': ['#c81e2b', '#ffffff'], switch: ['#e60012', '#ffffff'] };
+// simple original name plates, not real logos
+function builtinBadgeSvgs(key) {
+  const ins = INSERTS[key]; const [bg, fg] = BADGE_COLOURS[key] || ['#ddd', '#222'];
+  const name = ins.sys.toUpperCase(), short = ins.short;
+  const front = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 44"><rect width="400" height="44" rx="6" fill="${bg}"/><text x="200" y="31" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="2" fill="${fg}">${name}</text></svg>`;
+  const spine = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><rect width="100" height="130" rx="8" fill="${bg}"/><text x="50" y="${short.length > 2 ? 80 : 84}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${short.length > 2 ? 36 : 48}" fill="${fg}">${short}</text></svg>`;
+  return { front, spine };
+}
+async function builtinBadges(key) {
+  const d = caseDims(); const svgs = builtinBadgeSvgs(key);
+  const out = [];
+  for (const face of ['front', 'spine']) {
+    const r = await rasterise(new File([svgs[face]], `${key}-${face}.svg`, { type: 'image/svg+xml' }));
+    const a = newAsset({ kind: 'image', name: `${INSERTS[key].sys} badge`, ar: r.ar, img: r.img, blob: r.blob, badge: true, face });
+    const [fw, fh] = faceSize(face, d);
+    if (face === 'front') { a.w = fw - 2 * (WALL + 2); a.h = a.w / a.ar; a.x = fw / 2; a.y = WALL + 2 + a.h / 2; }
+    else { a.w = fw * 0.84; a.h = a.w / a.ar; a.x = fw / 2; a.y = 3 + a.h / 2; }
+    out.push(a);
+  }
+  return out;
+}
+async function savedBadges(key) {
+  const rec = await idbGet('badge:' + key).catch(() => null);
+  if (!rec || !rec.items || !rec.items.length) return null;
+  const d = caseDims();
+  const out = [];
+  for (const it of rec.items) {
+    const [fw, fh] = faceSize(it.face, d);
+    const a = newAsset({ ...it, id: undefined });
+    a.id = assetSeq++;
+    a.x = it.fx * fw; a.y = it.fy * fh; a.w = it.fwid * fw; a.h = a.w / a.ar;
+    if (a.kind === 'image') a.img = await loadImage(URL.createObjectURL(a.blob));
+    delete a.fx; delete a.fy; delete a.fwid;
+    out.push(a);
+  }
+  return out;
+}
+async function applyBadges() {
+  assets = assets.filter((a) => !a.badge);
+  const key = sysKey();
+  if (key && S.caseBadgeAuto) {
+    const list = (await savedBadges(key)) || (await builtinBadges(key));
+    assets.push(...list);
+  }
+  if (!assets.find((a) => a.id === selId)) selId = null;
+  renderAssetList(); syncProps(); syncBadgeInfo(); caseChanged();
+}
+async function syncBadgeInfo() {
+  const key = sysKey();
+  $('#badgeSys').textContent = key ? INSERTS[key].sys : 'none';
+  $('#badgeSave').disabled = $('#badgeReset').disabled = !key;
+  if (!key) { $('#badgeInfo').textContent = 'An empty case has no console badge.'; return; }
+  const rec = await idbGet('badge:' + key).catch(() => null);
+  $('#badgeInfo').textContent = rec
+    ? `Using your saved ${INSERTS[key].sys} badge (${rec.items.length} item${rec.items.length === 1 ? '' : 's'}). It goes in the same place on every ${INSERTS[key].sys} case.`
+    : `Using the built-in ${INSERTS[key].sys} name plate (top of the front and the spine). To use your own, add it, tick “System badge” on it, put it where you want it and press Save.`;
+}
+$('#badgeSave').onclick = async () => {
+  const key = sysKey(); if (!key) return;
+  const items = assets.filter((a) => a.badge);
+  if (!items.length) { toast('Tick “System badge” on the items you want to save first.'); return; }
+  const d = caseDims();
+  const rec = { items: items.map((a) => { const [fw, fh] = faceSize(a.face, d); const { img, id, x, y, w, h, ...rest } = a; return { ...rest, fx: x / fw, fy: y / fh, fwid: w / fw }; }) };
+  try { await idbPut('badge:' + key, rec); toast(`Saved as the ${INSERTS[key].sys} default.`); } catch (e) { toast('Could not save: ' + e.message); }
+  syncBadgeInfo();
+};
+$('#badgeReset').onclick = async () => {
+  const key = sysKey(); if (!key) return;
+  await idbDel('badge:' + key).catch(() => {});
+  toast(`Back to the built-in ${INSERTS[key].sys} badge.`);
+  applyBadges();
+};
+$('#badgeAuto').checked = !!S.caseBadgeAuto;
+$('#badgeAuto').onchange = (e) => { S.caseBadgeAuto = e.target.checked; saveSettings(); applyBadges(); };
+
+// ---------- palette panel ----------
+function renderCasePalette() {
+  const el = $('#casePalette'); el.innerHTML = '';
+  const total = caseLabelCounts ? caseLabelCounts.reduce((s, v) => s + v, 0) : 1;
+  casePal.forEach((hex, i) => {
+    const row = document.createElement('div'); row.className = 'crow';
+    const share = caseLabelCounts ? ((caseLabelCounts[i] || 0) / Math.max(1, total)) * 100 : 0;
+    row.innerHTML = `<span class="fil">F${i + 1}</span><input type="color" value="${hex}" aria-label="Filament ${i + 1}"><div class="grow"><b>${hex}</b><small>${i === 0 ? 'Case body · ' : ''}${share.toFixed(1)}% of the art</small></div>`;
+    const inp = row.querySelector('input');
+    inp.addEventListener('change', () => {
+      if (i === 0) { S.caseBody = inp.value; saveSettings(); syncBgInputs(); caseChanged(2); }
+      else { casePal[i] = inp.value; caseAuto = false; caseChanged(1); }
+    });
+    el.appendChild(row);
+  });
+  $('#casePalCount').textContent = `${casePal.length} filament${casePal.length === 1 ? '' : 's'}`;
+}
+$('#caseRedetect').onclick = () => { caseAuto = true; caseChanged(2); };
+
+// ---------- stats ----------
+function renderCaseStats() {
+  const m = caseModel; if (!m) return;
+  const i = m.info;
+  const grams = new Map(); let tris = 0;
+  for (const p of [...m.tray, ...m.lid]) { grams.set(p.filament, (grams.get(p.filament) || 0) + (meshVolume(p) * 1.24) / 1000); tris += p.indices.length / 3; }
+  const fils = casePal.map((hex, k) => grams.has(k + 1) ? `<li><span class="sw" style="background:${hex}"></span>F${k + 1} <code>${hex}</code> <span class="g">${grams.get(k + 1).toFixed(1)} g</span></li>` : '').join('');
+  const lay = printLayout(m, 'both', m.d.glue);
+  const lb = partsBounds(lay.flatMap((o) => o.parts));
+  const lw = lb.max[0] - lb.min[0], lh = lb.max[1] - lb.min[1];
+  let big = '';
+  if (m.d.hinge === 'pip' && Math.max(lw, lh) > 256) big = `<p class="warn">Opened flat for printing this is ${lw.toFixed(0)} × ${lh.toFixed(0)} mm, too wide for a 256 mm bed (it fits bigger beds like the H2D or Prusa XL). For a 256 mm bed pick “Hinge with a filament pin” or make the case narrower than about ${Math.floor((256 + 2 * m.hg.xa) / 2)} mm.</p>`;
+  else if (Math.max(i.W, i.H) > 256) big = '<p class="warn">Bigger than a 256 mm bed.</p>';
+  $('#caseStats').innerHTML = `
+    <div class="kv"><span>Closed</span><b>${i.W.toFixed(1)} × ${i.H.toFixed(1)} × ${i.D.toFixed(1)} mm</b></div>
+    <div class="kv"><span>Inside depth</span><b>${i.inside.toFixed(1)} mm</b></div>
+    <div class="kv"><span>Lid</span><b>${i.lidW.toFixed(1)} × ${i.lidH.toFixed(1)} mm, ${i.gap} mm gap</b></div>
+    <div class="kv"><span>Holder</span><b>${i.holder}</b></div>
+    <div class="kv"><span>Hinge</span><b>${i.hinge}</b></div>
+    <div class="kv"><span>Print layout</span><b>${lw.toFixed(0)} × ${lh.toFixed(0)} mm</b></div>
+    <div class="kv"><span>Parts</span><b>${m.tray.length + m.lid.length} · ${tris.toLocaleString()} triangles</b></div>
+    ${m.warnings.map((w) => `<p class="warn">${w}</p>`).join('')}${big}
+    <h4>Filaments (about, PLA)</h4><ul class="fils">${fils}</ul>
+    ${m.d.glue ? '<p class="hint">One colour at a time: F1 is the case with shallow pockets; every other colour comes as loose pieces to glue in.</p>' : ''}`;
+  $('#buildTime').textContent = `${Math.round(m.ms)} ms`;
+}
+
+// ---------- settings wiring ----------
+function syncCaseInputs() {
+  const d = caseDims();
+  $('#casePreset').value = S.casePreset; $('#caseW').value = S.caseW; $('#caseH').value = S.caseH; $('#caseD').value = d.D;
+  $('#caseD').min = d.minD;
+  $('#caseInsert').value = S.caseInsert; $('#caseSlots').value = S.caseSlots; $('#caseFit').value = S.caseFit;
+  $('#caseColours').value = S.caseColours; $('#caseArtPx').value = S.caseArtPx; $('#caseObjects').value = S.caseObjects; $('#caseFlavour').value = S.flavour;
+  $('#caseSlotsRow').hidden = !d.ins.cart;
+  $('#caseHinge').value = d.hinge; $('#caseMode').value = d.glue ? 'glue' : 'ams';
+  $('#caseObjects').disabled = d.hinge === 'pip';
+  $('#caseDownload').textContent = d.glue ? 'Download .zip (a file per colour)' : 'Download .3mf';
+  $('#caseHingeHint').textContent = {
+    pip: 'Prints in one piece laid open flat. The knuckles are printed already linked by 45° cone pins with 0.6 mm clearance, the common print-in-place recipe. Break it free with a gentle twist before closing.',
+    pin: 'Tray and lid print separately. Line up the knuckles and push a length of 1.75 mm filament through the hole along the spine, then trim it. Works on any bed.',
+    none: 'The lid sits on a ledge inside the walls and lifts off with the finger notch.',
+  }[d.hinge];
+  $('#caseModeHint').textContent = d.glue
+    ? 'For printers without an AMS: the case prints in F1 with 1 mm deep pockets where the art goes, and each other colour comes as its own file of pieces, 0.2 mm smaller all round, to glue in.'
+    : 'Every colour prints in place in one go (AMS or toolchanger).';
+  $('#caseInsertHint').textContent = d.ins.disc
+    ? `Disc sits on a raised ring and clips over a split centre hub. The case is at least ${d.minD} mm deep for this.`
+    : d.ins.cart ? `Each ${d.ins.name} sits in a low frame with a finger gap. Needs at least ${d.minD} mm depth.` : 'Just a box with a lid.';
+  syncBgInputs();
+}
+function syncBgInputs() { for (const f of FACES) $('#bg' + f[0].toUpperCase() + f.slice(1)).value = bgOf(f); }
+function setS(key, v, level = 2) { S[key] = v; saveSettings(); syncCaseInputs(); caseChanged(level); }
+$('#casePreset').onchange = (e) => { const v = e.target.value; S.casePreset = v; if (v !== 'custom') { const [w, h] = v.split('x').map(Number); S.caseW = w; S.caseH = h; } saveSettings(); syncCaseInputs(); caseChanged(); };
+$('#caseW').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (v > 0) { S.casePreset = 'custom'; setS('caseW', clampN(v, 60, 250)); } });
+$('#caseH').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (v > 0) { S.casePreset = 'custom'; setS('caseH', clampN(v, 60, 250)); } });
+$('#caseD').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (v > 0) setS('caseD', clampN(v, caseDims().minD, 60)); });
+$('#caseInsert').onchange = (e) => {
+  const prevKey = sysKey();
+  S.caseInsert = e.target.value;
+  const d = caseDims(); if (S.caseD < d.minD) S.caseD = d.minD;
+  saveSettings(); syncCaseInputs();
+  if (sysKey() !== prevKey) applyBadges(); else caseChanged();
+};
+$('#caseSlots').onchange = (e) => setS('caseSlots', +e.target.value);
+$('#caseFit').onchange = (e) => setS('caseFit', e.target.value);
+$('#caseHinge').onchange = (e) => { setS('caseHinge', e.target.value); updateCaseHelp(); };
+$('#caseMode').onchange = (e) => { setS('caseMode', e.target.value, 1); updateCaseHelp(); };
+$('#caseColours').onchange = (e) => { caseAuto = true; setS('caseColours', +e.target.value); };
+$('#caseArtPx').onchange = (e) => setS('caseArtPx', e.target.value);
+$('#caseObjects').onchange = (e) => { S.caseObjects = e.target.value; saveSettings(); };
+$('#caseFlavour').onchange = (e) => { S.flavour = e.target.value; $('#flavour').value = S.flavour; saveSettings(); updateCaseHelp(); updateFlavourHelp(); };
+$('#flavour').addEventListener('change', () => { $('#caseFlavour').value = S.flavour; updateCaseHelp(); });
+for (const f of FACES) {
+  const inp = $('#bg' + f[0].toUpperCase() + f.slice(1));
+  inp.addEventListener('input', () => { faceBg[f] = inp.value; caseChanged(); });
+}
+document.querySelectorAll('[data-bgreset]').forEach((b) => { b.onclick = () => { faceBg[b.dataset.bgreset] = null; syncBgInputs(); caseChanged(); }; });
+function updateCaseHelp() {
+  const d = caseDims();
+  if (d.glue) {
+    $('#caseHelp').innerHTML = 'You get one file per colour: the case in F1, then a file of glue-in pieces for each other colour. The pieces are laid show-side down (front, back and spine pieces in separate groups), so print each file on its own with that filament, then glue the pieces into the matching pockets. Super glue or a thin PVA glue both work. ';
+    return;
+  }
+  $('#caseHelp').innerHTML = 'The tray prints back-down and the lid front-down (the file already lays them out that way), so the front and back art come out on the smooth bed side. The spine art runs up the side, so every layer there swaps filament. '
+    + (d.hinge === 'pip' ? 'With the print-in-place hinge everything is one object, laid open flat. ' : 'A 140 mm tray and its lid will not sit side by side on a 256 mm bed: put the lid on a second plate in the slicer, or download the pieces one at a time. ')
+    + (S.flavour === 'prusa' ? 'In PrusaSlicer each piece opens as its own object with a part per colour.' : 'In Bambu Studio and OrcaSlicer each piece opens as its own object with a part per colour, set to its filament slot.');
+}
+
+// ---------- export ----------
+$('#caseDownload').onclick = async () => {
+  if (busy) return;
+  if (casePending || !caseModel) { clearTimeout(caseTimer); casePending = Math.max(casePending, 1); runCase(); }
+  if (!caseModel) return;
+  busy = true; const btn = $('#caseDownload'); const label = btn.textContent; btn.textContent = 'Building…'; btn.disabled = true;
+  try {
+    let thumb = null;
+    if (caseView !== 'design') thumb = await thumbnailPng().catch(() => null);
+    else { $('#gl').hidden = false; const v = caseView; caseView = 'closed'; showCaseModel(); frame(Math.max(caseModel.info.W, caseModel.info.H) * 0.8); thumb = await thumbnailPng().catch(() => null); caseView = v; $('#gl').hidden = true; showCaseModel(); }
+    const base = ($('#caseFileName').value.trim() || 'game-case').replace(/[\\/:*?"<>|]+/g, '-');
+    const plate = S.flavour === 'prusa' ? [125, 105] : [128, 128];
+    const save = (blob, name) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    };
+    if (caseModel.d.glue) {
+      const files = [];
+      const body = printLayout(caseModel, S.caseObjects, true).filter((o) => o.parts.length);
+      files.push([await build3MFObjects(body, { flavour: S.flavour, title: base + ' case', plate, thumbnail: thumb }), `${base}-F1-case.3mf`]);
+      for (let c = 1; c < casePal.length; c++) {
+        const objs = inlayObjects(caseModel, c);
+        if (objs.length) files.push([await build3MFObjects(objs, { flavour: S.flavour, title: `${base} F${c + 1} pieces`, plate }), `${base}-F${c + 1}-pieces.3mf`]);
+      }
+      // one zip, so the browser does not block a burst of downloads
+      const zipped = [];
+      for (const [blob, name] of files) zipped.push({ name, data: new Uint8Array(await blob.arrayBuffer()), compress: false });
+      const zip = await makeZip(zipped);
+      save(new Blob([zip], { type: 'application/zip' }), `${base}-one-colour-at-a-time.zip`);
+      toast(`Saved a zip with ${files.length} files: the case and ${files.length - 1} colour${files.length === 2 ? '' : 's'} of pieces`);
+    } else {
+      const objects = printLayout(caseModel, S.caseObjects).filter((o) => o.parts.length);
+      const blob = await build3MFObjects(objects, { flavour: S.flavour, title: base, plate, thumbnail: thumb });
+      save(blob, base + '.3mf');
+      toast(`Saved ${base}.3mf (${(blob.size / 1048576).toFixed(1)} MB)`);
+    }
+  } catch (e) { console.error(e); toast('Export failed: ' + e.message); }
+  finally { busy = false; btn.textContent = label; btn.disabled = false; }
+};
+
+// ---------- saving the design (IndexedDB, so pictures survive a reload) ----------
+function idbOpen() {
+  return new Promise((res, rej) => { const r = indexedDB.open('print-forge', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbTx(mode, fn) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction('kv', mode); const req = fn(tx.objectStore('kv')); tx.oncomplete = () => res(req && req.result); tx.onerror = () => rej(tx.error); }); }
+const idbGet = (k) => idbTx('readonly', (st) => st.get(k));
+const idbPut = (k, v) => idbTx('readwrite', (st) => st.put(v, k));
+const idbDel = (k) => idbTx('readwrite', (st) => st.delete(k));
+let saveTimer = 0;
+function saveDesignSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const rec = { v: 1, assetSeq, faceBg, casePal, caseAuto, assets: assets.map(({ img, ...rest }) => rest) };
+    idbPut('case-design', rec).catch((e) => console.warn('save failed', e));
+  }, 700);
+}
+async function loadDesign() {
+  const rec = await idbGet('case-design').catch(() => null);
+  if (!rec) return false;
+  assetSeq = rec.assetSeq || 1; faceBg = rec.faceBg || faceBg; casePal = rec.casePal || []; caseAuto = rec.caseAuto !== false;
+  assets = [];
+  for (const a of rec.assets || []) {
+    if (a.kind === 'image') { try { a.img = await loadImage(URL.createObjectURL(a.blob)); } catch (e) { continue; } }
+    assets.push(a);
+  }
+  return true;
+}
+
+// ---------- sample ----------
+const SAMPLE_COVER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<rect width="400" height="400" fill="#16204a"/>
+<circle cx="285" cy="120" r="70" fill="#f6c445"/>
+<circle cx="305" cy="105" r="14" fill="#e0a92e"/><circle cx="262" cy="140" r="10" fill="#e0a92e"/>
+<path d="M0 300 L90 190 L160 260 L240 170 L330 270 L400 220 L400 400 L0 400 Z" fill="#2f8f6b"/>
+<path d="M0 340 L120 270 L210 330 L300 290 L400 330 L400 400 L0 400 Z" fill="#1d5f48"/>
+<path d="M180 250 l18 -60 l18 60 l-18 -12 z" fill="#f2efe6"/>
+</svg>`;
+$('#caseSample').onclick = async () => {
+  const cover = await rasterise(new File([SAMPLE_COVER], 'cover-art.svg', { type: 'image/svg+xml' }));
+  const art = newAsset({ kind: 'image', name: 'cover-art.svg', ar: cover.ar, img: cover.img, blob: cover.blob, face: 'front' });
+  fitTo(art, true); assets.unshift(art);
+  const t = addText('front', 'MOON\nCHEESE'); t.colour = '#f2efe6'; t.font = "Impact, 'Arial Black', sans-serif"; refitText(t); t.w = 96; t.h = t.w / t.ar; t.x = 62; t.y = 98;
+  const sp = addText('spine', 'MOON CHEESE'); sp.colour = '#f6c445'; refitText(sp); const d = caseDims(); sp.h = d.D * 0.55; sp.w = sp.h * sp.ar; sp.y = 82;
+  const back = newAsset({ kind: 'image', name: 'cover-art.svg', ar: cover.ar, img: cover.img, blob: cover.blob, face: 'back' });
+  placeNew(back, 'back', 0.45); back.y = 50; assets.push(back);
+  const blurb = addText('back', 'A small mouse.\nA very big moon.'); blurb.bold = false; blurb.font = 'Inter, sans-serif'; refitText(blurb); blurb.w = 90; blurb.h = blurb.w / blurb.ar; blurb.y = 108;
+  selId = null; caseAuto = true;
+  renderAssetList(); syncProps(); caseChanged();
+};
+
+// ---------- switching between the picture tool and the case designer ----------
+let caseReady = false;
+async function setApp(app) {
+  S.app = app; saveSettings();
+  document.body.dataset.app = app;
+  document.querySelectorAll('.apptabs button').forEach((b) => b.classList.toggle('on', b.dataset.app === app));
+  const isCase = app === 'case';
+  caseGroup.visible = isCase; if (caseBed) caseBed.visible = isCase;
+  modelGroup.visible = !isCase; if (bed) bed.visible = !isCase;
+  $('#buildTime').textContent = '';
+  if (isCase) {
+    if (!caseReady) {
+      caseReady = true;
+      const had = await loadDesign();
+      syncCaseInputs(); updateCaseHelp();
+      if (!had) await applyBadges(); else { renderAssetList(); syncProps(); syncBadgeInfo(); }
+      scheduleCase(2, 0);
+    }
+    setCaseView(caseView);
+  } else {
+    $('#gl').hidden = flatMode;
+    if (result) renderStats(result, result.kept, 0);
+  }
+  resize();
+}
+document.querySelectorAll('.apptabs button').forEach((b) => { b.onclick = () => setApp(b.dataset.app); });
+setApp(S.app === 'case' ? 'case' : 'picture');
 
 syncLabels();
 resize();
