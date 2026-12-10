@@ -212,6 +212,14 @@ select.line { cursor: pointer; }
 .pk-group.locked .pk-gh { color: var(--ink-3); }
 .pklv { font-family: var(--ui); font-size: .66rem; font-weight: 800; color: var(--ink-2); }
 .pklv.bad { color: var(--bad); }
+.tag.shiny { background: #fff4c7; color: #8a6400; }
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+.quick { border: 2px solid var(--rule); border-radius: 16px; padding: 12px 14px 14px; background: #fffdf8; }
+.quick h3 { font-family: var(--hand); font-size: 1.7rem; margin: 0 0 4px; font-weight: 400; }
+.quick .field { margin-top: 8px; }
+.quick .btn { margin-top: 10px; }
+.x-row { display: grid; gap: 2px; }
+.x-row .x-meta { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 0 6px; font-family: var(--ui); font-size: .72rem; color: var(--ink-3); }
 .wx-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 .wx-bar button { font-family: var(--ui); font-size: .74rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; border: 1.5px solid var(--rule); background: #fffdf8; color: var(--ink-2); cursor: pointer; }
 .wx-bar button[aria-pressed="true"] { background: #e3eefb; border-color: #7aa3d6; color: #24466e; }
@@ -496,7 +504,7 @@ const KEY_ITEMS = [
 ];
 const METHODS = { land: ['🌿', 'grass'], fish: ['🎣', 'rod'], water: ['🌊', 'surf'], strong: ['⭐', 'strong'], gift: ['🎁', 'gift'] };
 const CATCH_LIMIT = [20, 25, 30, 35, 40, 45, 50, 55, 100];
-const spriteUrl = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+const spriteUrl = (id, shiny) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${id}.png`;
 
 /* ---------- Rules and presets ---------- */
 const RULE_GROUPS = [
@@ -511,8 +519,8 @@ const RULES = [
   { id: 'nickname', g: 'core', name: 'Nickname everyone', desc: 'Every catch gets a nickname, so you get properly attached.' },
   { id: 'whiteout', g: 'core', name: 'A whiteout ends the run', desc: 'If your whole party faints, the diary is finished.' },
   { id: 'dupes', g: 'clause', name: 'Dupes clause', desc: 'If the first encounter is from an evolution family you already caught, keep looking until you find a new one. The picker marks dupes for you.' },
-  { id: 'shiny', g: 'clause', name: 'Shiny clause', desc: 'A shiny can always be caught, even in an area you already used. Add it as an extra page.' },
-  { id: 'gift', g: 'clause', name: 'Gift clause', desc: 'Gifts (Toxel on Route 5, the Route 6 fossils, Type: Null) don’t use up an area. Add them as extra pages.' },
+  { id: 'shiny', g: 'clause', name: 'Shiny clause', desc: 'A shiny can always be caught, even in an area you already used. Add it on the Extras tab.' },
+  { id: 'gift', g: 'clause', name: 'Gift clause', desc: 'Gifts (Toxel on Route 5, the Route 6 fossils, Type: Null) don’t use up an area. Add them on the Extras tab.' },
   { id: 'static', g: 'clause', name: 'Legendary clause', desc: 'Story legendaries and fixed encounters don’t count as an area’s encounter.' },
   { id: 'wildZones', g: 'clause', name: 'Wild Area zones count separately', desc: 'Each Wild Area zone (Rolling Fields, Dappled Grove and so on) gets its own encounter.' },
   { id: 'raids', g: 'clause', name: 'Max Raids can count', desc: 'The first Max Raid Den you battle in a zone can be that zone’s encounter.' },
@@ -575,10 +583,12 @@ const ICONS = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>',
   brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
 const TABS = [
   { id: 'encounters', label: 'Encounters', icon: 'book', color: '#e0607e' },
+  { id: 'extras', label: 'Extras', icon: 'gift', color: '#e8835f' },
   { id: 'team', label: 'Team', icon: 'team', color: '#4a90c2' },
   { id: 'challenges', label: 'Challenges', icon: 'sword', color: '#e39a3b' },
   { id: 'rules', label: 'Rules', icon: 'rules', color: '#5fa86b' },
@@ -666,7 +676,7 @@ const root = document.getElementById('root');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mon = (k) => DEX[k] ? { key: k, name: DEX[k][0], sprite: DEX[k][1], types: DEX[k][2].split('/'), family: DEX[k][3], from: DEX[k][4], dex: DEX[k][5] } : null;
 const tyPill = (t) => `<span class="ty" style="--tyc:${TYPE_COLORS[t]}">${esc(t)}</span>`;
-const sprite = (k, cls = 'spr', alt = '') => { const m = mon(k); return m ? `<img class="${cls}" src="${spriteUrl(m.sprite)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : ''; };
+const sprite = (k, cls = 'spr', alt = '', shiny = false) => { const m = mon(k); return m ? `<img class="${cls}" src="${spriteUrl(m.sprite, shiny)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : ''; };
 const titleCase = (s) => String(s || '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 const rule = (id) => !!D().rules[id];
 const EVOS = {};
@@ -701,7 +711,7 @@ function allAreas() {
       if (rule('extraEnc') && a.k !== 'starter') list.push({ ...a, o, k: a.k + '#2', base: a.k, ch: ch.id, slot: 2 });
     });
   });
-  D().extra.forEach((x) => list.push({ k: x.k, n: x.n, m: [], ch: 'extra', custom: true, kind: x.kind }));
+  D().extra.forEach((x) => list.push({ k: x.k, n: x.n, m: extraMons(x), ch: 'extra', custom: true, kind: x.kind }));
   return list;
 }
 const encOf = (k) => D().enc[k] || null;
@@ -825,7 +835,7 @@ function headHtml(title, sub) {
 }
 function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
-  ({ encounters: renderEncounters, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, cover: renderSettings })[tab](page);
+  ({ encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, cover: renderSettings })[tab](page);
 }
 
 /* ---------- Encounters ---------- */
@@ -846,7 +856,7 @@ function encRow(a) {
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
   return `<div class="enc ${e.status || ''} ${e.state === 'dead' ? 'dead' : ''}" data-k="${esc(a.k)}">
     <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}</div>
-    <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${state}${dupe}${off}</span></span></button>
+    <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name, e.shiny) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${e.shiny && m ? '<span class="tag shiny">✨ shiny</span>' : ''}${state}${dupe}${off}</span></span></button>
     <input class="line nick" data-act="nick" placeholder="${m ? 'Nickname…' : ''}" value="${esc(e.nick || '')}" aria-label="Nickname for ${esc(a.n)}" ${m ? '' : 'disabled'}>
     <select class="line status" data-act="status" aria-label="What happened on ${esc(a.n)}">
       <option value="" ${!e.status ? 'selected' : ''}>Not yet…</option>
@@ -864,7 +874,7 @@ function renderEncounters(page) {
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="only-open" ${ui.onlyOpen ? 'checked' : ''}> Hide areas I’ve finished</label>
     <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> Include Isle of Armor & Crown Tundra</label>
     <label class="toggle">Order: <select class="line" id="order" style="width:auto"><option value="story" ${d.opts.order !== 'catch' ? 'selected' : ''}>Story chapters</option><option value="catch" ${d.opts.order === 'catch' ? 'selected' : ''}>When I can first catch there</option></select></label>
-    <button class="btn small" id="add-extra">+ Extra page (gift, shiny, egg…)</button></div>`;
+    <button class="btn small" id="go-extras">🎁 Gifts & shinies${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>`;
   if (d.opts.order === 'catch') html += catchOrderHtml(areas);
   else CHAPTERS.forEach((ch, ci) => {
     if (ch.dlc && !d.opts.dlc) return;
@@ -875,13 +885,12 @@ function renderEncounters(page) {
       <div class="ch-meta">${n} / ${list.length} done <span class="chapter-progress"><span style="width:${list.length ? n / list.length * 100 : 0}%"></span></span></div>
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
-  const extra = areas.filter((a) => a.ch === 'extra');
-  if (extra.length && d.opts.order !== 'catch') html += `<h2 class="ch"><small>Bonus pages</small>Gifts, shinies & surprises</h2><div class="enc-list">${extra.map(encRow).join('')}</div>`;
+  if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
   page.querySelector('#dlc').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
-  page.querySelector('#add-extra').addEventListener('click', addExtraPage);
+  page.querySelectorAll('#go-extras, #go-extras2').forEach((b) => b.addEventListener('click', () => { tab = 'extras'; syncTabs(); renderPage(); }));
   wireItemLinks(page);
   page.querySelector('#order').addEventListener('change', (ev) => { d.opts.order = ev.target.value; save(); renderPage(); });
   page.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const a = allAreas().find((x) => x.k === b.dataset.jump); if (a) openPicker(a); }));
@@ -911,8 +920,6 @@ function catchOrderHtml(areas) {
       }).join('')}</div>`;
     }
   });
-  const extra = areas.filter((a) => a.ch === 'extra');
-  if (extra.length) html += `<h2 class="ch"><small>Bonus pages</small>Gifts, shinies & surprises</h2><div class="enc-list">${extra.map(encRow).join('')}</div>`;
   return html;
 }
 function wireEncRows(scope) {
@@ -932,18 +939,97 @@ function wireEncRows(scope) {
     row.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
   });
 }
-function addExtraPage() {
-  modal(`<h2>Add an extra page</h2>
-    <p class="note">For gifts, fossils, shinies, eggs or anything your rules allow on top of route encounters.</p>
-    <div class="field"><label for="xn">Where or what?</label><input class="line" id="xn" placeholder="e.g. Toxel gift, Route 5" maxlength="40"></div>
-    <div class="field"><label for="xk">Kind</label><select class="line" id="xk"><option>Gift</option><option>Fossil</option><option>Shiny</option><option>Egg</option><option>Static / legendary</option><option>Trade</option><option>Other</option></select></div>
-    <button class="btn primary" id="xa">Add page</button>`, (box, close) => {
-    box.querySelector('#xn').focus();
-    box.querySelector('#xa').addEventListener('click', () => {
-      const n = box.querySelector('#xn').value.trim() || 'Bonus encounter';
-      const k = 'x-' + uid(); D().extra.push({ k, n, kind: box.querySelector('#xk').value }); save(); close(); renderPage();
-    });
+/* ---------- Extras: gifts, fossils, shinies and other bonus Pokémon ---------- */
+// Gift and special spots in Sword (gift data checked against PKHeX's Gen 8 static encounter list).
+const EXTRA_SPOTS = [
+  { id: 'toxel', kind: 'Gift', name: 'Toxel · Route 5 Pokémon Nursery', how: 'A worker at the Pokémon Nursery on Route 5 gives you a Lv 1 Toxel.', m: ['toxel'] },
+  { id: 'fossil', kind: 'Fossil', name: 'Fossil Pokémon · Route 6', how: 'Cara Liss on Route 6 joins two fossil halves into one Pokémon. Sword has more Bird and Drake Fossils.', m: ['dracozolt', 'arctozolt', 'dracovish', 'arctovish'] },
+  { id: 'charmander', kind: 'Gift', name: 'Charmander · Postwick, after Champion', how: 'Leon gives you a Gigantamax Charmander at his house in Postwick once you are Champion.', m: ['charmander'] },
+  { id: 'type-null', kind: 'Gift', name: 'Type: Null · Battle Tower, after Champion', how: 'Given at the Battle Tower in Wyndon after the main story.', m: ['type-null'] },
+  { id: 'letsgo', kind: 'Gift', name: 'Pikachu or Eevee · Wild Area Station', how: 'A Gigantamax Pikachu or Eevee, given at the Wild Area Station if you have Let’s Go save data.', m: ['pikachu', 'eevee'] },
+  { id: 'legend', kind: 'Static / legendary', name: 'Legendary · Eternatus or Zacian', how: 'Eternatus at the end of the story, Zacian in the Slumbering Weald after Champion.', m: ['eternatus', 'zacian'] },
+  { id: 'kubfu', kind: 'Gift', name: 'Kubfu · Master Dojo', how: 'Mustard gives you Kubfu during the Isle of Armor story.', m: ['kubfu'], dlc: 1 },
+  { id: 'dojo', kind: 'Gift', name: 'Bulbasaur or Squirtle · Master Dojo', how: 'Mustard lets you pick one after the Isle of Armor story.', m: ['bulbasaur', 'squirtle'], dlc: 1 },
+  { id: 'diglett', kind: 'Gift', name: 'Diglett hunt reward · Isle of Armor', how: 'Rewards for finding Alolan Diglett, including Alola starters and Porygon.', m: ['rowlet', 'litten', 'popplio', 'porygon'], dlc: 1 },
+  { id: 'cosmog', kind: 'Gift', name: 'Cosmog · Freezington', how: 'A gift in Freezington in the Crown Tundra.', m: ['cosmog'], dlc: 1 },
+  { id: 'steed', kind: 'Static / legendary', name: 'Calyrex & its steed · Crown Tundra', how: 'Calyrex and Glastrier or Spectrier from the Crown Tundra story.', m: ['calyrex', 'glastrier', 'spectrier'], dlc: 1 }
+];
+const SHINY_SPOTS = [
+  { id: 'raid', name: 'Dynamax raid (Max Raid Battle)', how: 'Raids can hold almost anything, so the list shows every Pokémon.' },
+  { id: 'adventure', name: 'Dynamax Adventure (Max Lair)', dlc: 1 },
+  { id: 'egg', name: 'Egg from the Nursery (Masuda method)' }
+];
+const EXTRA_KINDS = ['Gift', 'Fossil', 'Egg', 'Static / legendary', 'Trade', 'Shiny', 'Other'];
+function extraMons(x) {
+  if (x.m && x.m.length) return x.m;
+  const spot = EXTRA_SPOTS.find((s) => s.id === x.loc);
+  if (spot) return spot.m;
+  const area = x.loc && CHAPTERS.flatMap((c) => c.a).find((a) => a.k === x.loc);
+  return area ? area.m : [];
+}
+function placeOptions(spots, extraHtml = '') {
+  const d = D();
+  return spots.filter((s) => !s.dlc || d.opts.dlc).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('') + extraHtml
+    + CHAPTERS.filter((c) => !c.dlc || d.opts.dlc).map((c) => `<optgroup label="${esc(c.t)}">${c.a.map((a) => `<option value="area:${a.k}">${esc(a.n)}</option>`).join('')}</optgroup>`).join('')
+    + '<option value="other">Somewhere else (type it)…</option>';
+}
+function addExtra(x) {
+  const k = 'x-' + uid();
+  D().extra.push({ k, ...x });
+  if (x.kind === 'Shiny') setEnc(k, { shiny: true });
+  save(); renderPage();
+  const a = allAreas().find((y) => y.k === k); if (a) openPicker(a);
+}
+function renderExtras(page) {
+  const d = D(), areas = allAreas().filter((a) => a.ch === 'extra');
+  let html = headHtml('Gifts, shinies & surprises', `${areas.length} bonus page${areas.length === 1 ? '' : 's'}. Pokémon that don’t use up a route encounter.`);
+  html += `<div class="quick-grid">
+    <div class="quick"><h3>🎁 Quick add</h3>
+      <p class="note" style="margin:0">${rule('gift') ? 'Gift clause is on: gifts don’t use up an area.' : 'Gift clause is off in your Rules, so a gift may count as that area’s encounter.'}</p>
+      <div class="field"><label for="qa-loc">Where?</label><select class="line" id="qa-loc"><optgroup label="Gifts & special Pokémon">${placeOptions(EXTRA_SPOTS).replace('<optgroup', '</optgroup><optgroup')}</select></div>
+      <div class="field" id="qa-other-f" hidden><label for="qa-other">Place</label><input class="line" id="qa-other" maxlength="40" placeholder="e.g. Trade in Hulbury"></div>
+      <div class="field"><label for="qa-kind">Kind</label><select class="line" id="qa-kind">${EXTRA_KINDS.filter((k) => k !== 'Shiny').map((k) => `<option>${k}</option>`).join('')}</select></div>
+      <p class="note" id="qa-how" style="margin:6px 0 0"></p>
+      <button class="btn primary" id="qa-add">Add & choose Pokémon</button></div>
+    <div class="quick"><h3>✨ Shiny clause</h3>
+      <p class="note" style="margin:0">${rule('shiny') ? 'Shiny clause is on: a shiny can always be caught, even where you’ve used the encounter.' : 'Shiny clause is off in your Rules, but you can still keep a page for your shinies.'}</p>
+      <div class="field"><label for="sh-loc">Where did it sparkle?</label><select class="line" id="sh-loc"><optgroup label="Special">${placeOptions(SHINY_SPOTS).replace('<optgroup', '</optgroup><optgroup')}</select></div>
+      <div class="field" id="sh-other-f" hidden><label for="sh-other">Place</label><input class="line" id="sh-other" maxlength="40" placeholder="e.g. Trade from a friend"></div>
+      <button class="btn primary" id="sh-add">✨ Add a shiny</button></div>
+  </div>`;
+  if (!areas.length) html += '<p class="note" style="margin-top:18px">No bonus pages yet. Add your first gift or shiny above ♡</p>';
+  EXTRA_KINDS.forEach((kind) => {
+    const list = areas.filter((a) => (a.kind || 'Other') === kind || (kind === 'Other' && !EXTRA_KINDS.includes(a.kind)));
+    if (!list.length) return;
+    html += `<h2 class="ch"><small>${list.length} page${list.length === 1 ? '' : 's'}</small>${kind === 'Shiny' ? '✨ Shinies' : esc(kind === 'Static / legendary' ? 'Legendaries & statics' : kind + (kind === 'Other' ? '' : 's'))}</h2>
+      <div class="enc-list">${list.map((a) => `<div class="x-row">${encRow(a)}<div class="x-meta"><button class="link-btn" data-rm="${esc(a.k)}">Remove page</button></div></div>`).join('')}</div>`;
   });
+  page.innerHTML = html;
+  const wirePlace = (sel, otherF, spots, how) => {
+    const upd = () => {
+      box(otherF).hidden = page.querySelector(sel).value !== 'other';
+      const s = spots.find((x) => x.id === page.querySelector(sel).value);
+      if (how) { page.querySelector(how).textContent = s ? s.how : ''; if (s) page.querySelector('#qa-kind').value = s.kind; }
+    };
+    page.querySelector(sel).addEventListener('change', upd); upd();
+  };
+  const box = (id) => page.querySelector(id);
+  wirePlace('#qa-loc', '#qa-other-f', EXTRA_SPOTS, '#qa-how');
+  wirePlace('#sh-loc', '#sh-other-f', SHINY_SPOTS, null);
+  const placeOf = (sel, other, spots) => {
+    const v = box(sel).value;
+    if (v === 'other') return { loc: '', n: box(other).value.trim() || 'Somewhere special' };
+    if (v.startsWith('area:')) { const a = CHAPTERS.flatMap((c) => c.a).find((x) => x.k === v.slice(5)); return { loc: a.k, n: a.n }; }
+    const s = spots.find((x) => x.id === v); return { loc: s.id, n: s.name };
+  };
+  box('#qa-add').addEventListener('click', () => { const p = placeOf('#qa-loc', '#qa-other', EXTRA_SPOTS); addExtra({ ...p, kind: box('#qa-kind').value }); });
+  box('#sh-add').addEventListener('click', () => { const p = placeOf('#sh-loc', '#sh-other', SHINY_SPOTS); addExtra({ ...p, n: p.loc === 'raid' || p.loc === 'adventure' || p.loc === 'egg' ? p.n.replace(/ \(.*\)$/, '') : p.n, kind: 'Shiny' }); });
+  page.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.rm, e = encOf(k);
+    if (e && e.species && !window.confirm('Remove this page and the Pokémon on it?')) return;
+    d.extra = d.extra.filter((x) => x.k !== k); delete d.enc[k]; save(); renderPage();
+  }));
+  wireEncRows(page);
 }
 
 /* ---------- Picker ---------- */
@@ -1042,7 +1128,7 @@ function openMonPage(k) {
         <p class="note" style="text-align:center">Photos stay on this device only.</p>
       </div>
       <div>
-        <div class="mp-head">${sprite(e.species, '', m.name).replace('<img', '<img id="mp-spr"')}<div><div class="spn">${esc(m.name)} <span class="note">#${m.dex}</span></div><div>${m.types.map(tyPill).join(' ')}</div>
+        <div class="mp-head">${sprite(e.species, '', m.name, e.shiny).replace('<img', '<img id="mp-spr"')}<div><div class="spn">${esc(m.name)} <span class="note">#${m.dex}</span></div><div>${m.types.map(tyPill).join(' ')}</div>
           ${hist.length > 1 ? `<div class="history">${hist.map(esc).join(' → ')}</div>` : ''}</div></div>
         ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
         <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
@@ -1056,6 +1142,7 @@ function openMonPage(k) {
           ${rule('wedlocke') ? `<div class="field"><label for="mp-partner">Wedlocke partner</label><select class="line" id="mp-partner"><option value="">No partner yet</option>${partners.map((p) => `<option value="${esc(p.k)}" ${e.partner === p.k ? 'selected' : ''}>${esc(displayName(p))} (${esc(mon(p.species).name)}${p.gender ? ' ' + (p.gender === 'm' ? '♂' : '♀') : ''})</option>`).join('')}</select></div>` : ''}
           <div class="field" id="death-f" ${e.state === 'dead' ? '' : 'hidden'}><label for="mp-death">What happened?</label><input class="line" id="mp-death" value="${esc(e.death || '')}" placeholder="e.g. Crit from Kabu’s Centiskorch" maxlength="80"></div>
         </div>
+        <label class="toggle" style="margin:6px 0"><input type="checkbox" id="mp-shiny" ${e.shiny ? 'checked' : ''}> ✨ Shiny</label>
         <div class="field"><label for="mp-notes">Diary entry</label><textarea class="line" id="mp-notes" rows="4" placeholder="Write about your adventures together…">${esc(e.notes || '')}</textarea></div>
         <p class="note">Met ${e.met ? 'on ' + fmtDate(e.met) : ''} at ${esc(areaName(k))}.</p>
       </div>
@@ -1089,6 +1176,7 @@ function openMonPage(k) {
     bind('#mp-notes', 'notes'); bind('#mp-death', 'death');
     box.querySelector('#mp-gender').addEventListener('change', (ev) => setEnc(k, { gender: ev.target.value }));
     box.querySelector('#mp-nature').addEventListener('change', (ev) => setEnc(k, { nature: ev.target.value }));
+    box.querySelector('#mp-shiny').addEventListener('change', (ev) => { setEnc(k, { shiny: ev.target.checked }); save(); const s = box.querySelector('#mp-spr'); if (s) s.src = spriteUrl(mon(encOf(k).species).sprite, ev.target.checked); });
     box.querySelector('#mp-partner')?.addEventListener('change', (ev) => {
       const old = e.partner; if (old && encOf(old)) setEnc(old, { partner: null });
       setEnc(k, { partner: ev.target.value || null }); if (ev.target.value) setEnc(ev.target.value, { partner: k });
@@ -1138,7 +1226,7 @@ function teamCard(e) {
   const partner = rule('wedlocke') && e.partner && encOf(e.partner) ? `<span class="tag">♡ ${esc(displayName(encOf(e.partner)))}</span>` : '';
   return `<div class="poke-card" data-k="${esc(e.k)}">
     ${e.photo ? `<img class="photo-dot" data-photo="${esc(D().id + ':' + e.k)}" alt="">` : ''}
-    ${sprite(e.species, 'big', m.name)}
+    ${sprite(e.species, 'big', m.name, e.shiny)}
     <div><div class="pn">${esc(displayName(e))}${e.gender ? ` <span style="font-size:1.1rem">${e.gender === 'm' ? '♂' : '♀'}</span>` : ''}</div><div class="ps">${esc(m.name)} · ${esc(areaName(e.k))}</div></div>
     <div>${m.types.map(tyPill).join(' ')} ${partner}</div>
     <div class="row">
@@ -1322,7 +1410,7 @@ function renderMemorial(page) {
   if (!dead.length) html += `<div class="empty"><span class="big">Nobody here, and long may it stay that way ♡</span></div>`;
   else html += `<div class="graves">${dead.map((e) => {
     const m = mon(e.species);
-    return `<div class="grave">${sprite(e.species, '', m.name)}<div class="gn">${esc(displayName(e))}</div><div class="gs">${esc(m.name)}${e.diedLevel ? ' · Lv ' + esc(e.diedLevel) : ''}</div>
+    return `<div class="grave">${sprite(e.species, '', m.name, e.shiny)}<div class="gn">${esc(displayName(e))}</div><div class="gs">${esc(m.name)}${e.diedLevel ? ' · Lv ' + esc(e.diedLevel) : ''}</div>
       <div class="gs">Met at ${esc(areaName(e.k))}</div>${e.death ? `<div class="gs"><i>“${esc(e.death)}”</i></div>` : ''}${e.diedAt ? `<div class="gs">${fmtDate(e.diedAt)}</div>` : ''}
       ${reviveTokens() ? `<button class="btn small" data-revive="${esc(e.k)}" style="margin-top:6px">Use a revive</button>` : ''}${FLOWER_SVG}</div>`;
   }).join('')}</div>`;
