@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pokémon Sword Nuzlocke Diary</title>
+<meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #3a2e2a;
+  --ink-2: #6d5c55;
+  --ink-3: #a3938a;
+  --paper: #fffaf0;
+  --paper-2: #f8efdf;
+  --rule: #e9dcc6;
+  --margin: #f2a7a7;
+  --cover: #c8506a;
+  --cover-dark: #8f2f45;
+  --accent: #e0607e;
+  --ok: #4f9d69;
+  --bad: #c9463d;
+  --gold: #e7b84a;
+  --hand: Caveat, "Comic Sans MS", cursive;
+  --body: "Patrick Hand", "Comic Sans MS", cursive;
+  --ui: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--body); color: var(--ink); font-size: 18px; line-height: 1.45;
+  background:
+    radial-gradient(1000px 600px at 15% -10%, color-mix(in srgb, var(--cover) 35%, transparent), transparent 65%),
+    radial-gradient(800px 600px at 110% 110%, rgba(231, 184, 74, .18), transparent 60%),
+    #241c22;
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a { color: inherit; }
+
+/* ---------- Top links ---------- */
+.desk-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 1180px; margin: 0 auto; padding: 14px 18px 0; font-family: var(--ui); font-size: .85rem; }
+.desk-bar a, .desk-bar button { color: #f3e6e9; text-decoration: none; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+.desk-bar a:hover, .desk-bar button:hover { background: rgba(255,255,255,.16); }
+
+/* ---------- Cover screen ---------- */
+.cover-screen { min-height: calc(100vh - 60px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 26px 16px 40px; }
+.book { position: relative; width: min(340px, 78vw); aspect-ratio: 3 / 4; perspective: 1800px; }
+.book .first-page {
+  position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; background: var(--paper);
+  background-image: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
+  box-shadow: 0 30px 60px rgba(0,0,0,.45); padding: 40px 26px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+}
+.first-page .belongs { font-family: var(--hand); font-size: 1.9rem; line-height: 1.1; }
+.first-page .belongs b { display: block; font-size: 2.6rem; color: var(--accent); }
+.cover {
+  position: absolute; inset: 0; border-radius: 6px 18px 18px 6px; transform-origin: left center; transform-style: preserve-3d;
+  transition: transform 1.05s cubic-bezier(.6, .05, .25, 1); cursor: pointer; border: none; padding: 0; text-align: left;
+  background: var(--cover-bg, var(--cover)); color: #fff;
+  box-shadow: inset 14px 0 18px -10px rgba(0,0,0,.45), inset -2px 0 0 rgba(255,255,255,.18), 0 30px 60px rgba(0,0,0,.5);
+}
+.cover::before { /* pattern layer */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: var(--pattern, none); background-size: var(--pattern-size, 28px 28px); opacity: .35; pointer-events: none;
+}
+.cover::after { /* spine crease */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 22px; width: 3px; background: rgba(0,0,0,.18); box-shadow: 2px 0 0 rgba(255,255,255,.12);
+}
+.cover .label {
+  position: absolute; left: 50%; top: 24%; transform: translateX(-46%) rotate(-2deg); width: 70%; padding: 14px 12px 10px; text-align: center;
+  background: var(--paper); color: var(--ink); border-radius: 6px; box-shadow: 0 3px 0 rgba(0,0,0,.12), 0 8px 18px rgba(0,0,0,.2);
+}
+.cover .label::before, .cover .label::after { content: ""; position: absolute; top: -10px; width: 56px; height: 20px; background: color-mix(in srgb, var(--tape, #f6d77b) 85%, transparent); opacity: .9; }
+.cover .label::before { left: -14px; transform: rotate(-24deg); }
+.cover .label::after { right: -14px; transform: rotate(22deg); }
+.cover .label .t { font-family: var(--hand); font-size: 2rem; line-height: 1; font-weight: 700; display: block; }
+.cover .label .s { font-size: 1rem; color: var(--ink-2); }
+.cover .strap { position: absolute; right: 30px; top: 0; bottom: 0; width: 16px; background: var(--strap, rgba(0,0,0,.28)); box-shadow: inset 2px 0 0 rgba(255,255,255,.15); }
+.cover .sticker { position: absolute; left: 34%; bottom: 13%; width: 84px; height: 84px; transform: rotate(-8deg); filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); }
+.cover .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-family: var(--ui); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.book.open .cover { transform: rotateY(-168deg); }
+.book.open .cover > * { opacity: 0; transition: opacity .2s .3s; }
+.book:not(.open) .cover:hover { transform: rotateY(-10deg); }
+.shelf { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: flex-end; font-family: var(--ui); }
+.shelf .spine {
+  width: 38px; height: 96px; border-radius: 4px 6px 6px 4px; border: none; background: var(--c); color: #fff; position: relative;
+  box-shadow: inset -6px 0 8px rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35); writing-mode: vertical-rl; font-weight: 800; font-size: .72rem; padding: 6px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.shelf .spine.active { height: 110px; outline: 3px solid #fff8; }
+.shelf .spine.new { background: transparent; border: 2px dashed rgba(255,255,255,.4); color: #f3e6e9; box-shadow: none; }
+.shelf-label { color: #e8d5da; font-family: var(--ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
+
+/* ---------- Diary ---------- */
+.diary-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 18px 60px; }
+.diary {
+  position: relative; background: var(--paper); border-radius: 8px 18px 18px 8px; min-height: 70vh;
+  box-shadow: 0 0 0 8px var(--cover), 0 0 0 9px rgba(0,0,0,.25), 0 30px 70px rgba(0,0,0,.45);
+  margin-right: 46px; animation: pageIn .5s ease-out;
+}
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+.diary::before { /* ring binding */
+  content: ""; position: absolute; left: 14px; top: 18px; bottom: 18px; width: 14px;
+  background: radial-gradient(circle at 7px 7px, #6b5f66 0 5px, transparent 5.5px) 0 0 / 14px 34px repeat-y; opacity: .55;
+}
+.page {
+  padding: 26px 30px 40px 62px; min-height: 70vh;
+  background-image: linear-gradient(90deg, transparent 50px, var(--margin) 50px 51.5px, transparent 51.5px), repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px);
+  background-position: 0 0, 0 84px;
+  border-radius: inherit;
+}
+.tabs { position: absolute; right: -46px; top: 30px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.tab {
+  width: 46px; padding: 12px 0; border: none; border-radius: 0 12px 12px 0; background: var(--tc); color: #fff; font-family: var(--ui); font-weight: 800; font-size: .74rem;
+  writing-mode: vertical-rl; letter-spacing: .06em; box-shadow: inset 6px 0 8px -4px rgba(0,0,0,.3), 2px 3px 6px rgba(0,0,0,.25); transition: transform .15s, width .15s;
+  display: flex; align-items: center; gap: 6px; justify-content: center;
+}
+.tab:hover { transform: translateX(3px); }
+.tab[aria-selected="true"] { width: 54px; box-shadow: 2px 3px 8px rgba(0,0,0,.3); }
+.tab svg { width: 18px; height: 18px; writing-mode: horizontal-tb; }
+
+.diary-head { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.diary-head h1 { font-family: var(--hand); font-size: 2.5rem; margin: 0; line-height: 1; }
+.diary-head .sub { color: var(--ink-2); font-size: 1rem; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--paper-2); border: 1.5px solid var(--rule); font-size: .98rem; white-space: nowrap; }
+.cap-pill {
+  position: relative; background: #fff3b0; border: none; padding: 6px 16px 6px 14px; font-size: 1.15rem; transform: rotate(-1.5deg);
+  box-shadow: 0 2px 0 rgba(0,0,0,.08); clip-path: polygon(0 6%, 4% 0, 100% 4%, 97% 50%, 100% 96%, 3% 100%, 0 60%);
+}
+.cap-pill b { font-family: var(--hand); font-size: 1.6rem; line-height: 1; color: var(--bad); }
+.cap-pill.hard { background: #ffd2c9; }
+
+h2.ch { font-family: var(--hand); font-size: 2.1rem; margin: 26px 0 0; line-height: 1.1; color: var(--accent); }
+h2.ch small { display: block; font-family: var(--body); font-size: 1rem; color: var(--ink-3); }
+.ch-meta { color: var(--ink-2); font-size: .98rem; margin-bottom: 8px; }
+.note { color: var(--ink-2); font-size: 1rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-family: var(--body); font-size: 1.02rem;
+  box-shadow: 2px 2px 0 var(--ink); transition: transform .1s, box-shadow .1s; text-decoration: none; color: var(--ink);
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--ink); }
+.btn.small { padding: 2px 10px; font-size: .95rem; border-width: 1.5px; box-shadow: 1.5px 1.5px 0 var(--ink); }
+.btn.ghost { background: transparent; box-shadow: none; border-style: dashed; }
+.btn.danger { color: var(--bad); border-color: var(--bad); box-shadow: 2px 2px 0 var(--bad); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 4px; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* ---------- Encounter rows ---------- */
+.enc-list { display: grid; gap: 10px; margin-top: 8px; }
+.enc {
+  display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(170px, 1.4fr) minmax(130px, 1.2fr) 150px auto; gap: 10px; align-items: center;
+  padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.72); border: 1.5px solid var(--rule); position: relative;
+}
+.enc.caught { border-color: color-mix(in srgb, var(--ok) 45%, var(--rule)); }
+.enc.failed { background: rgba(240, 232, 220, .6); }
+.enc.failed .mon-pick, .enc.failed .nick { opacity: .55; }
+.enc.dead::after { content: "In memory"; position: absolute; right: 10px; top: -10px; background: #555; color: #fff; font-family: var(--ui); font-size: .66rem; font-weight: 800; padding: 1px 8px; border-radius: 6px; transform: rotate(3deg); }
+.enc-place { font-size: 1.12rem; line-height: 1.15; }
+.enc-place small { display: block; color: var(--ink-3); font-size: .86rem; }
+.mon-pick {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 2px 10px 2px 4px; border-radius: 10px; background: #fff; border: 1.5px dashed var(--ink-3); text-align: left;
+}
+.mon-pick:hover { border-style: solid; border-color: var(--accent); }
+.mon-pick img, .spr { width: 48px; height: 48px; image-rendering: pixelated; flex: none; transform: scale(1.4); }
+.mon-pick .ph { width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink-3); font-family: var(--hand); font-size: 1.6rem; flex: none; }
+.mon-pick .nm { font-size: 1.05rem; line-height: 1.1; }
+.mon-pick .nm small { display: block; color: var(--ink-3); font-size: .82rem; }
+input.line, select.line, textarea.line {
+  width: 100%; background: transparent; border: none; border-bottom: 2px dotted var(--ink-3); padding: 4px 2px; font-size: 1.1rem; color: var(--ink); border-radius: 0;
+}
+input.line:focus, select.line:focus, textarea.line:focus { outline: none; border-bottom: 2px solid var(--accent); }
+input.line::placeholder, textarea.line::placeholder { color: var(--ink-3); }
+select.line { cursor: pointer; }
+.enc .more { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink-3); background: #fff; display: grid; place-items: center; }
+.enc .more svg { width: 20px; height: 20px; }
+.enc .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.tag { font-family: var(--ui); font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); }
+.tag.warn { background: #ffe4b5; color: #8a5a00; }
+.tag.bad { background: #ffd6d2; color: var(--bad); }
+.tag.good { background: #d9f2df; color: #2f6f43; }
+.chapter-progress { display: inline-block; width: 120px; height: 10px; background: var(--paper-2); border-radius: 999px; overflow: hidden; vertical-align: middle; margin-left: 6px; border: 1px solid var(--rule); }
+.chapter-progress span { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- Type pills ---------- */
+.ty { display: inline-block; font-family: var(--ui); font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #fff; padding: 1px 7px; border-radius: 6px; background: var(--tyc, #999); text-shadow: 0 1px 0 rgba(0,0,0,.2); }
+
+/* ---------- Team ---------- */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 12px; }
+.poke-card {
+  position: relative; background: #fff; border-radius: 14px; padding: 12px 12px 10px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  display: grid; grid-template-columns: 72px 1fr; gap: 4px 10px; align-items: center;
+}
+.poke-card:nth-child(odd) { transform: rotate(-.6deg); }
+.poke-card:nth-child(even) { transform: rotate(.5deg); }
+.poke-card .big { width: 72px; height: 72px; object-fit: cover; object-position: center 60%; image-rendering: pixelated; grid-row: span 2; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0 60%, transparent 62%); border-radius: 50%; }
+.poke-card .pn { font-family: var(--hand); font-size: 1.7rem; line-height: 1; word-break: break-word; }
+.poke-card .ps { color: var(--ink-2); font-size: .95rem; }
+.poke-card .row { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.poke-card .photo-dot { position: absolute; right: -8px; top: -10px; width: 46px; height: 46px; border-radius: 6px; object-fit: cover; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); transform: rotate(8deg); }
+.lvl { display: inline-flex; align-items: center; border: 1.5px solid var(--ink-3); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.lvl button { border: none; background: transparent; width: 28px; height: 28px; font-size: 1.1rem; }
+.lvl input { width: 42px; text-align: center; border: none; background: transparent; font-size: 1.05rem; -moz-appearance: textfield; }
+.lvl input::-webkit-outer-spin-button, .lvl input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lvl.over { border-color: var(--bad); background: #ffe8e4; }
+.lvl.over input { color: var(--bad); font-weight: bold; }
+.slot-empty { border: 2px dashed var(--ink-3); border-radius: 14px; min-height: 110px; display: grid; place-items: center; color: var(--ink-3); font-family: var(--hand); font-size: 1.5rem; }
+.box-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.box-mon { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; background: #fff; border: 1.5px solid var(--rule); border-radius: 999px; }
+.box-mon img { width: 40px; height: 40px; image-rendering: pixelated; }
+
+/* ---------- Challenges ---------- */
+.battle { margin: 16px 0; padding: 14px 16px 12px; border-radius: 14px; background: rgba(255,255,255,.78); border: 2px solid var(--rule); position: relative; }
+.battle.next { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 4px 4px 0 var(--accent); background: #fff; }
+.battle.done { opacity: .62; }
+.battle.done .mons { display: none; }
+.battle.done.show .mons { display: grid; }
+.battle .bh { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.battle .who { font-family: var(--hand); font-size: 1.9rem; line-height: 1; }
+.battle .at { color: var(--ink-2); font-size: 1rem; }
+.battle .ribbon { position: absolute; top: -14px; left: 16px; background: var(--accent); color: #fff; font-family: var(--ui); font-weight: 800; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 3px 12px; border-radius: 6px; transform: rotate(-2deg); }
+.battle .stamp { position: absolute; right: 18px; top: 8px; font-family: var(--ui); font-weight: 800; color: var(--ok); border: 3px solid var(--ok); border-radius: 8px; padding: 0 10px; transform: rotate(-10deg); font-size: 1rem; letter-spacing: .1em; opacity: .85; pointer-events: none; }
+.battle .stamp.pop { animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes stamp { from { transform: rotate(-10deg) scale(2.4); opacity: 0; } }
+.mons { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+.tmon { display: grid; grid-template-columns: 56px 1fr; gap: 2px 8px; padding: 8px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); }
+.tmon img { width: 56px; height: 56px; image-rendering: pixelated; grid-row: span 3; transform: scale(1.3); }
+.tmon .tn { font-size: 1.08rem; line-height: 1.1; }
+.tmon .tn b { font-family: var(--ui); font-size: .8rem; color: var(--ink-2); margin-left: 4px; }
+.tmon .ab { font-size: .86rem; color: var(--ink-2); }
+.tmon .mv { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.move { font-family: var(--ui); font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: var(--tyc); white-space: nowrap; }
+.move i { font-style: normal; opacity: .8; font-weight: 800; margin-left: 4px; }
+.tmon .if { grid-column: 1 / -1; font-size: .82rem; color: var(--accent); }
+.won-toggle { font-size: 1.05rem; }
+
+/* ---------- Rules ---------- */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 10px 0 18px; }
+.preset { text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); position: relative; }
+.preset .pt { font-family: var(--hand); font-size: 1.6rem; line-height: 1; }
+.preset .pd { font-size: .95rem; color: var(--ink-2); display: block; margin-top: 4px; }
+.preset .lvl-badge { position: absolute; right: 10px; top: 10px; }
+.preset[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, #fff); box-shadow: 3px 3px 0 var(--accent); border-color: var(--accent); }
+.rule-group { margin: 14px 0; }
+.rule-group h3 { font-family: var(--hand); font-size: 1.7rem; margin: 0 0 4px; }
+.rule { display: grid; grid-template-columns: 30px 1fr; gap: 2px 8px; padding: 8px 0; border-bottom: 1px dashed var(--rule); cursor: pointer; }
+.rule input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--accent); }
+.rule .rn { font-size: 1.12rem; }
+.rule .rd { grid-column: 2; color: var(--ink-2); font-size: .98rem; }
+
+/* ---------- Memorial ---------- */
+.graves { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-top: 14px; }
+.grave { text-align: center; padding: 18px 12px 14px; border-radius: 80px 80px 12px 12px; background: linear-gradient(#ece8e4, #d9d3cd); border: 2px solid #b8afa8; position: relative; }
+.grave img { width: 72px; height: 72px; image-rendering: pixelated; filter: grayscale(1) opacity(.75); transform: scale(1.5); margin: 8px 0; }
+.grave .gn { font-family: var(--hand); font-size: 1.8rem; line-height: 1; }
+.grave .gs { color: var(--ink-2); font-size: .95rem; }
+.grave .flower { position: absolute; bottom: -8px; right: 8px; width: 38px; height: 38px; }
+
+/* ---------- Cover settings ---------- */
+.settings { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 26px; align-items: start; }
+.settings .book { width: 100%; max-width: 280px; margin: 0 auto; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.swatch { width: 38px; height: 38px; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--rule); background: var(--c); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.swatch.pat { background-color: #ccc; background-image: var(--p); background-size: 14px 14px; }
+.swatch.stk { background: #fff; display: grid; place-items: center; }
+.swatch.stk svg { width: 28px; height: 28px; }
+.field { margin-bottom: 14px; }
+.field label, .field .lab { display: block; font-size: 1rem; color: var(--ink-2); }
+
+/* ---------- Modals ---------- */
+.modal-back { position: fixed; inset: 0; background: rgba(36, 28, 34, .55); display: grid; place-items: center; z-index: 50; padding: 16px; animation: fade .15s; }
+@keyframes fade { from { opacity: 0; } }
+.modal {
+  width: min(820px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--paper); border-radius: 16px; padding: 20px 22px 22px; position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4); background-image: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); background-position: 0 64px;
+  animation: pop .2s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes pop { from { transform: scale(.94); opacity: 0; } }
+.modal h2 { font-family: var(--hand); font-size: 2.1rem; margin: 0 40px 6px 0; line-height: 1.05; }
+.modal .x { position: absolute; right: 14px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 1.3rem; line-height: 1; }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }
+.pk { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 4px 8px; border-radius: 12px; border: 1.5px solid var(--rule); background: #fff; position: relative; }
+.pk:hover { border-color: var(--accent); transform: translateY(-1px); }
+.pk img { width: 64px; height: 64px; image-rendering: pixelated; transform: scale(1.3); margin: 4px 0; }
+.pk .pkn { font-size: .98rem; line-height: 1.1; text-align: center; }
+.pk .tys { display: flex; gap: 3px; margin-top: 3px; }
+.pk .tys .ty { font-size: .55rem; padding: 0 5px; }
+.pk.dim { opacity: .5; }
+.pk .flag { position: absolute; top: 4px; right: 4px; }
+.pk[aria-current="true"] { border: 2.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, #fff); }
+
+.mon-page { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
+.polaroid { background: #fff; padding: 12px 12px 14px; box-shadow: 0 8px 22px rgba(0,0,0,.2); transform: rotate(-2deg); position: relative; margin: 14px 6px 0; }
+.polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: color-mix(in srgb, var(--tape, #f6d77b) 80%, transparent); }
+.polaroid .ph-area { aspect-ratio: 1; background: var(--paper-2); display: grid; place-items: center; overflow: hidden; position: relative; border: 2px dashed var(--rule); cursor: pointer; text-align: center; padding: 10px; color: var(--ink-2); }
+.polaroid .ph-area.has { border: none; padding: 0; }
+.polaroid .ph-area img { width: 100%; height: 100%; object-fit: cover; }
+.polaroid .cap { font-family: var(--hand); font-size: 1.5rem; text-align: center; margin-top: 6px; line-height: 1.1; }
+.photo-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.mp-head { display: flex; gap: 12px; align-items: center; }
+.mp-head img { width: 96px; height: 96px; image-rendering: pixelated; }
+.mp-head .spn { font-size: 1.3rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 8px; }
+.evo-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+.evo-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px 2px 2px; border-radius: 999px; border: 2px solid var(--gold); background: #fffbea; }
+.evo-btn img { width: 40px; height: 40px; image-rendering: pixelated; }
+.history { color: var(--ink-3); font-size: .95rem; }
+.sparkle { animation: sparkle 1.2s ease-out; }
+@keyframes sparkle { 0% { filter: brightness(3) drop-shadow(0 0 12px #fff); transform: scale(1.4); } 60% { filter: brightness(1.6) drop-shadow(0 0 10px #ffe58a); } }
+
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 1.05rem; z-index: 80; animation: pop .2s; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 90; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+.empty { text-align: center; padding: 30px 10px; color: var(--ink-2); font-size: 1.15rem; }
+.empty .big { font-family: var(--hand); font-size: 2rem; color: var(--ink); display: block; }
+.source { margin-top: 28px; font-size: .9rem; color: var(--ink-3); }
+
+@media (max-width: 860px) {
+  .enc { grid-template-columns: 1fr 1fr auto; }
+  .enc .enc-place { grid-column: 1 / 3; grid-row: 1; }
+  .enc .more { grid-column: 3; grid-row: 1; }
+  .enc .mon-pick { grid-column: 1 / -1; grid-row: 2; }
+  .enc .nick { grid-column: 1; grid-row: 3; }
+  .enc .status { grid-column: 2 / -1; grid-row: 3; }
+  .mon-page, .settings { grid-template-columns: 1fr; }
+  .polaroid { max-width: 300px; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .diary { margin-right: 0; margin-top: 50px; box-shadow: 0 0 0 6px var(--cover), 0 20px 50px rgba(0,0,0,.45); }
+  .tabs { right: 0; left: 0; top: -50px; flex-direction: row; justify-content: center; gap: 4px; }
+  .tab { writing-mode: horizontal-tb; width: auto; flex: 1; max-width: 120px; height: 44px; padding: 0 4px; border-radius: 12px 12px 0 0; font-size: .66rem; flex-direction: column; gap: 1px; }
+  .tab[aria-selected="true"] { width: auto; height: 50px; margin-top: -6px; }
+  .page { padding: 18px 14px 30px 34px; background-image: linear-gradient(90deg, transparent 24px, var(--margin) 24px 25.5px, transparent 25.5px), repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); }
+  .diary::before { left: 4px; width: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="desk-bar" aria-label="Site">
+  <a href="./game-guides.html">← Game Guides</a>
+  <span>
+    <button id="close-diary" hidden>Close diary</button>
+    <a href="./index.html">Home</a>
+  </span>
+</nav>
+<main id="root"></main>
+
+<script>
+/* ============================================================================
+ * GAME DATA (Pokémon Sword, plus the Isle of Armor and Crown Tundra areas)
+ * ----------------------------------------------------------------------------
+ * DEX      key: [name, spriteId, "type/type", familyId, evolvesFromKey, dexNo]
+ *          spriteId indexes PokeAPI's sprite repo (loaded at runtime).
+ * MOVES    key: [name, type, class (p physical / s special / s status), power]
+ * CHAPTERS diary chapters with each area's Sword encounter list (k key, n name,
+ *          m species keys, w = Wild Area zone).
+ * BATTLES  story battles in order. major = counts for the level cap by default.
+ *          mons[].vs = only appears when the player picked the starter of that
+ *          type (grass = Grookey, fire = Scorbunny, water = Sobble).
+ * Sources: species/move/type data from PokeAPI's CSV dump; Sword encounter
+ * lists and trainer teams from the open nuzlocke.data dump (domtronn),
+ * cross-checked against Serebii and Pokémon Database. Generated, not typed.
+ * ==========================================================================*/
+const DEX={"bulbasaur":["Bulbasaur",1,"grass/poison",1,"",1],"ivysaur":["Ivysaur",2,"grass/poison",1,"bulbasaur",2],"venusaur":["Venusaur",3,"grass/poison",1,"ivysaur",3],"charmander":["Charmander",4,"fire",2,"",4],"charmeleon":["Charmeleon",5,"fire",2,"charmander",5],"charizard":["Charizard",6,"fire/flying",2,"charmeleon",6],"squirtle":["Squirtle",7,"water",3,"",7],"wartortle":["Wartortle",8,"water",3,"squirtle",8],"blastoise":["Blastoise",9,"water",3,"wartortle",9],"caterpie":["Caterpie",10,"bug",4,"",10],"metapod":["Metapod",11,"bug",4,"caterpie",11],"butterfree":["Butterfree",12,"bug/flying",4,"metapod",12],"weedle":["Weedle",13,"bug/poison",5,"",13],"kakuna":["Kakuna",14,"bug/poison",5,"weedle",14],"beedrill":["Beedrill",15,"bug/poison",5,"kakuna",15],"pidgey":["Pidgey",16,"normal/flying",6,"",16],"pidgeotto":["Pidgeotto",17,"normal/flying",6,"pidgey",17],"pidgeot":["Pidgeot",18,"normal/flying",6,"pidgeotto",18],"rattata":["Rattata",19,"normal",7,"",19],"raticate":["Raticate",20,"normal",7,"rattata",20],"spearow":["Spearow",21,"normal/flying",8,"",21],"fearow":["Fearow",22,"normal/flying",8,"spearow",22],"ekans":["Ekans",23,"poison",9,"",23],"arbok":["Arbok",24,"poison",9,"ekans",24],"pikachu":["Pikachu",25,"electric",10,"pichu",25],"raichu":["Raichu",26,"electric",10,"pikachu",26],"sandshrew":["Sandshrew",27,"ground",11,"",27],"sandslash":["Sandslash",28,"ground",11,"sandshrew",28],"nidoran-f":["Nidoran♀",29,"poison",12,"",29],"nidorina":["Nidorina",30,"poison",12,"nidoran-f",30],"nidoqueen":["Nidoqueen",31,"poison/ground",12,"nidorina",31],"nidoran-m":["Nidoran♂",32,"poison",13,"",32],"nidorino":["Nidorino",33,"poison",13,"nidoran-m",33],"nidoking":["Nidoking",34,"poison/ground",13,"nidorino",34],"clefairy":["Clefairy",35,"fairy",14,"cleffa",35],"clefable":["Clefable",36,"fairy",14,"clefairy",36],"vulpix":["Vulpix",37,"fire",15,"",37],"ninetales":["Ninetales",38,"fire",15,"vulpix",38],"jigglypuff":["Jigglypuff",39,"normal/fairy",16,"igglybuff",39],"wigglytuff":["Wigglytuff",40,"normal/fairy",16,"jigglypuff",40],"zubat":["Zubat",41,"poison/flying",17,"",41],"golbat":["Golbat",42,"poison/flying",17,"zubat",42],"oddish":["Oddish",43,"grass/poison",18,"",43],"gloom":["Gloom",44,"grass/poison",18,"oddish",44],"vileplume":["Vileplume",45,"grass/poison",18,"gloom",45],"paras":["Paras",46,"bug/grass",19,"",46],"parasect":["Parasect",47,"bug/grass",19,"paras",47],"venonat":["Venonat",48,"bug/poison",20,"",48],"venomoth":["Venomoth",49,"bug/poison",20,"venonat",49],"diglett":["Diglett",50,"ground",21,"",50],"dugtrio":["Dugtrio",51,"ground",21,"diglett",51],"meowth":["Meowth",52,"normal",22,"",52],"persian":["Persian",53,"normal",22,"meowth",53],"psyduck":["Psyduck",54,"water",23,"",54],"golduck":["Golduck",55,"water",23,"psyduck",55],"mankey":["Mankey",56,"fighting",24,"",56],"primeape":["Primeape",57,"fighting",24,"mankey",57],"growlithe":["Growlithe",58,"fire",25,"",58],"arcanine":["Arcanine",59,"fire",25,"growlithe",59],"poliwag":["Poliwag",60,"water",26,"",60],"poliwhirl":["Poliwhirl",61,"water",26,"poliwag",61],"poliwrath":["Poliwrath",62,"water/fighting",26,"poliwhirl",62],"abra":["Abra",63,"psychic",27,"",63],"kadabra":["Kadabra",64,"psychic",27,"abra",64],"alakazam":["Alakazam",65,"psychic",27,"kadabra",65],"machop":["Machop",66,"fighting",28,"",66],"machoke":["Machoke",67,"fighting",28,"machop",67],"machamp":["Machamp",68,"fighting",28,"machoke",68],"bellsprout":["Bellsprout",69,"grass/poison",29,"",69],"weepinbell":["Weepinbell",70,"grass/poison",29,"bellsprout",70],"victreebel":["Victreebel",71,"grass/poison",29,"weepinbell",71],"tentacool":["Tentacool",72,"water/poison",30,"",72],"tentacruel":["Tentacruel",73,"water/poison",30,"tentacool",73],"geodude":["Geodude",74,"rock/ground",31,"",74],"graveler":["Graveler",75,"rock/ground",31,"geodude",75],"golem":["Golem",76,"rock/ground",31,"graveler",76],"ponyta":["Ponyta",77,"fire",32,"",77],"rapidash":["Rapidash",78,"fire",32,"ponyta",78],"slowpoke":["Slowpoke",79,"water/psychic",33,"",79],"slowbro":["Slowbro",80,"water/psychic",33,"slowpoke",80],"magnemite":["Magnemite",81,"electric/steel",34,"",81],"magneton":["Magneton",82,"electric/steel",34,"magnemite",82],"farfetchd":["Farfetch’d",83,"normal/flying",35,"",83],"doduo":["Doduo",84,"normal/flying",36,"",84],"dodrio":["Dodrio",85,"normal/flying",36,"doduo",85],"seel":["Seel",86,"water",37,"",86],"dewgong":["Dewgong",87,"water/ice",37,"seel",87],"grimer":["Grimer",88,"poison",38,"",88],"muk":["Muk",89,"poison",38,"grimer",89],"shellder":["Shellder",90,"water",39,"",90],"cloyster":["Cloyster",91,"water/ice",39,"shellder",91],"gastly":["Gastly",92,"ghost/poison",40,"",92],"haunter":["Haunter",93,"ghost/poison",40,"gastly",93],"gengar":["Gengar",94,"ghost/poison",40,"haunter",94],"onix":["Onix",95,"rock/ground",41,"",95],"drowzee":["Drowzee",96,"psychic",42,"",96],"hypno":["Hypno",97,"psychic",42,"drowzee",97],"krabby":["Krabby",98,"water",43,"",98],"kingler":["Kingler",99,"water",43,"krabby",99],"voltorb":["Voltorb",100,"electric",44,"",100],"electrode":["Electrode",101,"electric",44,"voltorb",101],"exeggcute":["Exeggcute",102,"grass/psychic",45,"",102],"exeggutor":["Exeggutor",103,"grass/psychic",45,"exeggcute",103],"cubone":["Cubone",104,"ground",46,"",104],"marowak":["Marowak",105,"ground",46,"cubone",105],"hitmonlee":["Hitmonlee",106,"fighting",47,"tyrogue",106],"hitmonchan":["Hitmonchan",107,"fighting",47,"tyrogue",107],"lickitung":["Lickitung",108,"normal",48,"",108],"koffing":["Koffing",109,"poison",49,"",109],"weezing":["Weezing",110,"poison",49,"koffing",110],"rhyhorn":["Rhyhorn",111,"ground/rock",50,"",111],"rhydon":["Rhydon",112,"ground/rock",50,"rhyhorn",112],"chansey":["Chansey",113,"normal",51,"happiny",113],"tangela":["Tangela",114,"grass",52,"",114],"kangaskhan":["Kangaskhan",115,"normal",53,"",115],"horsea":["Horsea",116,"water",54,"",116],"seadra":["Seadra",117,"water",54,"horsea",117],"goldeen":["Goldeen",118,"water",55,"",118],"seaking":["Seaking",119,"water",55,"goldeen",119],"staryu":["Staryu",120,"water",56,"",120],"starmie":["Starmie",121,"water/psychic",56,"staryu",121],"mr-mime":["Mr. Mime",122,"psychic/fairy",57,"mime-jr",122],"scyther":["Scyther",123,"bug/flying",58,"",123],"jynx":["Jynx",124,"ice/psychic",59,"smoochum",124],"electabuzz":["Electabuzz",125,"electric",60,"elekid",125],"magmar":["Magmar",126,"fire",61,"magby",126],"pinsir":["Pinsir",127,"bug",62,"",127],"tauros":["Tauros",128,"normal",63,"",128],"magikarp":["Magikarp",129,"water",64,"",129],"gyarados":["Gyarados",130,"water/flying",64,"magikarp",130],"lapras":["Lapras",131,"water/ice",65,"",131],"ditto":["Ditto",132,"normal",66,"",132],"eevee":["Eevee",133,"normal",67,"",133],"vaporeon":["Vaporeon",134,"water",67,"eevee",134],"jolteon":["Jolteon",135,"electric",67,"eevee",135],"flareon":["Flareon",136,"fire",67,"eevee",136],"porygon":["Porygon",137,"normal",68,"",137],"omanyte":["Omanyte",138,"rock/water",69,"",138],"omastar":["Omastar",139,"rock/water",69,"omanyte",139],"kabuto":["Kabuto",140,"rock/water",70,"",140],"kabutops":["Kabutops",141,"rock/water",70,"kabuto",141],"aerodactyl":["Aerodactyl",142,"rock/flying",71,"",142],"snorlax":["Snorlax",143,"normal",72,"munchlax",143],"articuno":["Articuno",144,"ice/flying",73,"",144],"zapdos":["Zapdos",145,"electric/flying",74,"",145],"moltres":["Moltres",146,"fire/flying",75,"",146],"dratini":["Dratini",147,"dragon",76,"",147],"dragonair":["Dragonair",148,"dragon",76,"dratini",148],"dragonite":["Dragonite",149,"dragon/flying",76,"dragonair",149],"mewtwo":["Mewtwo",150,"psychic",77,"",150],"mew":["Mew",151,"psychic",78,"",151],"chikorita":["Chikorita",152,"grass",79,"",152],"bayleef":["Bayleef",153,"grass",79,"chikorita",153],"meganium":["Meganium",154,"grass",79,"bayleef",154],"cyndaquil":["Cyndaquil",155,"fire",80,"",155],"quilava":["Quilava",156,"fire",80,"cyndaquil",156],"typhlosion":["Typhlosion",157,"fire",80,"quilava",157],"totodile":["Totodile",158,"water",81,"",158],"croconaw":["Croconaw",159,"water",81,"totodile",159],"feraligatr":["Feraligatr",160,"water",81,"croconaw",160],"sentret":["Sentret",161,"normal",82,"",161],"furret":["Furret",162,"normal",82,"sentret",162],"hoothoot":["Hoothoot",163,"normal/flying",83,"",163],"noctowl":["Noctowl",164,"normal/flying",83,"hoothoot",164],"ledyba":["Ledyba",165,"bug/flying",84,"",165],"ledian":["Ledian",166,"bug/flying",84,"ledyba",166],"spinarak":["Spinarak",167,"bug/poison",85,"",167],"ariados":["Ariados",168,"bug/poison",85,"spinarak",168],"crobat":["Crobat",169,"poison/flying",17,"golbat",169],"chinchou":["Chinchou",170,"water/electric",86,"",170],"lanturn":["Lanturn",171,"water/electric",86,"chinchou",171],"pichu":["Pichu",172,"electric",10,"",172],"cleffa":["Cleffa",173,"fairy",14,"",173],"igglybuff":["Igglybuff",174,"normal/fairy",16,"",174],"togepi":["Togepi",175,"fairy",87,"",175],"togetic":["Togetic",176,"fairy/flying",87,"togepi",176],"natu":["Natu",177,"psychic/flying",88,"",177],"xatu":["Xatu",178,"psychic/flying",88,"natu",178],"mareep":["Mareep",179,"electric",89,"",179],"flaaffy":["Flaaffy",180,"electric",89,"mareep",180],"ampharos":["Ampharos",181,"electric",89,"flaaffy",181],"bellossom":["Bellossom",182,"grass",18,"gloom",182],"marill":["Marill",183,"water/fairy",90,"azurill",183],"azumarill":["Azumarill",184,"water/fairy",90,"marill",184],"sudowoodo":["Sudowoodo",185,"rock",91,"bonsly",185],"politoed":["Politoed",186,"water",26,"poliwhirl",186],"hoppip":["Hoppip",187,"grass/flying",92,"",187],"skiploom":["Skiploom",188,"grass/flying",92,"hoppip",188],"jumpluff":["Jumpluff",189,"grass/flying",92,"skiploom",189],"aipom":["Aipom",190,"normal",93,"",190],"sunkern":["Sunkern",191,"grass",94,"",191],"sunflora":["Sunflora",192,"grass",94,"sunkern",192],"yanma":["Yanma",193,"bug/flying",95,"",193],"wooper":["Wooper",194,"water/ground",96,"",194],"quagsire":["Quagsire",195,"water/ground",96,"wooper",195],"espeon":["Espeon",196,"psychic",67,"eevee",196],"umbreon":["Umbreon",197,"dark",67,"eevee",197],"murkrow":["Murkrow",198,"dark/flying",97,"",198],"slowking":["Slowking",199,"water/psychic",33,"slowpoke",199],"misdreavus":["Misdreavus",200,"ghost",98,"",200],"unown":["Unown",201,"psychic",99,"",201],"wobbuffet":["Wobbuffet",202,"psychic",100,"wynaut",202],"girafarig":["Girafarig",203,"normal/psychic",101,"",203],"pineco":["Pineco",204,"bug",102,"",204],"forretress":["Forretress",205,"bug/steel",102,"pineco",205],"dunsparce":["Dunsparce",206,"normal",103,"",206],"gligar":["Gligar",207,"ground/flying",104,"",207],"steelix":["Steelix",208,"steel/ground",41,"onix",208],"snubbull":["Snubbull",209,"fairy",105,"",209],"granbull":["Granbull",210,"fairy",105,"snubbull",210],"qwilfish":["Qwilfish",211,"water/poison",106,"",211],"scizor":["Scizor",212,"bug/steel",58,"scyther",212],"shuckle":["Shuckle",213,"bug/rock",107,"",213],"heracross":["Heracross",214,"bug/fighting",108,"",214],"sneasel":["Sneasel",215,"dark/ice",109,"",215],"teddiursa":["Teddiursa",216,"normal",110,"",216],"ursaring":["Ursaring",217,"normal",110,"teddiursa",217],"slugma":["Slugma",218,"fire",111,"",218],"magcargo":["Magcargo",219,"fire/rock",111,"slugma",219],"swinub":["Swinub",220,"ice/ground",112,"",220],"piloswine":["Piloswine",221,"ice/ground",112,"swinub",221],"corsola":["Corsola",222,"water/rock",113,"",222],"remoraid":["Remoraid",223,"water",114,"",223],"octillery":["Octillery",224,"water",114,"remoraid",224],"delibird":["Delibird",225,"ice/flying",115,"",225],"mantine":["Mantine",226,"water/flying",116,"mantyke",226],"skarmory":["Skarmory",227,"steel/flying",117,"",227],"houndour":["Houndour",228,"dark/fire",118,"",228],"houndoom":["Houndoom",229,"dark/fire",118,"houndour",229],"kingdra":["Kingdra",230,"water/dragon",54,"seadra",230],"phanpy":["Phanpy",231,"ground",119,"",231],"donphan":["Donphan",232,"ground",119,"phanpy",232],"porygon2":["Porygon2",233,"normal",68,"porygon",233],"stantler":["Stantler",234,"normal",120,"",234],"smeargle":["Smeargle",235,"normal",121,"",235],"tyrogue":["Tyrogue",236,"fighting",47,"",236],"hitmontop":["Hitmontop",237,"fighting",47,"tyrogue",237],"smoochum":["Smoochum",238,"ice/psychic",59,"",238],"elekid":["Elekid",239,"electric",60,"",239],"magby":["Magby",240,"fire",61,"",240],"miltank":["Miltank",241,"normal",122,"",241],"blissey":["Blissey",242,"normal",51,"chansey",242],"raikou":["Raikou",243,"electric",123,"",243],"entei":["Entei",244,"fire",124,"",244],"suicune":["Suicune",245,"water",125,"",245],"larvitar":["Larvitar",246,"rock/ground",126,"",246],"pupitar":["Pupitar",247,"rock/ground",126,"larvitar",247],"tyranitar":["Tyranitar",248,"rock/dark",126,"pupitar",248],"lugia":["Lugia",249,"psychic/flying",127,"",249],"ho-oh":["Ho-Oh",250,"fire/flying",128,"",250],"celebi":["Celebi",251,"psychic/grass",129,"",251],"treecko":["Treecko",252,"grass",130,"",252],"grovyle":["Grovyle",253,"grass",130,"treecko",253],"sceptile":["Sceptile",254,"grass",130,"grovyle",254],"torchic":["Torchic",255,"fire",131,"",255],"combusken":["Combusken",256,"fire/fighting",131,"torchic",256],"blaziken":["Blaziken",257,"fire/fighting",131,"combusken",257],"mudkip":["Mudkip",258,"water",132,"",258],"marshtomp":["Marshtomp",259,"water/ground",132,"mudkip",259],"swampert":["Swampert",260,"water/ground",132,"marshtomp",260],"poochyena":["Poochyena",261,"dark",133,"",261],"mightyena":["Mightyena",262,"dark",133,"poochyena",262],"zigzagoon":["Zigzagoon",263,"normal",134,"",263],"linoone":["Linoone",264,"normal",134,"zigzagoon",264],"wurmple":["Wurmple",265,"bug",135,"",265],"silcoon":["Silcoon",266,"bug",135,"wurmple",266],"beautifly":["Beautifly",267,"bug/flying",135,"silcoon",267],"cascoon":["Cascoon",268,"bug",135,"wurmple",268],"dustox":["Dustox",269,"bug/poison",135,"cascoon",269],"lotad":["Lotad",270,"water/grass",136,"",270],"lombre":["Lombre",271,"water/grass",136,"lotad",271],"ludicolo":["Ludicolo",272,"water/grass",136,"lombre",272],"seedot":["Seedot",273,"grass",137,"",273],"nuzleaf":["Nuzleaf",274,"grass/dark",137,"seedot",274],"shiftry":["Shiftry",275,"grass/dark",137,"nuzleaf",275],"taillow":["Taillow",276,"normal/flying",138,"",276],"swellow":["Swellow",277,"normal/flying",138,"taillow",277],"wingull":["Wingull",278,"water/flying",139,"",278],"pelipper":["Pelipper",279,"water/flying",139,"wingull",279],"ralts":["Ralts",280,"psychic/fairy",140,"",280],"kirlia":["Kirlia",281,"psychic/fairy",140,"ralts",281],"gardevoir":["Gardevoir",282,"psychic/fairy",140,"kirlia",282],"surskit":["Surskit",283,"bug/water",141,"",283],"masquerain":["Masquerain",284,"bug/flying",141,"surskit",284],"shroomish":["Shroomish",285,"grass",142,"",285],"breloom":["Breloom",286,"grass/fighting",142,"shroomish",286],"slakoth":["Slakoth",287,"normal",143,"",287],"vigoroth":["Vigoroth",288,"normal",143,"slakoth",288],"slaking":["Slaking",289,"normal",143,"vigoroth",289],"nincada":["Nincada",290,"bug/ground",144,"",290],"ninjask":["Ninjask",291,"bug/flying",144,"nincada",291],"shedinja":["Shedinja",292,"bug/ghost",144,"nincada",292],"whismur":["Whismur",293,"normal",145,"",293],"loudred":["Loudred",294,"normal",145,"whismur",294],"exploud":["Exploud",295,"normal",145,"loudred",295],"makuhita":["Makuhita",296,"fighting",146,"",296],"hariyama":["Hariyama",297,"fighting",146,"makuhita",297],"azurill":["Azurill",298,"normal/fairy",90,"",298],"nosepass":["Nosepass",299,"rock",147,"",299],"skitty":["Skitty",300,"normal",148,"",300],"delcatty":["Delcatty",301,"normal",148,"skitty",301],"sableye":["Sableye",302,"dark/ghost",149,"",302],"mawile":["Mawile",303,"steel/fairy",150,"",303],"aron":["Aron",304,"steel/rock",151,"",304],"lairon":["Lairon",305,"steel/rock",151,"aron",305],"aggron":["Aggron",306,"steel/rock",151,"lairon",306],"meditite":["Meditite",307,"fighting/psychic",152,"",307],"medicham":["Medicham",308,"fighting/psychic",152,"meditite",308],"electrike":["Electrike",309,"electric",153,"",309],"manectric":["Manectric",310,"electric",153,"electrike",310],"plusle":["Plusle",311,"electric",154,"",311],"minun":["Minun",312,"electric",155,"",312],"volbeat":["Volbeat",313,"bug",156,"",313],"illumise":["Illumise",314,"bug",157,"",314],"roselia":["Roselia",315,"grass/poison",158,"budew",315],"gulpin":["Gulpin",316,"poison",159,"",316],"swalot":["Swalot",317,"poison",159,"gulpin",317],"carvanha":["Carvanha",318,"water/dark",160,"",318],"sharpedo":["Sharpedo",319,"water/dark",160,"carvanha",319],"wailmer":["Wailmer",320,"water",161,"",320],"wailord":["Wailord",321,"water",161,"wailmer",321],"numel":["Numel",322,"fire/ground",162,"",322],"camerupt":["Camerupt",323,"fire/ground",162,"numel",323],"torkoal":["Torkoal",324,"fire",163,"",324],"spoink":["Spoink",325,"psychic",164,"",325],"grumpig":["Grumpig",326,"psychic",164,"spoink",326],"spinda":["Spinda",327,"normal",165,"",327],"trapinch":["Trapinch",328,"ground",166,"",328],"vibrava":["Vibrava",329,"ground/dragon",166,"trapinch",329],"flygon":["Flygon",330,"ground/dragon",166,"vibrava",330],"cacnea":["Cacnea",331,"grass",167,"",331],"cacturne":["Cacturne",332,"grass/dark",167,"cacnea",332],"swablu":["Swablu",333,"normal/flying",168,"",333],"altaria":["Altaria",334,"dragon/flying",168,"swablu",334],"zangoose":["Zangoose",335,"normal",169,"",335],"seviper":["Seviper",336,"poison",170,"",336],"lunatone":["Lunatone",337,"rock/psychic",171,"",337],"solrock":["Solrock",338,"rock/psychic",172,"",338],"barboach":["Barboach",339,"water/ground",173,"",339],"whiscash":["Whiscash",340,"water/ground",173,"barboach",340],"corphish":["Corphish",341,"water",174,"",341],"crawdaunt":["Crawdaunt",342,"water/dark",174,"corphish",342],"baltoy":["Baltoy",343,"ground/psychic",175,"",343],"claydol":["Claydol",344,"ground/psychic",175,"baltoy",344],"lileep":["Lileep",345,"rock/grass",176,"",345],"cradily":["Cradily",346,"rock/grass",176,"lileep",346],"anorith":["Anorith",347,"rock/bug",177,"",347],"armaldo":["Armaldo",348,"rock/bug",177,"anorith",348],"feebas":["Feebas",349,"water",178,"",349],"milotic":["Milotic",350,"water",178,"feebas",350],"castform":["Castform",351,"normal",179,"",351],"kecleon":["Kecleon",352,"normal",180,"",352],"shuppet":["Shuppet",353,"ghost",181,"",353],"banette":["Banette",354,"ghost",181,"shuppet",354],"duskull":["Duskull",355,"ghost",182,"",355],"dusclops":["Dusclops",356,"ghost",182,"duskull",356],"tropius":["Tropius",357,"grass/flying",183,"",357],"chimecho":["Chimecho",358,"psychic",184,"chingling",358],"absol":["Absol",359,"dark",185,"",359],"wynaut":["Wynaut",360,"psychic",100,"",360],"snorunt":["Snorunt",361,"ice",186,"",361],"glalie":["Glalie",362,"ice",186,"snorunt",362],"spheal":["Spheal",363,"ice/water",187,"",363],"sealeo":["Sealeo",364,"ice/water",187,"spheal",364],"walrein":["Walrein",365,"ice/water",187,"sealeo",365],"clamperl":["Clamperl",366,"water",188,"",366],"huntail":["Huntail",367,"water",188,"clamperl",367],"gorebyss":["Gorebyss",368,"water",188,"clamperl",368],"relicanth":["Relicanth",369,"water/rock",189,"",369],"luvdisc":["Luvdisc",370,"water",190,"",370],"bagon":["Bagon",371,"dragon",191,"",371],"shelgon":["Shelgon",372,"dragon",191,"bagon",372],"salamence":["Salamence",373,"dragon/flying",191,"shelgon",373],"beldum":["Beldum",374,"steel/psychic",192,"",374],"metang":["Metang",375,"steel/psychic",192,"beldum",375],"metagross":["Metagross",376,"steel/psychic",192,"metang",376],"regirock":["Regirock",377,"rock",193,"",377],"regice":["Regice",378,"ice",194,"",378],"registeel":["Registeel",379,"steel",195,"",379],"latias":["Latias",380,"dragon/psychic",196,"",380],"latios":["Latios",381,"dragon/psychic",197,"",381],"kyogre":["Kyogre",382,"water",198,"",382],"groudon":["Groudon",383,"ground",199,"",383],"rayquaza":["Rayquaza",384,"dragon/flying",200,"",384],"jirachi":["Jirachi",385,"steel/psychic",201,"",385],"deoxys":["Deoxys",386,"psychic",202,"",386],"turtwig":["Turtwig",387,"grass",203,"",387],"grotle":["Grotle",388,"grass",203,"turtwig",388],"torterra":["Torterra",389,"grass/ground",203,"grotle",389],"chimchar":["Chimchar",390,"fire",204,"",390],"monferno":["Monferno",391,"fire/fighting",204,"chimchar",391],"infernape":["Infernape",392,"fire/fighting",204,"monferno",392],"piplup":["Piplup",393,"water",205,"",393],"prinplup":["Prinplup",394,"water",205,"piplup",394],"empoleon":["Empoleon",395,"water/steel",205,"prinplup",395],"starly":["Starly",396,"normal/flying",206,"",396],"staravia":["Staravia",397,"normal/flying",206,"starly",397],"staraptor":["Staraptor",398,"normal/flying",206,"staravia",398],"bidoof":["Bidoof",399,"normal",207,"",399],"bibarel":["Bibarel",400,"normal/water",207,"bidoof",400],"kricketot":["Kricketot",401,"bug",208,"",401],"kricketune":["Kricketune",402,"bug",208,"kricketot",402],"shinx":["Shinx",403,"electric",209,"",403],"luxio":["Luxio",404,"electric",209,"shinx",404],"luxray":["Luxray",405,"electric",209,"luxio",405],"budew":["Budew",406,"grass/poison",158,"",406],"roserade":["Roserade",407,"grass/poison",158,"roselia",407],"cranidos":["Cranidos",408,"rock",211,"",408],"rampardos":["Rampardos",409,"rock",211,"cranidos",409],"shieldon":["Shieldon",410,"rock/steel",212,"",410],"bastiodon":["Bastiodon",411,"rock/steel",212,"shieldon",411],"burmy":["Burmy",412,"bug",213,"",412],"wormadam":["Wormadam",413,"bug/grass",213,"burmy",413],"mothim":["Mothim",414,"bug/flying",213,"burmy",414],"combee":["Combee",415,"bug/flying",214,"",415],"vespiquen":["Vespiquen",416,"bug/flying",214,"combee",416],"pachirisu":["Pachirisu",417,"electric",215,"",417],"buizel":["Buizel",418,"water",216,"",418],"floatzel":["Floatzel",419,"water",216,"buizel",419],"cherubi":["Cherubi",420,"grass",217,"",420],"cherrim":["Cherrim",421,"grass",217,"cherubi",421],"shellos":["Shellos",422,"water",218,"",422],"gastrodon":["Gastrodon",423,"water/ground",218,"shellos",423],"ambipom":["Ambipom",424,"normal",93,"aipom",424],"drifloon":["Drifloon",425,"ghost/flying",219,"",425],"drifblim":["Drifblim",426,"ghost/flying",219,"drifloon",426],"buneary":["Buneary",427,"normal",220,"",427],"lopunny":["Lopunny",428,"normal",220,"buneary",428],"mismagius":["Mismagius",429,"ghost",98,"misdreavus",429],"honchkrow":["Honchkrow",430,"dark/flying",97,"murkrow",430],"glameow":["Glameow",431,"normal",221,"",431],"purugly":["Purugly",432,"normal",221,"glameow",432],"chingling":["Chingling",433,"psychic",184,"",433],"stunky":["Stunky",434,"poison/dark",223,"",434],"skuntank":["Skuntank",435,"poison/dark",223,"stunky",435],"bronzor":["Bronzor",436,"steel/psychic",224,"",436],"bronzong":["Bronzong",437,"steel/psychic",224,"bronzor",437],"bonsly":["Bonsly",438,"rock",91,"",438],"mime-jr":["Mime Jr.",439,"psychic/fairy",57,"",439],"happiny":["Happiny",440,"normal",51,"",440],"chatot":["Chatot",441,"normal/flying",228,"",441],"spiritomb":["Spiritomb",442,"ghost/dark",229,"",442],"gible":["Gible",443,"dragon/ground",230,"",443],"gabite":["Gabite",444,"dragon/ground",230,"gible",444],"garchomp":["Garchomp",445,"dragon/ground",230,"gabite",445],"munchlax":["Munchlax",446,"normal",72,"",446],"riolu":["Riolu",447,"fighting",232,"",447],"lucario":["Lucario",448,"fighting/steel",232,"riolu",448],"hippopotas":["Hippopotas",449,"ground",233,"",449],"hippowdon":["Hippowdon",450,"ground",233,"hippopotas",450],"skorupi":["Skorupi",451,"poison/bug",234,"",451],"drapion":["Drapion",452,"poison/dark",234,"skorupi",452],"croagunk":["Croagunk",453,"poison/fighting",235,"",453],"toxicroak":["Toxicroak",454,"poison/fighting",235,"croagunk",454],"carnivine":["Carnivine",455,"grass",236,"",455],"finneon":["Finneon",456,"water",237,"",456],"lumineon":["Lumineon",457,"water",237,"finneon",457],"mantyke":["Mantyke",458,"water/flying",116,"",458],"snover":["Snover",459,"grass/ice",239,"",459],"abomasnow":["Abomasnow",460,"grass/ice",239,"snover",460],"weavile":["Weavile",461,"dark/ice",109,"sneasel",461],"magnezone":["Magnezone",462,"electric/steel",34,"magneton",462],"lickilicky":["Lickilicky",463,"normal",48,"lickitung",463],"rhyperior":["Rhyperior",464,"ground/rock",50,"rhydon",464],"tangrowth":["Tangrowth",465,"grass",52,"tangela",465],"electivire":["Electivire",466,"electric",60,"electabuzz",466],"magmortar":["Magmortar",467,"fire",61,"magmar",467],"togekiss":["Togekiss",468,"fairy/flying",87,"togetic",468],"yanmega":["Yanmega",469,"bug/flying",95,"yanma",469],"leafeon":["Leafeon",470,"grass",67,"eevee",470],"glaceon":["Glaceon",471,"ice",67,"eevee",471],"gliscor":["Gliscor",472,"ground/flying",104,"gligar",472],"mamoswine":["Mamoswine",473,"ice/ground",112,"piloswine",473],"porygon-z":["Porygon-Z",474,"normal",68,"porygon2",474],"gallade":["Gallade",475,"psychic/fighting",140,"kirlia",475],"probopass":["Probopass",476,"rock/steel",147,"nosepass",476],"dusknoir":["Dusknoir",477,"ghost",182,"dusclops",477],"froslass":["Froslass",478,"ice/ghost",186,"snorunt",478],"rotom":["Rotom",479,"electric/ghost",240,"",479],"uxie":["Uxie",480,"psychic",241,"",480],"mesprit":["Mesprit",481,"psychic",242,"",481],"azelf":["Azelf",482,"psychic",243,"",482],"dialga":["Dialga",483,"steel/dragon",244,"",483],"palkia":["Palkia",484,"water/dragon",245,"",484],"heatran":["Heatran",485,"fire/steel",246,"",485],"regigigas":["Regigigas",486,"normal",247,"",486],"giratina":["Giratina",487,"ghost/dragon",248,"",487],"cresselia":["Cresselia",488,"psychic",249,"",488],"phione":["Phione",489,"water",250,"",489],"manaphy":["Manaphy",490,"water",250,"",490],"darkrai":["Darkrai",491,"dark",252,"",491],"shaymin":["Shaymin",492,"grass",253,"",492],"arceus":["Arceus",493,"normal",254,"",493],"victini":["Victini",494,"psychic/fire",255,"",494],"snivy":["Snivy",495,"grass",256,"",495],"servine":["Servine",496,"grass",256,"snivy",496],"serperior":["Serperior",497,"grass",256,"servine",497],"tepig":["Tepig",498,"fire",257,"",498],"pignite":["Pignite",499,"fire/fighting",257,"tepig",499],"emboar":["Emboar",500,"fire/fighting",257,"pignite",500],"oshawott":["Oshawott",501,"water",258,"",501],"dewott":["Dewott",502,"water",258,"oshawott",502],"samurott":["Samurott",503,"water",258,"dewott",503],"patrat":["Patrat",504,"normal",259,"",504],"watchog":["Watchog",505,"normal",259,"patrat",505],"lillipup":["Lillipup",506,"normal",260,"",506],"herdier":["Herdier",507,"normal",260,"lillipup",507],"stoutland":["Stoutland",508,"normal",260,"herdier",508],"purrloin":["Purrloin",509,"dark",261,"",509],"liepard":["Liepard",510,"dark",261,"purrloin",510],"pansage":["Pansage",511,"grass",262,"",511],"simisage":["Simisage",512,"grass",262,"pansage",512],"pansear":["Pansear",513,"fire",263,"",513],"simisear":["Simisear",514,"fire",263,"pansear",514],"panpour":["Panpour",515,"water",264,"",515],"simipour":["Simipour",516,"water",264,"panpour",516],"munna":["Munna",517,"psychic",265,"",517],"musharna":["Musharna",518,"psychic",265,"munna",518],"pidove":["Pidove",519,"normal/flying",266,"",519],"tranquill":["Tranquill",520,"normal/flying",266,"pidove",520],"unfezant":["Unfezant",521,"normal/flying",266,"tranquill",521],"blitzle":["Blitzle",522,"electric",267,"",522],"zebstrika":["Zebstrika",523,"electric",267,"blitzle",523],"roggenrola":["Roggenrola",524,"rock",268,"",524],"boldore":["Boldore",525,"rock",268,"roggenrola",525],"gigalith":["Gigalith",526,"rock",268,"boldore",526],"woobat":["Woobat",527,"psychic/flying",269,"",527],"swoobat":["Swoobat",528,"psychic/flying",269,"woobat",528],"drilbur":["Drilbur",529,"ground",270,"",529],"excadrill":["Excadrill",530,"ground/steel",270,"drilbur",530],"audino":["Audino",531,"normal",271,"",531],"timburr":["Timburr",532,"fighting",272,"",532],"gurdurr":["Gurdurr",533,"fighting",272,"timburr",533],"conkeldurr":["Conkeldurr",534,"fighting",272,"gurdurr",534],"tympole":["Tympole",535,"water",273,"",535],"palpitoad":["Palpitoad",536,"water/ground",273,"tympole",536],"seismitoad":["Seismitoad",537,"water/ground",273,"palpitoad",537],"throh":["Throh",538,"fighting",274,"",538],"sawk":["Sawk",539,"fighting",275,"",539],"sewaddle":["Sewaddle",540,"bug/grass",276,"",540],"swadloon":["Swadloon",541,"bug/grass",276,"sewaddle",541],"leavanny":["Leavanny",542,"bug/grass",276,"swadloon",542],"venipede":["Venipede",543,"bug/poison",277,"",543],"whirlipede":["Whirlipede",544,"bug/poison",277,"venipede",544],"scolipede":["Scolipede",545,"bug/poison",277,"whirlipede",545],"cottonee":["Cottonee",546,"grass/fairy",278,"",546],"whimsicott":["Whimsicott",547,"grass/fairy",278,"cottonee",547],"petilil":["Petilil",548,"grass",279,"",548],"lilligant":["Lilligant",549,"grass",279,"petilil",549],"basculin":["Basculin",550,"water",280,"",550],"sandile":["Sandile",551,"ground/dark",281,"",551],"krokorok":["Krokorok",552,"ground/dark",281,"sandile",552],"krookodile":["Krookodile",553,"ground/dark",281,"krokorok",553],"darumaka":["Darumaka",554,"fire",282,"",554],"darmanitan":["Darmanitan",555,"fire",282,"darumaka",555],"maractus":["Maractus",556,"grass",283,"",556],"dwebble":["Dwebble",557,"bug/rock",284,"",557],"crustle":["Crustle",558,"bug/rock",284,"dwebble",558],"scraggy":["Scraggy",559,"dark/fighting",285,"",559],"scrafty":["Scrafty",560,"dark/fighting",285,"scraggy",560],"sigilyph":["Sigilyph",561,"psychic/flying",286,"",561],"yamask":["Yamask",562,"ghost",287,"",562],"cofagrigus":["Cofagrigus",563,"ghost",287,"yamask",563],"tirtouga":["Tirtouga",564,"water/rock",288,"",564],"carracosta":["Carracosta",565,"water/rock",288,"tirtouga",565],"archen":["Archen",566,"rock/flying",289,"",566],"archeops":["Archeops",567,"rock/flying",289,"archen",567],"trubbish":["Trubbish",568,"poison",290,"",568],"garbodor":["Garbodor",569,"poison",290,"trubbish",569],"zorua":["Zorua",570,"dark",291,"",570],"zoroark":["Zoroark",571,"dark",291,"zorua",571],"minccino":["Minccino",572,"normal",292,"",572],"cinccino":["Cinccino",573,"normal",292,"minccino",573],"gothita":["Gothita",574,"psychic",293,"",574],"gothorita":["Gothorita",575,"psychic",293,"gothita",575],"gothitelle":["Gothitelle",576,"psychic",293,"gothorita",576],"solosis":["Solosis",577,"psychic",294,"",577],"duosion":["Duosion",578,"psychic",294,"solosis",578],"reuniclus":["Reuniclus",579,"psychic",294,"duosion",579],"ducklett":["Ducklett",580,"water/flying",295,"",580],"swanna":["Swanna",581,"water/flying",295,"ducklett",581],"vanillite":["Vanillite",582,"ice",296,"",582],"vanillish":["Vanillish",583,"ice",296,"vanillite",583],"vanilluxe":["Vanilluxe",584,"ice",296,"vanillish",584],"deerling":["Deerling",585,"normal/grass",297,"",585],"sawsbuck":["Sawsbuck",586,"normal/grass",297,"deerling",586],"emolga":["Emolga",587,"electric/flying",298,"",587],"karrablast":["Karrablast",588,"bug",299,"",588],"escavalier":["Escavalier",589,"bug/steel",299,"karrablast",589],"foongus":["Foongus",590,"grass/poison",300,"",590],"amoonguss":["Amoonguss",591,"grass/poison",300,"foongus",591],"frillish":["Frillish",592,"water/ghost",301,"",592],"jellicent":["Jellicent",593,"water/ghost",301,"frillish",593],"alomomola":["Alomomola",594,"water",302,"",594],"joltik":["Joltik",595,"bug/electric",303,"",595],"galvantula":["Galvantula",596,"bug/electric",303,"joltik",596],"ferroseed":["Ferroseed",597,"grass/steel",304,"",597],"ferrothorn":["Ferrothorn",598,"grass/steel",304,"ferroseed",598],"klink":["Klink",599,"steel",305,"",599],"klang":["Klang",600,"steel",305,"klink",600],"klinklang":["Klinklang",601,"steel",305,"klang",601],"tynamo":["Tynamo",602,"electric",306,"",602],"eelektrik":["Eelektrik",603,"electric",306,"tynamo",603],"eelektross":["Eelektross",604,"electric",306,"eelektrik",604],"elgyem":["Elgyem",605,"psychic",307,"",605],"beheeyem":["Beheeyem",606,"psychic",307,"elgyem",606],"litwick":["Litwick",607,"ghost/fire",308,"",607],"lampent":["Lampent",608,"ghost/fire",308,"litwick",608],"chandelure":["Chandelure",609,"ghost/fire",308,"lampent",609],"axew":["Axew",610,"dragon",309,"",610],"fraxure":["Fraxure",611,"dragon",309,"axew",611],"haxorus":["Haxorus",612,"dragon",309,"fraxure",612],"cubchoo":["Cubchoo",613,"ice",310,"",613],"beartic":["Beartic",614,"ice",310,"cubchoo",614],"cryogonal":["Cryogonal",615,"ice",311,"",615],"shelmet":["Shelmet",616,"bug",312,"",616],"accelgor":["Accelgor",617,"bug",312,"shelmet",617],"stunfisk":["Stunfisk",618,"ground/electric",313,"",618],"mienfoo":["Mienfoo",619,"fighting",314,"",619],"mienshao":["Mienshao",620,"fighting",314,"mienfoo",620],"druddigon":["Druddigon",621,"dragon",315,"",621],"golett":["Golett",622,"ground/ghost",316,"",622],"golurk":["Golurk",623,"ground/ghost",316,"golett",623],"pawniard":["Pawniard",624,"dark/steel",317,"",624],"bisharp":["Bisharp",625,"dark/steel",317,"pawniard",625],"bouffalant":["Bouffalant",626,"normal",318,"",626],"rufflet":["Rufflet",627,"normal/flying",319,"",627],"braviary":["Braviary",628,"normal/flying",319,"rufflet",628],"vullaby":["Vullaby",629,"dark/flying",320,"",629],"mandibuzz":["Mandibuzz",630,"dark/flying",320,"vullaby",630],"heatmor":["Heatmor",631,"fire",321,"",631],"durant":["Durant",632,"bug/steel",322,"",632],"deino":["Deino",633,"dark/dragon",323,"",633],"zweilous":["Zweilous",634,"dark/dragon",323,"deino",634],"hydreigon":["Hydreigon",635,"dark/dragon",323,"zweilous",635],"larvesta":["Larvesta",636,"bug/fire",324,"",636],"volcarona":["Volcarona",637,"bug/fire",324,"larvesta",637],"cobalion":["Cobalion",638,"steel/fighting",325,"",638],"terrakion":["Terrakion",639,"rock/fighting",326,"",639],"virizion":["Virizion",640,"grass/fighting",327,"",640],"tornadus":["Tornadus",641,"flying",328,"",641],"thundurus":["Thundurus",642,"electric/flying",329,"",642],"reshiram":["Reshiram",643,"dragon/fire",330,"",643],"zekrom":["Zekrom",644,"dragon/electric",331,"",644],"landorus":["Landorus",645,"ground/flying",332,"",645],"kyurem":["Kyurem",646,"dragon/ice",333,"",646],"keldeo":["Keldeo",647,"water/fighting",334,"",647],"meloetta":["Meloetta",648,"normal/psychic",335,"",648],"genesect":["Genesect",649,"bug/steel",336,"",649],"chespin":["Chespin",650,"grass",337,"",650],"quilladin":["Quilladin",651,"grass",337,"chespin",651],"chesnaught":["Chesnaught",652,"grass/fighting",337,"quilladin",652],"fennekin":["Fennekin",653,"fire",338,"",653],"braixen":["Braixen",654,"fire",338,"fennekin",654],"delphox":["Delphox",655,"fire/psychic",338,"braixen",655],"froakie":["Froakie",656,"water",339,"",656],"frogadier":["Frogadier",657,"water",339,"froakie",657],"greninja":["Greninja",658,"water/dark",339,"frogadier",658],"bunnelby":["Bunnelby",659,"normal",340,"",659],"diggersby":["Diggersby",660,"normal/ground",340,"bunnelby",660],"fletchling":["Fletchling",661,"normal/flying",341,"",661],"fletchinder":["Fletchinder",662,"fire/flying",341,"fletchling",662],"talonflame":["Talonflame",663,"fire/flying",341,"fletchinder",663],"scatterbug":["Scatterbug",664,"bug",342,"",664],"spewpa":["Spewpa",665,"bug",342,"scatterbug",665],"vivillon":["Vivillon",666,"bug/flying",342,"spewpa",666],"litleo":["Litleo",667,"fire/normal",343,"",667],"pyroar":["Pyroar",668,"fire/normal",343,"litleo",668],"flabebe":["Flabébé",669,"fairy",344,"",669],"floette":["Floette",670,"fairy",344,"flabebe",670],"florges":["Florges",671,"fairy",344,"floette",671],"skiddo":["Skiddo",672,"grass",345,"",672],"gogoat":["Gogoat",673,"grass",345,"skiddo",673],"pancham":["Pancham",674,"fighting",346,"",674],"pangoro":["Pangoro",675,"fighting/dark",346,"pancham",675],"furfrou":["Furfrou",676,"normal",347,"",676],"espurr":["Espurr",677,"psychic",348,"",677],"meowstic":["Meowstic",678,"psychic",348,"espurr",678],"honedge":["Honedge",679,"steel/ghost",349,"",679],"doublade":["Doublade",680,"steel/ghost",349,"honedge",680],"aegislash":["Aegislash",681,"steel/ghost",349,"doublade",681],"spritzee":["Spritzee",682,"fairy",350,"",682],"aromatisse":["Aromatisse",683,"fairy",350,"spritzee",683],"swirlix":["Swirlix",684,"fairy",351,"",684],"slurpuff":["Slurpuff",685,"fairy",351,"swirlix",685],"inkay":["Inkay",686,"dark/psychic",352,"",686],"malamar":["Malamar",687,"dark/psychic",352,"inkay",687],"binacle":["Binacle",688,"rock/water",353,"",688],"barbaracle":["Barbaracle",689,"rock/water",353,"binacle",689],"skrelp":["Skrelp",690,"poison/water",354,"",690],"dragalge":["Dragalge",691,"poison/dragon",354,"skrelp",691],"clauncher":["Clauncher",692,"water",355,"",692],"clawitzer":["Clawitzer",693,"water",355,"clauncher",693],"helioptile":["Helioptile",694,"electric/normal",356,"",694],"heliolisk":["Heliolisk",695,"electric/normal",356,"helioptile",695],"tyrunt":["Tyrunt",696,"rock/dragon",357,"",696],"tyrantrum":["Tyrantrum",697,"rock/dragon",357,"tyrunt",697],"amaura":["Amaura",698,"rock/ice",358,"",698],"aurorus":["Aurorus",699,"rock/ice",358,"amaura",699],"sylveon":["Sylveon",700,"fairy",67,"eevee",700],"hawlucha":["Hawlucha",701,"fighting/flying",359,"",701],"dedenne":["Dedenne",702,"electric/fairy",360,"",702],"carbink":["Carbink",703,"rock/fairy",361,"",703],"goomy":["Goomy",704,"dragon",362,"",704],"sliggoo":["Sliggoo",705,"dragon",362,"goomy",705],"goodra":["Goodra",706,"dragon",362,"sliggoo",706],"klefki":["Klefki",707,"steel/fairy",363,"",707],"phantump":["Phantump",708,"ghost/grass",364,"",708],"trevenant":["Trevenant",709,"ghost/grass",364,"phantump",709],"pumpkaboo":["Pumpkaboo",710,"ghost/grass",365,"",710],"gourgeist":["Gourgeist",711,"ghost/grass",365,"pumpkaboo",711],"bergmite":["Bergmite",712,"ice",366,"",712],"avalugg":["Avalugg",713,"ice",366,"bergmite",713],"noibat":["Noibat",714,"flying/dragon",367,"",714],"noivern":["Noivern",715,"flying/dragon",367,"noibat",715],"xerneas":["Xerneas",716,"fairy",368,"",716],"yveltal":["Yveltal",717,"dark/flying",369,"",717],"zygarde":["Zygarde",718,"dragon/ground",370,"",718],"diancie":["Diancie",719,"rock/fairy",371,"",719],"hoopa":["Hoopa",720,"psychic/ghost",372,"",720],"volcanion":["Volcanion",721,"fire/water",373,"",721],"rowlet":["Rowlet",722,"grass/flying",374,"",722],"dartrix":["Dartrix",723,"grass/flying",374,"rowlet",723],"decidueye":["Decidueye",724,"grass/ghost",374,"dartrix",724],"litten":["Litten",725,"fire",375,"",725],"torracat":["Torracat",726,"fire",375,"litten",726],"incineroar":["Incineroar",727,"fire/dark",375,"torracat",727],"popplio":["Popplio",728,"water",376,"",728],"brionne":["Brionne",729,"water",376,"popplio",729],"primarina":["Primarina",730,"water/fairy",376,"brionne",730],"pikipek":["Pikipek",731,"normal/flying",377,"",731],"trumbeak":["Trumbeak",732,"normal/flying",377,"pikipek",732],"toucannon":["Toucannon",733,"normal/flying",377,"trumbeak",733],"yungoos":["Yungoos",734,"normal",378,"",734],"gumshoos":["Gumshoos",735,"normal",378,"yungoos",735],"grubbin":["Grubbin",736,"bug",379,"",736],"charjabug":["Charjabug",737,"bug/electric",379,"grubbin",737],"vikavolt":["Vikavolt",738,"bug/electric",379,"charjabug",738],"crabrawler":["Crabrawler",739,"fighting",380,"",739],"crabominable":["Crabominable",740,"fighting/ice",380,"crabrawler",740],"oricorio":["Oricorio",741,"fire/flying",381,"",741],"cutiefly":["Cutiefly",742,"bug/fairy",382,"",742],"ribombee":["Ribombee",743,"bug/fairy",382,"cutiefly",743],"rockruff":["Rockruff",744,"rock",383,"",744],"lycanroc":["Lycanroc",745,"rock",383,"rockruff",745],"wishiwashi":["Wishiwashi",746,"water",384,"",746],"mareanie":["Mareanie",747,"poison/water",385,"",747],"toxapex":["Toxapex",748,"poison/water",385,"mareanie",748],"mudbray":["Mudbray",749,"ground",386,"",749],"mudsdale":["Mudsdale",750,"ground",386,"mudbray",750],"dewpider":["Dewpider",751,"water/bug",387,"",751],"araquanid":["Araquanid",752,"water/bug",387,"dewpider",752],"fomantis":["Fomantis",753,"grass",388,"",753],"lurantis":["Lurantis",754,"grass",388,"fomantis",754],"morelull":["Morelull",755,"grass/fairy",389,"",755],"shiinotic":["Shiinotic",756,"grass/fairy",389,"morelull",756],"salandit":["Salandit",757,"poison/fire",390,"",757],"salazzle":["Salazzle",758,"poison/fire",390,"salandit",758],"stufful":["Stufful",759,"normal/fighting",391,"",759],"bewear":["Bewear",760,"normal/fighting",391,"stufful",760],"bounsweet":["Bounsweet",761,"grass",392,"",761],"steenee":["Steenee",762,"grass",392,"bounsweet",762],"tsareena":["Tsareena",763,"grass",392,"steenee",763],"comfey":["Comfey",764,"fairy",393,"",764],"oranguru":["Oranguru",765,"normal/psychic",394,"",765],"passimian":["Passimian",766,"fighting",395,"",766],"wimpod":["Wimpod",767,"bug/water",396,"",767],"golisopod":["Golisopod",768,"bug/water",396,"wimpod",768],"sandygast":["Sandygast",769,"ghost/ground",397,"",769],"palossand":["Palossand",770,"ghost/ground",397,"sandygast",770],"pyukumuku":["Pyukumuku",771,"water",398,"",771],"type-null":["Type: Null",772,"normal",399,"",772],"silvally":["Silvally",773,"normal",399,"type-null",773],"minior":["Minior",774,"rock/flying",400,"",774],"komala":["Komala",775,"normal",401,"",775],"turtonator":["Turtonator",776,"fire/dragon",402,"",776],"togedemaru":["Togedemaru",777,"electric/steel",403,"",777],"mimikyu":["Mimikyu",778,"ghost/fairy",404,"",778],"bruxish":["Bruxish",779,"water/psychic",405,"",779],"drampa":["Drampa",780,"normal/dragon",406,"",780],"dhelmise":["Dhelmise",781,"ghost/grass",407,"",781],"jangmo-o":["Jangmo-o",782,"dragon",408,"",782],"hakamo-o":["Hakamo-o",783,"dragon/fighting",408,"jangmo-o",783],"kommo-o":["Kommo-o",784,"dragon/fighting",408,"hakamo-o",784],"tapu-koko":["Tapu Koko",785,"electric/fairy",409,"",785],"tapu-lele":["Tapu Lele",786,"psychic/fairy",410,"",786],"tapu-bulu":["Tapu Bulu",787,"grass/fairy",411,"",787],"tapu-fini":["Tapu Fini",788,"water/fairy",412,"",788],"cosmog":["Cosmog",789,"psychic",413,"",789],"cosmoem":["Cosmoem",790,"psychic",413,"cosmog",790],"solgaleo":["Solgaleo",791,"psychic/steel",413,"cosmoem",791],"lunala":["Lunala",792,"psychic/ghost",413,"cosmoem",792],"nihilego":["Nihilego",793,"rock/poison",414,"",793],"buzzwole":["Buzzwole",794,"bug/fighting",415,"",794],"pheromosa":["Pheromosa",795,"bug/fighting",416,"",795],"xurkitree":["Xurkitree",796,"electric",417,"",796],"celesteela":["Celesteela",797,"steel/flying",418,"",797],"kartana":["Kartana",798,"grass/steel",419,"",798],"guzzlord":["Guzzlord",799,"dark/dragon",420,"",799],"necrozma":["Necrozma",800,"psychic",421,"",800],"magearna":["Magearna",801,"steel/fairy",422,"",801],"marshadow":["Marshadow",802,"fighting/ghost",423,"",802],"poipole":["Poipole",803,"poison",424,"",803],"naganadel":["Naganadel",804,"poison/dragon",424,"poipole",804],"stakataka":["Stakataka",805,"rock/steel",425,"",805],"blacephalon":["Blacephalon",806,"fire/ghost",426,"",806],"zeraora":["Zeraora",807,"electric",427,"",807],"meltan":["Meltan",808,"steel",428,"",808],"melmetal":["Melmetal",809,"steel",428,"meltan",809],"grookey":["Grookey",810,"grass",430,"",810],"thwackey":["Thwackey",811,"grass",430,"grookey",811],"rillaboom":["Rillaboom",812,"grass",430,"thwackey",812],"scorbunny":["Scorbunny",813,"fire",431,"",813],"raboot":["Raboot",814,"fire",431,"scorbunny",814],"cinderace":["Cinderace",815,"fire",431,"raboot",815],"sobble":["Sobble",816,"water",432,"",816],"drizzile":["Drizzile",817,"water",432,"sobble",817],"inteleon":["Inteleon",818,"water",432,"drizzile",818],"skwovet":["Skwovet",819,"normal",433,"",819],"greedent":["Greedent",820,"normal",433,"skwovet",820],"rookidee":["Rookidee",821,"flying",434,"",821],"corvisquire":["Corvisquire",822,"flying",434,"rookidee",822],"corviknight":["Corviknight",823,"flying/steel",434,"corvisquire",823],"blipbug":["Blipbug",824,"bug",435,"",824],"dottler":["Dottler",825,"bug/psychic",435,"blipbug",825],"orbeetle":["Orbeetle",826,"bug/psychic",435,"dottler",826],"nickit":["Nickit",827,"dark",436,"",827],"thievul":["Thievul",828,"dark",436,"nickit",828],"gossifleur":["Gossifleur",829,"grass",437,"",829],"eldegoss":["Eldegoss",830,"grass",437,"gossifleur",830],"wooloo":["Wooloo",831,"normal",438,"",831],"dubwool":["Dubwool",832,"normal",438,"wooloo",832],"chewtle":["Chewtle",833,"water",439,"",833],"drednaw":["Drednaw",834,"water/rock",439,"chewtle",834],"yamper":["Yamper",835,"electric",440,"",835],"boltund":["Boltund",836,"electric",440,"yamper",836],"rolycoly":["Rolycoly",837,"rock",441,"",837],"carkol":["Carkol",838,"rock/fire",441,"rolycoly",838],"coalossal":["Coalossal",839,"rock/fire",441,"carkol",839],"applin":["Applin",840,"grass/dragon",442,"",840],"flapple":["Flapple",841,"grass/dragon",442,"applin",841],"appletun":["Appletun",842,"grass/dragon",442,"applin",842],"silicobra":["Silicobra",843,"ground",443,"",843],"sandaconda":["Sandaconda",844,"ground",443,"silicobra",844],"cramorant":["Cramorant",845,"flying/water",444,"",845],"arrokuda":["Arrokuda",846,"water",445,"",846],"barraskewda":["Barraskewda",847,"water",445,"arrokuda",847],"toxel":["Toxel",848,"electric/poison",446,"",848],"toxtricity":["Toxtricity",849,"electric/poison",446,"toxel",849],"sizzlipede":["Sizzlipede",850,"fire/bug",447,"",850],"centiskorch":["Centiskorch",851,"fire/bug",447,"sizzlipede",851],"clobbopus":["Clobbopus",852,"fighting",448,"",852],"grapploct":["Grapploct",853,"fighting",448,"clobbopus",853],"sinistea":["Sinistea",854,"ghost",449,"",854],"polteageist":["Polteageist",855,"ghost",449,"sinistea",855],"hatenna":["Hatenna",856,"psychic",450,"",856],"hattrem":["Hattrem",857,"psychic",450,"hatenna",857],"hatterene":["Hatterene",858,"psychic/fairy",450,"hattrem",858],"impidimp":["Impidimp",859,"dark/fairy",451,"",859],"morgrem":["Morgrem",860,"dark/fairy",451,"impidimp",860],"grimmsnarl":["Grimmsnarl",861,"dark/fairy",451,"morgrem",861],"obstagoon":["Obstagoon",862,"dark/normal",134,"linoone-galar",862],"perrserker":["Perrserker",863,"steel",22,"meowth-galar",863],"cursola":["Cursola",864,"ghost",113,"corsola-galar",864],"sirfetchd":["Sirfetch’d",865,"fighting",35,"farfetchd-galar",865],"mr-rime":["Mr. Rime",866,"ice/psychic",57,"mr-mime-galar",866],"runerigus":["Runerigus",867,"ground/ghost",287,"yamask-galar",867],"milcery":["Milcery",868,"fairy",452,"",868],"alcremie":["Alcremie",869,"fairy",452,"milcery",869],"falinks":["Falinks",870,"fighting",453,"",870],"pincurchin":["Pincurchin",871,"electric",454,"",871],"snom":["Snom",872,"ice/bug",455,"",872],"frosmoth":["Frosmoth",873,"ice/bug",455,"snom",873],"stonjourner":["Stonjourner",874,"rock",456,"",874],"eiscue":["Eiscue",875,"ice",457,"",875],"indeedee":["Indeedee",876,"psychic/normal",458,"",876],"morpeko":["Morpeko",877,"electric/dark",459,"",877],"cufant":["Cufant",878,"steel",460,"",878],"copperajah":["Copperajah",879,"steel",460,"cufant",879],"dracozolt":["Dracozolt",880,"electric/dragon",461,"",880],"arctozolt":["Arctozolt",881,"electric/ice",462,"",881],"dracovish":["Dracovish",882,"water/dragon",463,"",882],"arctovish":["Arctovish",883,"water/ice",464,"",883],"duraludon":["Duraludon",884,"steel/dragon",465,"",884],"dreepy":["Dreepy",885,"dragon/ghost",466,"",885],"drakloak":["Drakloak",886,"dragon/ghost",466,"dreepy",886],"dragapult":["Dragapult",887,"dragon/ghost",466,"drakloak",887],"zacian":["Zacian",888,"fairy",467,"",888],"zamazenta":["Zamazenta",889,"fighting",468,"",889],"eternatus":["Eternatus",890,"poison/dragon",469,"",890],"kubfu":["Kubfu",891,"fighting",470,"",891],"urshifu":["Urshifu",892,"fighting/dark",470,"kubfu",892],"zarude":["Zarude",893,"dark/grass",471,"",893],"regieleki":["Regieleki",894,"electric",472,"",894],"regidrago":["Regidrago",895,"dragon",473,"",895],"glastrier":["Glastrier",896,"ice",474,"",896],"spectrier":["Spectrier",897,"ghost",475,"",897],"calyrex":["Calyrex",898,"psychic/grass",476,"",898],"meowth-galar":["Galarian Meowth",10161,"steel",22,"",52],"ponyta-galar":["Galarian Ponyta",10162,"psychic",32,"",77],"rapidash-galar":["Galarian Rapidash",10163,"psychic/fairy",32,"ponyta-galar",78],"slowpoke-galar":["Galarian Slowpoke",10164,"psychic",33,"",79],"slowbro-galar":["Galarian Slowbro",10165,"poison/psychic",33,"slowpoke-galar",80],"farfetchd-galar":["Galarian Farfetch’d",10166,"fighting",35,"",83],"weezing-galar":["Galarian Weezing",10167,"poison/fairy",49,"koffing",110],"mr-mime-galar":["Galarian Mr. Mime",10168,"ice/psychic",57,"mime-jr",122],"articuno-galar":["Galarian Articuno",10169,"psychic/flying",73,"",144],"zapdos-galar":["Galarian Zapdos",10170,"fighting/flying",74,"",145],"moltres-galar":["Galarian Moltres",10171,"dark/flying",75,"",146],"slowking-galar":["Galarian Slowking",10172,"poison/psychic",33,"slowpoke-galar",199],"corsola-galar":["Galarian Corsola",10173,"ghost",113,"",222],"zigzagoon-galar":["Galarian Zigzagoon",10174,"dark/normal",134,"",263],"linoone-galar":["Galarian Linoone",10175,"dark/normal",134,"zigzagoon-galar",264],"darumaka-galar":["Galarian Darumaka",10176,"ice",282,"",554],"darmanitan-galar":["Galarian Darmanitan",10177,"ice",282,"darumaka-galar",555],"yamask-galar":["Galarian Yamask",10179,"ground/ghost",287,"",562],"stunfisk-galar":["Galarian Stunfisk",10180,"ground/steel",313,"",618]};
+const MOVES={"drill-run":["Drill Run","ground","p",80],"iron-head":["Iron Head","steel","p",80],"megahorn":["Megahorn","bug","p",120],"swords-dance":["Swords Dance","normal","s",0],"gyro-ball":["Gyro Ball","steel","p",0],"power-whip":["Power Whip","grass","p",120],"body-press":["Body Press","fighting","p",80],"curse":["Curse","ghost","s",0],"screech":["Screech","normal","s",0],"shadow-claw":["Shadow Claw","ghost","p",70],"throat-chop":["Throat Chop","dark","p",80],"gear-grind":["Gear Grind","steel","p",50],"shift-gear":["Shift Gear","steel","s",0],"wild-charge":["Wild Charge","electric","p",90],"assurance":["Assurance","dark","p",60],"heavy-slam":["Heavy Slam","steel","p",0],"high-horsepower":["High Horsepower","ground","p",95],"zen-headbutt":["Zen Headbutt","psychic","p",80],"hex":["Hex","ghost","s",65],"icy-wind":["Icy Wind","ice","s",55],"will-o-wisp":["Will-O-Wisp","fire","s",0],"double-team":["Double Team","normal","s",0],"trop-kick":["Trop Kick","grass","p",70],"stomp":["Stomp","normal","p",65],"attract":["Attract","normal","s",0],"acrobatics":["Acrobatics","flying","p",55],"venoshock":["Venoshock","poison","s",65],"incinerate":["Incinerate","fire","s",60],"poison-gas":["Poison Gas","poison","s",0],"dragon-pulse":["Dragon Pulse","dragon","s",85],"surf":["Surf","water","s",90],"safeguard":["Safeguard","normal","s",0],"aqua-ring":["Aqua Ring","water","s",0],"recover":["Recover","normal","s",0],"gunk-shot":["Gunk Shot","poison","p",120],"stomping-tantrum":["Stomping Tantrum","ground","p",75],"rock-blast":["Rock Blast","rock","p",25],"toxic-spikes":["Toxic Spikes","poison","s",0],"endeavor":["Endeavor","normal","p",0],"confusion":["Confusion","psychic","s",50],"psybeam":["Psybeam","psychic","s",65],"tickle":["Tickle","normal","s",0],"pound":["Pound","normal","p",40],"round":["Round","normal","s",60],"disarming-voice":["Disarming Voice","fairy","s",40],"psyshock":["Psyshock","psychic","s",80],"rock-tomb":["Rock Tomb","rock","p",60],"fairy-wind":["Fairy Wind","fairy","s",40],"light-screen":["Light Screen","psychic","s",0],"reflect":["Reflect","psychic","s",0],"fake-tears":["Fake Tears","dark","s",0],"agility":["Agility","psychic","s",0],"dazzling-gleam":["Dazzling Gleam","fairy","s",80],"poison-sting":["Poison Sting","poison","p",15],"revenge":["Revenge","fighting","p",60],"sucker-punch":["Sucker Punch","dark","p",70],"beat-up":["Beat Up","dark","p",0],"headbutt":["Headbutt","normal","p",70],"low-kick":["Low Kick","fighting","p",0],"bite":["Bite","dark","p",60],"thunder-shock":["Thunder Shock","electric","s",40],"quick-attack":["Quick Attack","normal","p",40],"fake-out":["Fake Out","normal","p",40],"torment":["Torment","dark","s",0],"nasty-plot":["Nasty Plot","dark","s",0],"swagger":["Swagger","normal","s",0],"poison-jab":["Poison Jab","poison","p",80],"brick-break":["Brick Break","fighting","p",75],"scary-face":["Scary Face","normal","s",0],"crunch":["Crunch","dark","p",80],"spark":["Spark","electric","p",65],"tackle":["Tackle","normal","p",40],"growl":["Growl","normal","s",0],"scratch":["Scratch","normal","p",40],"leer":["Leer","normal","s",0],"peck":["Peck","flying","p",35],"water-gun":["Water Gun","water","s",40],"branch-poke":["Branch Poke","grass","p",40],"ember":["Ember","fire","s",40],"bind":["Bind","normal","p",15],"taunt":["Taunt","dark","s",0],"fury-attack":["Fury Attack","normal","p",15],"pluck":["Pluck","flying","p",60],"water-pulse":["Water Pulse","water","s",60],"razor-leaf":["Razor Leaf","grass","p",55],"double-hit":["Double Hit","normal","p",35],"double-kick":["Double Kick","fighting","p",30],"flame-charge":["Flame Charge","fire","p",50],"dive":["Dive","water","p",80],"tearful-look":["Tearful Look","normal","s",0],"nuzzle":["Nuzzle","electric","p",20],"flail":["Flail","normal","p",0],"acid":["Acid","poison","s",40],"glare":["Glare","normal","s",0],"dig":["Dig","ground","p",80],"brutal-swing":["Brutal Swing","dark","p",60],"knock-off":["Knock Off","dark","p",65],"horn-leech":["Horn Leech","grass","p",75],"confuse-ray":["Confuse Ray","ghost","s",0],"fire-lash":["Fire Lash","fire","p",80],"bug-bite":["Bug Bite","bug","p",60],"slash":["Slash","normal","p",70],"lick":["Lick","ghost","p",30],"body-slam":["Body Slam","normal","p",85],"stockpile":["Stockpile","normal","s",0],"roar":["Roar","normal","s",0],"snipe-shot":["Snipe Shot","water","s",80],"whirlpool":["Whirlpool","water","s",35],"drum-beating":["Drum Beating","grass","p",80],"slam":["Slam","normal","p",80],"pyro-ball":["Pyro Ball","fire","p",120],"defense-curl":["Defense Curl","normal","s",0],"take-down":["Take Down","normal","p",90],"drill-peck":["Drill Peck","flying","p",80],"bubble-beam":["Bubble Beam","water","s",65],"liquidation":["Liquidation","water","p",85],"counter":["Counter","fighting","p",0],"mega-kick":["Mega Kick","normal","p",120],"u-turn":["U-turn","bug","p",70],"force-palm":["Force Palm","fighting","p",60],"close-combat":["Close Combat","fighting","p",120],"blaze-kick":["Blaze Kick","fire","p",85],"psychic-fangs":["Psychic Fangs","psychic","p",85],"play-rough":["Play Rough","fairy","p",90],"brave-bird":["Brave Bird","flying","p",120],"stone-edge":["Stone Edge","rock","p",100],"accelerock":["Accelerock","rock","p",40],"stealth-rock":["Stealth Rock","rock","s",0],"clanging-scales":["Clanging Scales","dragon","s",110],"flash-cannon":["Flash Cannon","steel","s",80],"aura-sphere":["Aura Sphere","fighting","s",80],"clangorous-soul":["Clangorous Soul","dragon","s",0],"wicked-blow":["Wicked Blow","dark","p",75],"surging-strikes":["Surging Strikes","water","p",25],"poison-tail":["Poison Tail","poison","p",50],"clear-smog":["Clear Smog","poison","s",50],"poison-fang":["Poison Fang","poison","p",50],"shell-side-arm":["Shell Side Arm","poison","s",90],"air-cutter":["Air Cutter","flying","s",60],"swift":["Swift","normal","s",60],"superpower":["Superpower","fighting","p",120],"seed-bomb":["Seed Bomb","grass","p",80],"extrasensory":["Extrasensory","psychic","s",80],"calm-mind":["Calm Mind","psychic","s",0],"shadow-ball":["Shadow Ball","ghost","s",80],"x-scissor":["X-Scissor","bug","p",80],"bullet-punch":["Bullet Punch","steel","p",40],"wing-attack":["Wing Attack","flying","p",60],"magical-leaf":["Magical Leaf","grass","s",60],"rapid-spin":["Rapid Spin","normal","p",50],"leafage":["Leafage","grass","p",40],"horn-attack":["Horn Attack","normal","p",65],"aqua-jet":["Aqua Jet","water","p",40],"razor-shell":["Razor Shell","water","p",75],"fire-spin":["Fire Spin","fire","s",35],"flame-wheel":["Flame Wheel","fire","p",60],"coil":["Coil","poison","s",0],"smokescreen":["Smokescreen","normal","s",0],"sludge":["Sludge","poison","s",65],"draining-kiss":["Draining Kiss","fairy","s",50],"iron-defense":["Iron Defense","steel","s",0],"astonish":["Astonish","ghost","p",30],"air-slash":["Air Slash","flying","s",75],"ancient-power":["Ancient Power","rock","s",60],"acid-armor":["Acid Armor","poison","s",0],"sweet-kiss":["Sweet Kiss","fairy","s",0],"sand-attack":["Sand Attack","ground","s",0],"payback":["Payback","dark","p",50],"night-slash":["Night Slash","dark","p",70],"foul-play":["Foul Play","dark","p",95],"psycho-cut":["Psycho Cut","psychic","p",70],"toxic":["Toxic","poison","s",0],"snarl":["Snarl","dark","s",55],"obstruct":["Obstruct","dark","s",0],"sand-tomb":["Sand Tomb","ground","p",35],"thunder-punch":["Thunder Punch","electric","p",75],"breaking-swipe":["Breaking Swipe","dragon","p",60],"steel-wing":["Steel Wing","steel","p",70],"protect":["Protect","normal","s",0],"fire-fang":["Fire Fang","fire","p",65],"earth-power":["Earth Power","ground","s",90],"triple-kick":["Triple Kick","fighting","p",10],"circle-throw":["Circle Throw","fighting","p",60],"work-up":["Work Up","normal","s",0],"detect":["Detect","fighting","s",0],"strength":["Strength","normal","p",80],"disable":["Disable","normal","s",0],"shadow-sneak":["Shadow Sneak","ghost","p",40],"baby-doll-eyes":["Baby-Doll Eyes","fairy","s",0],"hone-claws":["Hone Claws","dark","s",0],"hypnosis":["Hypnosis","psychic","s",0],"shell-smash":["Shell Smash","normal","s",0],"power-split":["Power Split","psychic","s",0],"struggle-bug":["Struggle Bug","bug","s",50],"wonder-room":["Wonder Room","psychic","s",0],"tar-shot":["Tar Shot","rock","s",0],"heat-crash":["Heat Crash","fire","p",0],"feather-dance":["Feather Dance","flying","s",0],"bug-buzz":["Bug Buzz","bug","s",90],"hail":["Hail","ice","s",0],"icicle-crash":["Icicle Crash","ice","p",85],"amnesia":["Amnesia","psychic","s",0],"freeze-dry":["Freeze-Dry","ice","s",70],"ice-beam":["Ice Beam","ice","s",90],"sing":["Sing","normal","s",0],"bullet-seed":["Bullet Seed","grass","p",25],"spirit-break":["Spirit Break","fairy","p",75],"darkest-lariat":["Darkest Lariat","dark","p",85],"bulk-up":["Bulk Up","fighting","s",0],"cotton-guard":["Cotton Guard","grass","s",0],"reversal":["Reversal","fighting","p",0],"thunderbolt":["Thunderbolt","electric","s",90],"hammer-arm":["Hammer Arm","fighting","p",100],"mud-shot":["Mud Shot","ground","s",55],"dark-pulse":["Dark Pulse","dark","s",80],"uproar":["Uproar","normal","s",90],"bounce":["Bounce","flying","p",85],"psychic":["Psychic","psychic","s",90],"wish":["Wish","normal","s",0],"mystical-fire":["Mystical Fire","fire","s",75],"first-impression":["First Impression","bug","p",90],"roost":["Roost","flying","s",0],"tailwind":["Tailwind","flying","s",0],"ice-fang":["Ice Fang","ice","p",65],"smart-strike":["Smart Strike","steel","p",70],"waterfall":["Waterfall","water","p",80],"jaw-lock":["Jaw Lock","dark","p",80],"flying-press":["Flying Press","fighting","p",100],"high-jump-kick":["High Jump Kick","fighting","p",130],"octolock":["Octolock","fighting","s",0],"submission":["Submission","fighting","p",80],"mega-punch":["Mega Punch","normal","p",80],"leaf-blade":["Leaf Blade","grass","p",90],"no-retreat":["No Retreat","fighting","s",0],"cross-chop":["Cross Chop","fighting","p",100],"fire-punch":["Fire Punch","fire","p",75],"shadow-punch":["Shadow Punch","ghost","p",60],"strength-sap":["Strength Sap","grass","s",0],"giga-drain":["Giga Drain","grass","s",75],"sludge-bomb":["Sludge Bomb","poison","s",90],"lava-plume":["Lava Plume","fire","s",80],"solar-beam":["Solar Beam","grass","s",120],"yawn":["Yawn","normal","s",0],"rain-dance":["Rain Dance","water","s",0],"thunder":["Thunder","electric","s",110],"muddy-water":["Muddy Water","water","s",90],"sunny-day":["Sunny Day","fire","s",0],"shell-trap":["Shell Trap","fire","s",150],"fire-blast":["Fire Blast","fire","s",110],"sandstorm":["Sandstorm","rock","s",0],"dragon-claw":["Dragon Claw","dragon","p",80],"earthquake":["Earthquake","ground","p",100],"kings-shield":["King’s Shield","steel","s",0],"sacred-sword":["Sacred Sword","fighting","p",90],"flamethrower":["Flamethrower","fire","s",90],"dragon-breath":["Dragon Breath","dragon","s",60],"iron-tail":["Iron Tail","steel","p",100],"outrage":["Outrage","dragon","p",120],"drain-punch":["Drain Punch","fighting","p",75],"teeter-dance":["Teeter Dance","normal","s",0],"feint":["Feint","normal","p",30]};
+const CHAPTERS=[{"id":"ch1","t":"Postwick & the Slumbering Weald","s":"Where it all began","dlc":false,"a":[{"k":"starter","n":"Postwick (starter)","m":["grookey","scorbunny","sobble"]},{"k":"slumbering-weald","n":"Slumbering Weald","m":["butterfree","weezing-galar","magikarp","hoothoot","barboach","whiscash","munna","stunfisk-galar","grubbin","skwovet","rookidee","corviknight","blipbug","orbeetle"]},{"k":"route-1","n":"Route 1","m":["caterpie","hoothoot","grubbin","skwovet","rookidee","blipbug","nickit","wooloo"]},{"k":"wedgehurst","n":"Wedgehurst","m":["slowpoke-galar"]},{"k":"route-2","n":"Route 2","m":["magikarp","gyarados","hoothoot","zigzagoon-galar","seedot","feebas","purrloin","skwovet","rookidee","blipbug","nickit","gossifleur","chewtle","yamper","arrokuda","barraskewda"]}]},{"id":"ch2","t":"The Wild Area (south)","s":"First steps into the wilds","dlc":false,"a":[{"k":"rolling-fields","n":"Rolling Fields","m":["metapod","butterfree","vulpix","oddish","diglett","natu","swinub","delibird","tyrogue","nuzleaf","wingull","ralts","electrike","baltoy","snorunt","budew","combee","cherubi","munna","pidove","roggenrola","dwebble","minccino","vanillite","joltik","golett","bunnelby","pancham","mudbray","bounsweet","skwovet"],"w":1},{"k":"dappled-grove","n":"Dappled Grove","m":["vulpix","oddish","hoothoot","delibird","tyrogue","seedot","nuzleaf","ralts","electrike","baltoy","snorunt","budew","cherubi","stunky","snover","purrloin","tympole","vanillite","joltik","klink","golett","bunnelby","grubbin","mudbray","stufful","bounsweet","skwovet"],"w":1},{"k":"west-lake-axewell","n":"West Lake Axewell","m":["vulpix","shellder","krabby","goldeen","magikarp","chinchou","natu","wooper","remoraid","delibird","tyrogue","seedot","wingull","ralts","nincada","electrike","baltoy","snorunt","budew","purrloin","tympole","dwebble","vanillite","frillish","joltik","klink","bunnelby","pancham","wishiwashi","mudbray","bounsweet"],"w":1},{"k":"watchtower-ruins","n":"Watchtower Ruins","m":["vulpix","oddish","machop","gastly","shuckle","delibird","wingull","ralts","electrike","duskull","snorunt","cherubi","drifloon","snover","purrloin","pidove","woobat","tympole","dwebble","golett","noibat","grubbin","bounsweet","skwovet"],"w":1},{"k":"east-lake-axewell","n":"East Lake Axewell","m":["butterfree","vulpix","oddish","shellder","onix","goldeen","magikarp","chinchou","wingull","electrike","baltoy","snorunt","budew","snover","purrloin","munna","pidove","dwebble","minccino","vanillite","frillish","joltik","bunnelby","pancham","grubbin","wishiwashi","mudbray","stufful","bounsweet"],"w":1},{"k":"south-lake-miloch","n":"South Lake Miloch","m":["vulpix","machop","krabby","goldeen","magikarp","natu","wooper","remoraid","delibird","tyrogue","nuzleaf","wingull","ralts","nincada","electrike","roselia","barboach","corphish","baltoy","snorunt","drifloon","stunky","bronzor","snover","tympole","dwebble","vanillite","joltik","klink","mudbray","pyukumuku"],"w":1},{"k":"giant-s-seat","n":"Giant's Seat","m":["vulpix","machop","machoke","shellder","cloyster","gastly","haunter","onix","gyarados","natu","xatu","wooper","quagsire","swinub","delibird","tyrogue","nuzleaf","electrike","manectric","crawdaunt","duskull","snorunt","cherubi","bronzor","snover","liepard","munna","tranquill","palpitoad","dwebble","golett","diggersby","mudbray","mudsdale","stufful","bewear","pyukumuku","greedent"],"w":1},{"k":"north-lake-miloch","n":"North Lake Miloch","m":["vulpix","gloom","machop","gastly","goldeen","magikarp","natu","delibird","wingull","ralts","barboach","baltoy","snorunt","cherubi","drifloon","stunky","snover","purrloin","pidove","tympole","palpitoad","basculin","dwebble","vanillite","frillish","joltik","klink","golett","bunnelby","diggersby","grubbin","mudbray","stufful","skwovet"],"w":1},{"k":"motostoke","n":"Motostoke","m":["magikarp","barboach","chewtle"]}]},{"id":"ch3","t":"Turffield","s":"The Grass Badge","dlc":false,"a":[{"k":"route-3","n":"Route 3","m":["vulpix","machop","tyrogue","zigzagoon-galar","cherubi","stunky","trubbish","klink","pancham","mudbray","skwovet","rookidee","gossifleur","rolycoly","sizzlipede"]},{"k":"galar-mine","n":"Galar Mine","m":["diglett","roggenrola","woobat","drilbur","timburr","rolycoly"]},{"k":"route-4","n":"Route 4","m":["pikachu","meowth-galar","goldeen","magikarp","eevee","electrike","budew","joltik","ferroseed","pumpkaboo","cutiefly","skwovet","wooloo","chewtle","yamper","milcery"]}]},{"id":"ch4","t":"Hulbury","s":"The Water Badge","dlc":false,"a":[{"k":"route-5","n":"Route 5","m":["farfetchd-galar","goldeen","magikarp","wobbuffet","nuzleaf","nincada","drifloon","minccino","espurr","swirlix","dewpider","stufful","skwovet","dottler","chewtle","applin"]},{"k":"hulbury","n":"Hulbury","m":["chinchou","basculin","wishiwashi","chewtle","arrokuda"]}]},{"id":"ch5","t":"Motostoke","s":"The Fire Badge","dlc":false,"a":[{"k":"galar-mine-no-2","n":"Galar Mine No.2","m":["shuckle","barboach","corphish","shellos","scraggy","stunfisk-galar","binacle","noibat","wimpod","chewtle"]},{"k":"motostoke-outskirts","n":"Motostoke Outskirts","m":["koffing","noctowl","sudowoodo","roggenrola","sawk","scraggy","pawniard","chewtle","hatenna","impidimp"]},{"k":"motostoke-stadium","n":"Motostoke Stadium","m":["magikarp","barboach","chewtle"]}]},{"id":"ch6","t":"The Wild Area (north)","s":"Big skies and bigger Pokémon","dlc":false,"a":[{"k":"motostoke-riverbank","n":"Motostoke Riverbank","m":["clefairy","onix","koffing","rhyhorn","noctowl","sudowoodo","wobbuffet","sneasel","torkoal","duskull","cherubi","shellos","munchlax","skorupi","mantyke","purrloin","sawk","basculin","sigilyph","vanillite","karrablast","ferroseed","elgyem","litwick","shelmet","pawniard","espurr","binacle","cutiefly","mareanie","dewpider","wimpod","skwovet","greedent","rookidee","corvisquire","gossifleur","eldegoss","wooloo","dubwool","chewtle","yamper","boltund","rolycoly","arrokuda","barraskewda","toxel"],"w":1},{"k":"bridge-field","n":"Bridge Field","m":["rhyhorn","goldeen","magikarp","gyarados","lanturn","togepi","sudowoodo","wobbuffet","qwilfish","sneasel","zigzagoon-galar","mawile","baltoy","cherubi","shellos","bronzor","bonsly","liepard","munna","tranquill","woobat","palpitoad","sawk","maractus","scraggy","vanillite","karrablast","frillish","ferroseed","elgyem","litwick","cubchoo","shelmet","rufflet","diggersby","inkay","binacle","noibat","cutiefly","stufful","wimpod","greedent","thievul","drednaw","carkol","cramorant","toxel","milcery","cufant"],"w":1},{"k":"stony-wilderness","n":"Stony Wilderness","m":["pikachu","machop","machoke","rhyhorn","togetic","shuckle","sneasel","tyrogue","zigzagoon-galar","ninjask","barboach","baltoy","shellos","bonsly","munna","tranquill","roggenrola","boldore","drilbur","gurdurr","cottonee","maractus","dwebble","scraggy","sigilyph","ferroseed","cubchoo","golett","pawniard","rufflet","swirlix","ribombee","dewpider","salandit","bounsweet","dottler","nickit","thievul","eldegoss","yamper","carkol","applin","cramorant","toxel","hatenna","impidimp"],"w":1},{"k":"giant-s-mirror","n":"Giant's Mirror","m":["butterfree","gloom","diglett","dugtrio","machop","farfetchd-galar","koffing","rhyhorn","gyarados","chinchou","natu","swinub","delibird","roselia","torkoal","budew","cherubi","shellos","hippowdon","skorupi","snover","tranquill","boldore","woobat","drilbur","excadrill","palpitoad","sawk","vanillite","joltik","cubchoo","pawniard","heatmor","durant","diggersby","swirlix","helioptile","pumpkaboo","cutiefly","mareanie","morelull","wimpod","mimikyu","greedent","corvisquire","dottler","nickit","chewtle","drednaw","yamper","applin","impidimp","milcery"],"w":1},{"k":"dusty-bowl","n":"Dusty Bowl","m":["dugtrio","growlithe","hitmonlee","koffing","rhydon","gyarados","lanturn","sudowoodo","wobbuffet","qwilfish","shuckle","sneasel","piloswine","delibird","pelipper","gardevoir","mawile","electrike","roselia","duskull","skuntank","bronzong","hippopotas","snover","abomasnow","togekiss","drilbur","gurdurr","palpitoad","scraggy","gothorita","vanillish","ferrothorn","klang","cubchoo","stunfisk-galar","braviary","meowstic","barbaracle","charjabug","mudsdale","corviknight","nickit","eldegoss","dubwool","drednaw","boltund","coalossal","applin","barraskewda","hattrem"],"w":1},{"k":"giant-s-cap","n":"Giant's Cap","m":["clefairy","gloom","dugtrio","krabby","rhyhorn","goldeen","gyarados","hoothoot","noctowl","wooper","quagsire","shuckle","sneasel","delibird","zigzagoon-galar","linoone-galar","nuzleaf","manectric","torkoal","solrock","corphish","baltoy","duskull","snorunt","cherubi","shellos","stunky","riolu","snover","liepard","munna","boldore","drilbur","palpitoad","scraggy","minccino","gothita","gothorita","vanillite","karrablast","joltik","golett","pawniard","bunnelby","diggersby","mudbray","greedent","blipbug","dottler","eldegoss","chewtle","drednaw","rolycoly","carkol","toxel"],"w":1},{"k":"hammerlocke-hills","n":"Hammerlocke Hills","m":["dugtrio","growlithe","machoke","gastly","sudowoodo","wobbuffet","sneasel","swinub","delibird","pelipper","baltoy","snorunt","cherubi","unfezant","drilbur","palpitoad","maractus","dwebble","vanillite","karrablast","klink","axew","cubchoo","shelmet","espurr","honedge","inkay","hawlucha","pumpkaboo","charjabug","morelull","stufful","wimpod","greedent","corvisquire","thievul","dubwool","toxel","hatenna","impidimp"],"w":1},{"k":"lake-of-outrage","n":"Lake of Outrage","m":["ninetales","dugtrio","weezing-galar","rhydon","mr-mime-galar","gyarados","ditto","lanturn","quagsire","wobbuffet","qwilfish","piloswine","mantine","hitmontop","pelipper","gardevoir","flygon","claydol","glalie","cherubi","skuntank","bronzong","hippowdon","drapion","mantyke","abomasnow","rotom","boldore","excadrill","seismitoad","sigilyph","garbodor","gothitelle","vanillite","vanilluxe","jellicent","galvantula","klinklang","beheeyem","lampent","haxorus","stunfisk-galar","golurk","bisharp","braviary","heatmor","durant","deino","zweilous","pangoro","doublade","barbaracle","bergmite","noivern","araquanid","bewear","golisopod","turtonator","togedemaru","jangmo-o","hakamo-o","greedent","corviknight","orbeetle","drednaw","boltund","coalossal","sandaconda","cramorant","barraskewda","hatterene","grimmsnarl","obstagoon","perrserker","falinks","snom","stonjourner","indeedee","morpeko","copperajah","duraludon","dreepy","drakloak"],"w":1}]},{"id":"ch7","t":"Stow-on-Side","s":"The Fighting Badge","dlc":false,"a":[{"k":"route-6","n":"Route 6","m":["dugtrio","goldeen","magikarp","torkoal","trapinch","duskull","hippopotas","skorupi","maractus","yamask-galar","axew","heatmor","durant","helioptile","hawlucha","greedent","drednaw","silicobra"]}]},{"id":"ch8","t":"Ballonlea","s":"The Fairy Badge","dlc":false,"a":[{"k":"glimwood-tangle","n":"Glimwood Tangle","m":["swirlix","phantump","shiinotic","passimian","sinistea","hattrem","morgrem","indeedee"]}]},{"id":"ch9","t":"Circhester","s":"The Rock Badge","dlc":false,"a":[{"k":"route-7","n":"Route 7","m":["liepard","seismitoad","karrablast","galvantula","shelmet","meowstic","inkay","greedent","corviknight","thievul","toxel","perrserker","morpeko"]},{"k":"route-8","n":"Route 8","m":["haunter","rhyhorn","sneasel","delibird","solrock","dusclops","snorunt","bronzong","hippowdon","drapion","snover","boldore","gurdurr","sawk","darumaka-galar","vanillish","golett","pawniard","rufflet","togedemaru","sandaconda","falinks","snom"]}]},{"id":"ch10","t":"Spikemuth & Hammerlocke","s":"The Dark and Dragon Badges","dlc":false,"a":[{"k":"route-9","n":"Route 9","m":["kingler","lapras","qwilfish","remoraid","octillery","mantine","pelipper","wailmer","wailord","gastrodon","mantyke","liepard","jellicent","inkay","barbaracle","bergmite","wishiwashi","mareanie","toxapex","pyukumuku","dhelmise","greedent","thievul","cramorant","clobbopus","perrserker","pincurchin","morpeko"]}]},{"id":"ch11","t":"The Champion Cup","s":"Wyndon and beyond","dlc":false,"a":[{"k":"route-10","n":"Route 10","m":["rhydon","mr-mime-galar","sneasel","glalie","snover","abomasnow","darumaka-galar","vanillish","vanilluxe","klang","cubchoo","beartic","snom","stonjourner","duraludon"]},{"k":"axew-s-eye","n":"Axew's Eye","m":["vulpix","gloom","machoke","kingler","magikarp","gyarados","octillery","delibird","pelipper","manectric","roselia","crawdaunt","baltoy","claydol","cherubi","drifblim","bronzong","snover","liepard","munna","unfezant","seismitoad","crustle","vanillish","klink","axew","diggersby","charjabug","wishiwashi","mudsdale","bewear","steenee","greedent"],"w":1}]},{"id":"ioa","t":"Isle of Armor","s":"Expansion pass","dlc":true,"a":[{"k":"fields-of-honor","n":"Fields of Honor","m":["jigglypuff","abra","tentacool","tentacruel","slowpoke-galar","krabby","chansey","magikarp","remoraid","octillery","blissey","wingull","pelipper","ralts","drifloon","buneary","happiny","mantyke","inkay","klefki","fomantis","skwovet","blipbug","applin"]},{"k":"soothing-wetlands","n":"Soothing Wetlands","m":["lickitung","chansey","magikarp","wooper","dunsparce","blissey","barboach","whiscash","corphish","happiny","skorupi","shelmet","pawniard","bouffalant","fomantis","skwovet","chewtle","applin"]},{"k":"forest-of-focus","n":"Forest of Focus","m":["pikachu","chansey","tangela","goldeen","magikarp","blissey","corphish","happiny","venipede","zorua","emolga","karrablast","foongus","pawniard","fomantis","passimian","skwovet","applin","silicobra","cramorant","arrokuda"]},{"k":"challenge-beach","n":"Challenge Beach","m":["jigglypuff","psyduck","tentacool","tentacruel","magnemite","chansey","staryu","magikarp","blissey","wingull","pelipper","corphish","shinx","drifloon","buneary","happiny","inkay","dedenne","wishiwashi","fomantis","dhelmise","skwovet","blipbug","applin","cramorant","arrokuda","morpeko"]},{"k":"brawlers-cave","n":"Brawlers' Cave","m":["psyduck","poliwag","lickitung","chansey","blissey","whismur","azurill","barboach","woobat"]},{"k":"challenge-road","n":"Challenge Road","m":["chansey","skarmory","blissey","shinx","happiny","roggenrola","scraggy","mienfoo","pawniard","fletchling","rockruff","salandit","jangmo-o","blipbug","silicobra"]},{"k":"courageous-cavern","n":"Courageous Cavern","m":["tentacool","shellder","cloyster","chansey","magikarp","blissey","woobat","dwebble","wimpod","chewtle","clobbopus","pincurchin"]},{"k":"loop-lagoon","n":"Loop Lagoon","m":["tentacool","tentacruel","shellder","cloyster","krabby","chansey","magikarp","blissey","wingull","pelipper","drifloon","happiny","dwebble","fletchling","fletchinder","inkay","mareanie","sandygast","skwovet","blipbug","applin","clobbopus","pincurchin"]},{"k":"training-lowlands","n":"Training Lowlands","m":["chansey","staryu","scyther","pinsir","tauros","magikarp","miltank","blissey","carvanha","sharpedo","corphish","shinx","happiny","lillipup","inkay","fomantis","skwovet","blipbug","applin","silicobra","cramorant","arrokuda"]},{"k":"warm-up-tunnel","n":"Warm-Up Tunnel","m":["sandshrew","cubone","chansey","kangaskhan","blissey","torkoal"]},{"k":"potbottom-desert","n":"Potbottom Desert","m":["rhyhorn","chansey","blissey","torkoal","shinx","sandile","scraggy","pawniard","rufflet","fletchling","jangmo-o","silicobra"]},{"k":"workout-sea","n":"Workout Sea","m":["tentacool","tentacruel","exeggcute","chansey","magikarp","gyarados","ditto","chinchou","lanturn","remoraid","octillery","blissey","wingull","pelipper","drifloon","happiny","mantyke","jellicent","fletchinder","clauncher","clawitzer","skwovet","blipbug","applin"]},{"k":"stepping-stone-sea","n":"Stepping-Stone Sea","m":["tentacool","tentacruel","exeggcute","chansey","magikarp","gyarados","chinchou","lanturn","blissey","wingull","pelipper","drifloon","happiny","mantyke","frillish","jellicent","fletchinder","clauncher","clawitzer","wishiwashi","skwovet","blipbug","applin","flapple"]},{"k":"insular-sea","n":"Insular Sea","m":["tentacool","tentacruel","exeggcute","horsea","magikarp","gyarados","chinchou","lanturn","wingull","pelipper","drifloon","happiny","mantyke","jellicent","fletchinder","clauncher","clawitzer","wishiwashi","skwovet","blipbug","applin"]},{"k":"honeycalm-sea","n":"Honeycalm Sea","m":["tentacool","tentacruel","magikarp","gyarados","chinchou","lanturn","wingull","pelipper","sharpedo","wailmer","drifloon","mantyke","jellicent","fletchinder","clauncher","clawitzer","wishiwashi"]},{"k":"honeycalm-island","n":"Honeycalm Island","m":["tentacool","tentacruel","chansey","magikarp","gyarados","chinchou","lanturn","blissey","wingull","pelipper","wailmer","combee","drifloon","happiny","mantyke","petilil","jellicent","fletchinder","clauncher","clawitzer","wishiwashi","blipbug"]}]},{"id":"ct","t":"The Crown Tundra","s":"Expansion pass","dlc":true,"a":[{"k":"slippery-slope","n":"Slippery Slope","m":["jynx","magmar","sneasel","swinub","piloswine","smoochum","magby","swablu","mime-jr","audino","gothita","gothorita","cryogonal","amaura","phantump","mimikyu","skwovet","greedent","wooloo","dubwool","hatenna","impidimp","snom"]},{"k":"freezington","n":"Freezington","m":["cosmog"]},{"k":"frostpoint-field","n":"Frostpoint Field","m":["jynx","magmar","sneasel","smoochum","magby","swablu","mime-jr","snover","abomasnow","audino","gothita","gothorita","vanillite","vanillish","cryogonal","amaura","mimikyu","skwovet","greedent","wooloo","dubwool","hatenna","hattrem"]},{"k":"giant-s-bed","n":"Giant's Bed","m":["vulpix","machop","machoke","shellder","cloyster","gastly","haunter","onix","gyarados","natu","xatu","wooper","quagsire","swinub","delibird","tyrogue","nuzleaf","electrike","manectric","crawdaunt","duskull","snorunt","cherubi","bronzor","snover","liepard","munna","tranquill","palpitoad","dwebble","golett","diggersby","mudbray","mudsdale","stufful","bewear","pyukumuku","greedent"]},{"k":"old-cemetery","n":"Old Cemetery","m":["nidoran-f","nidoran-m","electabuzz","magmar","elekid","magby","absol","mime-jr","audino","vanillite","vanillish","karrablast","galvantula","lampent","cryogonal","heatmor","durant","phantump","dewpider","araquanid","mimikyu","sinistea","hatenna","hattrem","drakloak"]},{"k":"snowslide-slope","n":"Snowslide Slope","m":["clefairy","magmar","magikarp","gyarados","sneasel","delibird","magby","absol","snorunt","beldum","mime-jr","audino","basculin","darumaka-galar","vanillite","vanillish","beartic","cryogonal","druddigon","amaura","phantump","mimikyu","wooloo","dubwool","morgrem","snom"]},{"k":"tunnel-to-the-top","n":"Tunnel to the Top","m":["clefairy","zubat","snorunt","bagon","audino","carbink"]},{"k":"path-to-the-peak","n":"Path to the Peak","m":["swablu","absol","audino","druddigon","snom","frosmoth"]},{"k":"crown-shrine","n":"Crown Shrine","m":["calyrex","spectrier","glastrier"]},{"k":"giant-s-foot","n":"Giant's Foot","m":["vulpix","machop","machoke","shellder","cloyster","gastly","haunter","onix","gyarados","natu","xatu","wooper","quagsire","swinub","delibird","tyrogue","nuzleaf","electrike","manectric","crawdaunt","duskull","snorunt","cherubi","bronzor","snover","liepard","munna","tranquill","palpitoad","dwebble","golett","diggersby","mudbray","mudsdale","stufful","bewear","pyukumuku","greedent"]},{"k":"roaring-sea-caves","n":"Roaring-Sea Caves","m":["zubat","magikarp","omanyte","piloswine","barboach","feebas","riolu","audino","basculin","vanillish","deino","carbink"]},{"k":"frigrid-sea","n":"Frigrid Sea","m":["electabuzz","magikarp","gyarados","lapras","sneasel","elekid","wailmer","swablu","absol","spheal","mime-jr","audino","basculin","tirtouga","vanillite","vanillish","beartic","cryogonal","bergmite","avalugg","dewpider","araquanid","mimikyu","dhelmise","hatenna","hattrem","pincurchin"]},{"k":"three-point-pass","n":"Three-Point Pass","m":["electabuzz","magmar","elekid","magby","swablu","claydol","absol","bronzor","bronzong","mime-jr","audino","vanillite","vanillish","galvantula","cryogonal","druddigon","golurk","heatmor","durant","phantump","bergmite","avalugg","dewpider","araquanid","mimikyu","wooloo","dubwool","hatenna","hattrem"]},{"k":"ballimere-lake","n":"Ballimere Lake","m":["electabuzz","magmar","magikarp","eevee","dratini","shuckle","elekid","magby","linoone-galar","swablu","barboach","anorith","relicanth","mime-jr","munchlax","audino","cottonee","basculin","vanillite","vanillish","galvantula","cryogonal","tyrunt","noivern","dewpider","araquanid","mimikyu","skwovet","greedent","corvisquire","gossifleur","yamper","boltund","carkol","hatenna","hattrem","indeedee","morpeko"]},{"k":"lakeside-cave","n":"Lakeside Cave","m":["zubat","mawile","aron","audino","ferroseed","carbink","noivern","carkol"]},{"k":"rock-peak-ruins","n":"Rock Peak Ruins","m":["regirock"]},{"k":"iceberg-ruins","n":"Iceberg Ruins","m":["regice"]},{"k":"iron-ruins","n":"Iron Ruins","m":["registeel"]},{"k":"split-decision-ruins","n":"Split-Decision Ruins","m":["regieleki","regidrago"]}]}];
+const BATTLES=[{"id":"r1","who":"Hop","at":"Postwick","kind":"rival","major":0,"ch":"ch1","type":"","mons":[{"k":"wooloo","l":3,"m":["tackle"],"a":"run-away"},{"k":"sobble","l":5,"m":["pound","growl"],"a":"torrent","vs":"grass"},{"k":"grookey","l":5,"m":["scratch","growl"],"a":"overgrow","vs":"fire"},{"k":"scorbunny","l":5,"m":["tackle","growl"],"a":"blaze","vs":"water"}]},{"id":"r2","who":"Hop","at":"Route 2","kind":"rival","major":0,"ch":"ch1","type":"","mons":[{"k":"wooloo","l":6,"m":["tackle","growl"],"a":"run-away"},{"k":"rookidee","l":5,"m":["leer","peck"],"a":"unnerve"},{"k":"sobble","l":8,"m":["pound","growl","water-gun"],"a":"torrent","vs":"grass"},{"k":"grookey","l":8,"m":["scratch","growl","branch-poke"],"a":"overgrow","vs":"fire"},{"k":"scorbunny","l":8,"m":["tackle","growl","ember"],"a":"blaze","vs":"water"}]},{"id":"r3","who":"Hop","at":"Motostoke","kind":"rival","major":0,"ch":"ch2","type":"","mons":[{"k":"wooloo","l":11,"m":["tackle","growl"],"a":"run-away"},{"k":"rookidee","l":12,"m":["leer","peck"],"a":"unnerve"},{"k":"sobble","l":14,"m":["pound","growl","water-gun","bind"],"a":"torrent","vs":"grass"},{"k":"grookey","l":14,"m":["scratch","growl","branch-poke","taunt"],"a":"overgrow","vs":"fire"},{"k":"scorbunny","l":14,"m":["tackle","growl","ember","quick-attack"],"a":"blaze","vs":"water"}]},{"id":"b1","who":"Bede","at":"Galar Mine","kind":"rival","major":0,"ch":"ch3","type":"","mons":[{"k":"solosis","l":13,"m":["endeavor","confusion"],"a":"magic-guard"},{"k":"gothita","l":15,"m":["psybeam","tickle","pound"],"a":"competitive"},{"k":"hatenna","l":16,"m":["confusion","round","disarming-voice"],"a":"anticipation"}]},{"id":"1","who":"Gym Leader Milo","at":"Turffield Stadium","kind":"gym","major":1,"ch":"ch3","type":"grass","mons":[{"k":"gossifleur","l":19,"m":["magical-leaf","round","rapid-spin"],"a":"regenerator"},{"k":"eldegoss","l":20,"m":["magical-leaf","round","leafage"],"a":"regenerator"}],"badge":"Grass Badge"},{"id":"r4","who":"Hop","at":"Route 5","kind":"rival","major":0,"ch":"ch4","type":"","mons":[{"k":"wooloo","l":18,"m":["tackle","growl"],"a":"run-away"},{"k":"corvisquire","l":19,"m":["leer","peck","fury-attack","pluck"],"a":"unnerve"},{"k":"drizzile","l":21,"m":["round","growl","water-pulse","bind"],"a":"torrent","vs":"grass"},{"k":"thwackey","l":21,"m":["round","razor-leaf","double-hit","screech"],"a":"overgrow","vs":"fire"},{"k":"raboot","l":21,"m":["round","growl","double-kick","flame-charge"],"a":"blaze","vs":"water"}]},{"id":"2","who":"Gym Leader Nessa","at":"Hulbury Stadium","kind":"gym","major":1,"ch":"ch4","type":"water","mons":[{"k":"goldeen","l":22,"m":["water-pulse","whirlpool","horn-attack","agility"],"a":"swift-swim"},{"k":"arrokuda","l":23,"m":["aqua-jet","bite","whirlpool","fury-attack"],"a":"swift-swim"},{"k":"drednaw","l":24,"m":["razor-shell","water-gun","bite","headbutt"],"a":"swift-swim"}],"badge":"Water Badge"},{"id":"b2","who":"Bede","at":"Galar Mine No. 2","kind":"rival","major":0,"ch":"ch5","type":"","mons":[{"k":"solosis","l":21,"m":["psyshock","psybeam","endeavor"],"a":"magic-guard"},{"k":"gothita","l":22,"m":["psyshock","rock-tomb","psybeam"],"a":"competitive"},{"k":"ponyta-galar","l":22,"m":["confusion","fairy-wind"],"a":"pastel-veil"},{"k":"hatenna","l":23,"m":["psybeam","disarming-voice"],"a":"anticipation"}]},{"id":"m1","who":"Marnie","at":"Motostoke","kind":"rival","major":0,"ch":"ch5","type":"","mons":[{"k":"croagunk","l":24,"m":["poison-sting","venoshock","revenge","sucker-punch"],"a":"dry-skin"},{"k":"scraggy","l":24,"m":["beat-up","headbutt","low-kick"],"a":"shed-skin"},{"k":"morpeko","l":26,"m":["bite","thunder-shock","quick-attack"],"a":"hunger-switch"}]},{"id":"3","who":"Gym Leader Kabu","at":"Motostoke Stadium","kind":"gym","major":1,"ch":"ch5","type":"fire","mons":[{"k":"ninetales","l":25,"m":["will-o-wisp","fire-spin","quick-attack","ember"],"a":"flash-fire"},{"k":"arcanine","l":25,"m":["will-o-wisp","flame-wheel","bite","agility"],"a":"intimidate"},{"k":"centiskorch","l":27,"m":["flame-wheel","coil","bug-bite","smokescreen"],"a":"flash-fire"}],"badge":"Fire Badge"},{"id":"r5","who":"Hop","at":"Stow-on-Side","kind":"rival","major":0,"ch":"ch7","type":"","mons":[{"k":"cramorant","l":28,"m":["dive","pluck","fury-attack"],"a":"gulp-missile"},{"k":"toxel","l":29,"m":["tearful-look","nuzzle","flail","acid"],"a":"static"},{"k":"silicobra","l":30,"m":["glare","dig","brutal-swing"],"a":"shed-skin"},{"k":"drizzile","l":33,"m":["water-pulse","sucker-punch","round","tearful-look"],"a":"torrent","vs":"grass"},{"k":"thwackey","l":33,"m":["knock-off","razor-leaf","screech","round"],"a":"overgrow","vs":"fire"},{"k":"raboot","l":33,"m":["flame-charge","agility","round","double-kick"],"a":"blaze","vs":"water"}]},{"id":"4a","who":"Gym Leader Bea","at":"Stow-on-Side Stadium","kind":"gym","major":1,"ch":"ch7","type":"fighting","mons":[{"k":"hitmontop","l":34,"m":["triple-kick","quick-attack","counter","revenge"],"a":"technician"},{"k":"pangoro","l":34,"m":["bullet-punch","circle-throw","night-slash","work-up"],"a":"mold-breaker"},{"k":"sirfetchd","l":35,"m":["detect","swords-dance","brutal-swing","revenge"],"a":"steadfast"},{"k":"machamp","l":36,"m":["scary-face","revenge","knock-off","strength"],"a":"guts"}],"badge":"Fighting Badge"},{"id":"b3","who":"Bede","at":"Stow-on-Side","kind":"rival","major":0,"ch":"ch7","type":"","mons":[{"k":"duosion","l":32,"m":["light-screen","reflect","psyshock","psybeam"],"a":"magic-guard"},{"k":"gothorita","l":32,"m":["fake-tears","psybeam","rock-tomb"],"a":"competitive"},{"k":"ponyta-galar","l":33,"m":["fairy-wind","psybeam","agility"],"a":"pastel-veil"},{"k":"hattrem","l":35,"m":["dazzling-gleam","psybeam"],"a":"anticipation"}]},{"id":"5","who":"Gym Leader Opal","at":"Ballonlea Stadium","kind":"gym","major":1,"ch":"ch8","type":"fairy","mons":[{"k":"weezing-galar","l":36,"m":["sludge","fairy-wind","tackle"],"a":"levitate"},{"k":"mawile","l":36,"m":["draining-kiss","crunch","iron-defense","astonish"],"a":"intimidate"},{"k":"togekiss","l":37,"m":["air-slash","draining-kiss","ancient-power"],"a":"hustle"},{"k":"alcremie","l":38,"m":["draining-kiss","acid-armor","sweet-kiss"],"a":"sweet-veil"}],"badge":"Fairy Badge"},{"id":"r6","who":"Hop","at":"Hammerlocke (Route 7)","kind":"rival","major":0,"ch":"ch9","type":"","mons":[{"k":"trevenant","l":34,"m":["horn-leech","shadow-claw","confuse-ray"],"a":"natural-cure"},{"k":"heatmor","l":34,"m":["fire-lash","bug-bite","slash","lick"],"a":"flash-fire"},{"k":"snorlax","l":35,"m":["body-slam","stockpile","heavy-slam"],"a":"thick-fat"},{"k":"boltund","l":35,"m":["spark","crunch","roar","nuzzle"],"a":"strong-jaw"},{"k":"inteleon","l":37,"m":["snipe-shot","sucker-punch","tearful-look","whirlpool"],"a":"torrent","vs":"grass"},{"k":"rillaboom","l":37,"m":["drum-beating","knock-off","slam","brutal-swing"],"a":"overgrow","vs":"fire"},{"k":"cinderace","l":37,"m":["pyro-ball","headbutt","acrobatics","agility"],"a":"blaze","vs":"water"}]},{"id":"r7","who":"Hop","at":"Circhester (exhibition match)","kind":"rival","major":0,"ch":"ch9","type":"","mons":[{"k":"dubwool","l":40,"m":["growl","defense-curl","double-kick","take-down"],"a":"steadfast"},{"k":"corviknight","l":40,"m":["fury-attack","pluck","scary-face","drill-peck"],"a":"unnerve"},{"k":"pincurchin","l":39,"m":["spark","bubble-beam","curse"],"a":"lightning-rod"},{"k":"snorlax","l":39,"m":["crunch","heavy-slam","body-slam"],"a":"thick-fat"},{"k":"inteleon","l":41,"m":["tearful-look","sucker-punch","snipe-shot","liquidation"],"a":"torrent","vs":"grass"},{"k":"rillaboom","l":41,"m":["double-hit","knock-off","drum-beating","brick-break"],"a":"overgrow","vs":"fire"},{"k":"cinderace","l":41,"m":["double-kick","pyro-ball","counter","mega-kick"],"a":"blaze","vs":"water"}]},{"id":"6a","who":"Gym Leader Gordie","at":"Circhester Stadium","kind":"gym","major":1,"ch":"ch9","type":"rock","mons":[{"k":"barbaracle","l":40,"m":["shell-smash","rock-tomb","razor-shell"],"a":"tough-claws"},{"k":"shuckle","l":40,"m":["power-split","stone-edge","struggle-bug","rock-tomb"],"a":"contrary"},{"k":"stonjourner","l":41,"m":["stealth-rock","rock-tomb","body-slam","wonder-room"],"a":"power-spot"},{"k":"coalossal","l":42,"m":["tar-shot","stealth-rock","heat-crash","rock-tomb"],"a":"steam-engine"}],"badge":"Rock Badge"},{"id":"m2","who":"Marnie","at":"Spikemuth","kind":"rival","major":0,"ch":"ch10","type":"","mons":[{"k":"liepard","l":42,"m":["fake-out","torment","nasty-plot","sucker-punch"],"a":"prankster"},{"k":"toxicroak","l":43,"m":["venoshock","sucker-punch","swagger","poison-jab"],"a":"dry-skin"},{"k":"scrafty","l":43,"m":["brick-break","scary-face","crunch","swagger"],"a":"shed-skin"},{"k":"morpeko","l":44,"m":["quick-attack","torment","spark","bite"],"a":"hunger-switch"}]},{"id":"7","who":"Gym Leader Piers","at":"Spikemuth","kind":"gym","major":1,"ch":"ch10","type":"dark","mons":[{"k":"scrafty","l":44,"m":["fake-out","sand-attack","brick-break","payback"],"a":"intimidate"},{"k":"malamar","l":45,"m":["night-slash","foul-play","psycho-cut","payback"],"a":"contrary"},{"k":"skuntank","l":45,"m":["sucker-punch","screech","toxic","snarl"],"a":"aftermath"},{"k":"obstagoon","l":46,"m":["obstruct","throat-chop","counter","shadow-claw"],"a":"reckless"}],"badge":"Dark Badge"},{"id":"8","who":"Gym Leader Raihan","at":"Hammerlocke Stadium","kind":"gym","major":1,"ch":"ch10","type":"dragon","mons":[{"k":"gigalith","l":46,"m":["stealth-rock","sand-tomb","rock-blast","body-press"],"a":"sand-stream"},{"k":"flygon","l":47,"m":["thunder-punch","breaking-swipe","crunch","steel-wing"],"a":"levitate"},{"k":"sandaconda","l":46,"m":["protect","glare","fire-fang","earth-power"],"a":"sand-spit"},{"k":"duraludon","l":48,"m":["breaking-swipe","body-press","stone-edge","iron-head"],"a":"heavy-metal"}],"badge":"Dragon Badge"},{"id":"e1","who":"Marnie","at":"Wyndon Stadium, semi-final","kind":"cup","major":1,"ch":"ch11","type":"dark","mons":[{"k":"liepard","l":47,"m":["fake-out","torment","nasty-plot","snarl"],"a":"prankster"},{"k":"toxicroak","l":47,"m":["venoshock","sucker-punch","swagger","toxic"],"a":"dry-skin"},{"k":"scrafty","l":47,"m":["swagger","scary-face","brick-break","crunch"],"a":"shed-skin"},{"k":"morpeko","l":48,"m":["bullet-seed","torment","spark","bite"],"a":"hunger-switch"},{"k":"grimmsnarl","l":49,"m":["spirit-break","darkest-lariat","bulk-up","torment"],"a":"prankster"}]},{"id":"e2","who":"Hop","at":"Wyndon Stadium, semi-final","kind":"cup","major":1,"ch":"ch11","type":"","mons":[{"k":"dubwool","l":48,"m":["cotton-guard","reversal","body-slam","zen-headbutt"],"a":"steadfast"},{"k":"corviknight","l":48,"m":["steel-wing","drill-peck","scary-face","swagger"],"a":"unnerve"},{"k":"pincurchin","l":47,"m":["thunderbolt","poison-jab","curse"],"a":"lightning-rod"},{"k":"snorlax","l":47,"m":["heavy-slam","high-horsepower","hammer-arm"],"a":"thick-fat"},{"k":"inteleon","l":49,"m":["snipe-shot","mud-shot","icy-wind","dark-pulse"],"a":"torrent","vs":"grass"},{"k":"rillaboom","l":49,"m":["drum-beating","high-horsepower","snarl","uproar"],"a":"overgrow","vs":"fire"},{"k":"cinderace","l":49,"m":["pyro-ball","counter","gunk-shot","bounce"],"a":"blaze","vs":"water"}]},{"id":"oleana","who":"Oleana","at":"Rose Tower","kind":"boss","major":1,"ch":"ch11","type":"","mons":[{"k":"froslass","l":50,"m":["hex","icy-wind","will-o-wisp","double-team"],"a":"snow-cloak"},{"k":"tsareena","l":50,"m":["trop-kick","stomp","attract","acrobatics"],"a":"queenly-majesty"},{"k":"salazzle","l":50,"m":["venoshock","incinerate","poison-gas","dragon-pulse"],"a":"corrosion"},{"k":"milotic","l":51,"m":["surf","safeguard","aqua-ring","recover"],"a":"competitive"},{"k":"garbodor","l":52,"m":["gunk-shot","stomping-tantrum","rock-blast","toxic-spikes"],"a":"weak-armor"}]},{"id":"e3","who":"Bede","at":"Champion Cup final","kind":"cup","major":1,"ch":"ch11","type":"psychic","mons":[{"k":"mawile","l":51,"m":["play-rough","iron-head","crunch"],"a":"intimidate"},{"k":"gardevoir","l":51,"m":["dazzling-gleam","psychic","calm-mind","wish"],"a":"synchronize"},{"k":"rapidash-galar","l":52,"m":["psycho-cut","take-down","dazzling-gleam","quick-attack"],"a":"pastel-veil"},{"k":"hatterene","l":53,"m":["psychic","dazzling-gleam","calm-mind","mystical-fire"],"a":"anticipation"}]},{"id":"e4","who":"Nessa","at":"Champion Cup final","kind":"cup","major":1,"ch":"ch11","type":"water","mons":[{"k":"golisopod","l":51,"m":["first-impression","liquidation","swords-dance","shadow-claw"],"a":"emergency-exit"},{"k":"pelipper","l":51,"m":["roost","air-slash","water-pulse","tailwind"],"a":"drizzle"},{"k":"barraskewda","l":52,"m":["liquidation","throat-chop","ice-fang","drill-run"],"a":"swift-swim"},{"k":"seaking","l":52,"m":["smart-strike","megahorn","aqua-ring","waterfall"],"a":"swift-swim"},{"k":"drednaw","l":53,"m":["liquidation","jaw-lock","rock-tomb","crunch"],"a":"shell-armor"}]},{"id":"e5a","who":"Bea","at":"Champion Cup final","kind":"cup","major":1,"ch":"ch11","type":"fighting","mons":[{"k":"hawlucha","l":52,"m":["flying-press","high-jump-kick","bounce"],"a":"limber"},{"k":"grapploct","l":52,"m":["octolock","submission","bind","mega-punch"],"a":"limber"},{"k":"sirfetchd","l":53,"m":["leaf-blade","slam","brick-break","brutal-swing"],"a":"steadfast"},{"k":"falinks","l":53,"m":["no-retreat","bulk-up","close-combat","rock-tomb"],"a":"battle-armor"},{"k":"machamp","l":54,"m":["cross-chop","revenge","fire-punch","strength"],"a":"guts"}]},{"id":"e6","who":"Raihan","at":"Champion Cup final","kind":"cup","major":1,"ch":"ch11","type":"dragon","mons":[{"k":"torkoal","l":53,"m":["lava-plume","body-press","solar-beam","yawn"],"a":"drought"},{"k":"goodra","l":54,"m":["rain-dance","surf","thunder","muddy-water"],"a":"sap-sipper"},{"k":"turtonator","l":54,"m":["sunny-day","dragon-pulse","shell-trap","fire-blast"],"a":"shell-armor"},{"k":"flygon","l":54,"m":["sandstorm","dragon-claw","earthquake","crunch"],"a":"levitate"},{"k":"duraludon","l":55,"m":["dragon-claw","body-press","stone-edge","iron-head"],"a":"light-metal"}]},{"id":"rose","who":"Chairman Rose","at":"Energy Plant","kind":"boss","major":1,"ch":"ch11","type":"","mons":[{"k":"escavalier","l":55,"m":["drill-run","iron-head","megahorn","swords-dance"],"a":"shell-armor"},{"k":"ferrothorn","l":55,"m":["gyro-ball","power-whip","body-press","curse"],"a":"iron-barbs"},{"k":"perrserker","l":55,"m":["iron-head","screech","shadow-claw","throat-chop"],"a":"tough-claws"},{"k":"klinklang","l":56,"m":["gear-grind","shift-gear","wild-charge","assurance"],"a":"minus"},{"k":"copperajah","l":57,"m":["heavy-slam","iron-head","high-horsepower","zen-headbutt"],"a":"sheer-force"}]},{"id":"ca","who":"Champion Leon","at":"Wyndon Stadium, Champion match","kind":"champion","major":1,"ch":"ch11","type":"","mons":[{"k":"aegislash","l":62,"m":["kings-shield","shadow-ball","sacred-sword","flash-cannon"],"a":"stance-change"},{"k":"dragapult","l":62,"m":["shadow-ball","flamethrower","thunderbolt","dragon-breath"],"a":"clear-body"},{"k":"haxorus","l":63,"m":["poison-jab","iron-tail","outrage","earthquake"],"a":"mold-breaker"},{"k":"seismitoad","l":64,"m":["toxic","drain-punch","liquidation","earthquake"],"a":"water-absorb","vs":"grass"},{"k":"mr-rime","l":64,"m":["teeter-dance","psychic","freeze-dry","thunderbolt"],"a":"tangled-feet","vs":"fire"},{"k":"rhyperior","l":64,"m":["earthquake","stone-edge","megahorn","heat-crash"],"a":"solid-rock","vs":"water"},{"k":"cinderace","l":64,"m":["pyro-ball","feint","acrobatics","quick-attack"],"a":"blaze","vs":"grass"},{"k":"inteleon","l":64,"m":["snipe-shot","dark-pulse","mud-shot","tearful-look"],"a":"torrent","vs":"fire"},{"k":"rillaboom","l":64,"m":["drum-beating","knock-off","high-horsepower","endeavor"],"a":"overgrow","vs":"water"},{"k":"charizard","l":65,"m":["fire-blast","air-slash","solar-beam","ancient-power"],"a":"blaze"}]},{"id":"kl1","who":"Klara","at":"Isle of Armor","kind":"rival","major":0,"ch":"ioa","type":"poison","mons":[{"k":"venipede","l":58,"m":["poison-tail"],"a":"poison-point"},{"k":"slowpoke-galar","l":60,"m":["confusion","acid"],"a":"gluttony"}]},{"id":"mustard1","who":"Mustard","at":"Master Dojo","kind":"boss","major":0,"ch":"ioa","type":"","mons":[{"k":"mienfoo","l":61,"m":["fake-out","u-turn","force-palm"],"a":"inner-focus"},{"k":"shinx","l":61,"m":["spark","bite"],"a":"intimidate"}]},{"id":"kl2","who":"Klara","at":"Warm-Up Tunnel","kind":"rival","major":0,"ch":"ioa","type":"poison","mons":[{"k":"slowpoke-galar","l":62,"m":["confusion","acid"],"a":"gluttony"},{"k":"koffing","l":62,"m":["clear-smog","assurance"],"a":"levitate"},{"k":"whirlipede","l":63,"m":["poison-tail","bug-bite"],"a":"poison-point"}]},{"id":"kl3","who":"Klara","at":"Master Dojo battle court","kind":"rival","major":0,"ch":"ioa","type":"poison","mons":[{"k":"skorupi","l":65,"m":["bite","poison-fang"],"a":"battle-armor"},{"k":"weezing-galar","l":66,"m":["clear-smog","assurance"],"a":"levitate"},{"k":"whirlipede","l":66,"m":["poison-tail","bug-bite"],"a":"poison-point"},{"k":"slowbro-galar","l":67,"m":["water-pulse","confusion","shell-side-arm"],"a":"quick-draw"}]},{"id":"mustard2","who":"Master Mustard","at":"Master Dojo battle court","kind":"boss","major":0,"ch":"ioa","type":"","mons":[{"k":"mienshao","l":78,"m":["fake-out","close-combat","blaze-kick","u-turn"],"a":"inner-focus"},{"k":"luxray","l":78,"m":["wild-charge","crunch","psychic-fangs","play-rough"],"a":"intimidate"},{"k":"corviknight","l":79,"m":["iron-head","brave-bird","light-screen","body-press"],"a":"unnerve"},{"k":"lycanroc","l":80,"m":["stone-edge","accelerock","play-rough","stealth-rock"],"a":"keen-eye"},{"k":"kommo-o","l":80,"m":["clanging-scales","flash-cannon","aura-sphere","clangorous-soul"],"a":"soundproof"},{"k":"urshifu","l":80,"m":["wicked-blow","close-combat","iron-head","poison-jab"],"a":"unseen-fist","note":"if you trained Kubfu to Single Strike"},{"k":"urshifu","l":80,"m":["surging-strikes","close-combat","iron-head","poison-jab"],"a":"unseen-fist","note":"if you trained Kubfu to Rapid Strike"}]},{"id":"p","who":"Peony","at":"Slippery Slope","kind":"rival","major":0,"ch":"ct","type":"steel","mons":[{"k":"copperajah","l":70,"m":["high-horsepower","heavy-slam","play-rough","superpower"],"a":"sheer-force"},{"k":"aggron","l":70,"m":["body-press","stone-edge","crunch","iron-head"],"a":"sturdy","i":"sitrus-berry"}]},{"id":"p2","who":"Peony","at":"Max Lair","kind":"boss","major":0,"ch":"ct","type":"steel","mons":[{"k":"perrserker","l":74,"m":["u-turn","iron-head","seed-bomb","throat-chop"],"a":"tough-claws"},{"k":"bronzong","l":73,"m":["extrasensory","calm-mind","flash-cannon","shadow-ball"],"a":"heatproof"},{"k":"scizor","l":73,"m":["x-scissor","bullet-punch","wing-attack","double-hit"],"a":"technician"},{"k":"aggron","l":74,"m":["body-press","stone-edge","crunch","iron-head"],"a":"sturdy"},{"k":"copperajah","l":74,"m":["high-horsepower","heavy-slam","play-rough","superpower"],"a":"sheer-force"}]}];
+
+const TYPE_COLORS = {
+  normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5bf1f', grass: '#5fb33c', ice: '#6fc9c6', fighting: '#c22e28', poison: '#a33ea1', ground: '#d6b456',
+  flying: '#9a87e8', psychic: '#f95587', bug: '#9aab1a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#8f8fae', fairy: '#e08ac6'
+};
+const TYPE_LIST = Object.keys(TYPE_COLORS);
+const STARTER_TYPE = { grookey: 'grass', scorbunny: 'fire', sobble: 'water' };
+const NATURES = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky'];
+const spriteUrl = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+
+/* ---------- Rules and presets ---------- */
+const RULE_GROUPS = [
+  { id: 'core', title: 'The heart of a Nuzlocke', blurb: 'The two classic rules, plus the usual extras.' },
+  { id: 'clause', title: 'Clauses most people use', blurb: 'Common community rules that keep things fair.' },
+  { id: 'hard', title: 'Make it harder', blurb: 'For when the classic rules feel too comfy.' },
+  { id: 'easy', title: 'Make it kinder', blurb: 'More friends, more second chances.' }
+];
+const RULES = [
+  { id: 'firstEncounter', g: 'core', name: 'First encounter only', desc: 'You may only catch the first wild Pokémon you meet in each area. If it flees or faints, that area is spent.' },
+  { id: 'faintDeath', g: 'core', name: 'Fainted means gone', desc: 'A Pokémon that faints has died. Move it to the memorial page and never use it again.' },
+  { id: 'nickname', g: 'core', name: 'Nickname everyone', desc: 'Every catch gets a nickname, so you get properly attached.' },
+  { id: 'whiteout', g: 'core', name: 'A whiteout ends the run', desc: 'If your whole party faints, the diary is finished.' },
+  { id: 'dupes', g: 'clause', name: 'Dupes clause', desc: 'If the first encounter is from an evolution family you already caught, keep looking until you find a new one. The picker marks dupes for you.' },
+  { id: 'shiny', g: 'clause', name: 'Shiny clause', desc: 'A shiny can always be caught, even in an area you already used. Add it as an extra page.' },
+  { id: 'gift', g: 'clause', name: 'Gift clause', desc: 'Gifts (Toxel on Route 5, the Route 6 fossils, Type: Null) don’t use up an area. Add them as extra pages.' },
+  { id: 'static', g: 'clause', name: 'Legendary clause', desc: 'Story legendaries and fixed encounters don’t count as an area’s encounter.' },
+  { id: 'wildZones', g: 'clause', name: 'Wild Area zones count separately', desc: 'Each Wild Area zone (Rolling Fields, Dappled Grove and so on) gets its own encounter.' },
+  { id: 'raids', g: 'clause', name: 'Max Raids can count', desc: 'The first Max Raid Den you battle in a zone can be that zone’s encounter.' },
+  { id: 'overlevel', g: 'clause', name: 'Too-strong clause', desc: 'If the first Pokémon is too high-level to catch with your badges, it doesn’t count. Try again.' },
+  { id: 'hardCap', g: 'hard', name: 'Hard level caps', desc: 'No Pokémon may go above the level of the next big battle’s strongest Pokémon. Over-cap Pokémon sit out until it’s won.' },
+  { id: 'setMode', g: 'hard', name: 'Set battle style', desc: 'Turn battle style to Set: no free switch when you knock out a foe.' },
+  { id: 'noItems', g: 'hard', name: 'No items in battle', desc: 'No potions or revives mid-battle. Held items are fine.' },
+  { id: 'noDynamax', g: 'hard', name: 'No Dynamax', desc: 'Your Pokémon may not Dynamax or Gigantamax. The gym leaders still will.' },
+  { id: 'noCurry', g: 'hard', name: 'No camp curry heals', desc: 'Curry revives fainted Pokémon, so never cook to heal or while a friend is down.' },
+  { id: 'firstSighting', g: 'hard', name: 'First sighting counts', desc: 'The first Pokémon you see, roaming or in grass, is the encounter. No dodging to pick a favourite.' },
+  { id: 'limitHeals', g: 'hard', name: 'Limited healing', desc: 'Only one Pokémon Centre visit per town, and none inside the Wild Area.' },
+  { id: 'noTrades', g: 'hard', name: 'No trades', desc: 'No Surprise Trades, link trades or Wild Area trades. Everyone comes from your own encounters.' },
+  { id: 'mono', g: 'hard', name: 'Monotype', desc: 'Only catch and use Pokémon of one type (choose it below). Other catches are boxed.', mono: true },
+  { id: 'wedlocke', g: 'hard', name: 'Wedlocke', desc: 'Pair your Pokémon into male and female partners. Only a partner may switch in, and if one dies its partner is boxed forever.' },
+  { id: 'wonder', g: 'hard', name: 'Wonderlocke', desc: 'Surprise Trade every catch and raise whatever comes back instead.' },
+  { id: 'extraEnc', g: 'easy', name: 'Two encounters per area', desc: 'Every area gets a second encounter page.' },
+  { id: 'revive', g: 'easy', name: 'A revive for every badge', desc: 'Earn one revive token per badge. Spend it on the memorial page to bring a friend back.' },
+  { id: 'retry', g: 'easy', name: 'One retry if it runs', desc: 'If your first encounter flees or faints, you get one more try in that area.' },
+  { id: 'starterSafe', g: 'easy', name: 'Your starter is safe', desc: 'The first time your starter faints, it goes to the box instead of the memorial.' },
+  { id: 'eggs', g: 'easy', name: 'Nursery eggs', desc: 'Once per badge you may hatch an egg from two of your own Pokémon as a bonus friend.' }
+];
+const CLASSIC = ['firstEncounter', 'faintDeath', 'nickname', 'whiteout', 'dupes', 'shiny', 'gift', 'static', 'wildZones'];
+const PRESETS = [
+  { id: 'gentle', name: 'Gentle Stroll', level: 'Easy', desc: 'Two encounters per area, revives for badges and lots of second chances.', rules: [...CLASSIC, 'raids', 'overlevel', 'extraEnc', 'revive', 'retry', 'starterSafe', 'eggs'] },
+  { id: 'cosy', name: 'Cosy Nuzlocke', level: 'Easier', desc: 'Classic rules with a revive token for every badge and a retry when things run away.', rules: [...CLASSIC, 'raids', 'overlevel', 'revive', 'retry'] },
+  { id: 'classic', name: 'Classic Nuzlocke', level: 'Standard', desc: 'First encounter per area, fainted means gone, nickname everyone. Dupes and shiny clauses on.', rules: [...CLASSIC, 'overlevel'] },
+  { id: 'hardcore', name: 'Hardcore Nuzlocke', level: 'Hard', desc: 'Hard level caps, Set mode, no items in battle and no Dynamax.', rules: [...CLASSIC, 'hardCap', 'setMode', 'noItems', 'noDynamax', 'noCurry', 'noTrades'] },
+  { id: 'wedlocke', name: 'Wedlocke', level: 'Hard', desc: 'Classic rules, but your team fights in loving pairs.', rules: [...CLASSIC, 'wedlocke'] },
+  { id: 'mono', name: 'Monotype', level: 'Hard', desc: 'Classic rules with a single type. Pick wisely.', rules: [...CLASSIC, 'mono'] },
+  { id: 'wonder', name: 'Wonderlocke', level: 'Chaos', desc: 'Every catch gets Surprise Traded. Who will you end up with?', rules: [...CLASSIC, 'wonder'] },
+  { id: 'ultimate', name: 'Ultimate Challenge', level: 'Brutal', desc: 'Hardcore, first sighting counts, limited healing, and no dupes clause to save you.', rules: ['firstEncounter', 'faintDeath', 'nickname', 'whiteout', 'wildZones', 'hardCap', 'setMode', 'noItems', 'noDynamax', 'noCurry', 'firstSighting', 'limitHeals', 'noTrades'] }
+];
+
+/* ---------- Cover options ---------- */
+const COVER_COLORS = ['#c8506a', '#e07a5f', '#e9b44c', '#5fa86b', '#3d8b8b', '#4a6fa5', '#7b5ea7', '#2f2f3a', '#d97aa6', '#8b5e3c'];
+const PATTERNS = {
+  plain: 'none',
+  dots: 'radial-gradient(circle, #fff 2.5px, transparent 3px)',
+  grid: 'linear-gradient(#fff4 2px, transparent 2px), linear-gradient(90deg, #fff4 2px, transparent 2px)',
+  stripes: 'repeating-linear-gradient(45deg, #fff6 0 6px, transparent 6px 16px)',
+  hearts: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 21s-7-4.3-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.7-7 9-7 9z' fill='white'/%3E%3C/svg%3E")`,
+  stars: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='m14 6 2.2 5 5.3.4-4 3.5 1.2 5.2L14 17.4 9.3 20l1.2-5.2-4-3.5 5.3-.4z' fill='white'/%3E%3C/svg%3E")`
+};
+const STICKERS = {
+  none: '',
+  star: '<svg viewBox="0 0 64 64"><path d="m32 4 8.6 18.6L61 25l-15 14 4 20.5L32 49.3 14 59.5 18 39 3 25l20.4-2.4z" fill="#ffd84d" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="32" r="2.6" fill="#3a2e2a"/><circle cx="39" cy="32" r="2.6" fill="#3a2e2a"/><path d="M27 39q5 4 10 0" fill="none" stroke="#3a2e2a" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  heart: '<svg viewBox="0 0 64 64"><path d="M32 56S6 41 6 22a13 13 0 0 1 26-5 13 13 0 0 1 26 5c0 19-26 34-26 34z" fill="#ff7b9c" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M17 20a7 7 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+  flower: '<svg viewBox="0 0 64 64"><g stroke="#3a2e2a" stroke-width="3"><circle cx="32" cy="15" r="10" fill="#ffb3c7"/><circle cx="49" cy="28" r="10" fill="#ffb3c7"/><circle cx="42" cy="48" r="10" fill="#ffb3c7"/><circle cx="22" cy="48" r="10" fill="#ffb3c7"/><circle cx="15" cy="28" r="10" fill="#ffb3c7"/><circle cx="32" cy="33" r="9" fill="#ffd84d"/></g></svg>',
+  leaf: '<svg viewBox="0 0 64 64"><path d="M10 54C8 26 28 8 56 8c0 30-18 48-46 46z" fill="#7cc576" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M12 52 44 20" stroke="#3a2e2a" stroke-width="3" stroke-linecap="round"/></svg>',
+  moon: '<svg viewBox="0 0 64 64"><path d="M40 6a26 26 0 1 0 18 40A22 22 0 0 1 40 6z" fill="#fff1a8" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><circle cx="58" cy="12" r="3" fill="#fff1a8" stroke="#3a2e2a" stroke-width="2"/></svg>',
+  crown: '<svg viewBox="0 0 64 64"><path d="M8 48 4 18l16 12 12-20 12 20 16-12-4 30z" fill="#ffd84d" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="48" width="48" height="8" rx="2" fill="#f5b83d" stroke="#3a2e2a" stroke-width="3"/></svg>',
+  cloud: '<svg viewBox="0 0 64 64"><path d="M18 48a12 12 0 0 1-1-24 16 16 0 0 1 31-4 12 12 0 0 1 2 28z" fill="#fff" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="35" r="2.4" fill="#3a2e2a"/><circle cx="40" cy="35" r="2.4" fill="#3a2e2a"/><circle cx="21" cy="40" r="3" fill="#ffb3c7"/><circle cx="45" cy="40" r="3" fill="#ffb3c7"/></svg>'
+};
+const FLOWER_SVG = '<svg viewBox="0 0 40 40" class="flower"><path d="M20 22v16" stroke="#5c9a52" stroke-width="3"/><g fill="#f7a8c0" stroke="#3a2e2a" stroke-width="1.5"><circle cx="20" cy="10" r="6"/><circle cx="28" cy="16" r="6"/><circle cx="25" cy="25" r="6"/><circle cx="15" cy="25" r="6"/><circle cx="12" cy="16" r="6"/></g><circle cx="20" cy="18" r="4.5" fill="#ffd84d" stroke="#3a2e2a" stroke-width="1.5"/></svg>';
+const ICONS = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>',
+  sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>',
+  rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>',
+  brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+};
+const TABS = [
+  { id: 'encounters', label: 'Encounters', icon: 'book', color: '#e0607e' },
+  { id: 'team', label: 'Team', icon: 'team', color: '#4a90c2' },
+  { id: 'challenges', label: 'Challenges', icon: 'sword', color: '#e39a3b' },
+  { id: 'rules', label: 'Rules', icon: 'rules', color: '#5fa86b' },
+  { id: 'memorial', label: 'Memorial', icon: 'heart', color: '#8a7f99' },
+  { id: 'cover', label: 'Cover', icon: 'brush', color: '#b06ab3' }
+];
+
+/* ============================================================================
+ * STORAGE
+ * localStorage "nuzlocke-sword-v1": { active, diaries: { id: diary } }
+ * Photos are big, so they live in IndexedDB "nuzlocke-sword-photos"
+ * (store "photos", key "<diaryId>:<encounterKey>").
+ * ==========================================================================*/
+const STORE_KEY = 'nuzlocke-sword-v1';
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+function newDiary(n) {
+  return {
+    id: uid(), title: 'My Nuzlocke Diary', trainer: '', created: Date.now(),
+    cover: { color: COVER_COLORS[(n || 0) % COVER_COLORS.length], pattern: 'dots', sticker: 'star' },
+    preset: 'classic', rules: Object.fromEntries(PRESETS.find((p) => p.id === 'classic').rules.map((r) => [r, true])), monoType: 'grass',
+    opts: { dlc: false, rivalCaps: false },
+    enc: {}, extra: [], defeated: {}, revivesUsed: 0, setupDone: false
+  };
+}
+let store = { active: null, diaries: {} };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) { const p = JSON.parse(raw); if (p && p.diaries) store = p; }
+} catch (e) { /* storage blocked: the diary still works for this visit */ }
+if (!Object.keys(store.diaries).length) { const d = newDiary(0); store.diaries[d.id] = d; store.active = d.id; }
+if (!store.diaries[store.active]) store.active = Object.keys(store.diaries)[0];
+let saveTimer = null;
+function save(now) {
+  clearTimeout(saveTimer);
+  const write = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { toast('Could not save: your browser storage may be full.'); } };
+  if (now) write(); else saveTimer = setTimeout(write, 250);
+}
+window.addEventListener('beforeunload', () => save(true));
+const D = () => store.diaries[store.active];
+
+const photoDb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    if (!('indexedDB' in window)) return rej(new Error('no idb'));
+    const r = indexedDB.open('nuzlocke-sword-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+    const t = db.transaction('photos', mode); const req = fn(t.objectStore('photos'));
+    t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+  }));
+  return {
+    get: (k) => tx('readonly', (s) => s.get(k)),
+    put: (k, blob) => tx('readwrite', (s) => s.put(blob, k)),
+    del: (k) => tx('readwrite', (s) => s.delete(k)),
+    keys: () => tx('readonly', (s) => s.getAllKeys())
+  };
+})();
+const photoUrls = {};
+async function photoUrl(key) {
+  if (key in photoUrls) return photoUrls[key];
+  try { const b = await photoDb.get(key); photoUrls[key] = b ? URL.createObjectURL(b) : null; } catch (e) { photoUrls[key] = null; }
+  return photoUrls[key];
+}
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Not an image')); };
+    img.src = url;
+  });
+}
+
+/* ============================================================================
+ * HELPERS
+ * ==========================================================================*/
+const root = document.getElementById('root');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mon = (k) => DEX[k] ? { key: k, name: DEX[k][0], sprite: DEX[k][1], types: DEX[k][2].split('/'), family: DEX[k][3], from: DEX[k][4], dex: DEX[k][5] } : null;
+const tyPill = (t) => `<span class="ty" style="--tyc:${TYPE_COLORS[t]}">${esc(t)}</span>`;
+const sprite = (k, cls = 'spr', alt = '') => { const m = mon(k); return m ? `<img class="${cls}" src="${spriteUrl(m.sprite)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : ''; };
+const titleCase = (s) => String(s || '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const rule = (id) => !!D().rules[id];
+const EVOS = {};
+Object.keys(DEX).forEach((k) => { const f = DEX[k][4]; if (f) (EVOS[f] = EVOS[f] || []).push(k); });
+// Galar-only extras: Koffing becomes Galarian Weezing here, Mime Jr. becomes Galarian Mr. Mime.
+const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#e0607e', '#ffd84d', '#5fa86b', '#4a90c2', '#b06ab3', '#e39a3b'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 1.6 + Math.random() * 1.6 + 's'; c.style.animationDelay = Math.random() * .4 + 's';
+    c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
+  }
+}
+
+/* ---------- Encounter model ---------- */
+function allAreas() {
+  const list = [];
+  CHAPTERS.forEach((ch) => {
+    if (ch.dlc && !D().opts.dlc) return;
+    ch.a.forEach((a) => {
+      list.push({ ...a, ch: ch.id, slot: 1 });
+      if (rule('extraEnc') && a.k !== 'starter') list.push({ ...a, k: a.k + '#2', base: a.k, ch: ch.id, slot: 2 });
+    });
+  });
+  D().extra.forEach((x) => list.push({ k: x.k, n: x.n, m: [], ch: 'extra', custom: true, kind: x.kind }));
+  return list;
+}
+const encOf = (k) => D().enc[k] || null;
+function setEnc(k, patch) {
+  const d = D();
+  d.enc[k] = Object.assign(d.enc[k] || { created: Date.now() }, patch);
+  save();
+}
+function caughtList() {
+  const keys = new Set(allAreas().map((a) => a.k));
+  return Object.entries(D().enc).filter(([k, e]) => keys.has(k) && e.status === 'caught' && e.species).map(([k, e]) => ({ k, ...e }));
+}
+function familiesCaught(exceptKey) {
+  const s = new Set();
+  caughtList().forEach((e) => { if (e.k !== exceptKey && mon(e.species)) s.add(mon(e.species).family); });
+  return s;
+}
+function playerStarterType() {
+  const e = encOf('starter');
+  if (!e || !e.species) return null;
+  const m = mon(e.species); if (!m) return null;
+  for (const [k, t] of Object.entries(STARTER_TYPE)) if (mon(k).family === m.family) return t;
+  return null;
+}
+function battleMons(b) {
+  const st = playerStarterType();
+  return b.mons.filter((m) => !m.vs || !st || m.vs === st);
+}
+function visibleBattles() { return BATTLES.filter((b) => D().opts.dlc || !['ioa', 'ct'].includes(b.ch)); }
+function badges() { return BATTLES.filter((b) => b.badge && D().defeated[b.id]).length; }
+function levelCap() {
+  const d = D();
+  const next = BATTLES.find((b) => !['ioa', 'ct'].includes(b.ch) && (b.major || d.opts.rivalCaps) && !d.defeated[b.id]);
+  if (!next) return null;
+  return { level: Math.max(...battleMons(next).map((m) => m.l)), battle: next };
+}
+function reviveTokens() { return rule('revive') ? Math.max(0, badges() - (D().revivesUsed || 0)) : 0; }
+function displayName(e) { const m = mon(e.species); return e.nick || (m ? m.name : 'Unknown'); }
+
+/* ============================================================================
+ * COVER SCREEN
+ * ==========================================================================*/
+function coverStyle(c) {
+  const pat = PATTERNS[c.pattern] || 'none';
+  const size = c.pattern === 'grid' ? '22px 22px' : c.pattern === 'stripes' ? 'auto' : '28px 28px';
+  return esc(`--cover-bg:${c.color};--pattern:${pat};--pattern-size:${size}`);
+}
+function bookHtml(d, extraClass = '') {
+  return `<div class="book ${extraClass}">
+    <div class="first-page"><div class="belongs">This diary belongs to<b>${esc(d.trainer || 'a brave trainer')}</b></div>
+      <p class="note">Pokémon Sword · ${esc(PRESETS.find((p) => p.id === d.preset)?.name || 'Custom rules')}</p></div>
+    <button class="cover" style="${coverStyle(d.cover)}" aria-label="Open ${esc(d.title)}">
+      <span class="strap"></span>
+      <span class="label"><span class="t">${esc(d.title)}</span><span class="s">${esc(d.trainer ? d.trainer + '’s Galar adventure' : 'A Galar adventure')}</span></span>
+      <span class="sticker">${STICKERS[d.cover.sticker] || ''}</span>
+      <span class="hint">Tap to open</span>
+    </button>
+  </div>`;
+}
+function renderCoverScreen(closing) {
+  const d = D();
+  document.documentElement.style.setProperty('--cover', d.cover.color);
+  document.getElementById('close-diary').hidden = true;
+  document.title = 'Pokémon Sword Nuzlocke Diary';
+  const spines = Object.values(store.diaries).sort((a, b) => a.created - b.created).map((x) =>
+    `<button class="spine ${x.id === d.id ? 'active' : ''}" style="--c:${x.cover.color}" data-diary="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button>`).join('');
+  root.innerHTML = `<section class="cover-screen">
+    ${bookHtml(d, closing ? 'open' : '')}
+    <div class="shelf-label">Your bookshelf</div>
+    <div class="shelf">${spines}<button class="spine new" data-diary="new" title="Start a new diary">+ New</button></div>
+  </section>`;
+  const book = root.querySelector('.book');
+  if (closing) requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('open')));
+  root.querySelector('.cover').addEventListener('click', () => {
+    book.classList.add('open');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => openDiary(), reduce ? 0 : 1150);
+  });
+  root.querySelectorAll('[data-diary]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.diary === 'new') {
+      const nd = newDiary(Object.keys(store.diaries).length); nd.title = `Diary ${Object.keys(store.diaries).length + 1}`;
+      store.diaries[nd.id] = nd; store.active = nd.id;
+    } else store.active = b.dataset.diary;
+    save(); renderCoverScreen();
+  }));
+}
+
+/* ============================================================================
+ * DIARY
+ * ==========================================================================*/
+let tab = 'encounters';
+const ui = { onlyOpen: false };
+function openDiary(t) {
+  const d = D();
+  if (t) tab = t; else if (!d.setupDone) tab = 'rules';
+  document.getElementById('close-diary').hidden = false;
+  document.title = `${d.title} · Pokémon Sword Nuzlocke`;
+  root.innerHTML = `<div class="diary-wrap"><div class="diary">
+    <div class="tabs" role="tablist" aria-label="Diary sections">${TABS.map((x) =>
+      `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
+    <div class="page" id="page"></div>
+  </div></div>`;
+  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; syncTabs(); renderPage(); }));
+  renderPage();
+}
+function syncTabs() { root.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); }
+function headHtml(title, sub) {
+  const cap = levelCap(), d = D();
+  const capHtml = cap ? `<span class="pill cap-pill ${rule('hardCap') ? 'hard' : ''}" title="Highest level on ${esc(cap.battle.who)}’s team">Level cap <b>${cap.level}</b> · ${esc(cap.battle.who.replace('Gym Leader ', ''))}${rule('hardCap') ? ' (hard)' : ''}</span>` : '<span class="pill cap-pill">Champion! No cap</span>';
+  const alive = caughtList().filter((e) => e.state !== 'dead').length, dead = caughtList().filter((e) => e.state === 'dead').length;
+  return `<div class="diary-head"><div><h1>${esc(title)}</h1><div class="sub">${sub}</div></div>
+    <div class="pills">${capHtml}<span class="pill">${badges()} / 8 badges</span><span class="pill">${alive} alive</span>${dead ? `<span class="pill">${dead} lost</span>` : ''}${rule('revive') ? `<span class="pill">${reviveTokens()} revive${reviveTokens() === 1 ? '' : 's'}</span>` : ''}</div></div>`;
+}
+function renderPage() {
+  const page = document.getElementById('page'); if (!page) return;
+  ({ encounters: renderEncounters, team: renderTeam, challenges: renderChallenges, rules: renderRules, memorial: renderMemorial, cover: renderSettings })[tab](page);
+}
+
+/* ---------- Encounters ---------- */
+function encRow(a) {
+  const e = encOf(a.k) || {};
+  const m = e.species ? mon(e.species) : null;
+  const dupe = m && rule('dupes') && e.status === 'caught' && familiesCaught(a.k).has(m.family) ? '<span class="tag warn">dupe</span>' : '';
+  const off = m && rule('mono') && !m.types.includes(D().monoType) ? `<span class="tag warn">not ${esc(D().monoType)}</span>` : '';
+  const state = e.status === 'caught' ? (e.state === 'dead' ? '<span class="tag bad">lost</span>' : e.state === 'team' ? '<span class="tag good">in party</span>' : '<span class="tag">boxed</span>') : '';
+  const sub = a.custom ? esc(a.kind || 'Extra page') : a.slot === 2 ? 'Second encounter' : a.w ? 'Wild Area' : '';
+  return `<div class="enc ${e.status || ''} ${e.state === 'dead' ? 'dead' : ''}" data-k="${esc(a.k)}">
+    <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}</div>
+    <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${state}${dupe}${off}</span></span></button>
+    <input class="line nick" data-act="nick" placeholder="${m ? 'Nickname…' : ''}" value="${esc(e.nick || '')}" aria-label="Nickname for ${esc(a.n)}" ${m ? '' : 'disabled'}>
+    <select class="line status" data-act="status" aria-label="What happened on ${esc(a.n)}">
+      <option value="" ${!e.status ? 'selected' : ''}>Not yet…</option>
+      <option value="caught" ${e.status === 'caught' ? 'selected' : ''}>Caught!</option>
+      <option value="failed" ${e.status === 'failed' ? 'selected' : ''}>Got away / fainted</option>
+      <option value="skipped" ${e.status === 'skipped' ? 'selected' : ''}>None here</option>
+    </select>
+    <button class="more" data-act="open" aria-label="Open ${esc(a.n)} page" ${m && e.status === 'caught' ? '' : 'disabled style="opacity:.35"'}>${ICONS.dots}</button>
+  </div>`;
+}
+function renderEncounters(page) {
+  const d = D(), areas = allAreas();
+  const done = areas.filter((a) => (encOf(a.k) || {}).status).length;
+  let html = headHtml(d.title, `${esc(d.trainer || 'Trainer')} · ${done} of ${areas.length} areas written up`);
+  html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="only-open" ${ui.onlyOpen ? 'checked' : ''}> Hide areas I’ve finished</label>
+    <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> Include Isle of Armor & Crown Tundra</label>
+    <button class="btn small" id="add-extra">+ Extra page (gift, shiny, egg…)</button></div>`;
+  CHAPTERS.forEach((ch, ci) => {
+    if (ch.dlc && !d.opts.dlc) return;
+    const list = areas.filter((a) => a.ch === ch.id);
+    const n = list.filter((a) => (encOf(a.k) || {}).status).length;
+    const shown = ui.onlyOpen ? list.filter((a) => !(encOf(a.k) || {}).status) : list;
+    html += `<h2 class="ch"><small>${ch.dlc ? 'Expansion' : 'Chapter ' + (ci + 1)} · ${esc(ch.s)}</small>${esc(ch.t)}</h2>
+      <div class="ch-meta">${n} / ${list.length} done <span class="chapter-progress"><span style="width:${list.length ? n / list.length * 100 : 0}%"></span></span></div>
+      <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
+  });
+  const extra = areas.filter((a) => a.ch === 'extra');
+  if (extra.length) html += `<h2 class="ch"><small>Bonus pages</small>Gifts, shinies & surprises</h2><div class="enc-list">${extra.map(encRow).join('')}</div>`;
+  html += `<p class="source">Encounter lists are Pokémon Sword’s (overworld, grass, fishing and Wild Area weather combined). Sprites load from the PokeAPI sprite collection.</p>`;
+  page.innerHTML = html;
+  page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
+  page.querySelector('#dlc').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
+  page.querySelector('#add-extra').addEventListener('click', addExtraPage);
+  wireEncRows(page);
+}
+function wireEncRows(scope) {
+  scope.querySelectorAll('.enc').forEach((row) => {
+    const k = row.dataset.k, area = allAreas().find((a) => a.k === k);
+    row.querySelector('[data-act="pick"]').addEventListener('click', () => openPicker(area));
+    row.querySelector('[data-act="nick"]').addEventListener('input', (ev) => setEnc(k, { nick: ev.target.value.slice(0, 24) }));
+    row.querySelector('[data-act="nick"]').addEventListener('change', () => renderPage());
+    row.querySelector('[data-act="status"]').addEventListener('change', (ev) => {
+      const st = ev.target.value, e = encOf(k) || {};
+      const patch = { status: st };
+      if (st === 'caught' && !e.state) patch.state = partyCount() < 6 ? 'team' : 'box';
+      if (st === 'caught' && !e.met) patch.met = Date.now();
+      setEnc(k, patch);
+      if (st === 'caught' && !e.species) openPicker(area); else renderPage();
+    });
+    row.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
+  });
+}
+function addExtraPage() {
+  modal(`<h2>Add an extra page</h2>
+    <p class="note">For gifts, fossils, shinies, eggs or anything your rules allow on top of route encounters.</p>
+    <div class="field"><label for="xn">Where or what?</label><input class="line" id="xn" placeholder="e.g. Toxel gift, Route 5" maxlength="40"></div>
+    <div class="field"><label for="xk">Kind</label><select class="line" id="xk"><option>Gift</option><option>Fossil</option><option>Shiny</option><option>Egg</option><option>Static / legendary</option><option>Trade</option><option>Other</option></select></div>
+    <button class="btn primary" id="xa">Add page</button>`, (box, close) => {
+    box.querySelector('#xn').focus();
+    box.querySelector('#xa').addEventListener('click', () => {
+      const n = box.querySelector('#xn').value.trim() || 'Bonus encounter';
+      const k = 'x-' + uid(); D().extra.push({ k, n, kind: box.querySelector('#xk').value }); save(); close(); renderPage();
+    });
+  });
+}
+
+/* ---------- Picker ---------- */
+function openPicker(area) {
+  const d = D(), cur = (encOf(area.k) || {}).species;
+  const routeMons = area.m || [];
+  let showAll = !routeMons.length;
+  const fams = familiesCaught(area.k);
+  modal(`<h2>Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?</h2>
+    <div class="toolbar">
+      ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all"> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
+      <input class="line" id="pk-q" type="search" placeholder="Search by name or type…" style="max-width:260px" autocomplete="off">
+      ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
+    </div>
+    ${rule('dupes') ? '<p class="note" style="margin:4px 0 0">Faded ones are dupes: you already have someone from that family.</p>' : ''}
+    <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
+    const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
+    const draw = () => {
+      const term = q.value.trim().toLowerCase();
+      let keys = showAll ? Object.keys(DEX).sort((a, b) => DEX[a][5] - DEX[b][5] || (DEX[a][0] > DEX[b][0] ? 1 : -1)) : routeMons;
+      if (term) keys = keys.filter((k) => DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term);
+      const shown = keys.slice(0, 400);
+      grid.innerHTML = shown.map((k) => {
+        const m = mon(k), dupe = rule('dupes') && fams.has(m.family), off = rule('mono') && !m.types.includes(d.monoType);
+        return `<button class="pk ${dupe || off ? 'dim' : ''}" data-k="${k}" aria-current="${k === cur}">
+          ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}
+          ${sprite(k, '', '')}<span class="pkn">${esc(m.name)}</span><span class="tys">${m.types.map(tyPill).join('')}</span></button>`;
+      }).join('') + (keys.length > shown.length ? `<p class="note" style="grid-column:1/-1">${keys.length - shown.length} more: search to narrow it down.</p>` : '') + (!keys.length ? '<p class="note" style="grid-column:1/-1">Nobody by that name here. Try “Show every Pokémon”.</p>' : '');
+    };
+    draw();
+    q.addEventListener('input', draw);
+    const all = box.querySelector('#pk-all'); if (all) all.addEventListener('change', () => { showAll = all.checked; draw(); });
+    const clr = box.querySelector('#pk-clear'); if (clr) clr.addEventListener('click', () => { setEnc(area.k, { species: null }); close(); renderPage(); });
+    grid.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.pk'); if (!b) return;
+      const e = encOf(area.k) || {};
+      const patch = { species: b.dataset.k };
+      if (!e.status) { patch.status = 'caught'; patch.met = Date.now(); }
+      if ((patch.status || e.status) === 'caught' && !e.state) patch.state = partyCount() < 6 ? 'team' : 'box';
+      if (!e.species) patch.history = [b.dataset.k]; else if (e.history) patch.history = [...e.history.slice(0, -1), b.dataset.k];
+      setEnc(area.k, patch); close(); renderPage();
+      if (rule('nickname') && !e.nick) setTimeout(() => { const inp = document.querySelector(`.enc[data-k="${CSS.escape(area.k)}"] .nick`); if (inp) inp.focus(); }, 50);
+    });
+    setTimeout(() => q.focus(), 30);
+  });
+}
+
+/* ---------- Pokémon page (details) ---------- */
+function areaName(k) { const a = allAreas().find((x) => x.k === k) || CHAPTERS.flatMap((c) => c.a).find((x) => x.k === k.split('#')[0]); return a ? a.n : 'somewhere'; }
+function openMonPage(k) {
+  const d = D(), e = encOf(k); if (!e || !e.species) return;
+  const m = mon(e.species), photoKey = `${d.id}:${k}`;
+  const evos = (EVOS[e.species] || []).map(mon);
+  const partners = caughtList().filter((x) => x.k !== k && x.state !== 'dead');
+  const hist = (e.history || [e.species]).map((s) => mon(s)?.name).filter(Boolean);
+  modal(`<h2>${esc(displayName(e))}</h2>
+    <div class="mon-page">
+      <div>
+        <div class="polaroid"><div class="ph-area" id="ph" role="button" tabindex="0" aria-label="Add a photo">Loading…</div>
+          <div class="cap">How we met · ${esc(areaName(k))}</div></div>
+        <div class="photo-actions"><button class="btn small" id="ph-up">Upload photo</button><button class="btn small ghost" id="ph-rm" hidden>Remove</button></div>
+        <input type="file" id="ph-file" accept="image/*" hidden>
+        <p class="note" style="text-align:center">Photos stay on this device only.</p>
+      </div>
+      <div>
+        <div class="mp-head">${sprite(e.species, '', m.name).replace('<img', '<img id="mp-spr"')}<div><div class="spn">${esc(m.name)} <span class="note">#${m.dex}</span></div><div>${m.types.map(tyPill).join(' ')}</div>
+          ${hist.length > 1 ? `<div class="history">${hist.map(esc).join(' → ')}</div>` : ''}</div></div>
+        ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
+        <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
+        <div class="form-grid">
+          <div class="field"><label for="mp-nick">Nickname</label><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24"></div>
+          <div class="field"><label for="mp-gender">Gender</label><select class="line" id="mp-gender"><option value="">–</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></div>
+          <div class="field"><label for="mp-met">Level met</label><input class="line" id="mp-met" type="number" min="1" max="100" value="${esc(e.metLevel || '')}"></div>
+          <div class="field"><label for="mp-lvl">Level now</label><input class="line" id="mp-lvl" type="number" min="1" max="100" value="${esc(e.level || '')}"></div>
+          <div class="field"><label for="mp-nature">Nature</label><select class="line" id="mp-nature"><option value="">–</option>${NATURES.map((n) => `<option ${e.nature === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="field"><label for="mp-state">Where are they?</label><select class="line" id="mp-state"><option value="team" ${e.state === 'team' ? 'selected' : ''}>In my party</option><option value="box" ${e.state === 'box' ? 'selected' : ''}>Resting in the box</option><option value="dead" ${e.state === 'dead' ? 'selected' : ''}>Fainted (memorial)</option></select></div>
+          ${rule('wedlocke') ? `<div class="field"><label for="mp-partner">Wedlocke partner</label><select class="line" id="mp-partner"><option value="">No partner yet</option>${partners.map((p) => `<option value="${esc(p.k)}" ${e.partner === p.k ? 'selected' : ''}>${esc(displayName(p))} (${esc(mon(p.species).name)}${p.gender ? ' ' + (p.gender === 'm' ? '♂' : '♀') : ''})</option>`).join('')}</select></div>` : ''}
+          <div class="field" id="death-f" ${e.state === 'dead' ? '' : 'hidden'}><label for="mp-death">What happened?</label><input class="line" id="mp-death" value="${esc(e.death || '')}" placeholder="e.g. Crit from Kabu’s Centiskorch" maxlength="80"></div>
+        </div>
+        <div class="field"><label for="mp-notes">Diary entry</label><textarea class="line" id="mp-notes" rows="4" placeholder="Write about your adventures together…">${esc(e.notes || '')}</textarea></div>
+        <p class="note">Met ${e.met ? 'on ' + fmtDate(e.met) : ''} at ${esc(areaName(k))}.</p>
+      </div>
+    </div>`, (box, close) => {
+    const ph = box.querySelector('#ph'), file = box.querySelector('#ph-file'), rm = box.querySelector('#ph-rm');
+    const showPhoto = async () => {
+      const url = await photoUrl(photoKey);
+      if (url) { ph.classList.add('has'); ph.innerHTML = `<img src="${url}" alt="Photo of you and ${esc(displayName(e))}">`; rm.hidden = false; }
+      else { ph.classList.remove('has'); ph.innerHTML = '<span>Add a picture of the day you met ♡</span>'; rm.hidden = true; }
+    };
+    showPhoto();
+    const pickFile = () => file.click();
+    ph.addEventListener('click', pickFile); ph.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickFile(); } });
+    box.querySelector('#ph-up').addEventListener('click', pickFile);
+    file.addEventListener('change', async () => {
+      const f = file.files[0]; if (!f) return;
+      try {
+        ph.innerHTML = 'Saving…';
+        const blob = await shrinkImage(f); await photoDb.put(photoKey, blob);
+        if (photoUrls[photoKey]) URL.revokeObjectURL(photoUrls[photoKey]); delete photoUrls[photoKey];
+        setEnc(k, { photo: true }); showPhoto(); toast('Photo tucked into the diary ♡');
+      } catch (err) { toast('That photo could not be saved.'); showPhoto(); }
+    });
+    rm.addEventListener('click', async () => {
+      try { await photoDb.del(photoKey); } catch (err) { /* ignore */ }
+      if (photoUrls[photoKey]) URL.revokeObjectURL(photoUrls[photoKey]); delete photoUrls[photoKey];
+      setEnc(k, { photo: false }); showPhoto();
+    });
+    const bind = (id, field, fn = (v) => v) => box.querySelector(id)?.addEventListener('input', (ev) => setEnc(k, { [field]: fn(ev.target.value) }));
+    bind('#mp-nick', 'nick'); bind('#mp-met', 'metLevel', (v) => v ? +v : ''); bind('#mp-lvl', 'level', (v) => v ? +v : '');
+    bind('#mp-notes', 'notes'); bind('#mp-death', 'death');
+    box.querySelector('#mp-gender').addEventListener('change', (ev) => setEnc(k, { gender: ev.target.value }));
+    box.querySelector('#mp-nature').addEventListener('change', (ev) => setEnc(k, { nature: ev.target.value }));
+    box.querySelector('#mp-partner')?.addEventListener('change', (ev) => {
+      const old = e.partner; if (old && encOf(old)) setEnc(old, { partner: null });
+      setEnc(k, { partner: ev.target.value || null }); if (ev.target.value) setEnc(ev.target.value, { partner: k });
+    });
+    box.querySelector('#mp-state').addEventListener('change', (ev) => {
+      const v = ev.target.value;
+      if (v === 'team' && e.state !== 'team' && partyCount() >= 6) { toast('Your party is full (6). Box someone first.'); ev.target.value = e.state; return; }
+      setStateWithRules(k, v);
+      box.querySelector('#death-f').hidden = encOf(k).state !== 'dead';
+      ev.target.value = encOf(k).state;
+    });
+    box.querySelectorAll('[data-evo]').forEach((b) => b.addEventListener('click', () => {
+      const to = b.dataset.evo;
+      setEnc(k, { species: to, history: [...(e.history || [e.species]), to] });
+      close(); openMonPage(k);
+      const s = document.getElementById('mp-spr'); if (s) s.classList.add('sparkle');
+      confetti(); toast(`Congratulations! ${displayName(encOf(k))} evolved into ${mon(to).name}!`);
+    }));
+    box.querySelector('#mp-change').addEventListener('click', () => {
+      const area = allAreas().find((a) => a.k === k) || { k, n: areaName(k), m: [] };
+      close(); openPicker(area);
+    });
+    box.querySelector('#mp-undo')?.addEventListener('click', () => {
+      const h = (e.history || []).slice(0, -1); setEnc(k, { species: h[h.length - 1], history: h }); close(); openMonPage(k);
+    });
+  }, () => renderPage());
+}
+function partyCount() { return caughtList().filter((e) => e.state === 'team').length; }
+function setStateWithRules(k, v) {
+  const e = encOf(k);
+  if (v === 'dead') {
+    const isStarter = k === 'starter';
+    if (isStarter && rule('starterSafe') && !e.starterSaved) {
+      setEnc(k, { state: 'box', starterSaved: true }); toast('Your starter is safe this once. They’re resting in the box.'); return;
+    }
+    setEnc(k, { state: 'dead', diedAt: Date.now(), diedLevel: e.level || e.metLevel || '' });
+    if (rule('wedlocke') && e.partner && encOf(e.partner) && encOf(e.partner).state === 'team') { setEnc(e.partner, { state: 'box' }); toast(`${displayName(encOf(e.partner))} has gone to the box to grieve.`); }
+    return;
+  }
+  setEnc(k, { state: v });
+}
+
+/* ---------- Team ---------- */
+function teamCard(e) {
+  const m = mon(e.species), cap = levelCap();
+  const over = cap && e.level && e.level > cap.level;
+  const partner = rule('wedlocke') && e.partner && encOf(e.partner) ? `<span class="tag">♡ ${esc(displayName(encOf(e.partner)))}</span>` : '';
+  return `<div class="poke-card" data-k="${esc(e.k)}">
+    ${e.photo ? `<img class="photo-dot" data-photo="${esc(D().id + ':' + e.k)}" alt="">` : ''}
+    ${sprite(e.species, 'big', m.name)}
+    <div><div class="pn">${esc(displayName(e))}${e.gender ? ` <span style="font-size:1.1rem">${e.gender === 'm' ? '♂' : '♀'}</span>` : ''}</div><div class="ps">${esc(m.name)} · ${esc(areaName(e.k))}</div></div>
+    <div>${m.types.map(tyPill).join(' ')} ${partner}</div>
+    <div class="row">
+      <span class="lvl ${over ? 'over' : ''}" title="${over ? 'Over the level cap!' : 'Current level'}"><button data-act="dn" aria-label="Level down">−</button><input data-act="lvl" type="number" min="1" max="100" value="${esc(e.level || '')}" placeholder="Lv" aria-label="Level"><button data-act="up" aria-label="Level up">+</button></span>
+      ${over ? '<span class="tag bad">over cap</span>' : ''}
+    </div>
+    <div class="row">
+      <button class="btn small" data-act="move">${e.state === 'team' ? 'To box' : 'To party'}</button>
+      <button class="btn small" data-act="open">Page</button>
+      <button class="btn small danger" data-act="faint">Fainted…</button>
+    </div>
+  </div>`;
+}
+function renderTeam(page) {
+  const list = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
+  const party = list.filter((e) => e.state === 'team'), box = list.filter((e) => e.state !== 'team');
+  let html = headHtml('My team', 'The friends travelling with you right now.');
+  if (!list.length) html += `<div class="empty"><span class="big">No one here yet!</span>Catch someone on the Encounters page and they’ll appear here.</div>`;
+  else {
+    html += `<h2 class="ch"><small>${party.length} / 6</small>Party</h2><div class="team-grid">${party.map(teamCard).join('')}${party.length < 6 ? Array.from({ length: 6 - party.length }, () => '<div class="slot-empty">empty slot</div>').join('') : ''}</div>`;
+    html += `<h2 class="ch"><small>${box.length} resting</small>The box</h2>`;
+    html += box.length ? `<div class="team-grid">${box.map(teamCard).join('')}</div>` : '<p class="note">Nobody in the box.</p>';
+  }
+  const cap = levelCap();
+  if (cap) html += `<p class="source">The level cap is the highest level on ${esc(cap.battle.who)}’s team (${esc(cap.battle.at)}). ${rule('hardCap') ? 'Hard caps are on: over-cap Pokémon should sit out.' : 'It’s a guide: turn on hard caps on the Rules page to make it strict.'}</p>`;
+  page.innerHTML = html;
+  page.querySelectorAll('[data-photo]').forEach(async (img) => { const u = await photoUrl(img.dataset.photo); if (u) img.src = u; else img.remove(); });
+  page.querySelectorAll('.poke-card').forEach((card) => {
+    const k = card.dataset.k;
+    const setLvl = (v) => { v = Math.max(1, Math.min(100, v || 1)); setEnc(k, { level: v }); const cap = levelCap(); card.querySelector('.lvl').classList.toggle('over', !!(cap && v > cap.level)); card.querySelector('[data-act="lvl"]').value = v; };
+    card.querySelector('[data-act="up"]').addEventListener('click', () => setLvl((encOf(k).level || encOf(k).metLevel || 0) + 1));
+    card.querySelector('[data-act="dn"]').addEventListener('click', () => setLvl((encOf(k).level || encOf(k).metLevel || 2) - 1));
+    card.querySelector('[data-act="lvl"]').addEventListener('change', (ev) => setLvl(+ev.target.value));
+    card.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
+    card.querySelector('[data-act="move"]').addEventListener('click', () => {
+      const e = encOf(k);
+      if (e.state !== 'team' && partyCount() >= 6) return toast('Your party is full (6). Box someone first.');
+      setEnc(k, { state: e.state === 'team' ? 'box' : 'team' }); renderPage();
+    });
+    card.querySelector('[data-act="faint"]').addEventListener('click', () => confirmFaint(k));
+  });
+}
+function confirmFaint(k) {
+  const e = encOf(k);
+  modal(`<h2>Oh no… ${esc(displayName(e))}?</h2>
+    <p>${rule('faintDeath') ? 'Under your rules, a fainted Pokémon is gone for good. They’ll get a resting place on the memorial page.' : 'Fainting isn’t permanent under your rules, but you can still remember them on the memorial page.'}</p>
+    <div class="field"><label for="fd">What happened? (optional)</label><input class="line" id="fd" placeholder="e.g. Crit from Kabu’s Centiskorch" maxlength="80"></div>
+    <div class="toolbar"><button class="btn danger" id="fy">Say goodbye</button><button class="btn" id="fn">They’re okay!</button></div>`, (box, close) => {
+    box.querySelector('#fn').addEventListener('click', close);
+    box.querySelector('#fy').addEventListener('click', () => { setEnc(k, { death: box.querySelector('#fd').value.trim() }); setStateWithRules(k, 'dead'); close(); renderPage(); });
+  });
+}
+
+/* ---------- Challenges ---------- */
+function renderChallenges(page) {
+  const d = D(), list = visibleBattles(), cap = levelCap(), st = playerStarterType();
+  const nextIdx = list.findIndex((b) => !d.defeated[b.id]);
+  let html = headHtml('Upcoming challenges', st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : 'Pick your starter on the Encounters page to hide the other rival variants.');
+  html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="rival-caps" ${d.opts.rivalCaps ? 'checked' : ''}> Rival battles set the level cap too</label>
+    <label class="toggle"><input type="checkbox" id="dlc2" ${d.opts.dlc ? 'checked' : ''}> Show Isle of Armor & Crown Tundra</label></div>`;
+  let lastCh = null;
+  list.forEach((b, i) => {
+    if (b.ch !== lastCh) { const ch = CHAPTERS.find((c) => c.id === b.ch); html += `<h2 class="ch"><small>${esc(ch.s)}</small>${esc(ch.t)}</h2>`; lastCh = b.ch; }
+    const done = !!d.defeated[b.id], isNext = i === nextIdx, isCap = cap && cap.battle.id === b.id;
+    const mons = battleMons(b);
+    const kind = { gym: 'Gym battle', rival: 'Rival battle', cup: 'Champion Cup', boss: 'Boss battle', champion: 'Champion' }[b.kind];
+    html += `<article class="battle ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-b="${b.id}">
+      ${isNext ? '<span class="ribbon">Up next</span>' : ''}${done ? '<span class="stamp">WON</span>' : ''}
+      <div class="bh"><div><div class="who">${esc(b.who)}</div><div class="at">${esc(kind)} · ${esc(b.at)}${b.type ? ' · ' + tyPill(b.type) : ''}${b.badge ? ` · ${esc(b.badge)}` : ''}</div></div>
+        <div class="pills">${isCap ? `<span class="pill cap-pill">Level cap <b>${cap.level}</b></span>` : `<span class="pill">Max Lv ${Math.max(...mons.map((m) => m.l))}</span>`}
+          <label class="toggle won-toggle"><input type="checkbox" data-won ${done ? 'checked' : ''}> Won</label>
+          ${done ? '<button class="btn small ghost" data-peek>Team</button>' : ''}</div></div>
+      <div class="mons">${mons.map((m) => {
+        const p = mon(m.k);
+        const ifStarter = !st && m.vs ? `<span class="if">If you picked ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === m.vs))}</span>` : '';
+        return `<div class="tmon">${sprite(m.k, '', p.name)}<div class="tn">${esc(p.name)}<b>Lv ${m.l}</b></div><div>${p.types.map(tyPill).join(' ')}</div>
+          <div class="ab">${m.a ? esc(titleCase(m.a)) : ''}${m.i ? ' · holds ' + esc(titleCase(m.i)) : ''}</div>
+          <div class="mv">${m.m.map((mv) => { const x = MOVES[mv]; return x ? `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}" title="${esc(titleCase(x[1]))} · ${x[2] === 'p' ? 'Physical' : x[2] === 's' && x[3] ? 'Special' : x[3] ? 'Special' : 'Status'}${x[3] ? ' · ' + x[3] + ' power' : ''}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>` : ''; }).join('')}</div>
+          ${m.note ? `<span class="if">${esc(m.note)}</span>` : ''}${ifStarter}</div>`;
+      }).join('')}</div></article>`;
+  });
+  html += '<p class="source">Teams, levels and moves are from Pokémon Sword (Bea and Gordie are the Sword gym leaders; Shield has Allister and Melony). Move pills are coloured by type, with base power.</p>';
+  page.innerHTML = html;
+  page.querySelector('#rival-caps').addEventListener('change', (ev) => { d.opts.rivalCaps = ev.target.checked; save(); renderPage(); });
+  page.querySelector('#dlc2').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
+  page.querySelectorAll('.battle').forEach((art) => {
+    const id = art.dataset.b, b = BATTLES.find((x) => x.id === id);
+    art.querySelector('[data-won]').addEventListener('change', (ev) => {
+      if (ev.target.checked) { d.defeated[id] = Date.now(); save(); renderPage(); const st = document.querySelector(`.battle[data-b="${CSS.escape(id)}"] .stamp`); if (st) st.classList.add('pop'); if (b.badge || b.kind === 'champion') { confetti(); toast(b.kind === 'champion' ? 'You’re the Champion of Galar!' : `You earned the ${b.badge}!${rule('revive') ? ' +1 revive token' : ''}`); } }
+      else { delete d.defeated[id]; save(); renderPage(); }
+    });
+    art.querySelector('[data-peek]')?.addEventListener('click', () => art.classList.toggle('show'));
+  });
+  const nx = page.querySelector('.battle.next');
+  if (nx && nextIdx > 2) nx.scrollIntoView({ block: 'center' });
+}
+
+/* ---------- Rules ---------- */
+function renderRules(page) {
+  const d = D();
+  let html = headHtml(d.setupDone ? 'House rules' : 'Before we begin…', d.setupDone ? 'Change these whenever you like. Your choices save straight away.' : 'Choose a challenge, then tweak any rule you like.');
+  html += `<h2 class="ch"><small>Pick a starting point</small>Challenge modes</h2><div class="preset-grid">${PRESETS.map((p) =>
+    `<button class="preset" data-preset="${p.id}" aria-pressed="${d.preset === p.id}"><span class="tag lvl-badge ${['Easy', 'Easier'].includes(p.level) ? 'good' : p.level === 'Standard' ? '' : 'bad'}">${p.level}</span><span class="pt">${esc(p.name)}</span><span class="pd">${esc(p.desc)}</span></button>`).join('')}</div>`;
+  RULE_GROUPS.forEach((g) => {
+    html += `<div class="rule-group"><h3>${esc(g.title)}</h3><p class="note" style="margin:0 0 4px">${esc(g.blurb)}</p>${RULES.filter((r) => r.g === g.id).map((r) =>
+      `<label class="rule"><input type="checkbox" data-rule="${r.id}" ${d.rules[r.id] ? 'checked' : ''}><span class="rn">${esc(r.name)}</span><span class="rd">${esc(r.desc)}${r.mono ? ` <select class="line" id="mono-type" style="width:auto;display:inline-block">${TYPE_LIST.map((t) => `<option value="${t}" ${d.monoType === t ? 'selected' : ''}>${titleCase(t)}</option>`).join('')}</select>` : ''}</span></label>`).join('')}</div>`;
+  });
+  if (!d.setupDone) html += `<div class="toolbar" style="margin-top:20px"><button class="btn primary" id="begin">Start my adventure ✿</button></div>`;
+  page.innerHTML = html;
+  page.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+    const p = PRESETS.find((x) => x.id === b.dataset.preset);
+    d.preset = p.id; d.rules = Object.fromEntries(p.rules.map((r) => [r, true])); save(); renderPage(); toast(`${p.name} rules chosen`);
+  }));
+  page.querySelectorAll('[data-rule]').forEach((c) => c.addEventListener('change', () => {
+    d.rules[c.dataset.rule] = c.checked; if (!c.checked) delete d.rules[c.dataset.rule];
+    const match = PRESETS.find((p) => p.rules.length === Object.keys(d.rules).length && p.rules.every((r) => d.rules[r]));
+    d.preset = match ? match.id : 'custom'; save(); renderPage();
+  }));
+  page.querySelector('#mono-type')?.addEventListener('click', (ev) => ev.preventDefault());
+  page.querySelector('#mono-type')?.addEventListener('change', (ev) => { d.monoType = ev.target.value; save(); });
+  page.querySelector('#begin')?.addEventListener('click', () => { d.setupDone = true; save(); tab = 'encounters'; syncTabs(); renderPage(); confetti(); });
+}
+
+/* ---------- Memorial ---------- */
+function renderMemorial(page) {
+  const dead = caughtList().filter((e) => e.state === 'dead' && mon(e.species));
+  let html = headHtml('In loving memory', 'Every friend who gave their all.');
+  if (rule('revive')) html += `<p class="note">You have <b>${reviveTokens()}</b> revive token${reviveTokens() === 1 ? '' : 's'} (one per badge).</p>`;
+  if (!dead.length) html += `<div class="empty"><span class="big">Nobody here, and long may it stay that way ♡</span></div>`;
+  else html += `<div class="graves">${dead.map((e) => {
+    const m = mon(e.species);
+    return `<div class="grave">${sprite(e.species, '', m.name)}<div class="gn">${esc(displayName(e))}</div><div class="gs">${esc(m.name)}${e.diedLevel ? ' · Lv ' + esc(e.diedLevel) : ''}</div>
+      <div class="gs">Met at ${esc(areaName(e.k))}</div>${e.death ? `<div class="gs"><i>“${esc(e.death)}”</i></div>` : ''}${e.diedAt ? `<div class="gs">${fmtDate(e.diedAt)}</div>` : ''}
+      ${reviveTokens() ? `<button class="btn small" data-revive="${esc(e.k)}" style="margin-top:6px">Use a revive</button>` : ''}${FLOWER_SVG}</div>`;
+  }).join('')}</div>`;
+  page.innerHTML = html;
+  page.querySelectorAll('[data-revive]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.revive; D().revivesUsed = (D().revivesUsed || 0) + 1;
+    setEnc(k, { state: 'box', death: '' }); renderPage(); confetti(); toast(`${displayName(encOf(k))} is back! They’re resting in the box.`);
+  }));
+}
+
+/* ---------- Cover & settings ---------- */
+function renderSettings(page) {
+  const d = D();
+  let html = headHtml('Decorate your diary', 'Make it yours. It opens with this cover every time.');
+  html += `<div class="settings"><div id="preview">${bookHtml(d)}</div><div>
+    <div class="field"><label for="s-title">Diary title</label><input class="line" id="s-title" value="${esc(d.title)}" maxlength="32"></div>
+    <div class="field"><label for="s-trainer">Trainer name</label><input class="line" id="s-trainer" value="${esc(d.trainer)}" maxlength="24" placeholder="Your name in Galar"></div>
+    <div class="field"><span class="lab">Cover colour</span><div class="swatches">${COVER_COLORS.map((c) => `<button class="swatch" style="--c:${c}" data-color="${c}" aria-label="Colour ${c}" aria-pressed="${d.cover.color === c}"></button>`).join('')}
+      <label class="swatch" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;cursor:pointer" title="Any colour"><input type="color" id="s-color" value="${esc(d.cover.color)}" style="opacity:0;width:1px;height:1px"></label></div></div>
+    <div class="field"><span class="lab">Pattern</span><div class="swatches">${Object.keys(PATTERNS).map((p) => `<button class="swatch pat" style="${esc(`--p:${PATTERNS[p]};background-color:${d.cover.color}`)}" data-pattern="${p}" aria-label="${p}" aria-pressed="${d.cover.pattern === p}"></button>`).join('')}</div></div>
+    <div class="field"><span class="lab">Sticker</span><div class="swatches">${Object.keys(STICKERS).map((s) => `<button class="swatch stk" data-sticker="${s}" aria-label="${s}" aria-pressed="${d.cover.sticker === s}">${STICKERS[s] || '<span class="note">none</span>'}</button>`).join('')}</div></div>
+    <h2 class="ch"><small>Keep it safe</small>Backup</h2>
+    <p class="note">Your diary saves in this browser automatically. Download a backup to move it to another device (photos stay on this device).</p>
+    <div class="toolbar"><button class="btn small" id="s-export">Download backup</button><label class="btn small">Load backup<input type="file" id="s-import" accept="application/json,.json" hidden></label></div>
+    <h2 class="ch"><small>Careful!</small>Start over</h2>
+    <div class="toolbar"><button class="btn small" id="s-new">Start a new diary</button><button class="btn small danger" id="s-del">Throw this diary away</button></div>
+  </div></div>`;
+  page.innerHTML = html;
+  const refresh = () => { document.documentElement.style.setProperty('--cover', d.cover.color); save(); renderPage(); };
+  const live = () => { page.querySelector('#preview').innerHTML = bookHtml(d); };
+  page.querySelector('#s-title').addEventListener('input', (ev) => { d.title = ev.target.value || 'My Nuzlocke Diary'; save(); live(); });
+  page.querySelector('#s-trainer').addEventListener('input', (ev) => { d.trainer = ev.target.value; save(); live(); });
+  page.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', () => { d.cover.color = b.dataset.color; refresh(); }));
+  page.querySelector('#s-color').addEventListener('input', (ev) => { d.cover.color = ev.target.value; document.documentElement.style.setProperty('--cover', d.cover.color); save(); live(); });
+  page.querySelector('#s-color').addEventListener('change', refresh);
+  page.querySelectorAll('[data-pattern]').forEach((b) => b.addEventListener('click', () => { d.cover.pattern = b.dataset.pattern; refresh(); }));
+  page.querySelectorAll('[data-sticker]').forEach((b) => b.addEventListener('click', () => { d.cover.sticker = b.dataset.sticker; refresh(); }));
+  page.querySelector('#preview').addEventListener('click', (ev) => { if (ev.target.closest('.cover')) closeDiary(); });
+  page.querySelector('#s-export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'nuzlocke-sword', version: 1, diary: d }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${d.title.replace(/[^\w-]+/g, '-').toLowerCase() || 'diary'}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  page.querySelector('#s-import').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text()); const nd = data.diary;
+      if (!nd || typeof nd.enc !== 'object' || !nd.cover) throw new Error('bad');
+      nd.id = uid(); store.diaries[nd.id] = Object.assign(newDiary(0), nd); store.active = nd.id; save(true); toast('Backup loaded as a new diary'); renderCoverScreen();
+    } catch (err) { toast('That file isn’t a diary backup.'); }
+  });
+  page.querySelector('#s-new').addEventListener('click', () => {
+    const nd = newDiary(Object.keys(store.diaries).length); nd.title = `Diary ${Object.keys(store.diaries).length + 1}`;
+    store.diaries[nd.id] = nd; store.active = nd.id; save(true); renderCoverScreen();
+  });
+  page.querySelector('#s-del').addEventListener('click', () => {
+    modal(`<h2>Throw away “${esc(d.title)}”?</h2><p>This deletes every encounter, note and photo in it. It can’t be undone.</p>
+      <div class="toolbar"><button class="btn danger" id="dy">Yes, delete it</button><button class="btn" id="dn">Keep it</button></div>`, (box, close) => {
+      box.querySelector('#dn').addEventListener('click', close);
+      box.querySelector('#dy').addEventListener('click', async () => {
+        try { const keys = await photoDb.keys(); await Promise.all(keys.filter((x) => String(x).startsWith(d.id + ':')).map((x) => photoDb.del(x))); } catch (e) { /* ignore */ }
+        delete store.diaries[d.id];
+        if (!Object.keys(store.diaries).length) { const nd = newDiary(0); store.diaries[nd.id] = nd; }
+        store.active = Object.keys(store.diaries)[0]; save(true); close(); renderCoverScreen();
+      });
+    });
+  });
+}
+
+/* ---------- Modal helper ---------- */
+function modal(html, wire, onClose) {
+  const back = document.createElement('div'); back.className = 'modal-back';
+  back.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}<button class="x" aria-label="Close">×</button></div>`;
+  document.body.appendChild(back);
+  const prevFocus = document.activeElement;
+  const close = () => { back.remove(); document.removeEventListener('keydown', onKey); if (onClose) onClose(); if (prevFocus && prevFocus.isConnected) prevFocus.focus(); };
+  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  back.addEventListener('mousedown', (ev) => { if (ev.target === back) close(); });
+  back.querySelector('.x').addEventListener('click', close);
+  wire(back.querySelector('.modal'), () => { onClose = null; close(); });
+  return close;
+}
+
+/* ---------- Boot ---------- */
+function closeDiary() { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+document.getElementById('close-diary').addEventListener('click', closeDiary);
+renderCoverScreen();
+</script>
+</body>
+</html>

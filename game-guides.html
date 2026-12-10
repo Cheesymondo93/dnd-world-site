@@ -384,6 +384,27 @@ GUIDES.forEach((guide) => guide.items.forEach((item) => {
   if (item.category === 'weapon') item.goesOn = ANY_WEAPON;
 }));
 
+// Guides that live in their own page (too big or too different for GUIDES).
+// meta() returns the progress line shown on the hub card.
+const LINKED_GUIDES = [
+  {
+    href: './pokemon-sword-nuzlocke.html',
+    game: 'Pokémon Sword',
+    title: 'Nuzlocke Diary',
+    accent: '224, 96, 126',
+    blurb: 'A cosy diary for Nuzlocke runs: route-by-route encounters with sprites, your team, every gym and rival battle with levels and moves, automatic level caps, rule presets and photos.',
+    meta() {
+      try {
+        const s = JSON.parse(localStorage.getItem('nuzlocke-sword-v1'));
+        const d = s && s.diaries && s.diaries[s.active];
+        if (!d) return { text: 'Start a new diary', pct: 0 };
+        const badges = ['1', '2', '3', '4a', '5', '6a', '7', '8'].filter((id) => d.defeated && d.defeated[id]).length;
+        return { text: `${d.title}: ${badges} of 8 badges`, pct: Math.round((badges / 8) * 100) };
+      } catch (err) { return { text: 'Start a new diary', pct: 0 }; }
+    }
+  }
+];
+
 // Placeholders on the hub so it's obvious more guides can slot in.
 const COMING_SOON = [
   { game: 'More games', title: 'Your next checklist', blurb: 'Add a new entry to GUIDES in game-guides.html and it appears here.' }
@@ -433,6 +454,15 @@ function renderHub() {
       <p>${esc(g.blurb)}</p>
       <div class="bar gold" style="--accent-rgb:${g.accent}"><span style="width:${pct(d, t)}%"></span></div>
       <div class="meta"><span>${d} of ${t} ${esc(g.itemNoun)}</span><span>${pct(d, t)}%</span></div>
+    </a>`;
+  }).join('') + LINKED_GUIDES.map((g) => {
+    const m = g.meta();
+    return `<a class="guide-card" href="${esc(g.href)}" style="--card-rgb:${g.accent}">
+      <span class="game">${esc(g.game)}</span>
+      <h2>${esc(g.title)}</h2>
+      <p>${esc(g.blurb)}</p>
+      <div class="bar gold" style="--accent-rgb:${g.accent}"><span style="width:${m.pct}%"></span></div>
+      <div class="meta"><span>${esc(m.text)}</span><span>${m.pct}%</span></div>
     </a>`;
   }).join('') + COMING_SOON.map((c) => `<div class="guide-card soon" style="--card-rgb:148,163,184" aria-hidden="true">
       <span class="game">${esc(c.game)}</span><h2>${esc(c.title)}</h2><p>${esc(c.blurb)}</p></div>`).join('');
