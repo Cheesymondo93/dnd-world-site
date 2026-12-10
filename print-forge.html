@@ -314,6 +314,12 @@
           <option value="none">Empty (no holder)</option>
         </select></div>
         <div class="row" id="caseSlotsRow"><label for="caseSlots">How many</label><select id="caseSlots"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="row"><label for="caseHinge">Lid</label><select id="caseHinge">
+          <option value="pip">Print-in-place hinge</option>
+          <option value="pin">Hinge with a filament pin</option>
+          <option value="none">Lift-off lid</option>
+        </select></div>
+        <p class="hint" id="caseHingeHint"></p>
         <div class="row"><label for="caseFit">Lid fit</label><select id="caseFit"><option value="0.1">Snug</option><option value="0.2">Normal</option><option value="0.3">Loose</option></select></div>
         <p class="hint" id="caseInsertHint"></p>
       </section>
@@ -377,6 +383,8 @@
     <aside class="right case-only">
       <section>
         <h3>Colours <span class="count" id="casePalCount"></span></h3>
+        <div class="row"><label for="caseMode">Print with</label><select id="caseMode"><option value="ams">Multicolour (AMS)</option><option value="glue">One colour at a time</option></select></div>
+        <p class="hint" id="caseModeHint"></p>
         <div class="row"><label for="caseColours">Colours</label><select id="caseColours"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
         <div class="row"><label for="caseArtPx">Art detail</label><select id="caseArtPx"><option value="0.2">0.2 mm (finest)</option><option value="0.3">0.3 mm</option><option value="0.4">0.4 mm</option><option value="0.6">0.6 mm</option><option value="0.8">0.8 mm (bold)</option></select></div>
         <div id="casePalette"></div>
@@ -2604,6 +2612,7 @@ const DEFAULTS = {
   app: 'picture',
   casePreset: '140x140', caseW: 140, caseH: 140, caseD: 15, caseInsert: 'cd', caseSlots: 1, caseFit: '0.2',
   caseColours: 4, caseArtPx: '0.4', caseObjects: 'both', caseBody: '#24242e', caseBadgeAuto: true,
+  caseHinge: 'pip', caseMode: 'ams',
 };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* private mode */ }
@@ -3125,7 +3134,7 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200
 const FACES = ['back', 'spine', 'front'];
 const FACE_NAMES = { front: 'Front', spine: 'Spine', back: 'Back' };
 const CG = 0.2;                 // structural grid (mm)
-const WALL = 2, FLOOR = 2, LID = 2, ART = 0.6;
+const WALL = 2, FLOOR = 2, LID = 2;
 const INSERTS = {
   cd: { label: 'CD / DVD disc', disc: 60, sys: 'PC CD-ROM', short: 'CD' },
   gc: { label: 'GameCube mini disc', disc: 40, sys: 'GameCube', short: 'GC' },
@@ -3139,19 +3148,42 @@ const INSERTS = {
 };
 const CART_CLEAR = 0.6, CART_FRAME = 1.6, CART_GAP = 3;
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const FACE_TAG = { back: 1, front: 2, spine: 3 };
+const TAG_FACE = { 1: 'back', 2: 'front', 3: 'spine' };
 
 function caseDims() {
   const W = clampN(+S.caseW || 140, 60, 250), H = clampN(+S.caseH || 140, 60, 250);
   const ins = INSERTS[S.caseInsert] || INSERTS.none;
+  const glue = S.caseMode === 'glue';
+  const hinge = ['pip', 'pin', 'none'].includes(S.caseHinge) ? S.caseHinge : 'pip';
   let minInside = 2.4;
   if (ins.disc) minInside = ins.lidDisc ? 7.2 : 3.8;
   if (ins.cart) minInside = ins.cart[2] + 1;
   minInside = Math.max(minInside, 2.4); // room for the lid ledge
   const minD = Math.ceil((FLOOR + LID + minInside) * 2) / 2;
-  const D = Math.max(clampN(+S.caseD || 15, 6, 60), minD);
-  return { W, H, D, minD, ins, fit: +S.caseFit || 0.2 };
+  const D = Math.round(Math.max(clampN(+S.caseD || 15, 6, 60), minD) / CG) * CG;
+  return { W, H, D, minD, ins, fit: +S.caseFit || 0.2, glue, hinge, A: glue ? 1 : 0.6 };
 }
 function faceSize(face, d) { return face === 'spine' ? [d.D, d.H] : [d.W, d.H]; }
+
+// Hinge along the spine: knuckles alternate tray / lid / tray ... along the spine, all turning about one axis.
+// Every knuckle has the same cross-section P = (disc of radius rho round the axis) cut flat by the spine
+// face, the back and the front, so the closed spine is flat and a 180° turn maps P onto itself.
+// Proven print-in-place numbers: 0.6 mm round each knuckle's swing, 0.6 mm between knuckles, 45° cone pins.
+function hingeGeo(d) {
+  const xa = 4.6, rho = Math.hypot(xa, d.D / 2), clr = 0.6, gap = 0.6;
+  const Xh = xa + rho + clr + 0.4;
+  let n = Math.floor(d.H / 12); if (n % 2 === 0) n--; n = Math.max(3, n);
+  const s = d.H / n;
+  return { xa, za: d.D / 2, rho, clr, gap, Xh, n, s, r0: 2.6, hc: 2.2, sock: 0.6, pinR: 1.0 };
+}
+function hingeSeg(hg, y) {
+  const i = clampN(Math.floor(y / hg.s), 0, hg.n - 1);
+  const b0 = i * hg.s, b1 = (i + 1) * hg.s;
+  if ((i > 0 && y - b0 < hg.gap / 2) || (i < hg.n - 1 && b1 - y < hg.gap / 2)) return { own: 'gap' };
+  const own = i % 2 ? 'L' : 'T';
+  return { own, depth: Math.min(y - (b0 + hg.gap / 2), b1 - hg.gap / 2 - y) };
+}
 
 // ---------- geometry helpers ----------
 // Extrude a grid mask (row 0 = top) from e0 to e1 and place it with an affine map(gx, gyUp, e) -> [x, y, z].
@@ -3177,22 +3209,39 @@ function cellsWhere(Nx, Ny, fn) {
   for (let r = 0; r < Ny; r++) for (let c = 0; c < Nx; c++) if (fn(c, r)) out.push(r * Nx + c);
   return Int32Array.from(out);
 }
+function makeGrid(w, h, fn) { const g = new Int16Array(w * h); for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) g[r * w + c] = fn(c, r); return g; }
 const mbFor = (mbs, c) => { let m = mbs.get(c); if (!m) { m = new MeshBuilder(); mbs.set(c, m); } return m; };
-// Paints features into one colour grid per height band, merges equal neighbouring bands and extrudes each colour.
-// feature: {z0, z1, cells: Int32Array, col: colour index | Int16Array per cell | -1 to cut}
-function buildZStack(features, Nx, Ny, map, mbs) {
-  const zs = [...new Set(features.flatMap((f) => [f.z0, f.z1]))].sort((a, b) => a - b);
+// collects colour grids band by band, merges equal neighbours and extrudes each colour once per run
+function bandEmitter(Nx, Ny, map, mbs) {
   const n = Nx * Ny;
-  const emit = (g, z0, z1) => {
+  let prev = null, z0 = 0, z1 = 0;
+  const emit = () => {
+    if (!prev) return;
     const used = new Set();
-    for (let i = 0; i < n; i++) if (g[i] >= 0) used.add(g[i]);
+    for (let i = 0; i < n; i++) if (prev[i] >= 0) used.add(prev[i]);
     for (const c of used) {
       const m = new Uint8Array(n);
-      for (let i = 0; i < n; i++) if (g[i] === c) m[i] = 1;
+      for (let i = 0; i < n; i++) if (prev[i] === c) m[i] = 1;
       placedPrism(mbFor(mbs, c), m, Nx, Ny, z0, z1, map);
     }
   };
-  let prev = null, prevZ0 = 0;
+  return {
+    push(a, b, g) {
+      if (prev && Math.abs(a - z1) < 1e-9) {
+        let same = true;
+        for (let i = 0; i < n; i++) if (prev[i] !== g[i]) { same = false; break; }
+        if (same) { z1 = b; return; }
+      }
+      emit(); prev = g; z0 = a; z1 = b;
+    },
+    end() { emit(); prev = null; },
+  };
+}
+// feature: {z0, z1, cells: Int32Array, col: colour | Int16Array per cell | -1 to cut}; later features win
+function buildZStack(features, Nx, Ny, map, mbs) {
+  const zs = [...new Set(features.flatMap((f) => [f.z0, f.z1]))].sort((a, b) => a - b);
+  const n = Nx * Ny;
+  const out = bandEmitter(Nx, Ny, map, mbs);
   for (let k = 0; k < zs.length - 1; k++) {
     const a = zs[k], b = zs[k + 1];
     if (b - a < 1e-6) continue;
@@ -3203,15 +3252,9 @@ function buildZStack(features, Nx, Ny, map, mbs) {
       if (typeof f.col === 'number') { for (let i = 0; i < cells.length; i++) g[cells[i]] = f.col; }
       else { for (let i = 0; i < cells.length; i++) g[cells[i]] = f.col[cells[i]]; }
     }
-    if (prev) {
-      let same = true;
-      for (let i = 0; i < n; i++) if (prev[i] !== g[i]) { same = false; break; }
-      if (same) continue;
-      emit(prev, prevZ0, a);
-    }
-    prev = g; prevZ0 = a;
+    out.push(a, b, g);
   }
-  if (prev) emit(prev, prevZ0, zs[zs.length - 1]);
+  out.end();
 }
 function sampleFace(art, u, v) {
   const { w, h, lab, fw, fh } = art;
@@ -3219,7 +3262,20 @@ function sampleFace(art, u, v) {
   const y = Math.min(h - 1, Math.max(0, Math.floor((v / fh) * h)));
   return lab[y * w + x];
 }
-// disc holder pieces around (cx, cy): z ranges are relative and flipped for the lid
+// glue-in mode: shrink every art piece by one cell (0.2 mm gap all round) and tag it with its face,
+// so pieces of one colour on different faces can be laid flat the right way up
+function prepArt(g, w, h, d, face) {
+  if (!d.glue) return g;
+  const out = new Int16Array(g.length);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = r * w + c, v = g[i];
+    if (v <= 0) { out[i] = v; continue; }
+    const diff = (c > 0 && g[i - 1] !== v) || (c < w - 1 && g[i + 1] !== v) || (r > 0 && g[i - w] !== v) || (r < h - 1 && g[i + w] !== v);
+    out[i] = diff ? -1 : v + 100 * FACE_TAG[face];
+  }
+  return out;
+}
+// disc holder pieces around (cx, cy)
 function discFeatures(Nx, Ny, xy, cx, cy, rd, interiorOk) {
   const at = (fn) => cellsWhere(Nx, Ny, (c, r) => { const [x, y] = xy(c, r); return fn(x - cx, y - cy, c, r); });
   const slot = (dx, dy) => Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6;
@@ -3246,31 +3302,37 @@ function cartLayout(ins, n, IW, IH) {
   return { count: 0, pw, ph };
 }
 
-// art: {front, spine, back: {w, h, lab, fw, fh}}. Returns {tray, lid, info, warnings}
+// art: {front, spine, back: {w, h, lab, fw, fh}}. Everything is built closed: tray from z = 0, lid on top.
 function buildCase(art, d) {
-  const { W, H, D, ins, fit } = d;
+  const { W, H, D, ins, fit, A: At } = d;
+  const hinged = d.hinge !== 'none';
+  const hg = hinged ? hingeGeo(d) : null;
   const warnings = [];
   const Nx = Math.round(W / CG), Ny = Math.round(H / CG);
   const cx = W / Nx, cy = H / Ny;
-  const a = Math.max(1, Math.round(ART / cx)), wt = Math.round(WALL / cx);
+  const a = Math.max(1, Math.round(At / cx)), wt = Math.round(WALL / cx);
   const Ax = a * cx, Wx = wt * cx, Wy = wt * cy;
-  const T = FLOOR, L = D - LID, At = ART;
+  const T = FLOOR, L = D - LID;
+  const Nz = Math.round(D / CG), bz = D / Nz;
+  const ch = hinged ? Math.ceil(hg.Xh / cx) : 0;
+  const Xh = ch * cx;
+  const c0 = hinged ? ch : a;           // first column of the main tray region
+  const innerL = hinged ? ch : wt;      // first inside column
   const xyT = (c, r) => [(c + 0.5) * cx, H - (r + 0.5) * cy];
   const mapT = (gx, gy, e) => [gx * cx, gy * cy, e];
   const tray = new Map(), lid = new Map();
 
-  // per-cell colours from the art
-  const backG = new Int16Array(Nx * Ny), frontG = new Int16Array(Nx * Ny);
-  for (let r = 0; r < Ny; r++) for (let c = 0; c < Nx; c++) {
-    const [x] = xyT(c, r), v = (r + 0.5) * cy;
-    backG[r * Nx + c] = sampleFace(art.back, W - x, v);
-    frontG[r * Nx + c] = sampleFace(art.front, x, v);
-  }
-  const inner = (c, r) => c >= wt && c < Nx - wt && r >= wt && r < Ny - wt;
-  const innerDist = (c, r) => Math.min(c - wt, Nx - wt - 1 - c, r - wt, Ny - wt - 1 - r); // cells from the wall
-  const F = cellsWhere(Nx, Ny, (c) => c >= a);
-  const ring = cellsWhere(Nx, Ny, (c, r) => c >= a && !inner(c, r));
-  const ledgeCells = (w) => cellsWhere(Nx, Ny, (c, r) => inner(c, r) && innerDist(c, r) < w);
+  // per-cell art colours on the tray grid
+  const backG = prepArt(makeGrid(Nx, Ny, (c, r) => sampleFace(art.back, W - (c + 0.5) * cx, (r + 0.5) * cy)), Nx, Ny, d, 'back');
+  const frontG = prepArt(makeGrid(Nx, Ny, (c, r) => sampleFace(art.front, (c + 0.5) * cx, (r + 0.5) * cy)), Nx, Ny, d, 'front');
+  const spineG = prepArt(makeGrid(Nz, Ny, (c, r) => sampleFace(art.spine, (c + 0.5) * bz, (r + 0.5) * cy)), Nz, Ny, d, 'spine');
+
+  const inner = (c, r) => c >= innerL && c < Nx - wt && r >= wt && r < Ny - wt;
+  const ledgeDist = (c, r) => Math.min(hinged ? 1e9 : c - wt, Nx - wt - 1 - c, r - wt, Ny - wt - 1 - r);
+  const wallDist = (c, r) => Math.min(c - innerL, Nx - wt - 1 - c, r - wt, Ny - wt - 1 - r);
+  const F = cellsWhere(Nx, Ny, (c) => c >= c0);
+  const ring = cellsWhere(Nx, Ny, (c, r) => c >= c0 && (r < wt || r >= Ny - wt || c >= Nx - wt || (!hinged && c < wt)));
+  const ledgeCells = (w) => cellsWhere(Nx, Ny, (c, r) => inner(c, r) && ledgeDist(c, r) < w);
   const feats = [
     { z0: 0, z1: At, cells: F, col: backG },
     { z0: At, z1: T, cells: F, col: 0 },
@@ -3279,14 +3341,16 @@ function buildCase(art, d) {
     { z0: L - 0.8, z1: L - 0.4, cells: ledgeCells(4), col: 0 },
     { z0: L - 0.4, z1: L, cells: ledgeCells(6), col: 0 },
   ];
-  // inserts
-  const IW = W - 2 * Wx, IH = H - 2 * Wy;
+  // inserts, centred in the space inside the walls (and clear of the hinge)
+  const IX0 = innerL * cx, IX1 = W - Wx;
+  const IW = IX1 - IX0, IH = H - 2 * Wy;
+  const icx = (IX0 + IX1) / 2, icy = H / 2;
   const info = { inside: L - T };
   if (ins.disc) {
     const half = Math.min(IW, IH) / 2;
-    if (ins.disc + 0.6 > half) warnings.push(`A ${ins.disc * 2} mm disc needs the inside to be at least ${Math.ceil(ins.disc * 2 + 1.2)} mm across. Make the case bigger.`);
-    const ok = (c, r) => inner(c, r) && innerDist(c, r) >= 8;
-    const df = discFeatures(Nx, Ny, xyT, W / 2, H / 2, ins.disc, ok);
+    if (ins.disc + 0.6 > half) warnings.push(`A ${ins.disc * 2} mm disc needs the inside to be at least ${Math.ceil(ins.disc * 2 + 1.2)} mm across (it is ${IW.toFixed(0)} × ${IH.toFixed(0)} mm). Make the case bigger.`);
+    const ok = (c, r) => inner(c, r) && wallDist(c, r) >= 8;
+    const df = discFeatures(Nx, Ny, xyT, icx, icy, ins.disc, ok);
     feats.push({ z0: T, z1: T + 1, cells: df.support, col: 0 }, { z0: T, z1: T + 2.2, cells: df.hub, col: 0 }, { z0: T + 2.2, z1: T + 3, cells: df.lip, col: 0 }, { z0: T, z1: T + 1.6, cells: df.guide, col: 0 });
     info.holder = ins.lidDisc ? 'Two discs: one in the tray, one clipped under the lid' : `${ins.label}: clips onto the centre hub`;
   } else if (ins.cart) {
@@ -3295,7 +3359,7 @@ function buildCase(art, d) {
     if (lay.count < n) warnings.push(lay.count ? `Only ${lay.count} ${ins.name}${lay.count === 1 ? '' : 's'} fit in this case.` : `A ${ins.name} does not fit in this case.`);
     if (lay.count) {
       const f = CART_FRAME, hf = clampN(ins.cart[2] * 0.7, 1.5, L - T - 0.6);
-      const x0 = W / 2 - lay.tw / 2, ytop = H / 2 + lay.th / 2;
+      const x0 = icx - lay.tw / 2, ytop = icy + lay.th / 2;
       const gapW = Math.min(18, lay.pw * 0.6);
       const rects = [];
       for (let i = 0; i < lay.count; i++) {
@@ -3317,42 +3381,99 @@ function buildCase(art, d) {
       info.holder = `${lay.count} × ${ins.name} (${ins.cart[0]} × ${ins.cart[1]} mm slots)`;
     }
   } else info.holder = 'Empty, no holder';
-  // front art on the wall tops, then the finger notch on the opening side
   feats.push({ z0: D - At, z1: D, cells: ring, col: frontG });
   feats.push({ z0: L - 2.4, z1: D, cells: cellsWhere(Nx, Ny, (c, r) => c >= Nx - wt - 7 && Math.abs(xyT(c, r)[1] - H / 2) < 9), col: -1 });
   buildZStack(feats, Nx, Ny, mapT, tray);
 
-  // spine art: a thin slab on the x = 0 side, full height
-  const Nz = Math.max(4, Math.round(D / CG)), cz = D / Nz;
-  const spineG = new Int16Array(Nz * Ny);
-  for (let r = 0; r < Ny; r++) for (let c = 0; c < Nz; c++) spineG[r * Nz + c] = sampleFace(art.spine, (c + 0.5) * cz, (r + 0.5) * cy);
-  const used = new Set(spineG);
-  for (const col of used) {
-    const m = new Uint8Array(Nz * Ny);
-    for (let i = 0; i < m.length; i++) if (spineG[i] === col) m[i] = 1;
-    placedPrism(mbFor(tray, col), m, Nz, Ny, 0, Ax, (gx, gy, e) => [e, gy * cy, gx * cz]);
+  if (!hinged) {
+    // lift-off lid: the spine is a thin art slab on the x = 0 side of the tray wall
+    const used = new Set(spineG);
+    for (const col of used) {
+      if (col < 0) continue;
+      const m = new Uint8Array(Nz * Ny);
+      for (let i = 0; i < m.length; i++) if (spineG[i] === col) m[i] = 1;
+      placedPrism(mbFor(tray, col), m, Nz, Ny, 0, Ax, (gx, gy, e) => [e, gy * cy, gx * bz]);
+    }
   }
 
   // lid: its own grid so the fit gap can be finer than the tray grid
-  const lx0 = Wx + fit, ly0 = Wy + fit, lw = W - 2 * lx0, lh = H - 2 * ly0;
+  const lx0 = hinged ? Xh : Wx + fit, ly0 = Wy + fit, lx1 = W - Wx - fit, lh = H - 2 * ly0, lw = lx1 - lx0;
   const Lx = Math.round(lw / CG), Ly = Math.round(lh / CG), lcx = lw / Lx, lcy = lh / Ly;
   const xyL = (c, r) => [lx0 + (c + 0.5) * lcx, ly0 + lh - (r + 0.5) * lcy];
-  const lidFront = new Int16Array(Lx * Ly);
-  for (let r = 0; r < Ly; r++) for (let c = 0; c < Lx; c++) { const [x, y] = xyL(c, r); lidFront[r * Lx + c] = sampleFace(art.front, x, H - y); }
+  const lidFront = prepArt(makeGrid(Lx, Ly, (c, r) => { const [x, y] = xyL(c, r); return sampleFace(art.front, x, H - y); }), Lx, Ly, d, 'front');
   const all = cellsWhere(Lx, Ly, () => true);
   const lf = [
     { z0: L, z1: D - At, cells: all, col: 0 },
     { z0: D - At, z1: D, cells: all, col: lidFront },
   ];
   if (ins.lidDisc) {
-    const df = discFeatures(Lx, Ly, xyL, W / 2, H / 2, ins.disc, () => false);
+    const df = discFeatures(Lx, Ly, xyL, icx, icy, ins.disc, () => false);
     lf.push({ z0: L - 1, z1: L, cells: df.support, col: 0 }, { z0: L - 2.2, z1: L, cells: df.hub, col: 0 }, { z0: L - 3, z1: L - 2.2, cells: df.lip, col: 0 });
   }
   buildZStack(lf, Lx, Ly, (gx, gy, e) => [lx0 + gx * lcx, ly0 + gy * lcy, e], lid);
 
-  const toParts = (mbs, prefix) => [...mbs.entries()].sort((p, q) => p[0] - q[0]).map(([c, mb]) => ({ name: `${prefix} F${c + 1}`, colorIdx: c, filament: c + 1, ...mb.finish() }));
-  Object.assign(info, { W, H, D, lidW: lw, lidH: lh, lidT: D - L + (ins.lidDisc ? 3 : 0), wall: Wx, gap: fit });
-  return { tray: toParts(tray, 'Tray'), lid: toParts(lid, 'Lid'), info, warnings };
+  if (hinged) {
+    const pip = d.hinge === 'pip';
+    const zc = D / 2;
+    // the strip of tray and lid along the spine, painted 0.2 mm slice by slice
+    const strip = (rows, yOf, isLid, grids, map, mbs) => {
+      const out = bandEmitter(ch, rows, map, mbs);
+      for (let k = 0; k < Nz; k++) {
+        const z = (k + 0.5) * bz;
+        const g = new Int16Array(ch * rows).fill(-1);
+        for (let r = 0; r < rows; r++) {
+          const y = yOf(r), sg = hingeSeg(hg, y);
+          for (let c = 0; c < ch; c++) {
+            const x = (c + 0.5) * cx;
+            const dz = Math.hypot(x - hg.xa, z - zc);
+            if (d.hinge === 'pin' && dz <= hg.pinR) continue;
+            const inP = dz <= hg.rho;
+            let solid;
+            if (isLid) {
+              if (sg.own === 'L') {
+                solid = inP || z >= L;
+                if (solid && pip && sg.depth <= hg.hc + hg.sock && dz <= hg.r0 + hg.sock - sg.depth) solid = false; // cone socket
+              } else solid = z >= L && dz > hg.rho + hg.clr;
+            } else {
+              const body = z < T || y < Wy || y > H - Wy;
+              if (sg.own === 'T') solid = inP || body;
+              else {
+                solid = body && dz > hg.rho + hg.clr;
+                if (pip && (sg.own === 'gap' ? dz <= hg.r0 : sg.depth <= hg.hc && dz <= hg.r0 - sg.depth)) solid = true; // cone pin
+              }
+            }
+            if (!solid) continue;
+            let col = 0;
+            if (x < Ax) col = grids.spine[r * Nz + k];
+            else if (z < At) col = grids.back[r * ch + c];
+            else if (z > D - At) col = grids.front[r * ch + c];
+            g[r * ch + c] = col;
+          }
+        }
+        out.push(k * bz, (k + 1) * bz, g);
+      }
+      out.end();
+    };
+    const sub = (G, w) => makeGrid(ch, Ny, (c, r) => G[r * w + c]);
+    strip(Ny, (r) => H - (r + 0.5) * cy, false, { spine: spineG, back: sub(backG, Nx), front: sub(frontG, Nx) }, mapT, tray);
+    const lyOf = (r) => ly0 + lh - (r + 0.5) * lcy;
+    const lg = {
+      spine: prepArt(makeGrid(Nz, Ly, (c, r) => sampleFace(art.spine, (c + 0.5) * bz, H - lyOf(r))), Nz, Ly, d, 'spine'),
+      back: prepArt(makeGrid(ch, Ly, (c, r) => sampleFace(art.back, W - (c + 0.5) * cx, H - lyOf(r))), ch, Ly, d, 'back'),
+      front: prepArt(makeGrid(ch, Ly, (c, r) => sampleFace(art.front, (c + 0.5) * cx, H - lyOf(r))), ch, Ly, d, 'front'),
+    };
+    strip(Ly, lyOf, true, lg, (gx, gy, e) => [gx * cx, ly0 + gy * lcy, e], lid);
+    info.hinge = d.hinge === 'pip'
+      ? `Print-in-place, ${hg.n} knuckles, cone pins, ${hg.clr} mm clearance`
+      : `${hg.n} knuckles for a 1.75 mm filament pin (${hg.pinR * 2} mm hole)`;
+  } else info.hinge = 'None, the lid lifts off';
+
+  const toParts = (mbs, prefix) => [...mbs.entries()].sort((p, q) => p[0] - q[0]).map(([key, mb]) => {
+    const c = key % 100, tag = Math.floor(key / 100);
+    return { name: `${prefix} F${c + 1}${tag ? ' ' + TAG_FACE[tag] + ' inlay' : ''}`, colorIdx: c, tag, filament: c + 1, ...mb.finish() };
+  });
+  Object.assign(info, { W, H, D, lidW: lw, lidH: lh, wall: Wx, gap: fit });
+  return { tray: toParts(tray, 'Tray'), lid: toParts(lid, 'Lid'), info, warnings, hg, d };
 }
 function mapParts(parts, fn) {
   return parts.map((p) => {
@@ -3361,20 +3482,48 @@ function mapParts(parts, fn) {
     return { ...p, positions: P };
   });
 }
-// pieces in print position: tray back-down, lid turned over (front down) beside it
-function printLayout(model, which = 'both') {
-  const { W, D } = model.info;
-  const out = [];
-  if (which !== 'lid') out.push({ name: 'Case tray', parts: model.tray });
-  if (which !== 'tray') {
-    const b = partsBounds(model.lid);
-    const shift = (which === 'lid' ? 0 : W + 10) + b.max[0];
-    out.push({ name: 'Case lid', parts: mapParts(model.lid, (x, y, z) => [shift - x, y, D - z]) });
-  }
-  // centre the whole layout on the origin
-  const bb = partsBounds(out.flatMap((o) => o.parts));
+function centred(objs) {
+  const bb = partsBounds(objs.flatMap((o) => o.parts));
   const mx = (bb.min[0] + bb.max[0]) / 2, my = (bb.min[1] + bb.max[1]) / 2;
-  return out.map((o) => ({ name: o.name, parts: mapParts(o.parts, (x, y, z) => [x - mx, y - my, z]) }));
+  return objs.map((o) => ({ name: o.name, parts: mapParts(o.parts, (x, y, z) => [x - mx, y - my, z]) }));
+}
+// pieces in print position: tray back-down, lid opened flat (front down) on the spine side
+function printLayout(model, which = 'both', bodyOnly = false) {
+  const { D } = model.info;
+  const keep = (ps) => (bodyOnly ? ps.filter((p) => !p.tag) : ps);
+  const tray = keep(model.tray), lidParts = keep(model.lid);
+  let lid;
+  if (model.hg) {
+    const xa = model.hg.xa, shift = model.d.hinge === 'pip' ? 0 : -10;
+    lid = mapParts(lidParts, (x, y, z) => [2 * xa - x + shift, y, D - z]); // the hinge opened 180°
+  } else {
+    const b = partsBounds(lidParts);
+    const s = (which === 'lid' ? 0 : model.info.W + 10) + b.max[0];
+    lid = mapParts(lidParts, (x, y, z) => [s - x, y, D - z]);
+  }
+  if (model.hg && model.d.hinge === 'pip') return centred([{ name: 'Hinged case', parts: [...tray, ...lid] }]);
+  const out = [];
+  if (which !== 'lid') out.push({ name: 'Case tray', parts: tray });
+  if (which !== 'tray') out.push({ name: 'Case lid', parts: lid });
+  return centred(out);
+}
+// glue-in pieces of one colour, each face's pieces turned show-side down and set out in a row
+function inlayObjects(model, colour) {
+  const { D } = model.info;
+  const all = [...model.tray, ...model.lid].filter((p) => p.tag && p.colorIdx === colour);
+  const turn = { 1: (x, y, z) => [x, y, z], 2: (x, y, z) => [x, -y, D - z], 3: (x, y, z) => [-z, y, x] };
+  const objs = []; let cursor = 0;
+  for (const tag of [2, 1, 3]) {
+    const ps = all.filter((p) => p.tag === tag);
+    if (!ps.length) continue;
+    let moved = mapParts(ps, turn[tag]);
+    const b = partsBounds(moved);
+    const dx = cursor - b.min[0], dy = -(b.min[1] + b.max[1]) / 2, dz = -b.min[2];
+    moved = mapParts(moved, (x, y, z) => [x + dx, y + dy, z + dz]).map((p) => ({ ...p, filament: 1 }));
+    cursor += b.max[0] - b.min[0] + 8;
+    objs.push({ name: `F${colour + 1} ${TAG_FACE[tag]} pieces`, parts: moved });
+  }
+  return objs.length ? centred(objs) : [];
 }
 
 // ---------- design state ----------
@@ -3576,15 +3725,22 @@ function drawCase() {
     else drawFace(ctx, face, L.s, L.d);
     ctx.restore();
     ctx.strokeStyle = '#3d3d55'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
-    if (face === 'front') { // where the lid meets the wall tops
-      const inset = (WALL + L.d.fit) * L.s;
-      ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ffffff40'; ctx.strokeRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset); ctx.setLineDash([]);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ffffff40';
+    const hgd = L.d.hinge !== 'none' ? hingeGeo(L.d) : null;
+    if (face === 'front') { // where the lid meets the wall tops (and the hinge)
+      const inset = (WALL + L.d.fit) * L.s, left = hgd ? hgd.Xh * L.s : inset;
+      ctx.strokeRect(x + left, y + inset, w - left - inset, h - 2 * inset);
     }
+    if (hgd && face !== 'back') { // gaps between hinge knuckles
+      const span = face === 'spine' ? w : hgd.Xh * L.s;
+      for (let i = 1; i < hgd.n; i++) { const yy = y + h - i * hgd.s * L.s; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + span, yy); ctx.stroke(); }
+    }
+    ctx.setLineDash([]);
     ctx.fillStyle = '#9393ab'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = face === 'spine' ? 'center' : 'left'; ctx.textBaseline = 'bottom';
     const label = face === 'spine' ? 'Spine' : `${FACE_NAMES[face]} · ${R.w} × ${R.h} mm`;
     ctx.fillText(label, face === 'spine' ? x + w / 2 : x, y - 6);
     if (face === 'back') { ctx.textAlign = 'right'; ctx.fillText('spine side →', x + w, y - 6); }
-    if (face === 'front') { ctx.textAlign = 'left'; ctx.fillStyle = '#6a6a85'; ctx.font = '11px Inter, sans-serif'; ctx.textBaseline = 'top'; ctx.fillText('← spine side · dashed line is the lid edge', x, y + h + 6); }
+    if (face === 'front') { ctx.textAlign = 'left'; ctx.fillStyle = '#6a6a85'; ctx.font = '11px Inter, sans-serif'; ctx.textBaseline = 'top'; ctx.fillText('← spine side · dashed lines are the lid edge and hinge gaps', x, y + h + 6); }
   }
   const a = sel();
   if (a) {
@@ -3917,15 +4073,23 @@ function renderCaseStats() {
   const grams = new Map(); let tris = 0;
   for (const p of [...m.tray, ...m.lid]) { grams.set(p.filament, (grams.get(p.filament) || 0) + (meshVolume(p) * 1.24) / 1000); tris += p.indices.length / 3; }
   const fils = casePal.map((hex, k) => grams.has(k + 1) ? `<li><span class="sw" style="background:${hex}"></span>F${k + 1} <code>${hex}</code> <span class="g">${grams.get(k + 1).toFixed(1)} g</span></li>` : '').join('');
-  const big = Math.max(i.W, i.H) > 256 ? '<p class="warn">Bigger than a 256 mm bed.</p>' : '';
+  const lay = printLayout(m, 'both', m.d.glue);
+  const lb = partsBounds(lay.flatMap((o) => o.parts));
+  const lw = lb.max[0] - lb.min[0], lh = lb.max[1] - lb.min[1];
+  let big = '';
+  if (m.d.hinge === 'pip' && Math.max(lw, lh) > 256) big = `<p class="warn">Opened flat for printing this is ${lw.toFixed(0)} × ${lh.toFixed(0)} mm, too wide for a 256 mm bed (it fits bigger beds like the H2D or Prusa XL). For a 256 mm bed pick “Hinge with a filament pin” or make the case narrower than about ${Math.floor((256 + 2 * m.hg.xa) / 2)} mm.</p>`;
+  else if (Math.max(i.W, i.H) > 256) big = '<p class="warn">Bigger than a 256 mm bed.</p>';
   $('#caseStats').innerHTML = `
     <div class="kv"><span>Closed</span><b>${i.W.toFixed(1)} × ${i.H.toFixed(1)} × ${i.D.toFixed(1)} mm</b></div>
     <div class="kv"><span>Inside depth</span><b>${i.inside.toFixed(1)} mm</b></div>
     <div class="kv"><span>Lid</span><b>${i.lidW.toFixed(1)} × ${i.lidH.toFixed(1)} mm, ${i.gap} mm gap</b></div>
     <div class="kv"><span>Holder</span><b>${i.holder}</b></div>
+    <div class="kv"><span>Hinge</span><b>${i.hinge}</b></div>
+    <div class="kv"><span>Print layout</span><b>${lw.toFixed(0)} × ${lh.toFixed(0)} mm</b></div>
     <div class="kv"><span>Parts</span><b>${m.tray.length + m.lid.length} · ${tris.toLocaleString()} triangles</b></div>
     ${m.warnings.map((w) => `<p class="warn">${w}</p>`).join('')}${big}
-    <h4>Filaments (about, PLA)</h4><ul class="fils">${fils}</ul>`;
+    <h4>Filaments (about, PLA)</h4><ul class="fils">${fils}</ul>
+    ${m.d.glue ? '<p class="hint">One colour at a time: F1 is the case with shallow pockets; every other colour comes as loose pieces to glue in.</p>' : ''}`;
   $('#buildTime').textContent = `${Math.round(m.ms)} ms`;
 }
 
@@ -3937,6 +4101,17 @@ function syncCaseInputs() {
   $('#caseInsert').value = S.caseInsert; $('#caseSlots').value = S.caseSlots; $('#caseFit').value = S.caseFit;
   $('#caseColours').value = S.caseColours; $('#caseArtPx').value = S.caseArtPx; $('#caseObjects').value = S.caseObjects; $('#caseFlavour').value = S.flavour;
   $('#caseSlotsRow').hidden = !d.ins.cart;
+  $('#caseHinge').value = d.hinge; $('#caseMode').value = d.glue ? 'glue' : 'ams';
+  $('#caseObjects').disabled = d.hinge === 'pip';
+  $('#caseDownload').textContent = d.glue ? 'Download .zip (a file per colour)' : 'Download .3mf';
+  $('#caseHingeHint').textContent = {
+    pip: 'Prints in one piece laid open flat. The knuckles are printed already linked by 45° cone pins with 0.6 mm clearance, the common print-in-place recipe. Break it free with a gentle twist before closing.',
+    pin: 'Tray and lid print separately. Line up the knuckles and push a length of 1.75 mm filament through the hole along the spine, then trim it. Works on any bed.',
+    none: 'The lid sits on a ledge inside the walls and lifts off with the finger notch.',
+  }[d.hinge];
+  $('#caseModeHint').textContent = d.glue
+    ? 'For printers without an AMS: the case prints in F1 with 1 mm deep pockets where the art goes, and each other colour comes as its own file of pieces, 0.2 mm smaller all round, to glue in.'
+    : 'Every colour prints in place in one go (AMS or toolchanger).';
   $('#caseInsertHint').textContent = d.ins.disc
     ? `Disc sits on a raised ring and clips over a split centre hub. The case is at least ${d.minD} mm deep for this.`
     : d.ins.cart ? `Each ${d.ins.name} sits in a low frame with a finger gap. Needs at least ${d.minD} mm depth.` : 'Just a box with a lid.';
@@ -3957,6 +4132,8 @@ $('#caseInsert').onchange = (e) => {
 };
 $('#caseSlots').onchange = (e) => setS('caseSlots', +e.target.value);
 $('#caseFit').onchange = (e) => setS('caseFit', e.target.value);
+$('#caseHinge').onchange = (e) => { setS('caseHinge', e.target.value); updateCaseHelp(); };
+$('#caseMode').onchange = (e) => { setS('caseMode', e.target.value, 1); updateCaseHelp(); };
 $('#caseColours').onchange = (e) => { caseAuto = true; setS('caseColours', +e.target.value); };
 $('#caseArtPx').onchange = (e) => setS('caseArtPx', e.target.value);
 $('#caseObjects').onchange = (e) => { S.caseObjects = e.target.value; saveSettings(); };
@@ -3968,8 +4145,13 @@ for (const f of FACES) {
 }
 document.querySelectorAll('[data-bgreset]').forEach((b) => { b.onclick = () => { faceBg[b.dataset.bgreset] = null; syncBgInputs(); caseChanged(); }; });
 function updateCaseHelp() {
-  $('#caseHelp').innerHTML = 'Print the tray back-down and the lid front-down (the file already lays them out that way), so the front and back art come out on the smooth bed side. The spine art runs up the side, so every layer of the tray swaps filament there. '
-    + 'A 140 mm tray and its lid will not sit side by side on a 256 mm bed: put the lid on a second plate in the slicer, or download the pieces one at a time. '
+  const d = caseDims();
+  if (d.glue) {
+    $('#caseHelp').innerHTML = 'You get one file per colour: the case in F1, then a file of glue-in pieces for each other colour. The pieces are laid show-side down (front, back and spine pieces in separate groups), so print each file on its own with that filament, then glue the pieces into the matching pockets. Super glue or a thin PVA glue both work. ';
+    return;
+  }
+  $('#caseHelp').innerHTML = 'The tray prints back-down and the lid front-down (the file already lays them out that way), so the front and back art come out on the smooth bed side. The spine art runs up the side, so every layer there swaps filament. '
+    + (d.hinge === 'pip' ? 'With the print-in-place hinge everything is one object, laid open flat. ' : 'A 140 mm tray and its lid will not sit side by side on a 256 mm bed: put the lid on a second plate in the slicer, or download the pieces one at a time. ')
     + (S.flavour === 'prusa' ? 'In PrusaSlicer each piece opens as its own object with a part per colour.' : 'In Bambu Studio and OrcaSlicer each piece opens as its own object with a part per colour, set to its filament slot.');
 }
 
@@ -3984,13 +4166,33 @@ $('#caseDownload').onclick = async () => {
     if (caseView !== 'design') thumb = await thumbnailPng().catch(() => null);
     else { $('#gl').hidden = false; const v = caseView; caseView = 'closed'; showCaseModel(); frame(Math.max(caseModel.info.W, caseModel.info.H) * 0.8); thumb = await thumbnailPng().catch(() => null); caseView = v; $('#gl').hidden = true; showCaseModel(); }
     const base = ($('#caseFileName').value.trim() || 'game-case').replace(/[\\/:*?"<>|]+/g, '-');
-    const objects = printLayout(caseModel, S.caseObjects).filter((o) => o.parts.length);
-    const blob = await build3MFObjects(objects, { flavour: S.flavour, title: base, plate: S.flavour === 'prusa' ? [125, 105] : [128, 128], thumbnail: thumb });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = base + '.3mf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(`Saved ${base}.3mf (${(blob.size / 1048576).toFixed(1)} MB)`);
+    const plate = S.flavour === 'prusa' ? [125, 105] : [128, 128];
+    const save = (blob, name) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    };
+    if (caseModel.d.glue) {
+      const files = [];
+      const body = printLayout(caseModel, S.caseObjects, true).filter((o) => o.parts.length);
+      files.push([await build3MFObjects(body, { flavour: S.flavour, title: base + ' case', plate, thumbnail: thumb }), `${base}-F1-case.3mf`]);
+      for (let c = 1; c < casePal.length; c++) {
+        const objs = inlayObjects(caseModel, c);
+        if (objs.length) files.push([await build3MFObjects(objs, { flavour: S.flavour, title: `${base} F${c + 1} pieces`, plate }), `${base}-F${c + 1}-pieces.3mf`]);
+      }
+      // one zip, so the browser does not block a burst of downloads
+      const zipped = [];
+      for (const [blob, name] of files) zipped.push({ name, data: new Uint8Array(await blob.arrayBuffer()), compress: false });
+      const zip = await makeZip(zipped);
+      save(new Blob([zip], { type: 'application/zip' }), `${base}-one-colour-at-a-time.zip`);
+      toast(`Saved a zip with ${files.length} files: the case and ${files.length - 1} colour${files.length === 2 ? '' : 's'} of pieces`);
+    } else {
+      const objects = printLayout(caseModel, S.caseObjects).filter((o) => o.parts.length);
+      const blob = await build3MFObjects(objects, { flavour: S.flavour, title: base, plate, thumbnail: thumb });
+      save(blob, base + '.3mf');
+      toast(`Saved ${base}.3mf (${(blob.size / 1048576).toFixed(1)} MB)`);
+    }
   } catch (e) { console.error(e); toast('Export failed: ' + e.message); }
   finally { busy = false; btn.textContent = label; btn.disabled = false; }
 };
