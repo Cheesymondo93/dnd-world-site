@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="33 (town scenes, battle key moments, comic layouts), 11 Dec 2026">
+<meta name="diary-version" content="34 (folding sections, slideshow bar, tablet pop-up fix), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,6 +151,15 @@ a { color: inherit; }
 h2.ch { font-family: var(--hand); font-size: 2.1rem; margin: 26px 0 0; line-height: 1.1; color: var(--accent); }
 h2.ch small { display: block; font-family: var(--body); font-size: 1rem; color: var(--ink-3); }
 .ch-meta { color: var(--ink-2); font-size: .98rem; margin-bottom: 8px; }
+/* fold-away sections (encounter chapters, journey legs) */
+.fold-h { display: block; position: relative; cursor: pointer; padding-right: 48px; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.fold-h:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fold-h .fold-btn { position: absolute; right: 2px; top: 50%; width: 38px; height: 38px; margin-top: -19px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; display: grid; place-items: center; font-size: 1rem; transition: transform .2s; }
+.fold:not(.shut) > .fold-h .fold-btn { transform: rotate(180deg); }
+.fold.shut > .fold-body { display: none; }
+.fold-sum { display: none; color: var(--ink-3); font-size: .95rem; font-family: var(--body); }
+.fold.shut > .fold-h .fold-sum { display: block; }
+.fold-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
 .note { color: var(--ink-2); font-size: 1rem; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-family: var(--body); font-size: 1.02rem;
@@ -342,10 +351,10 @@ select.line { cursor: pointer; }
 .field label, .field .lab { display: block; font-size: 1rem; color: var(--ink-2); }
 
 /* ---------- Modals ---------- */
-.modal-back { position: fixed; inset: 0; background: rgba(36, 28, 34, .55); display: grid; place-items: center; z-index: 50; padding: 16px; animation: fade .15s; }
+.modal-back { position: fixed; inset: 0; background: rgba(36, 28, 34, .55); display: flex; z-index: 50; padding: 16px; overflow: auto; overscroll-behavior: contain; animation: fade .15s; }
 @keyframes fade { from { opacity: 0; } }
 .modal {
-  width: min(820px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--paper); border-radius: 16px; padding: 20px 22px 22px; position: relative;
+  width: min(820px, 100%); margin: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; background: var(--paper); border-radius: 16px; padding: 20px 22px 22px; position: relative;
   box-shadow: 0 20px 60px rgba(0,0,0,.4); background-image: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); background-position: 0 64px;
   animation: pop .2s cubic-bezier(.2, 1.4, .4, 1);
 }
@@ -394,6 +403,14 @@ select.line { cursor: pointer; }
 /* ---------- Journey ---------- */
 .show-panel { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: start; margin: 12px 0 8px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(135deg, #2c2140, #4a2f4f); color: #fff6e6; box-shadow: 0 10px 26px rgba(0,0,0,.18); transform: rotate(-.4deg); }
 .show-panel .note { color: rgba(255,246,230,.8); }
+/* the slideshow bar that stays at the top once the big panel scrolls away */
+.sp-mini { position: fixed; left: 50%; top: 8px; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #2c2140, #4a2f4f); color: #fff6e6; box-shadow: 0 8px 22px rgba(0,0,0,.3);
+  transform: translate(-50%, -140%); opacity: 0; transition: transform .25s, opacity .25s; max-width: calc(100vw - 16px); white-space: nowrap; }
+.sp-mini.on { transform: translate(-50%, 0); opacity: 1; }
+.sp-mini b { font-family: var(--hand); font-size: 1.35rem; font-weight: 400; }
+.sp-mini .btn { padding: 4px 12px; }
+.sp-mini .btn:not(.sp-play) { background: rgba(255,255,255,.95); }
+@media (max-width: 560px) { .sp-mini b { display: none; } }
 .sp-film { width: 96px; height: 96px; border-radius: 22px; background: #c79a2b; display: grid; place-items: center; color: #2c2140; box-shadow: inset 0 -6px 0 rgba(0,0,0,.18); }
 .sp-film svg { width: 60px; height: 60px; }
 .sp-title { font-family: var(--hand); font-size: 2.3rem; line-height: 1; margin-bottom: 6px; }
@@ -1001,8 +1018,28 @@ function headHtml(title, sub) {
   return `<div class="diary-head"><div><h1>${esc(title)}</h1><div class="sub">${sub}</div></div>
     <div class="pills">${capHtml}<span class="pill">${badges()} / 8 badges</span><span class="pill">${alive} alive</span>${dead ? `<span class="pill">${dead} lost</span>` : ''}${rule('revive') ? `<span class="pill">${reviveTokens()} revive${reviveTokens() === 1 ? '' : 's'}</span>` : ''}</div></div>`;
 }
+/* Fold-away sections. d.fold[key] = 1 open / 0 shut; with no choice yet, `def` decides. */
+function foldOpen(key, def) { const f = D().fold || {}; return key in f ? !!f[key] : def; }
+function foldSec(key, open, head, sum, body, cls = '') {
+  return `<section class="fold ${cls} ${open ? '' : 'shut'}" data-fold="${esc(key)}"><div class="fold-h" role="button" tabindex="0" aria-expanded="${open}">${head}${sum ? `<span class="fold-sum">${sum}</span>` : ''}<span class="fold-btn" aria-hidden="true">▾</span></div><div class="fold-body">${body}</div></section>`;
+}
+function setFold(sec, open) {
+  const d = D(); d.fold = d.fold || {}; d.fold[sec.dataset.fold] = open ? 1 : 0;
+  sec.classList.toggle('shut', !open); sec.querySelector('.fold-h').setAttribute('aria-expanded', open);
+}
+function wireFolds(scope) {
+  scope.querySelectorAll('.fold > .fold-h').forEach((h) => {
+    const go = () => { const sec = h.parentElement; setFold(sec, sec.classList.contains('shut')); save(); };
+    h.addEventListener('click', (ev) => { if (!ev.target.closest('input, select, a, label')) go(); });
+    h.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+  scope.querySelectorAll('[data-fold-all]').forEach((b) => b.addEventListener('click', () => {
+    const open = b.dataset.foldAll === 'open'; scope.querySelectorAll('.fold').forEach((sec) => setFold(sec, open)); save();
+  }));
+}
 function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
+  document.getElementById('sp-mini')?.remove();
   ({ encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, cover: renderSettings })[tab](page);
 }
 
@@ -1042,25 +1079,29 @@ function renderEncounters(page) {
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="only-open" ${ui.onlyOpen ? 'checked' : ''}> Hide areas I’ve finished</label>
     <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> Include Isle of Armor & Crown Tundra</label>
     <label class="toggle">Order: <select class="line" id="order" style="width:auto"><option value="story" ${d.opts.order !== 'catch' ? 'selected' : ''}>Story chapters</option><option value="catch" ${d.opts.order === 'catch' ? 'selected' : ''}>When I can first catch there</option></select></label>
-    <button class="btn small" id="go-extras">🎁 Gifts & shinies${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>`;
+    <button class="btn small" id="go-extras">🎁 Gifts & shinies${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>
+    <div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every chapter</button><button class="btn small ghost" data-fold-all="open">▾ Open every chapter</button></div>`;
   if (d.opts.order === 'catch') html += catchOrderHtml(areas);
   else CHAPTERS.forEach((ch, ci) => {
     if (ch.dlc && !d.opts.dlc) return;
     const list = areas.filter((a) => a.ch === ch.id);
     const n = list.filter((a) => (encOf(a.k) || {}).status).length;
     const shown = ui.onlyOpen ? list.filter((a) => !(encOf(a.k) || {}).status) : list;
-    html += `<h2 class="ch"><small>${ch.dlc ? 'Expansion' : 'Chapter ' + (ci + 1)} · ${esc(ch.s)}</small>${esc(ch.t)}</h2>
-      <div class="ch-meta">${n} / ${list.length} done <span class="chapter-progress"><span style="width:${list.length ? n / list.length * 100 : 0}%"></span></span></div>
-      <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
+    const all = list.length && n === list.length;
+    html += foldSec('enc:' + ch.id, foldOpen('enc:' + ch.id, !all),
+      `<h2 class="ch"><small>${ch.dlc ? 'Expansion' : 'Chapter ' + (ci + 1)} · ${esc(ch.s)}</small>${all ? '✓ ' : ''}${esc(ch.t)}</h2>
+      <div class="ch-meta">${n} / ${list.length} done <span class="chapter-progress"><span style="width:${list.length ? n / list.length * 100 : 0}%"></span></span></div>`, '',
+      `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 33 · town scenes, battle key moments, comic layouts, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 34 · folding sections, slideshow bar, tablet pop-up fix, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
   page.querySelector('#dlc').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
   page.querySelectorAll('#go-extras, #go-extras2').forEach((b) => b.addEventListener('click', () => { tab = 'extras'; syncTabs(); renderPage(); }));
   wireItemLinks(page);
+  wireFolds(page);
   page.querySelector('#order').addEventListener('change', (ev) => { d.opts.order = ev.target.value; save(); renderPage(); });
   page.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const a = allAreas().find((x) => x.k === b.dataset.jump); if (a) openPicker(a); }));
   wireEncRows(page);
@@ -1077,10 +1118,11 @@ function catchOrderHtml(areas) {
     if (!list.length && !revisits.length) return;
     const reached = stageReached(st.id), here = st === cur;
     const n = list.filter((a) => (encOf(a.k) || {}).status).length;
-    html += `<h2 class="ch"><small>${here ? '📍 You are here · ' : reached ? '✓ Unlocked · ' : '🔒 Not yet · '}${esc(st.s)}</small>${esc(st.t)}</h2>`;
-    if (list.length) html += `<div class="ch-meta">${n} / ${list.length} new areas done <span class="chapter-progress"><span style="width:${n / list.length * 100}%"></span></span></div><div class="enc-list">${(ui.onlyOpen ? list.filter((a) => !(encOf(a.k) || {}).status) : list).map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
+    const head = `<h2 class="ch"><small>${here ? '📍 You are here · ' : reached ? '✓ Unlocked · ' : '🔒 Not yet · '}${esc(st.s)}</small>${esc(st.t)}</h2>`
+      + (list.length ? `<div class="ch-meta">${n} / ${list.length} new areas done <span class="chapter-progress"><span style="width:${n / list.length * 100}%"></span></span></div>` : '');
+    let body = list.length ? `<div class="enc-list">${(ui.onlyOpen ? list.filter((a) => !(encOf(a.k) || {}).status) : list).map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>` : '';
     if (revisits.length) {
-      html += `<h3 class="revisit-h">New spots in places you’ve already been</h3><div class="revisits">${revisits.map(({ a, g }) => {
+      body += `<h3 class="revisit-h">New spots in places you’ve already been</h3><div class="revisits">${revisits.map(({ a, g }) => {
         const e = encOf(a.k) || {};
         const used = e.status ? (e.status === 'caught' && e.species ? `Already used: ${esc(displayName(e))} the ${esc(mon(e.species).name)}` : 'Already used') : 'Encounter still free!';
         return `<div class="revisit ${e.status ? 'used' : 'free'}"><div><b>${esc(a.n)}</b> · ${METHODS[g.m][0]} ${esc(g.l)}${g.lv ? ` <span class="note">Lv ${esc(g.lv)}</span>` : ''}<div class="note">${used}</div></div>
@@ -1088,6 +1130,7 @@ function catchOrderHtml(areas) {
           ${e.status ? '' : `<button class="btn small" data-jump="${esc(a.k)}">Pick</button>`}</div>`;
       }).join('')}</div>`;
     }
+    html += foldSec('stage:' + st.id, foldOpen('stage:' + st.id, !(list.length && n === list.length && !revisits.some(({ a }) => !(encOf(a.k) || {}).status))), head, '', body);
   });
   return html;
 }
@@ -1951,18 +1994,20 @@ function renderJourney(page) {
       <div class="toolbar"><button class="btn primary sp-play" id="j-play">▶ Play the slideshow</button><button class="btn" id="j-video">⬇ Save as a video</button></div>
       <p class="note">${withPic} of ${ms.length} moments have a picture. The rest get an animated card with their sprites, so it always looks finished.</p>
     </div></div>`;
-  html += `<h2 class="ch"><small>Pictures with AI</small>Help the AI draw your story</h2>
+  html += foldSec('j:ai', foldOpen('j:ai', !j.look), `<h2 class="ch"><small>Pictures with AI</small>Help the AI draw your story</h2>`, j.look ? `You: ${esc(j.look)}` : '', `
     <p class="note">Tap <b>Copy prompt</b> on any moment, paste it into your AI picture app, then add the picture here. Describing yourself once makes every picture match.</p>
     <div class="form-grid">
       <div class="field"><label for="j-look">What you look like in the pictures</label><input class="line" id="j-look" value="${esc(j.look || '')}" maxlength="140" placeholder="e.g. a girl with curly red hair, a yellow raincoat and green trainers"></div>
       <div class="field"><label for="j-style">Picture style</label><select class="line" id="j-style">${ART_STYLES.map((s) => `<option value="${s.id}" ${(j.style || 'story') === s.id ? 'selected' : ''}>${s.n}</option>`).join('')}</select></div>
-    </div>`;
-  html += `<h2 class="ch"><small>Every step of the way</small>The timeline</h2><div class="jt">`;
-  let leg = -1;
-  ms.forEach((m) => {
-    const b = Math.min(8, badgesAt(m.at));
-    if (b !== leg) { leg = b; html += `<div class="jt-leg"><b>${esc(LEGS[b][0])}</b><span>${esc(LEGS[b][1])}</span></div>`; }
-    html += journeyCard(m);
+    </div>`);
+  html += `<h2 class="ch" id="j-timeline"><small>Every step of the way</small>The timeline</h2>
+    <div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every part</button><button class="btn small ghost" data-fold-all="open">▾ Open every part</button></div><div class="jt">`;
+  const legs = [];
+  ms.forEach((m) => { const b = Math.min(8, badgesAt(m.at)); if (!legs.length || legs[legs.length - 1].b !== b) legs.push({ b, ms: [] }); legs[legs.length - 1].ms.push(m); });
+  legs.forEach((L, li) => {
+    const pics = L.ms.filter((m) => (m.kind === 'met' ? encOf(m.enc).photo : j.pics && j.pics[m.id])).length;
+    html += foldSec('leg:' + L.b, foldOpen('leg:' + L.b, li === legs.length - 1), `<div class="jt-leg"><b>${esc(LEGS[L.b][0])}</b><span>${esc(LEGS[L.b][1])}</span></div>`,
+      `${L.ms.length} moment${L.ms.length === 1 ? '' : 's'} · ${pics} with a picture`, L.ms.map(journeyCard).join(''), 'jt-sec');
   });
   html += `</div><div class="toolbar" style="margin-top:14px"><button class="btn" id="j-add">＋ Add a moment</button></div>
     <input type="file" id="j-file" accept="image/*" hidden>
@@ -1978,6 +2023,20 @@ function renderJourney(page) {
     try { await photoDb.put(`${d.id}:j:music`, f); j.musicName = f.name; save(); toast('Song saved for your slideshow ♪'); rerender(); } catch (e) { toast('That song could not be saved.'); }
   });
   page.querySelector('#j-play').addEventListener('click', () => playShow(false));
+  wireFolds(page);
+  /* the big slideshow panel shrinks into a little bar at the top once you scroll past it */
+  const mini = document.createElement('div'); mini.id = 'sp-mini'; mini.className = 'sp-mini';
+  mini.innerHTML = `<b>🎬 The slideshow</b><button class="btn primary small sp-play" data-m="play">▶ Play</button><button class="btn small" data-m="video">⬇ Video</button><button class="btn small" data-m="latest">⤓ Latest</button>`;
+  document.body.appendChild(mini);
+  mini.querySelector('[data-m="play"]').addEventListener('click', () => playShow(false));
+  mini.querySelector('[data-m="video"]').addEventListener('click', () => page.querySelector('#j-video').click());
+  mini.querySelector('[data-m="latest"]').addEventListener('click', () => {
+    const secs = page.querySelectorAll('.jt-sec'), last = secs[secs.length - 1];
+    if (last && last.classList.contains('shut')) { setFold(last, true); save(); }
+    const cards = page.querySelectorAll('.jm'); (cards[cards.length - 1] || page.querySelector('#j-add')).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  const panel = page.querySelector('.show-panel');
+  if (window.IntersectionObserver && panel) new IntersectionObserver(([en]) => mini.classList.toggle('on', !en.isIntersecting && en.boundingClientRect.top < 0 && mini.isConnected)).observe(panel);
   page.querySelector('#j-video').addEventListener('click', () => {
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('This browser can’t record video. Try Chrome, Edge or Safari 14.5+.'); return; }
     modal(`<h2>Save as a video</h2><p>The slideshow plays once from start to finish while it records, with the music. Keep this screen open until it ends, then the video downloads.</p>
@@ -2864,7 +2923,7 @@ function modal(html, wire, onClose) {
 }
 
 /* ---------- Boot ---------- */
-function closeDiary() { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+function closeDiary() { document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 renderCoverScreen();
 </script>
