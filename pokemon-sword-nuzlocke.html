@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="31 (special looks, comic strips, background Pokémon), 11 Dec 2026">
+<meta name="diary-version" content="32 (goodbye-to-Mum opening), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1054,7 +1054,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 31 · special looks, comic strips and background Pokémon, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 32 · goodbye-to-Mum opening, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1672,8 +1672,10 @@ function journeyMoments() {
   const push = (m) => { m.auto = m.at; if (j.at[m.id] != null) m.at = j.at[m.id]; if (!m.photoKey) m.photoKey = `${d.id}:j:${m.id}`; out.push(m); };
   const first = Math.min(d.created || Date.now(), ...caught.map((e) => e.met || e.created || Infinity));
   const starter = encOf('starter');
-  push({ id: 'start', at: first - 2, kind: 'start', cx: { who: starter && starter.species ? monWho(starter, (starter.history || [starter.species])[0]) : '' }, title: 'Our adventure begins', sub: 'Postwick, Galar', mons: starter && starter.species ? [{ k: (starter.history || [starter.species])[0] }] : [],
-    prompt: promptEnd(`${trainerWho()} setting off from a cosy cottage in Postwick, a sleepy farming village in the Galar region (Pokémon Sword), on the first morning of their Pokémon journey${starter && starter.species ? `, with ${monWho(starter, (starter.history || [starter.species])[0])} bounding along beside them` : ''}, Wooloo grazing in the fields, morning sun.`) });
+  if (j.farewell == null || !FAREWELLS[j.farewell]) { j.farewell = Math.floor(Math.random() * FAREWELLS.length); save(); }
+  const fw = FAREWELLS[j.farewell];
+  push({ id: 'start', at: first - 2, kind: 'start', fw, title: fw.t, sub: 'Postwick, the morning it all began', mons: [{ k: 'wooloo' }], type: 'normal',
+    prompt: promptEnd(`The morning a Pokémon journey begins in Postwick, a sleepy farming village of stone cottages and Wooloo fields in the Galar region (Pokémon Sword): ${fw.one.replace(/\{T\}/g, trainerWho())}. Warm, emotional, a little funny.`) });
   const areaTs = (k) => { const e = encOf(k); return e && e.status ? (e.met || e.created || null) : null; };
   caught.forEach((e) => {
     const met = e.met || e.created || first;
@@ -1737,6 +1739,25 @@ function journeyMoments() {
   out.sort((a, b) => a.at - b.at || order.indexOf(a.kind) - order.indexOf(b.kind));
   return out;
 }
+/* The opening moment: saying goodbye to Mum. One of these is picked at random for each diary (🎲 swaps it). */
+const FAREWELLS = [
+  { t: 'One last hug', one: '{T} walks away down the lane, Mum standing at the gate with her eyes shut and tears on her cheeks, then {T} sprints back and throws their arms round her, Mum wide-eyed with surprise', n: ['Off we go', 'Mum’s tears', 'The surprise hug'],
+    p: ['{T} walking away down the farm lane with a backpack, waving over their shoulder without looking back', 'Close-up of Mum at the cottage gate, eyes closed, a single tear rolling down her cheek, trying to smile', '{T} has run back and hugs Mum tightly from the front, Mum’s eyes wide open in shock before she melts into the hug'] },
+  { t: 'A note in the bag', one: 'Mum secretly slips a folded love note into the side pocket of {T}’s backpack at the front door while {T} ties their shoelaces', n: ['Packing check', 'The secret note', 'Found it'],
+    p: ['Mum checking {T}’s backpack item by item on the kitchen table: Potions, a map, spare socks', 'While {T} is busy tying their shoelaces, Mum secretly tucks a folded note into the side pocket of the backpack, finger to her lips', 'Later, on a sunny route, {T} finds the note and reads it, smiling with watery eyes'] },
+  { t: 'The forgotten lunchbox', one: 'Mum running down the farm lane in her slippers, waving a forgotten lunchbox above her head, as {T} turns round laughing', n: ['Setting off', 'Wait!', 'Caught up'],
+    p: ['{T} striding confidently out of the cottage gate, chin up, a big adventure ahead', 'Mum bursting out of the door in her slippers and apron, waving a lunchbox and shouting', 'Mum, out of breath, handing over the lunchbox as {T} laughs and hugs her'] },
+  { t: 'The last height mark', one: 'Mum drawing one last pencil line on the kitchen doorframe above {T}’s head, beside years of older height marks and dates', n: ['Stand still', 'The last line', 'Growing up'],
+    p: ['{T} standing straight against the kitchen doorframe, backpack on, rolling their eyes but smiling', 'Mum drawing a new pencil line and writing today’s date above all the old height marks from when {T} was tiny', '{T} at the garden gate looking back at the cottage, a wistful smile, the doorframe marks visible through the open door'] },
+  { t: 'Wooloo tries to come too', one: 'the family’s fluffy Wooloo trying to squeeze into {T}’s backpack while Mum laughs and pulls it back out by its fleece', n: ['A stowaway', 'Not this time', 'Waving goodbye'],
+    p: ['{T} noticing the backpack is suspiciously round and fluffy: the family Wooloo has climbed inside', 'Mum laughing as she lifts the Wooloo out of the backpack, the Wooloo looking sulky', 'Mum and the Wooloo waving goodbye from the gate as {T} walks off into the morning sun'] },
+  { t: 'Mum’s old umbrella', one: 'a rainy morning at the cottage door, Mum handing {T} her old yellow umbrella, the sun starting to break through the clouds behind them', n: ['Rain', 'Take this', 'Sunshine'],
+    p: ['{T} at the cottage door frowning at heavy rain on their first day', 'Mum holding out her battered old yellow umbrella, the one from her own travels, with a knowing smile', '{T} walking down the lane under the yellow umbrella as the clouds part and a rainbow appears over the fields'] },
+  { t: 'The big breakfast', one: 'a huge farmhouse breakfast spread across the table, Mum quietly watching {T} eat with her chin in her hand and misty eyes', n: ['Eat up', 'Watching', 'One for the road'],
+    p: ['A farmhouse kitchen table piled with eggs, toast and pancakes, {T} eating fast with an excited grin', 'Mum leaning on the counter, chin in her hand, quietly watching {T} with misty eyes', '{T} stuffing one last pancake into their pocket and dashing out of the door, Mum laughing behind them'] },
+  { t: 'A photo at the gate', one: 'Mum taking a photograph of {T} at the garden gate with an old film camera, {T} pulling a silly face', n: ['Say cheese', 'On the fridge', 'In my pocket'],
+    p: ['Mum with an old film camera, {T} posing at the garden gate pulling a silly face', 'The photo pinned on the fridge in the quiet kitchen, Mum touching it gently', 'On a far-away route, {T} sitting on a rock looking at their own copy of the photo, smiling'] }
+];
 /* Comic strips: three panels per moment, each with its own prompt. */
 const PANEL_NAMES = { met: ['First sight', 'Trust', 'Together'], battle: ['The face-off', 'The big move', 'Victory!'], evo: ['A glow…', 'Changing…', 'Evolved!'], death: ['The last stand', 'Falling', 'Goodbye'], rev: ['Missing you', 'A second chance', 'Reunited'], town: ['Arriving', 'The fun part', 'Winding down'], start: ['Home', 'Setting off', 'The open road'], hof: ['The final blow', 'The trophy', 'Hall of Fame'], own: ['Beginning', 'The moment', 'After'] };
 function comicPanels(m, st) {
@@ -1748,11 +1769,11 @@ function comicPanels(m, st) {
     death: [`The last stand: ${c.who} bravely protects the team${c.cause ? ` (${c.cause})` : ''}`, `The moment it falls: ${c.who} sinks to the ground as ${T} reaches out, everything goes quiet`, `Goodbye: ${T} leaves a flower and a Poké Ball at a little grave for ${c.who} on a hillside at sunset`],
     rev: [`${T} sitting sadly beside a Pokémon Center PC, thinking of ${c.who}`, `A revive glows bright gold as ${c.who} begins to stir`, `The reunion: ${c.who} leaps into ${T}’s arms, happy tears`],
     town: [`${T}${team} arriving in ${c.place}, looking around in wonder`, `${T}${team} ${c.act}`, `Evening in ${c.place}: ${T}${team} tired and happy, winding down together`],
-    start: [`${T} saying goodbye to Mum at the door of a cosy cottage in Postwick`, `${T} setting off down the farm lane${c.who ? ` with ${c.who}` : ''}, Wooloo grazing in the fields`, `${T} at the top of a hill looking out over the whole Galar region, the adventure ahead`],
+    start: m.fw ? m.fw.p.map((x) => `${x.replace(/\{T\}/g, T)}, in Postwick, a sleepy farming village of stone cottages`) : [],
     hof: [`The final blow against Champion Leon in Wyndon Stadium`, `${T} lifting the Champion’s trophy as confetti falls`, `The Hall of Fame photo: ${T}${team} smiling together`],
     own: [`The start of “${c.title}”${c.note ? ` (${c.note})` : ''}, featuring ${T}${team}`, `The heart of “${c.title}”${c.note ? `: ${c.note}` : ''}, featuring ${T}${team}`, `How “${c.title}” ended, featuring ${T}${team}`]
   }[m.kind] || [m.title, m.title, m.title];
-  const names = PANEL_NAMES[m.kind] || PANEL_NAMES.own;
+  const names = m.fw ? m.fw.n : PANEL_NAMES[m.kind] || PANEL_NAMES.own;
   return P.map((x, i) => ({ n: names[i], p: `Comic book panel ${i + 1} of 3 (“${names[i]}”) in a three-panel strip set in the Galar region from Pokémon Sword: ${x}. ${m.bgLine || ''}Keep every character looking exactly the same in all three panels. ${st} Bold ink outlines and comic-book shading. Wide landscape panel. No speech bubbles, no text, no logos.` }));
 }
 function deathMoment(e, id, at, cause, lv) {
@@ -1883,6 +1904,7 @@ function renderJourney(page) {
       j.own = j.own.filter((o) => 'own:' + o.id !== m.id); delete j.at[m.id]; delete j.cap[m.id];
       photoDb.del(m.photoKey).catch(() => {}); save(); rerender();
     });
+    card.querySelector('[data-act="reroll"]')?.addEventListener('click', () => { let n; do { n = Math.floor(Math.random() * FAREWELLS.length); } while (n === j.farewell); j.farewell = n; save(); rerender(); toast(`New goodbye: ${FAREWELLS[n].t}`); });
     card.querySelector('[data-act="edit"]')?.addEventListener('click', () => openMomentEditor(j.own.find((o) => 'own:' + o.id === m.id)));
   });
   page.querySelector('#j-add').addEventListener('click', () => openMomentEditor(null));
@@ -1915,6 +1937,7 @@ function journeyCard(m) {
       <input class="line jm-cap" data-act="cap" value="${esc(j.cap[m.id] || '')}" placeholder="Slideshow caption: ${esc(defaultCaption(m) || 'add a few words')}" maxlength="120" aria-label="Slideshow caption">
       <details class="jm-prompt"><summary>AI picture prompt</summary><p>${esc(m.prompt)}</p></details>
       <div class="jm-acts"><button class="btn small" data-act="copy">📋 Copy prompt</button><button class="btn small ghost" data-act="up">📷 Add picture</button><button class="btn small ghost" data-act="rm" hidden>Remove picture</button>
+        ${m.kind === 'start' ? '<button class="btn small ghost" data-act="reroll">🎲 A different goodbye</button>' : ''}
         ${m.kind === 'own' ? '<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost danger" data-act="del">Delete</button>' : ''}
         <label class="toggle"><input type="checkbox" data-act="comic" ${comic ? 'checked' : ''}> 🗯️ Comic strip</label>
         <span class="jm-move"><button class="btn small ghost" data-move="-1" aria-label="Move earlier">↑</button><button class="btn small ghost" data-move="1" aria-label="Move later">↓</button></span>
