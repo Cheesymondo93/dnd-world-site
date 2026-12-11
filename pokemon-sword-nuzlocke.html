@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="34 (folding sections, slideshow bar, tablet pop-up fix), 11 Dec 2026">
+<meta name="diary-version" content="35 (type matchups on Challenges), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -310,6 +310,21 @@ select.line { cursor: pointer; }
 .tmon .tn { font-size: 1.08rem; line-height: 1.1; }
 .tmon .tn b { font-family: var(--ui); font-size: .8rem; color: var(--ink-2); margin-left: 4px; }
 .tmon .ab { font-size: .86rem; color: var(--ink-2); }
+.tmon[data-mu] { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.tmon[data-mu]:hover, .tmon[data-mu]:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.12); outline: none; border-color: var(--accent); }
+.mu-hint { grid-column: 1 / -1; font-family: var(--ui); font-size: .7rem; font-weight: 700; color: var(--accent); opacity: .8; }
+.mu-top { display: flex; align-items: center; gap: 12px; } .mu-top img { width: 80px; height: 80px; image-rendering: pixelated; }
+.mu-h { font-family: var(--hand); font-size: 1.5rem; font-weight: 400; margin: 14px 0 4px; }
+.mu-row { display: flex; gap: 10px; align-items: center; margin: 4px 0; } .mu-lab { font-family: var(--ui); font-weight: 800; min-width: 74px; font-size: .9rem; }
+.mu-row.good .mu-lab { color: var(--ok); } .mu-row.bad .mu-lab { color: var(--ink-3); }
+.mu-team { display: grid; gap: 6px; }
+.mu-mon { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #fff; border: 2px solid var(--rule); }
+.mu-mon img { width: 48px; height: 48px; image-rendering: pixelated; } .mu-why { font-size: .92rem; color: var(--ink-2); }
+.mu-v { font-family: var(--ui); font-weight: 800; font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); white-space: nowrap; }
+.mu-mon.good { border-color: var(--ok); } .mu-mon.good .mu-v { background: var(--ok); color: #fff; }
+.mu-mon.bad { border-color: #d64545; } .mu-mon.bad .mu-v { background: #d64545; color: #fff; }
+.mu-mon.mid .mu-v { background: #f0b429; color: #3a2e2a; }
+@media (max-width: 560px) { .mu-mon { grid-template-columns: 40px 1fr; } .mu-v { grid-column: 2; justify-self: start; } }
 .tmon .mv { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .move { font-family: var(--ui); font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: var(--tyc); white-space: nowrap; }
 .move i { font-style: normal; opacity: .8; font-weight: 800; margin-left: 4px; }
@@ -557,6 +572,39 @@ const TYPE_COLORS = {
   flying: '#9a87e8', psychic: '#f95587', bug: '#9aab1a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#8f8fae', fairy: '#e08ac6'
 };
 const TYPE_LIST = Object.keys(TYPE_COLORS);
+/* Type chart (Gen 8): attacking type → defending type → multiplier, only the ones that aren't ×1. */
+const TYPE_CHART = {
+  normal: { rock: .5, ghost: 0, steel: .5 },
+  fire: { fire: .5, water: .5, grass: 2, ice: 2, bug: 2, rock: .5, dragon: .5, steel: 2 },
+  water: { fire: 2, water: .5, grass: .5, ground: 2, rock: 2, dragon: .5 },
+  electric: { water: 2, electric: .5, grass: .5, ground: 0, flying: 2, dragon: .5 },
+  grass: { fire: .5, water: 2, grass: .5, poison: .5, ground: 2, flying: .5, bug: .5, rock: 2, dragon: .5, steel: .5 },
+  ice: { fire: .5, water: .5, grass: 2, ice: .5, ground: 2, flying: 2, dragon: 2, steel: .5 },
+  fighting: { normal: 2, ice: 2, poison: .5, flying: .5, psychic: .5, bug: .5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: .5 },
+  poison: { grass: 2, poison: .5, ground: .5, rock: .5, ghost: .5, steel: 0, fairy: 2 },
+  ground: { fire: 2, electric: 2, grass: .5, poison: 2, flying: 0, bug: .5, rock: 2, steel: 2 },
+  flying: { electric: .5, grass: 2, fighting: 2, bug: 2, rock: .5, steel: .5 },
+  psychic: { fighting: 2, poison: 2, psychic: .5, dark: 0, steel: .5 },
+  bug: { fire: .5, grass: 2, fighting: .5, poison: .5, flying: .5, psychic: 2, ghost: .5, dark: 2, steel: .5, fairy: .5 },
+  rock: { fire: 2, ice: 2, fighting: .5, ground: .5, flying: 2, bug: 2, steel: .5 },
+  ghost: { normal: 0, psychic: 2, ghost: 2, dark: .5 },
+  dragon: { dragon: 2, steel: .5, fairy: 0 },
+  dark: { fighting: .5, psychic: 2, ghost: 2, dark: .5, fairy: .5 },
+  steel: { fire: .5, water: .5, electric: .5, ice: 2, rock: 2, steel: .5, fairy: 2 },
+  fairy: { fire: .5, fighting: 2, poison: .5, dragon: 2, dark: 2, steel: .5 }
+};
+/* Abilities that change what hurts the defender. */
+const ABILITY_DEF = {
+  levitate: { ground: 0 }, 'flash-fire': { fire: 0 }, 'water-absorb': { water: 0 }, 'dry-skin': { water: 0, fire: 1.25 }, 'storm-drain': { water: 0 },
+  'sap-sipper': { grass: 0 }, 'lightning-rod': { electric: 0 }, 'volt-absorb': { electric: 0 }, 'motor-drive': { electric: 0 },
+  'thick-fat': { fire: .5, ice: .5 }, heatproof: { fire: .5 }, 'fluffy': { fire: 2 }
+};
+function typeEff(atk, defTypes, ability) {
+  let x = 1; defTypes.forEach((t) => { const v = (TYPE_CHART[atk] || {})[t]; if (v !== undefined) x *= v; });
+  const a = ability && ABILITY_DEF[ability]; if (a && a[atk] !== undefined) x *= a[atk];
+  return x;
+}
+const effTxt = (x) => x === 0 ? 'no effect' : x === .25 ? '¼' : x === .5 ? '½' : x === 1 ? '×1' : '×' + (Math.round(x * 100) / 100);
 const STARTER_TYPE = { grookey: 'grass', scorbunny: 'fire', sobble: 'water' };
 const NATURES = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky'];
 /* ---------- When things become catchable ----------
@@ -1094,7 +1142,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 34 · folding sections, slideshow bar, tablet pop-up fix, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 35 · type matchups on Challenges, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1517,13 +1565,13 @@ function renderChallenges(page) {
         <div class="pills">${isCap ? `<span class="pill cap-pill">Level cap <b>${cap.level}</b></span>` : `<span class="pill">Max Lv ${Math.max(...mons.map((m) => m.l))}</span>`}
           <label class="toggle won-toggle"><input type="checkbox" data-won ${done ? 'checked' : ''}> Won</label>
           ${done ? '<button class="btn small ghost" data-peek>Team</button>' : ''}</div></div>
-      <div class="mons">${mons.map((m) => {
+      <div class="mons">${mons.map((m, mi) => {
         const p = mon(m.k);
         const ifStarter = !st && m.vs ? `<span class="if">If you picked ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === m.vs))}</span>` : '';
-        return `<div class="tmon">${sprite(m.k, '', p.name)}<div class="tn">${esc(p.name)}<b>Lv ${m.l}</b></div><div>${p.types.map(tyPill).join(' ')}</div>
+        return `<div class="tmon" role="button" tabindex="0" data-mu="${mi}:${b.id}" aria-label="Type matchups for ${esc(p.name)}">${sprite(m.k, '', p.name)}<div class="tn">${esc(p.name)}<b>Lv ${m.l}</b></div><div>${p.types.map(tyPill).join(' ')}</div>
           <div class="ab">${m.a ? esc(titleCase(m.a)) : ''}${m.i ? ' · holds ' + esc(titleCase(m.i)) : ''}</div>
           <div class="mv">${m.m.map((mv) => { const x = MOVES[mv]; return x ? `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}" title="${esc(titleCase(x[1]))} · ${x[2] === 'p' ? 'Physical' : x[2] === 's' && x[3] ? 'Special' : x[3] ? 'Special' : 'Status'}${x[3] ? ' · ' + x[3] + ' power' : ''}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>` : ''; }).join('')}</div>
-          ${m.note ? `<span class="if">${esc(m.note)}</span>` : ''}${ifStarter}</div>`;
+          ${m.note ? `<span class="if">${esc(m.note)}</span>` : ''}${ifStarter}<span class="mu-hint">⚔ Tap for matchups</span></div>`;
       }).join('')}</div></article>`;
   });
   html += '<p class="source">Teams, levels and moves are from Pokémon Sword (Bea and Gordie are the Sword gym leaders; Shield has Allister and Melony). Move pills are coloured by type, with base power.</p>';
@@ -1537,9 +1585,45 @@ function renderChallenges(page) {
       else { delete d.defeated[id]; save(); renderPage(); }
     });
     art.querySelector('[data-peek]')?.addEventListener('click', () => art.classList.toggle('show'));
+    art.querySelectorAll('[data-mu]').forEach((el) => {
+      const go = (ev) => { if (ev.target.closest('input, label, button')) return; ev.preventDefault(); openMatchup(b, battleMons(b)[+el.dataset.mu.split(':')[0]]); };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') go(ev); });
+    });
   });
   const nx = page.querySelector('.battle.next');
   if (nx && nextIdx > 2) nx.scrollIntoView({ block: 'center' });
+}
+
+/* Type matchups for one opponent Pokémon: what hurts it, what it resists, and how your team does against it. */
+function openMatchup(b, om) {
+  const p = mon(om.k), ab = om.a || '';
+  const groups = { 4: [], 2: [], .5: [], .25: [], 0: [] };
+  TYPE_LIST.forEach((t) => { const x = typeEff(t, p.types, ab); const k = x >= 4 ? 4 : x >= 2 ? 2 : x === 0 ? 0 : x <= .25 ? .25 : x < 1 ? .5 : null; if (k !== null) groups[k].push(t); });
+  const row = (lab, list, cls) => list.length ? `<div class="mu-row ${cls}"><span class="mu-lab">${lab}</span><span>${list.map(tyPill).join(' ')}</span></div>` : '';
+  const abNote = ABILITY_DEF[ab] ? `<p class="note">Its ability <b>${esc(titleCase(ab))}</b> is counted: ${Object.entries(ABILITY_DEF[ab]).map(([t, v]) => `${titleCase(t)} moves ${v === 0 ? 'do nothing' : v < 1 ? 'do half' : 'do extra'}`).join(', ')}.</p>` : '';
+  const moves = om.m.map((mv) => MOVES[mv]).filter(Boolean);
+  const hits = moves.filter((x) => x[2] === 'p' || x[3] > 0);
+  const alive = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
+  const team = alive.some((e) => e.state === 'team') ? alive.filter((e) => e.state === 'team') : alive;
+  const rows = team.map((e) => {
+    const me = mon(e.species);
+    const atk = Math.max(...me.types.map((t) => typeEff(t, p.types, ab)));
+    const bestT = me.types.reduce((a, t) => (typeEff(t, p.types, ab) > typeEff(a, p.types, ab) ? t : a), me.types[0]);
+    const threats = hits.map((x) => ({ x, e: typeEff(x[1], me.types) })).sort((a, c) => c.e - a.e);
+    const top = threats[0], danger = top ? top.e : 1;
+    const v = atk >= 2 && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
+    return { v: v[0], html: `<div class="mu-mon ${v[0]}">${sprite(e.species, '', me.name, e.shiny)}<div><b>${esc(displayName(e))}</b> <span class="note">${esc(me.name)}</span> ${me.types.map(tyPill).join(' ')}
+      <div class="mu-why">${esc(titleCase(bestT))} moves from it do <b>${effTxt(atk)}</b>${top ? ` · ${esc(p.name)}’s ${esc(top.x[0])} does <b>${effTxt(danger)}</b> to it` : ''}</div></div><span class="mu-v">${v[1]}</span></div>` };
+  });
+  const order = { good: 0, even: 1, mid: 2, bad: 3 };
+  rows.sort((a, c) => order[a.v] - order[c.v]);
+  modal(`<h2>${esc(p.name)} <span class="note" style="font-family:var(--body);font-size:1rem">${esc(b.who)}’s · Lv ${om.l}</span></h2>
+    <div class="mu-top">${sprite(om.k, '', p.name)}<div>${p.types.map(tyPill).join(' ')}${ab ? `<div class="note">Ability: ${esc(titleCase(ab))}${om.i ? ' · holds ' + esc(titleCase(om.i)) : ''}</div>` : ''}</div></div>
+    <h3 class="mu-h">Hit it with</h3>${row('×4', groups[4], 'good')}${row('×2', groups[2], 'good')}${groups[4].length + groups[2].length ? '' : '<p class="note">Nothing is super effective against it.</p>'}
+    <h3 class="mu-h">Don’t bother with</h3>${row('½', groups[.5], 'bad')}${row('¼', groups[.25], 'bad')}${row('No effect', groups[0], 'bad')}${abNote}
+    <h3 class="mu-h">Its moves</h3><div class="mv">${moves.map((x) => `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>`).join(' ')}</div>
+    <h3 class="mu-h">Your team against it</h3>${rows.length ? `<div class="mu-team">${rows.map((r) => r.html).join('')}</div><p class="note">Based on each Pokémon’s own types (its best same-type attack) and the moves this opponent really has.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
 }
 
 /* ---------- Rules ---------- */
