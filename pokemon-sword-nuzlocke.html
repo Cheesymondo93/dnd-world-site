@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="29 (journey slideshow), 11 Dec 2026">
+<meta name="diary-version" content="30 (journey slideshow + bookshelf), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,16 @@ a { color: inherit; }
   box-shadow: inset -6px 0 8px rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35); writing-mode: vertical-rl; font-weight: 800; font-size: .72rem; padding: 6px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .shelf .spine.active { height: 110px; outline: 3px solid #fff8; }
+.shelf .spine:not(.new) { overflow: visible; }
+.shelf .spine .sp-t { display: block; overflow: hidden; text-overflow: ellipsis; max-height: 100%; }
+.shelf .spine.run-won .sp-t, .shelf .spine.run-lost .sp-t { max-height: calc(100% - 26px); margin-top: 24px; }
+.shelf .spine .sp-mark { position: absolute; top: 4px; left: 50%; width: 22px; height: 22px; transform: translateX(-50%); writing-mode: horizontal-tb; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.shelf .spine.run-won { box-shadow: inset -6px 0 8px rgba(0,0,0,.25), 0 0 0 2px #ffd166, 0 6px 14px rgba(0,0,0,.35); }
+.shelf .spine.run-lost { filter: saturate(.45) brightness(.9); }
+.shelf .spine.run-going::after { /* bookmark ribbon: longer the further you are */
+  content: ""; position: absolute; top: 100%; left: 62%; width: 8px; height: var(--rib, 12px); background: #d64545; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: inset -2px 0 0 rgba(0,0,0,.2);
+}
+.shelf { padding-bottom: 46px; }
 .shelf .spine.new { background: transparent; border: 2px dashed rgba(255,255,255,.4); color: #f3e6e9; box-shadow: none; }
 .shelf-label { color: #e8d5da; font-family: var(--ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
 
@@ -856,6 +866,19 @@ function levelCap() {
   return { level: Math.max(...battleMons(next).map((m) => m.l)), battle: next };
 }
 function reviveTokens() { return rule('revive') ? Math.max(0, badges() - (D().revivesUsed || 0)) : 0; }
+/* How a run stands: 'won' (Champion), 'lost' (wiped out or ended) or 'going'. d.result overrides the guess. */
+function runStatus(x) {
+  if (x.result === 'won' || x.result === 'lost' || x.result === 'going') return x.result;
+  if (x.defeated && x.defeated.ca) return 'won';
+  const c = Object.values(x.enc || {}).filter((e) => e.status === 'caught' && e.species);
+  return c.length && c.every((e) => e.state === 'dead') ? 'lost' : 'going';
+}
+const runProgress = (x) => Math.min(1, (BATTLES.filter((b) => b.badge && x.defeated && x.defeated[b.id]).length + (x.defeated && x.defeated.ca ? 1 : 0)) / 9);
+const RUN_MARK = {
+  won: '<svg viewBox="0 0 24 24" class="sp-mark" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffd166" stroke="#7a5a12" stroke-width="1.5"/><path d="M6 16 5 8l4 3 3-5 3 5 4-3-1 8z" fill="#fff6d6" stroke="#7a5a12" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  lost: '<svg viewBox="0 0 24 24" class="sp-mark" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d9d6de" stroke="#55505c" stroke-width="1.5"/><path d="M1.5 12h21" stroke="#55505c" stroke-width="1.5"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="#55505c" stroke-width="1.5"/><path d="m9 2 2 4-2 3 3 3" fill="none" stroke="#55505c" stroke-width="1.3" stroke-linecap="round"/></svg>'
+};
+const RUN_WORD = { won: 'Champion!', lost: 'Run ended', going: 'In progress' };
 function displayName(e) { const m = mon(e.species); return e.nick || (m ? m.name : 'Unknown'); }
 
 /* ============================================================================
@@ -884,7 +907,7 @@ function renderCoverScreen(closing) {
   document.getElementById('close-diary').hidden = true;
   document.title = 'Pokémon Sword Nuzlocke Diary';
   const spines = Object.values(store.diaries).sort((a, b) => a.created - b.created).map((x) =>
-    `<button class="spine ${x.id === d.id ? 'active' : ''}" style="--c:${x.cover.color}" data-diary="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button>`).join('');
+    { const st = runStatus(x), pr = runProgress(x); return `<button class="spine ${x.id === d.id ? 'active' : ''} run-${st}" style="--c:${x.cover.color};--rib:${Math.round(10 + 34 * pr)}px" data-diary="${x.id}" title="${esc(x.title)} · ${RUN_WORD[st]}${st === 'going' ? ` (${Math.round(pr * 100)}% of the way)` : ''}"><span class="sp-t">${esc(x.title)}</span>${RUN_MARK[st] || ''}</button>`; }).join('');
   root.innerHTML = `<section class="cover-screen">
     ${bookHtml(d, closing ? 'open' : '')}
     <div class="shelf-label">Your bookshelf</div>
@@ -985,7 +1008,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 29 · journey slideshow, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 30 · journey slideshow and bookshelf, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1664,9 +1687,7 @@ function badgesAt(ts) { return BATTLES.filter((b) => b.badge && D().defeated[b.i
 function journeyMood() {
   const j = J();
   if (j.mood === 'triumph' || j.mood === 'memorial') return j.mood;
-  if (D().defeated.ca) return 'triumph';
-  const c = caughtList();
-  return c.length && c.every((e) => e.state === 'dead') ? 'memorial' : 'triumph';
+  return runStatus(D()) === 'lost' ? 'memorial' : 'triumph';
 }
 function defaultCaption(m) {
   if (m.kind === 'battle') { const e = m.fin && encOf(m.fin); return e ? `${displayName(e)} landed the final blow` : m.sub; }
@@ -1684,6 +1705,8 @@ function renderJourney(page) {
       <div class="sp-row"><span class="lab">Mood</span><div class="seg" role="group" aria-label="Slideshow mood">
         ${[['auto', 'Let the story decide'], ['triumph', '🏆 Triumphant'], ['memorial', '🕊️ In memoriam']].map(([v, n]) => `<button data-mood="${v}" aria-pressed="${(j.mood || 'auto') === v}">${n}</button>`).join('')}</div>
         ${(j.mood || 'auto') === 'auto' ? `<span class="note">Right now: ${mood === 'triumph' ? 'triumphant' : 'in memoriam'}</span>` : ''}</div>
+      <div class="sp-row"><span class="lab">The run</span><select class="line" id="j-result" style="width:auto">${[['', 'Work it out for me'], ['going', 'Still going'], ['won', 'We became Champion!'], ['lost', 'It ended (wiped out or gave up)']].map(([v, n]) => `<option value="${v}" ${(d.result || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <span class="note">${{ won: '👑 Gold crown on its spine', lost: '◐ Cracked ball token on its spine', going: `🔖 Bookmark ribbon, ${Math.round(runProgress(d) * 100)}% of the way` }[runStatus(d)]}</span></div>
       <div class="sp-row"><span class="lab">Music</span><select class="line" id="j-music" style="width:auto">${MUSIC_OPTS.map(([v, n]) => `<option value="${v}" ${(j.music || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
         ${j.music === 'file' ? `<label class="btn small">${j.musicName ? 'Change song' : 'Choose a song'}<input type="file" id="j-song" accept="audio/*" hidden></label><span class="note">${j.musicName ? '♪ ' + esc(j.musicName) : 'No song chosen yet'}</span>` : ''}</div>
       <div class="toolbar"><button class="btn primary sp-play" id="j-play">▶ Play the slideshow</button><button class="btn" id="j-video">⬇ Save as a video</button></div>
@@ -1708,6 +1731,7 @@ function renderJourney(page) {
   page.innerHTML = html;
   const rerender = () => { const y = window.scrollY; renderPage(); window.scrollTo(0, y); };
   page.querySelectorAll('[data-mood]').forEach((b) => b.addEventListener('click', () => { j.mood = b.dataset.mood; save(); rerender(); }));
+  page.querySelector('#j-result').addEventListener('change', (ev) => { d.result = ev.target.value; save(); rerender(); });
   page.querySelector('#j-music').addEventListener('change', (ev) => { j.music = ev.target.value; save(); rerender(); });
   page.querySelector('#j-song')?.addEventListener('change', async (ev) => {
     const f = ev.target.files[0]; if (!f) return;
@@ -1942,6 +1966,135 @@ function typeBack(ctx, type, life, pal, grey) {
   ctx.restore();
 }
 
+/* ---------- Finale: the diary closes and goes on the bookshelf ---------- */
+const hashN = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function shelfDiaries() { /* every diary on your bookshelf, oldest first */
+  return Object.values(store.diaries).sort((a, b) => (a.created || 0) - (b.created || 0));
+}
+function coverAssets(c) { /* pattern tile + sticker picture for drawing a diary cover on the canvas */
+  const tile = document.createElement('canvas'); tile.width = tile.height = 28; const x = tile.getContext('2d');
+  x.fillStyle = x.strokeStyle = '#fff';
+  const out = { tile: null, sticker: null };
+  const p = c.pattern;
+  const done = () => { out.tile = p === 'plain' || !PATTERNS[p] ? null : tile; return out; };
+  if (p === 'dots') { x.beginPath(); x.arc(14, 14, 2.8, 0, 7); x.fill(); }
+  else if (p === 'grid') { x.globalAlpha = 0.27; x.fillRect(0, 0, 28, 2); x.fillRect(0, 0, 2, 28); }
+  else if (p === 'stripes') { x.globalAlpha = 0.4; x.lineWidth = 6; for (let i = -28; i < 56; i += 14) { x.beginPath(); x.moveTo(i, 28); x.lineTo(i + 28, 0); x.stroke(); } }
+  const jobs = [];
+  if (p === 'hearts' || p === 'stars') { const m = /url\("(.+)"\)/.exec(PATTERNS[p]); if (m) jobs.push(loadImg(m[1]).then((img) => { if (img) x.drawImage(img, 0, 0, 28, 28); })); }
+  const svg = STICKERS[c.sticker];
+  if (svg) jobs.push(loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '))).then((img) => {
+    if (!img) return;
+    try { const t = document.createElement('canvas'); t.width = t.height = 128; const tx = t.getContext('2d'); tx.drawImage(img, 0, 0, 128, 128); tx.getImageData(0, 0, 1, 1); out.sticker = t; } catch (e) { /* this browser won't let SVG stickers into a recordable canvas */ }
+  }));
+  return Promise.all(jobs).then(done, done);
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r[0], y); ctx.lineTo(x + w - r[1], y); ctx.quadraticCurveTo(x + w, y, x + w, y + r[1]); ctx.lineTo(x + w, y + h - r[1]); ctx.quadraticCurveTo(x + w, y + h, x + w - r[1], y + h); ctx.lineTo(x + r[0], y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r[0]); ctx.lineTo(x, y + r[0]); ctx.quadraticCurveTo(x, y, x + r[0], y); ctx.closePath(); }
+function drawCover(ctx, d, ca, x, y, w, h) {
+  const k = w / 340;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 50 * k; ctx.shadowOffsetY = 26 * k;
+  roundRect(ctx, x, y, w, h, [6 * k, 18 * k]); ctx.fillStyle = d.cover.color; ctx.fill(); ctx.restore();
+  ctx.save(); roundRect(ctx, x, y, w, h, [6 * k, 18 * k]); ctx.clip();
+  if (ca && ca.tile) { ctx.globalAlpha = 0.35; ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = ctx.createPattern(ca.tile, 'repeat'); ctx.fillRect(0, 0, w / k, h / k); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+  const sh = ctx.createLinearGradient(x, 0, x + 30 * k, 0); sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.fillRect(x, y, 30 * k, h);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x + 22 * k, y, 3 * k, h);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x + w - 46 * k, y, 16 * k, h);
+  ctx.restore();
+  /* label with tape */
+  ctx.save(); ctx.translate(x + w * 0.52, y + h * 0.24 + 60 * k); ctx.rotate(-0.035);
+  const lw = w * 0.7, lh = 108 * k;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16 * k; ctx.shadowOffsetY = 6 * k; ctx.fillStyle = '#fffaf0'; roundRect(ctx, -lw / 2, -lh / 2, lw, lh, [6 * k, 6 * k]); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(246,215,123,.85)';
+  [[-lw / 2 + 6 * k, -0.42], [lw / 2 - 6 * k, 0.38]].forEach(([tx, r]) => { ctx.save(); ctx.translate(tx, -lh / 2); ctx.rotate(r); ctx.fillRect(-28 * k, -10 * k, 56 * k, 20 * k); ctx.restore(); });
+  ctx.font = F.hand(Math.round((d.title.length > 18 ? 30 : 38) * k)); ctx.fillStyle = '#3a2e2a'; ctx.textAlign = 'center';
+  ctx.fillText(wrapLines(ctx, d.title, lw - 20 * k, 1)[0], 0, 4 * k);
+  ctx.font = F.ui(Math.round(15 * k), 700); ctx.fillStyle = '#6d5c55'; ctx.fillText(d.trainer ? `${d.trainer}’s Galar adventure` : 'A Galar adventure', 0, 36 * k);
+  ctx.restore();
+  if (ca && ca.sticker) { ctx.save(); ctx.translate(x + w * 0.34 + 42 * k, y + h * 0.87 - 42 * k); ctx.rotate(-0.14); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6 * k; ctx.shadowOffsetY = 4 * k; ctx.drawImage(ca.sticker, -42 * k, -42 * k, 84 * k, 84 * k); ctx.restore(); }
+}
+function drawInside(ctx, d, x, y, w, h) { /* the first page you see when the diary is open */
+  const k = w / 340;
+  ctx.save(); roundRect(ctx, x, y, w, h, [6 * k, 16 * k]); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.clip();
+  ctx.fillStyle = '#e9dcc6'; for (let ly = y + 32 * k; ly < y + h; ly += 32 * k) ctx.fillRect(x, ly, w, 1.2 * k);
+  ctx.fillStyle = 'rgba(242,167,167,.9)'; ctx.fillRect(x + 34 * k, y, 1.6 * k, h);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#6d5c55'; ctx.font = F.ui(Math.round(17 * k), 700); ctx.fillText('This diary belongs to', x + w / 2, y + h * 0.36);
+  ctx.fillStyle = '#3a2e2a'; ctx.font = F.hand(Math.round(48 * k)); ctx.fillText(d.trainer || 'a brave trainer', x + w / 2, y + h * 0.36 + 56 * k);
+  ctx.restore();
+}
+function drawSpine(ctx, b, x, bottom, w, h, glow) {
+  const st = runStatus(b);
+  if (st === 'going') { /* bookmark ribbon hanging out of the bottom, longer the further through the run */
+    const len = 30 + 110 * runProgress(b), rx = x + w * 0.62, rw = Math.max(8, w * 0.14);
+    ctx.save(); ctx.fillStyle = '#d64545'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+    ctx.beginPath(); ctx.moveTo(rx, bottom - 4); ctx.lineTo(rx + rw, bottom - 4); ctx.lineTo(rx + rw, bottom + len); ctx.lineTo(rx + rw / 2, bottom + len - rw * 0.9); ctx.lineTo(rx, bottom + len); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.save();
+  if (st === 'won') { ctx.shadowColor = 'rgba(255,209,102,.9)'; ctx.shadowBlur = 18; }
+  if (glow > 0) { ctx.shadowColor = `rgba(255,214,102,${0.9 * glow})`; ctx.shadowBlur = 40 * glow; }
+  roundRect(ctx, x, bottom - h, w, h, [4, 6]); ctx.fillStyle = b.cover.color; ctx.fill(); ctx.restore();
+  ctx.save(); roundRect(ctx, x, bottom - h, w, h, [4, 6]); ctx.clip();
+  const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); ctx.fillStyle = g; ctx.fillRect(x, bottom - h, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, bottom - h + 22, w, 6); ctx.fillRect(x, bottom - 30, w, 6);
+  if (st === 'lost') { ctx.fillStyle = 'rgba(40,36,48,.45)'; ctx.fillRect(x, bottom - h, w, h); }
+  const tok = st === 'going' ? 0 : 1, r = w * 0.3;
+  ctx.save(); ctx.translate(x + w / 2, bottom - h / 2 + tok * 22); ctx.rotate(Math.PI / 2);
+  ctx.font = F.ui(Math.round(Math.min(24, w * 0.34)), 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(wrapLines(ctx, b.title, h - 90 - tok * 50, 1)[0], 0, 0);
+  ctx.restore();
+  if (tok) { /* the token: a gold crown for a win, a cracked grey ball for a run that ended */
+    const cx = x + w / 2, cy = bottom - h + 52;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = st === 'won' ? '#ffd166' : '#d9d6de'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = st === 'won' ? '#7a5a12' : '#55505c'; ctx.stroke();
+    if (st === 'won') { const k = r / 11; ctx.beginPath(); ctx.moveTo(cx - 6 * k, cy + 4 * k); ctx.lineTo(cx - 7 * k, cy - 4 * k); ctx.lineTo(cx - 3 * k, cy - 1 * k); ctx.lineTo(cx, cy - 6 * k); ctx.lineTo(cx + 3 * k, cy - 1 * k); ctx.lineTo(cx + 7 * k, cy - 4 * k); ctx.lineTo(cx + 6 * k, cy + 4 * k); ctx.closePath(); ctx.fillStyle = '#fff6d6'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx - r * 0.3, cy - r * 0.9); ctx.lineTo(cx - r * 0.1, cy - r * 0.5); ctx.lineTo(cx - r * 0.3, cy - r * 0.2); ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.28, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function shelfSlide(pal, mood, stats, credit) {
+  const d = D(), books = shelfDiaries();
+  const spineW = (b) => 62 + (hashN(b.id) % 28), spineH = (b) => 290 + (hashN(b.id + 'h') % 60);
+  let tot = books.reduce((s, b) => s + spineW(b) + 8, -8); const sc = Math.min(1, (SW - 240) / tot); tot *= sc;
+  const shelfY = 830; let cx = SW / 2 - tot / 2;
+  const slots = books.map((b) => { const w = spineW(b) * sc, s = { b, x: cx, w, h: spineH(b) * Math.max(0.8, sc) }; cx += w + 8 * sc; return s; });
+  const mine = slots.find((s) => s.b.id === d.id);
+  const BW = 380, BH = BW * 4 / 3, BX = SW / 2 - BW / 2, BY = 360 - BH / 2 + 40;
+  return { kind: 'shelf', dur: 16, tr: 'black', need: [], prep: () => Promise.all(books.map((b) => (b.id === d.id ? coverAssets(b.cover) : null))).then((a) => ({ cover: a[books.indexOf(books.find((b) => b.id === d.id))] })), draw(ctx, life, A) {
+    const bg = ctx.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, mood === 'triumph' ? '#2b1d2e' : '#181927'); bg.addColorStop(1, '#0d0a0f'); ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+    const lamp = ctx.createRadialGradient(SW / 2, 380, 0, SW / 2, 380, 900); lamp.addColorStop(0, 'rgba(255,220,160,.22)'); lamp.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = lamp; ctx.fillRect(0, 0, SW, SH);
+    particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 30);
+    /* shelf and the other diaries */
+    const sIn = ease((life - 3.1) / 1.1);
+    if (sIn > 0) {
+      ctx.save(); ctx.globalAlpha *= sIn; ctx.translate(0, (1 - sIn) * 60);
+      const wood = ctx.createLinearGradient(0, shelfY, 0, shelfY + 46); wood.addColorStop(0, '#8b5e3c'); wood.addColorStop(1, '#5a3b25');
+      ctx.fillStyle = wood; ctx.fillRect(SW / 2 - tot / 2 - 90, shelfY, tot + 180, 40); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(SW / 2 - tot / 2 - 90, shelfY + 40, tot + 180, 14);
+      slots.forEach((s) => { if (s !== mine) drawSpine(ctx, s.b, s.x, shelfY, s.w, s.h, 0); });
+      ctx.restore();
+    }
+    /* our diary */
+    const close = easeIO((life - 1) / 2), q = easeIO((life - 3.6) / 2.8);
+    const bx = BX + (mine.x - BX) * q, by = BY + (shelfY - mine.h - BY) * q, bw = BW + (mine.w - BW) * q, bh = BH + (mine.h - BH) * q;
+    const spineA = clamp01((q - 0.55) / 0.35);
+    if (spineA < 1) {
+      ctx.save(); ctx.globalAlpha *= 1 - spineA;
+      if (close < 1) {
+        drawInside(ctx, d, bx, by, bw, bh);
+        const s = -Math.cos(Math.PI * close);
+        ctx.save(); ctx.translate(bx, 0); ctx.scale(s, 1); ctx.translate(-bx, 0);
+        if (s < 0) { ctx.save(); roundRect(ctx, bx, by, bw, bh, [6, 18]); ctx.fillStyle = d.cover.color; ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill(); ctx.restore(); }
+        else drawCover(ctx, d, A.extra && A.extra.cover, bx, by, bw, bh);
+        ctx.restore();
+      } else { const pop = 1 + 0.03 * Math.sin(clamp01((life - 3) / 0.6) * Math.PI); ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(pop, pop); ctx.translate(-(bx + bw / 2), -(by + bh / 2)); drawCover(ctx, d, A.extra && A.extra.cover, bx, by, bw, bh); ctx.restore(); }
+      ctx.restore();
+    }
+    if (spineA > 0) { const glow = life > 6.4 ? 0.55 + 0.45 * Math.sin((life - 6.4) * 2) : 0; ctx.save(); ctx.globalAlpha *= spineA; drawSpine(ctx, d, bx, by + bh, bw, bh, glow); ctx.restore(); }
+    /* the last words */
+    txt(ctx, mood === 'triumph' ? 'Thank you for the adventure' : 'Thank you for the memories', SW / 2, 170, F.hand(110), pal.ink, 'center', ease((life - 6.6) / 1.2));
+    txt(ctx, stats, SW / 2, 250, F.ui(34, 700), pal.a, 'center', ease((life - 7.4) / 1));
+    txt(ctx, `${d.title}${d.trainer ? ' · by ' + d.trainer : ''}`, SW / 2, 310, F.ui(28, 700), 'rgba(255,250,240,.75)', 'center', ease((life - 8) / 1), 6);
+    if (credit) txt(ctx, credit, SW / 2, SH - 70, F.ui(22, 700), 'rgba(255,250,240,.5)', 'center', ease((life - 8.6) / 1), 4);
+    const out = ease((life - 14.2) / 1.6); if (out > 0) { ctx.fillStyle = `rgba(0,0,0,${out})`; ctx.fillRect(0, 0, SW, SH); }
+  } };
+}
 function buildSlides(ms, mood) {
   const d = D(), j = J(), pal = PALETTES[mood], slides = [];
   const caught = caughtList().filter((e) => mon(e.species));
@@ -2039,15 +2192,8 @@ function buildSlides(ms, mood) {
   if (mood === 'triumph') { if (team.length) teamSlide(d.defeated.ca ? 'Champions of Galar' : 'The team that made it', d.defeated.ca ? 'HALL OF FAME' : 'STILL GOING STRONG'); if (lost.length) lostSlide(false); }
   else { if (lost.length) lostSlide(true); if (team.length) teamSlide('Those who carried on', 'WITH LOVE'); }
   const stats = [`${caught.length} Pokémon caught`, `${lost.length} lost`, `${badges()} badge${badges() === 1 ? '' : 's'}`].concat(d.defeated.ca ? ['Champion'] : []);
-  S({ kind: 'credits', dur: 9, tr: 'black', draw(ctx, life) {
-    ctx.fillStyle = pal.dark; ctx.fillRect(0, 0, SW, SH); particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 40);
-    txt(ctx, mood === 'triumph' ? 'Thank you for the adventure' : 'Thank you for the memories', SW / 2, SH / 2 - 90, F.hand(120), pal.ink, 'center', ease((life - 0.3) / 1.2));
-    txt(ctx, stats.join('  ·  '), SW / 2, SH / 2 + 10, F.ui(36, 700), pal.a, 'center', ease((life - 1.2) / 1));
-    txt(ctx, `${d.title}${d.trainer ? ' · by ' + d.trainer : ''}`, SW / 2, SH / 2 + 90, F.ui(30, 700), 'rgba(255,250,240,.75)', 'center', ease((life - 1.8) / 1), 6);
-    const mus = musicChoice(), credit = mus === 'none' ? '' : mus === 'file' ? `Music: ${J().musicName || 'your own song'}` : 'Music: an original theme composed live in your browser';
-    if (credit) txt(ctx, credit, SW / 2, SH - 90, F.ui(24, 700), 'rgba(255,250,240,.55)', 'center', ease((life - 2.4) / 1), 4);
-    const out = ease((life - 7.4) / 1.4); if (out > 0) { ctx.fillStyle = `rgba(0,0,0,${out})`; ctx.fillRect(0, 0, SW, SH); }
-  } });
+  const mus = musicChoice(), credit = mus === 'none' ? '' : mus === 'file' ? `Music: ${J().musicName || 'your own song'}` : 'Music: an original theme composed live in your browser';
+  S(shelfSlide(pal, mood, stats.join('  ·  '), credit));
   return slides;
 }
 function stamp(ctx, life, pal, b) {
@@ -2193,6 +2339,7 @@ async function playShow(record) {
     s.assets = { sprites: [], photo: null };
     s.assets.sprites = await Promise.all(s.need.filter((x) => x.sprite).map((x) => getSprite(x.sprite, x.shiny, x.grey)));
     const p = s.need.find((x) => x.photo); if (p) s.assets.photo = await getPhoto(p.photo);
+    if (s.prep) s.assets.extra = await s.prep().catch(() => ({}));
   }));
   back.querySelector('.show-load').remove();
   const TR = { fade: 1.1, black: 1.6, flash: 0.6 };
