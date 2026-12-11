@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="32 (goodbye-to-Mum opening), 11 Dec 2026">
+<meta name="diary-version" content="33 (town scenes, battle key moments, comic layouts), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1054,7 +1054,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 32 · goodbye-to-Mum opening, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 33 · town scenes, battle key moments, comic layouts, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1636,7 +1636,7 @@ const MUSIC_OPTS = [['auto', 'Match the mood'], ['triumph', 'Original theme: tri
 function J() {
   const d = D(); if (!d.journey) d.journey = {};
   const j = d.journey;
-  ['who', 'cap', 'off', 'at'].forEach((x) => { if (!j[x] || typeof j[x] !== 'object') j[x] = {}; });
+  ['who', 'cap', 'off', 'at', 'key'].forEach((x) => { if (!j[x] || typeof j[x] !== 'object') j[x] = {}; });
   if (!Array.isArray(j.own)) j.own = [];
   return j;
 }
@@ -1704,22 +1704,27 @@ function journeyMoments() {
   });
   BATTLES.forEach((b) => {
     const ts = d.defeated[b.id]; if (!ts) return;
-    const mons = battleMons(b), ace = mons[mons.length - 1];
+    const mons = battleMons(b), kc = j.key[b.id] || {}, ace = mons.find((x) => x.k === kc.foe) || mons[mons.length - 1];
+    const keyNote = (kc.note || '').trim().replace(/[.!\s]+$/, '');
     const fin = j.who[b.id] && encOf(j.who[b.id]) && mon(encOf(j.who[b.id]).species) ? { k: j.who[b.id], ...encOf(j.who[b.id]) } : null;
     const gym = b.kind === 'gym', champ = b.kind === 'champion';
     const finWho = fin ? monWho(fin, speciesAt(fin, ts)) : `one of ${trainerName()}’s Pokémon`;
     push({ id: 'b:' + b.id, at: ts, kind: 'battle', battle: b.id, title: champ ? 'Champion Leon defeated!' : `Beat ${b.who}`, sub: [b.at, b.badge].filter(Boolean).join(' · '),
       fin: fin ? fin.k : '', ace: ace ? ace.k : '', mons: [fin ? { k: speciesAt(fin, ts), shiny: fin.shiny } : null, ace ? { k: ace.k } : null].filter(Boolean), type: b.type || (ace && mon(ace.k) ? mon(ace.k).types[0] : 'normal'), major: b.major,
-      cx: { who: finWho, opp: `${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}`, rival: b.who, place: b.at, badge: b.badge, stadium: gym || champ || b.kind === 'cup' },
-      prompt: promptEnd(`A dramatic, cinematic Pokémon battle in ${b.at} in the Galar region (Pokémon Sword): ${finWho} lands the final, winning move against ${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}${gym || champ || b.kind === 'cup' ? ', in a packed stadium with a roaring crowd and giant floodlights' : ''}. ${trainerWho()} cheers from the trainer’s box. Energy, motion, sparks.`) });
+      foe: ace ? ace.k : '', note: keyNote,
+      cx: { who: finWho, opp: `${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}`, rival: b.who, place: b.at, badge: b.badge, stadium: gym || champ || b.kind === 'cup', note: keyNote },
+      prompt: promptEnd(`A dramatic, cinematic Pokémon battle in ${b.at} in the Galar region (Pokémon Sword): ${finWho} ${kc.foe ? 'wins through against' : 'lands the final, winning move against'} ${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}${kc.foe ? ', the toughest Pokémon of the fight' : ''}${gym || champ || b.kind === 'cup' ? ', in a packed stadium with a roaring crowd and giant floodlights' : ''}.${keyNote ? ` The key moment: ${keyNote}.` : ''} ${trainerWho()} cheers from the trainer’s box. Energy, motion, sparks.`) });
   });
   TOWNS.forEach((t) => {
     const ts = t.pre.map((x) => d.defeated[x] || areaTs(x)).filter(Boolean);
     if (!ts.length) return;
     const at = Math.min(...ts) - 1 + (t.o || 0) / 10;
-    const team = teamWords(at);
-    push({ id: 'town:' + t.id, at, kind: 'town', title: t.fun, sub: t.n, mons: aliveAt(at).slice(0, 3).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'normal', cx: { team, place: t.n, act: t.p },
-      prompt: promptEnd(`${trainerWho()}${team ? ` and their Pokémon (${team})` : ''} ${t.p}. A happy, candid, slice-of-life moment.`) });
+    const team = teamWords(at), TS = TOWN_SCENES[t.id];
+    j.town = j.town || {};
+    if (!(j.town[t.id] >= 0 && j.town[t.id] < TS.sc.length)) { j.town[t.id] = Math.floor(Math.random() * TS.sc.length); save(); }
+    const sc = TS.sc[j.town[t.id]], tw = `${trainerWho()}${team ? ` and their Pokémon (${team})` : ''}`;
+    push({ id: 'town:' + t.id, at, kind: 'town', town: t.id, title: sc.t, sub: t.n, scene: { ...sc, set: TS.set }, mons: aliveAt(at).slice(0, 3).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'normal', cx: { team, place: t.n, act: t.p },
+      prompt: promptEnd(`${sc.one.replace(/\{T\}/g, tw)}, in ${TS.set}. A happy, candid, slice-of-life moment.`) });
   });
   if (d.defeated.ca) {
     const team = teamWords(d.defeated.ca + 5);
@@ -1739,6 +1744,141 @@ function journeyMoments() {
   out.sort((a, b) => a.at - b.at || order.indexOf(a.kind) - order.indexOf(b.kind));
   return out;
 }
+/* Day-out ideas for each town: one is picked at random per diary (🎲 swaps it). {T} = the trainer and their team. */
+const TOWN_SCENES = {
+  wedgehurst: { set: 'Wedgehurst, a small red-brick country town with a little railway station', sc: [
+    { t: 'Picnic on the station platform', one: '{T} sharing a picnic on the platform of the little railway station, waiting for the train to the Wild Area, excited and a bit nervous', n: ['Tickets please', 'Sandwiches', 'All aboard!'],
+      p: ['{T} buying train tickets at a tiny old-fashioned ticket window', '{T} sitting on a bench on the platform sharing sandwiches, crumbs everywhere', '{T} pressing their faces to the train window as it pulls away, steam rising'] },
+    { t: 'Visiting the Pokémon Research Lab', one: '{T} visiting the Pokémon Research Lab, a cosy laboratory full of books, maps and gadgets, a friendly Yamper running in circles round their feet', n: ['Knock knock', 'So many books', 'Yamper says hi'],
+      p: ['{T} knocking on the door of a cosy country laboratory full of plants and gadgets', '{T} gazing up at towering bookshelves and old maps of the Galar region, eyes wide', 'A bouncy Yamper bounding up and licking {T}’s face while everyone laughs'] },
+    { t: 'First shopping trip at the Poké Mart', one: '{T} at the Poké Mart counter, proudly buying their very first Potions and Poké Balls with carefully counted coins', n: ['The shop', 'Counting coins', 'Stocked up'],
+      p: ['{T} pushing open the door of a bright blue Poké Mart, a little bell ringing', '{T} carefully counting a small pile of coins on the counter, tongue poking out in concentration', '{T} walking out with a bulging bag of Potions and Poké Balls, very pleased with themselves'] },
+    { t: 'The Wooloo on the train tracks', one: 'the train to the Wild Area stopped in the countryside because a flock of fluffy Wooloo is wandering across the tracks, {T} leaning out of the window laughing', n: ['Off we go', 'Emergency stop', 'Woolly roadblock'],
+      p: ['{T} settling into a train seat, the countryside rolling past', 'The train screeching to a sudden stop, bags tumbling off the racks', '{T} leaning out of the train window, laughing at a flock of Wooloo blocking the tracks'] },
+    { t: 'Racing over the old bridge', one: '{T} racing each other across the old stone bridge on the road out of Wedgehurst, the Pokémon in the lead', n: ['Ready…', 'Race!', 'Who won?'],
+      p: ['{T} lined up at one end of an old stone bridge, crouched like sprinters', 'Everyone sprinting across the bridge, the smallest Pokémon somehow out in front', 'Everyone collapsed on the grass at the far end, out of breath and laughing'] }
+  ] },
+  camp: { set: 'the Wild Area, huge open grassland with lakes, stone ruins and a giant hammer-shaped city on the horizon', sc: [
+    { t: 'First night camping and cooking curry', one: '{T} camping for the first time: a tent by a lake at dusk, cooking a big pot of curry over a campfire while the Pokémon play', n: ['Pitching the tent', 'Stir, stir, stir!', 'Full bellies'],
+      p: ['{T} struggling to put up a tent, poles everywhere, one Pokémon tangled in the canvas', '{T} stirring a huge bubbling pot of curry over a campfire, everyone fanning the flames', 'Everyone lying round the campfire under the stars, full and sleepy'] },
+    { t: 'A Max Raid with three strangers', one: '{T} teaming up with three other trainers at a glowing red Pokémon Den, a gigantic Dynamax Pokémon towering above them in a swirling red storm', n: ['The glowing den', 'It’s huge!', 'We did it!'],
+      p: ['{T} peering into a stone den with a pillar of red light shooting up into the sky', 'A gigantic Dynamax Pokémon towering over four tiny trainers in a red storm cloud', 'Four trainers and their Pokémon high-fiving as the giant shrinks back down'] },
+    { t: 'Fishing at sunset on Lake Miloch', one: '{T} fishing off a little wooden jetty on a wide lake at sunset, a rod bending sharply as something big bites', n: ['Casting off', 'A bite!', 'The one that got away'],
+      p: ['{T} casting a fishing line out over a calm lake at golden hour', 'The fishing rod bent nearly double, everyone pulling together in a chain', 'Everyone soaking wet on the jetty, laughing, a splash in the lake where something huge escaped'] },
+    { t: 'Sheltering from a thunderstorm', one: '{T} huddled under an ancient stone ruin as a thunderstorm rolls across the open plains, lightning in the distance', n: ['Dark clouds', 'Downpour', 'Rainbow'],
+      p: ['{T} looking up at huge dark storm clouds rolling over the plains', 'Everyone squeezed together under an ancient stone archway, rain pouring down, lightning in the distance', 'The storm passing and a huge rainbow over the wet glittering grass'] },
+    { t: 'Playing in the camp with a feather toy', one: '{T} playing in the camp, the trainer waving a feathery toy on a stick while the Pokémon leap and pounce at it', n: ['Playtime', 'Pounce!', 'Nap time'],
+      p: ['{T} pulling a feathery toy on a stick out of a bag, every Pokémon instantly alert', 'The Pokémon leaping and pouncing at the feather in a cartoonish tumble', 'Everyone curled up asleep in a heap in the tent doorway'] },
+    { t: 'The Digging Duo', one: '{T} watching two brothers dig into a rock face at the edge of the Wild Area, rocks and treasure flying out', n: ['Dig, dig', 'Treasure?', 'Just a rock'],
+      p: ['{T} watching two burly brothers with pickaxes dig into a rock face', 'A shiny stone flying out of the dust, everyone gasping', 'Everyone examining a very ordinary rock, deeply unimpressed'] }
+  ] },
+  motostoke: { set: 'Motostoke, a Victorian industrial city of giant turning cogs, brick chimneys and steam', sc: [
+    { t: 'Ice cream on the cobbled streets', one: '{T} getting ice cream together on the cobbled streets on the night of the Gym Challenge opening ceremony, steam drifting past', n: ['Which flavour?', 'Brain freeze', 'Sticky faces'],
+      p: ['{T} staring at a colourful ice cream cart, very hard decisions being made', 'Everyone pulling a brain-freeze face at the same moment', 'Everyone grinning with ice cream smeared on their faces under the gas lamps'] },
+    { t: 'The opening ceremony', one: '{T} marching onto the pitch of a vast stadium in the opening ceremony of the Gym Challenge, a roaring crowd and giant screens all around', n: ['Nervous', 'The march', 'The roar'],
+      p: ['{T} waiting nervously in a dark stadium tunnel, other trainers in a line', 'Marching out onto a huge pitch, floodlights blazing, tens of thousands of fans', 'Fireworks and confetti above the stadium as the crowd roars'] },
+    { t: 'A night at the Budew Drop Inn', one: '{T} in a cosy old hotel room, all bouncing on the bed in pyjamas, a city of cogs glowing through the window', n: ['Check in', 'Pillow fight', 'Lights out'],
+      p: ['{T} at a grand old hotel reception desk, a bellhop eyeing the Pokémon', 'A wild pillow fight on the hotel bed, feathers everywhere', 'Everyone asleep in one bed, the city lights glowing through the window'] },
+    { t: 'Riding the steam lifts', one: '{T} riding an open iron lift up the side of the city, giant cogs turning beside them, steam billowing', n: ['Going up', 'Whoa!', 'The view'],
+      p: ['{T} stepping onto an open iron lift platform beside enormous turning cogs', 'Steam billowing all around as the lift clanks upwards, everyone clinging on', 'At the top, everyone looking out over a city of chimneys and cogs at sunset'] },
+    { t: 'The trainer outfit shop', one: '{T} trying on outfits in a clothes shop, the Pokémon judging each one from a sofa like fashion critics', n: ['Try this', 'No…', 'Perfect!'],
+      p: ['{T} disappearing into a changing room with an armful of clothes', 'The Pokémon on a sofa holding up scorecards, all very low', '{T} posing in a new outfit, the Pokémon cheering'] }
+  ] },
+  turffield: { set: 'Turffield, rolling green farm fields with a giant ancient geoglyph carved into the hillside', sc: [
+    { t: 'A picnic by the geoglyph', one: '{T} having a picnic beside the giant geoglyph carved into the hillside, Wooloo wandering past', n: ['Up the hill', 'Picnic', 'What is that?'],
+      p: ['{T} climbing a steep grassy hill with a picnic basket', 'A picnic blanket on the hillside, sandwiches shared out, a curious Wooloo stealing one', 'Everyone looking down at an enormous mysterious shape carved into the hillside'] },
+    { t: 'Herding Wooloo in the gym challenge', one: '{T} herding a flock of fluffy Wooloo across a grassy field towards a pen, chaos everywhere', n: ['The mission', 'Chaos', 'Got them!'],
+      p: ['{T} in a green field facing a flock of fluffy Wooloo, ready to herd them', 'Total chaos: Wooloo running in every direction, one bouncing off a Pokémon’s head', 'The last Wooloo trotting into the pen, everyone exhausted and triumphant'] },
+    { t: 'Helping on the farm', one: '{T} helping out on a farm, carrying hay bales and feeding Pokémon in a barn', n: ['Hard work', 'Feeding time', 'Muddy and happy'],
+      p: ['{T} carrying hay bales across a farmyard, wobbling', 'Feeding a line of hungry farm Pokémon in a wooden barn', 'Everyone covered in mud and hay, grinning by the barn door'] },
+    { t: 'Rolling down the hill', one: '{T} rolling down a long grassy hill together, laughing', n: ['The top', 'Roll!', 'Dizzy'],
+      p: ['{T} at the top of a long grassy slope, looking at each other with mischief', 'Everyone rolling down the hill in a tumble of arms, paws and grass', 'Everyone lying dizzy at the bottom, seeing stars, laughing'] },
+    { t: 'Sunset over the windmills', one: '{T} sitting on a wooden fence watching the sun set over fields and turning windmills', n: ['Golden hour', 'Quiet', 'Tomorrow'],
+      p: ['{T} walking along a farm track at golden hour, long shadows', 'Everyone sitting in a row on a wooden fence, watching the windmills turn', 'The first stars coming out over the fields'] }
+  ] },
+  hulbury: { set: 'Hulbury, a seaside port town with a lighthouse, fishing boats and seagulls', sc: [
+    { t: 'Fresh seafood on the harbour', one: '{T} eating fresh seafood on the harbour wall, sun sparkling on the water', n: ['Order up', 'Seagull attack', 'Full'],
+      p: ['{T} queuing at a seafood stall on the harbour', 'A cheeky seagull swooping in to steal a chip, everyone diving', 'Everyone sitting on the harbour wall full and happy, legs dangling'] },
+    { t: 'Climbing the lighthouse', one: '{T} at the top of the lighthouse looking out over the sea, wind in their hair', n: ['So many stairs', 'The top', 'The sea'],
+      p: ['{T} climbing an endless spiral staircase, puffing', 'Bursting out onto the lighthouse balcony, wind blasting', 'Everyone gazing out over a sparkling sea dotted with boats'] },
+    { t: 'The water-switch gym puzzle', one: '{T} in the Water Gym, hitting giant switches as walls of water rush away to open a path', n: ['Walls of water', 'The switch', 'Soaked!'],
+      p: ['{T} facing towering walls of rushing water in a gym', 'Leaping onto a big glowing switch together', 'Everyone soaked from head to toe, laughing'] },
+    { t: 'Watching the big ship', one: '{T} watching an enormous cargo ship sail into the harbour, waving at the sailors', n: ['A horn!', 'Huge', 'Waving'],
+      p: ['{T} turning in surprise at a loud ship’s horn', 'An enormous cargo ship gliding into the harbour, towering above the quay', 'Everyone waving at sailors on deck who wave back'] },
+    { t: 'Fishing off the pier', one: '{T} fishing off the end of a wooden pier, a bucket beside them', n: ['Patience', 'Nibble', 'A boot'],
+      p: ['{T} sitting at the end of a pier with fishing rods, very patient', 'A tug on the line, everyone leaping up', 'Everyone staring at an old boot on the end of the line'] }
+  ] },
+  hammerlocke: { set: 'Hammerlocke, a walled medieval city built around a castle stadium, dragon banners in the wind', sc: [
+    { t: 'Sunset on the castle walls', one: '{T} watching the sunset from the castle walls, dragon banners in the wind', n: ['The climb', 'Sunset', 'Lights on'],
+      p: ['{T} climbing worn stone steps up the castle walls', 'Everyone sitting on the battlements as the sun sets over the Wild Area', 'The city lights coming on below, banners fluttering'] },
+    { t: 'The tapestries in the vault', one: '{T} in a dim stone vault, studying ancient tapestries of heroes, a sword and a shield by lantern light', n: ['The vault', 'Old stories', 'A mystery'],
+      p: ['{T} pushing open a heavy vault door, lantern in hand', 'Everyone studying huge ancient tapestries of heroes and legendary Pokémon', 'Everyone looking at each other, puzzled, a mystery in the air'] },
+    { t: 'The Energy Plant tower', one: '{T} looking up at an enormous futuristic tower rising out of the old castle city, glowing at night', n: ['Look up', 'So tall', 'Strange glow'],
+      p: ['{T} craning their necks to look up a huge tower above the castle', 'The tower glowing with strange light against the night sky', 'Everyone looking uneasy as the glow pulses'] },
+    { t: 'Dinner in the old streets', one: '{T} having dinner at an outdoor table in the narrow medieval streets, lanterns overhead', n: ['Lanterns', 'Feast', 'Too full'],
+      p: ['{T} walking down a narrow cobbled street strung with lanterns', 'A big feast on an outdoor table, everyone digging in', 'Everyone slumped in their chairs, too full to move'] },
+    { t: 'Window shopping in the market', one: '{T} browsing market stalls under the castle, admiring shiny trinkets and Poké Balls', n: ['The market', 'Shiny!', 'Bargain'],
+      p: ['{T} exploring a bustling market inside the city walls', 'Everyone pressing their noses against a window of shiny trinkets', '{T} proudly holding up a small bargain'] }
+  ] },
+  stow: { set: 'Stow-on-Side, a sandy hillside town with a bazaar and an ancient mural above the town', sc: [
+    { t: 'Shopping at the bazaar', one: '{T} browsing the colourful bazaar stalls, haggling with a stall keeper', n: ['The bazaar', 'Haggling', 'Treasures'],
+      p: ['{T} wandering among colourful bazaar stalls under striped awnings', 'Haggling with a cheerful stall keeper, everyone pulling serious faces', 'Everyone showing off their new treasures'] },
+    { t: 'Climbing to the mural', one: '{T} climbing a long staircase up the cliff to see an ancient mural carved into the rock', n: ['The steps', 'The mural', 'Whoa'],
+      p: ['{T} climbing endless stone steps up a sandy cliff', 'An ancient mural of a legendary Pokémon carved into the cliff', 'Everyone sitting at the top, staring up in awe'] },
+    { t: 'The spinning gym', one: '{T} in the gym, riding a giant spinning turntable maze, very dizzy', n: ['Round we go', 'Dizzy', 'Made it'],
+      p: ['{T} stepping onto a giant rotating platform in a gym', 'Everyone spinning round and round, looking very dizzy', 'Everyone stumbling off the turntable, swirly-eyed and laughing'] },
+    { t: 'Rooftop tea at sunset', one: '{T} drinking tea on a flat rooftop as the sun sets over the sandy hills', n: ['Up top', 'Tea', 'Sunset'],
+      p: ['{T} climbing onto a flat rooftop with a teapot', 'Everyone sipping tea from tiny cups', 'Silhouettes against an orange sunset over the hills'] },
+    { t: 'Dancing at the festival', one: '{T} dancing in the street under strings of colourful lights and flags', n: ['Music', 'Dance!', 'Collapse'],
+      p: ['{T} hearing music from the street below', 'Everyone dancing wildly under colourful flags', 'Everyone collapsed on a doorstep, out of breath'] }
+  ] },
+  ballonlea: { set: 'Ballonlea, a fairy-tale village inside a forest of giant glowing mushrooms', sc: [
+    { t: 'The glowing mushroom town', one: '{T} wandering wide-eyed through the village at night, giant mushrooms glowing all around', n: ['Into the woods', 'Glowing!', 'Magic'],
+      p: ['{T} stepping out of a dark forest into a soft glow', 'Giant glowing mushrooms towering overhead', 'Everyone spinning round in wonder under the glowing caps'] },
+    { t: 'The quiz gym', one: '{T} on a stage answering quiz questions from a mysterious elderly lady, nervous and sweating', n: ['The quiz', 'Uh oh', 'Correct!'],
+      p: ['{T} on a stage under a spotlight, a quiz question about to be asked', 'Everyone sweating, wide-eyed, unsure of the answer', 'Fireworks of sparkles as the answer is right'] },
+    { t: 'Lanterns in Glimwood Tangle', one: '{T} following a trail of glowing lights through a dark tangled forest of giant mushrooms', n: ['The trail', 'Shadows', 'Light ahead'],
+      p: ['{T} walking into a dark, tangled forest, holding a lantern', 'Something rustling in the shadows, everyone hugging each other', 'A warm light ahead, the village appearing'] },
+    { t: 'Fairy tea party', one: '{T} having a tiny tea party on a toadstool, sparkles in the air', n: ['Set the table', 'Cheers', 'Sparkles'],
+      p: ['{T} laying a tiny tea set on a giant mushroom', 'Everyone clinking tiny cups', 'Sparkles drifting through the air as the party goes on'] },
+    { t: 'Bouncing on the mushrooms', one: '{T} bouncing on a huge springy mushroom cap like a trampoline', n: ['Springy?', 'Boing!', 'Splat'],
+      p: ['{T} poking a giant mushroom cap and finding it springy', 'Everyone bouncing high into the air', 'Everyone landing in a heap on soft moss'] }
+  ] },
+  circhester: { set: 'Circhester, an old stone city in snowy mountains', sc: [
+    { t: 'The hot spring', one: '{T} relaxing in a steaming hot spring as snowflakes fall', n: ['Brr', 'Ahh', 'Bliss'],
+      p: ['{T} shivering in the snow', 'Everyone sliding into a steaming hot spring', 'Everyone blissfully relaxed, snow settling on their heads'] },
+    { t: 'Dinner at Bob’s Your Uncle', one: '{T} at a cosy restaurant table, enormous plates of food arriving', n: ['Menu', 'Huge!', 'Clean plates'],
+      p: ['{T} studying a menu in a cosy restaurant', 'A waiter bringing out an enormous dish', 'Everyone leaning back with empty plates'] },
+    { t: 'Snowball fight', one: '{T} having a snowball fight in a snowy square, snowballs flying', n: ['Ammo', 'Incoming!', 'Snow angels'],
+      p: ['{T} building a pile of snowballs behind a wall', 'Snowballs flying everywhere, one hitting the trainer in the face', 'Everyone lying in the snow making snow angels'] },
+    { t: 'Building a snowman', one: '{T} building a snowman in the town square', n: ['Rolling', 'Stacking', 'Done!'],
+      p: ['{T} rolling a giant snowball', 'Lifting the head onto the body together', 'Everyone posing proudly with the snowman'] },
+    { t: 'Hot chocolate by the fire', one: '{T} warming up by a crackling fire with mugs of hot chocolate', n: ['Cold toes', 'Cocoa', 'Cosy'],
+      p: ['{T} stamping snow off their boots in a doorway', 'Big mugs of hot chocolate with marshmallows', 'Everyone curled up by the fire, eyes closing'] }
+  ] },
+  spikemuth: { set: 'Spikemuth, neon-lit punk back streets under a shutter roof', sc: [
+    { t: 'A punk gig', one: '{T} cheering at a punk rock gig under neon lights, everyone jumping', n: ['The crowd', 'Rock!', 'Encore'],
+      p: ['{T} squeezing into a packed crowd in a neon alley', 'Everyone jumping along to the music', 'The crowd chanting for an encore'] },
+    { t: 'Team Yell face paint', one: '{T} getting their faces painted in punk style by friendly fans', n: ['Paint', 'Ta-da', 'Fierce'],
+      p: ['{T} sitting while a fan paints their face', 'Everyone looking in a mirror at their new face paint', 'Everyone pulling fierce faces'] },
+    { t: 'Noodles in the neon alley', one: '{T} slurping noodles at a tiny street stall under neon signs', n: ['Hungry', 'Slurp', 'Warm'],
+      p: ['{T} walking through a neon alley, stomachs rumbling', 'Everyone slurping noodles at a tiny counter', 'Everyone warm and happy as rain falls outside'] },
+    { t: 'Rooftop at night', one: '{T} sitting on a rooftop at night looking at the stars above the neon glow', n: ['The climb', 'Stars', 'Quiet'],
+      p: ['{T} climbing a fire escape', 'Everyone looking up at the stars', 'Everyone quietly together above the neon glow'] }
+  ] },
+  wyndon: { set: 'Wyndon, a grand capital city with a huge stadium', sc: [
+    { t: 'Ferris wheel ride', one: '{T} riding a giant Ferris wheel over the city at night, the stadium lit up below on the eve of the final', n: ['Up we go', 'The top', 'Tomorrow'],
+      p: ['{T} stepping into a Ferris wheel pod', 'At the very top, the city glowing below', 'Everyone looking at the stadium lit up, thinking of tomorrow'] },
+    { t: 'The tower view', one: '{T} looking out over the city from a tall glass tower', n: ['The lift', 'The view', 'Big city'],
+      p: ['{T} in a glass lift zooming upwards', 'A sweeping view over the city', 'Everyone pressing their noses to the glass'] },
+    { t: 'A night in the grand hotel', one: '{T} in a fancy hotel suite, jumping on a huge bed', n: ['Fancy', 'Bounce', 'Sleep'],
+      p: ['{T} walking into a fancy hotel suite, jaws dropping', 'Everyone bouncing on a huge bed', 'Everyone asleep in a tangled heap'] },
+    { t: 'Crowds before the final', one: '{T} walking through crowds of cheering fans outside the stadium before the final', n: ['Fans', 'Autographs', 'Ready'],
+      p: ['{T} pushing through cheering crowds', 'A small fan asking for an autograph', 'Everyone standing tall, ready for the final'] },
+    { t: 'Monorail ride', one: '{T} riding a sleek monorail through the city', n: ['All aboard', 'Zoom', 'Arrival'],
+      p: ['{T} boarding a sleek monorail', 'Everyone watching the city zoom past', 'Stepping out onto a grand platform'] }
+  ] }
+};
 /* The opening moment: saying goodbye to Mum. One of these is picked at random for each diary (🎲 swaps it). */
 const FAREWELLS = [
   { t: 'One last hug', one: '{T} walks away down the lane, Mum standing at the gate with her eyes shut and tears on her cheeks, then {T} sprints back and throws their arms round her, Mum wide-eyed with surprise', n: ['Off we go', 'Mum’s tears', 'The surprise hug'],
@@ -1764,16 +1904,16 @@ function comicPanels(m, st) {
   const T = trainerWho(), c = m.cx || {}, team = c.team ? ` and their Pokémon (${c.team})` : '';
   const P = {
     met: [`${T} first spots ${c.who} at ${c.place}, half hidden, both curious and a little wary`, `The turning point: ${c.who} decides to trust ${T} and taps the Poké Ball as it glows`, `${T} and ${c.who} walking away together along the path at ${c.place}, already best friends`],
-    battle: [`The face-off at ${c.place}: ${c.who} squares up to ${c.opp}, ${c.rival} and ${T} calling out commands from opposite ends${c.stadium ? ' of a packed stadium' : ''}`, `The decisive move: ${c.who} unleashes its most powerful attack straight at ${c.opp} in a huge burst of energy`, `Victory: ${c.opp} has fainted, ${c.who} stands tall and ${T} runs over to celebrate${c.badge ? `, ${c.rival} holding out the ${c.badge}` : ''}`],
+    battle: [`The face-off at ${c.place}: ${c.who} squares up to ${c.opp}, ${c.rival} and ${T} calling out commands from opposite ends${c.stadium ? ' of a packed stadium' : ''}`, (c.note ? `The key moment of ${c.who} against ${c.opp}: ${c.note}, in a huge burst of energy` : `The decisive move: ${c.who} unleashes its most powerful attack straight at ${c.opp} in a huge burst of energy`), `Victory: ${c.opp} has fainted, ${c.who} stands tall and ${T} runs over to celebrate${c.badge ? `, ${c.rival} holding out the ${c.badge}` : ''}`],
     evo: [`${c.who} starts to glow with soft white light in front of ${T}`, `Mid-evolution: a dazzling white silhouette of ${c.who} changing shape, sparkles swirling all around`, `The brand-new ${c.to} revealed, proud and bigger, ${T} amazed and delighted`],
     death: [`The last stand: ${c.who} bravely protects the team${c.cause ? ` (${c.cause})` : ''}`, `The moment it falls: ${c.who} sinks to the ground as ${T} reaches out, everything goes quiet`, `Goodbye: ${T} leaves a flower and a Poké Ball at a little grave for ${c.who} on a hillside at sunset`],
     rev: [`${T} sitting sadly beside a Pokémon Center PC, thinking of ${c.who}`, `A revive glows bright gold as ${c.who} begins to stir`, `The reunion: ${c.who} leaps into ${T}’s arms, happy tears`],
-    town: [`${T}${team} arriving in ${c.place}, looking around in wonder`, `${T}${team} ${c.act}`, `Evening in ${c.place}: ${T}${team} tired and happy, winding down together`],
+    town: m.scene ? m.scene.p.map((x) => `${x.replace(/\{T\}/g, T + team)}, in ${m.scene.set}${/\{T\}/.test(x) ? '' : `. The characters are ${T}${team}`}`) : [`${T}${team} arriving in ${c.place}, looking around in wonder`, `${T}${team} ${c.act}`, `Evening in ${c.place}: ${T}${team} tired and happy, winding down together`],
     start: m.fw ? m.fw.p.map((x) => `${x.replace(/\{T\}/g, T)}, in Postwick, a sleepy farming village of stone cottages`) : [],
     hof: [`The final blow against Champion Leon in Wyndon Stadium`, `${T} lifting the Champion’s trophy as confetti falls`, `The Hall of Fame photo: ${T}${team} smiling together`],
     own: [`The start of “${c.title}”${c.note ? ` (${c.note})` : ''}, featuring ${T}${team}`, `The heart of “${c.title}”${c.note ? `: ${c.note}` : ''}, featuring ${T}${team}`, `How “${c.title}” ended, featuring ${T}${team}`]
   }[m.kind] || [m.title, m.title, m.title];
-  const names = m.fw ? m.fw.n : PANEL_NAMES[m.kind] || PANEL_NAMES.own;
+  const names = (m.fw || m.scene || {}).n || PANEL_NAMES[m.kind] || PANEL_NAMES.own;
   return P.map((x, i) => ({ n: names[i], p: `Comic book panel ${i + 1} of 3 (“${names[i]}”) in a three-panel strip set in the Galar region from Pokémon Sword: ${x}. ${m.bgLine || ''}Keep every character looking exactly the same in all three panels. ${st} Bold ink outlines and comic-book shading. Wide landscape panel. No speech bubbles, no text, no logos.` }));
 }
 function deathMoment(e, id, at, cause, lv) {
@@ -1892,6 +2032,9 @@ function renderJourney(page) {
     card.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(m.prompt, card.querySelector('.jm-prompt')));
     card.querySelector('[data-act="on"]').addEventListener('change', (ev) => { if (ev.target.checked) delete j.off[m.id]; else j.off[m.id] = 1; card.classList.toggle('off', !ev.target.checked); save(); });
     card.querySelector('[data-act="cap"]').addEventListener('input', (ev) => { const v = ev.target.value.trim(); if (v) j.cap[m.id] = v; else delete j.cap[m.id]; save(); });
+    const setKey = (f, v) => { const k = j.key[m.battle] = j.key[m.battle] || {}; if (v) k[f] = v; else delete k[f]; if (!Object.keys(k).length) delete j.key[m.battle]; save(); rerender(); };
+    card.querySelector('[data-act="foe"]')?.addEventListener('change', (ev) => setKey('foe', ev.target.value));
+    card.querySelector('[data-act="note"]')?.addEventListener('change', (ev) => setKey('note', ev.target.value.trim()));
     card.querySelector('[data-act="who"]')?.addEventListener('change', (ev) => { if (ev.target.value) j.who[m.battle] = ev.target.value; else delete j.who[m.battle]; save(); rerender(); });
     card.querySelectorAll('[data-move]').forEach((btn) => btn.addEventListener('click', () => {
       const i = ms.indexOf(m), dir = +btn.dataset.move;
@@ -1904,6 +2047,7 @@ function renderJourney(page) {
       j.own = j.own.filter((o) => 'own:' + o.id !== m.id); delete j.at[m.id]; delete j.cap[m.id];
       photoDb.del(m.photoKey).catch(() => {}); save(); rerender();
     });
+    card.querySelector('[data-act="reroll-town"]')?.addEventListener('click', () => { const L = TOWN_SCENES[m.town].sc; let n; do { n = Math.floor(Math.random() * L.length); } while (n === j.town[m.town]); j.town[m.town] = n; save(); rerender(); toast(`New idea: ${L[n].t}`); });
     card.querySelector('[data-act="reroll"]')?.addEventListener('click', () => { let n; do { n = Math.floor(Math.random() * FAREWELLS.length); } while (n === j.farewell); j.farewell = n; save(); rerender(); toast(`New goodbye: ${FAREWELLS[n].t}`); });
     card.querySelector('[data-act="edit"]')?.addEventListener('click', () => openMomentEditor(j.own.find((o) => 'own:' + o.id === m.id)));
   });
@@ -1916,7 +2060,11 @@ function journeyCard(m) {
   let who = '';
   if (m.kind === 'battle') {
     const opts = caughtList().filter((e) => mon(e.species)).map((e) => `<option value="${esc(e.k)}" ${m.fin === e.k ? 'selected' : ''}>${esc(displayName(e))} (${esc(mon(e.species).name)})</option>`).join('');
-    who = `<label class="jm-who">Who finished the fight? <select class="line" data-act="who"><option value="">Choose…</option>${opts}</select></label>`;
+    const b = BATTLES.find((x) => x.id === m.battle), kc = j.key[m.battle] || {};
+    const foes = [...new Map(battleMons(b).filter((x) => mon(x.k)).map((x) => [x.k, x])).values()].map((x) => `<option value="${esc(x.k)}" ${kc.foe === x.k ? 'selected' : ''}>${esc(mon(x.k).name)}${x.l ? ' Lv ' + x.l : ''}</option>`).join('');
+    who = `<label class="jm-who">Who won through? <select class="line" data-act="who"><option value="">Choose…</option>${opts}</select></label>
+      <label class="jm-who">Toughest opponent <select class="line" data-act="foe"><option value="">Their last Pokémon</option>${foes}</select></label>
+      <label class="jm-who jm-note">What happened? <input class="line" data-act="note" value="${esc(kc.note || '')}" maxlength="140" placeholder="optional, e.g. survived on 1 HP and crit with Thunderbolt"></label>`;
   }
   const spr = m.mons.map((x) => sprite(x.k, m.kind === 'death' ? 'spr grey' : 'spr', '', x.shiny)).join('') + (m.bg ? sprite(m.bg, 'spr bgmon', '') : '');
   const comic = !!(j.comic || {})[m.id];
@@ -1938,6 +2086,7 @@ function journeyCard(m) {
       <details class="jm-prompt"><summary>AI picture prompt</summary><p>${esc(m.prompt)}</p></details>
       <div class="jm-acts"><button class="btn small" data-act="copy">📋 Copy prompt</button><button class="btn small ghost" data-act="up">📷 Add picture</button><button class="btn small ghost" data-act="rm" hidden>Remove picture</button>
         ${m.kind === 'start' ? '<button class="btn small ghost" data-act="reroll">🎲 A different goodbye</button>' : ''}
+        ${m.kind === 'town' ? '<button class="btn small ghost" data-act="reroll-town">🎲 Another idea</button>' : ''}
         ${m.kind === 'own' ? '<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost danger" data-act="del">Delete</button>' : ''}
         <label class="toggle"><input type="checkbox" data-act="comic" ${comic ? 'checked' : ''}> 🗯️ Comic strip</label>
         <span class="jm-move"><button class="btn small ghost" data-move="-1" aria-label="Move earlier">↑</button><button class="btn small ghost" data-move="1" aria-label="Move later">↓</button></span>
@@ -2223,14 +2372,26 @@ function shelfSlide(pal, mood, stats, credit) {
 }
 const tr0 = (m) => (m.kind === 'death' ? 'black' : m.kind === 'battle' || m.kind === 'evo' || m.kind === 'rev' ? 'flash' : 'fade');
 let halftone = null;
+/* Comic page layouts (panels in reading order). The slideshow cycles through them so no two strips in a row look alike. */
+const COMIC_LAYOUTS = (() => {
+  const X = 60, Y = 120, W = SW - 120, H = SH - 60 - Y, g = 30, hw = (W - g) / 2, tw = (W - 2 * g) / 3, th = (H - 2 * g) / 3, big = W * 0.6, small = W - big - g, hh = (H - g) / 2;
+  return [
+    [{ x: X, y: Y, w: W, h: 440 }, { x: X, y: Y + 470, w: hw, h: H - 470 }, { x: X + hw + g, y: Y + 470, w: hw, h: H - 470 }], /* wide top, two below */
+    [{ x: X, y: Y, w: hw, h: H - 470 }, { x: X + hw + g, y: Y, w: hw, h: H - 470 }, { x: X, y: Y + H - 440, w: W, h: 440 }], /* two on top, wide finale */
+    [0, 1, 2].map((i) => ({ x: X + i * (tw + g), y: Y, w: tw, h: H })), /* three tall columns */
+    [{ x: X, y: Y, w: small, h: hh }, { x: X, y: Y + hh + g, w: small, h: hh }, { x: X + small + g, y: Y, w: big, h: H }], /* build-up left, big finale right */
+    [0, 1, 2].map((i) => ({ x: X, y: Y + i * (th + g), w: W, h: th })), /* three cinematic strips */
+    [{ x: X, y: Y, w: big, h: H }, { x: X + big + g, y: Y, w: small, h: hh }, { x: X + big + g, y: Y + hh + g, w: small, h: hh }] /* big opener left, two right */
+  ];
+})();
 function comicPage(ctx, life, m, s, A, pal, grey) {
-  /* a comic page: one wide panel on top, two below, revealed one at a time */
+  /* a comic page: three panels laid out by s.layout, revealed one at a time */
   if (!halftone) { const t = document.createElement('canvas'); t.width = t.height = 18; const x = t.getContext('2d'); x.fillStyle = 'rgba(58,46,42,.13)'; x.beginPath(); x.arc(9, 9, 3.2, 0, 7); x.fill(); halftone = t; }
   const base = grey ? '#e4e1ea' : '#fff3d6';
   ctx.fillStyle = base; ctx.fillRect(0, 0, SW, SH);
   ctx.save(); ctx.globalAlpha *= 0.9; ctx.fillStyle = ctx.createPattern(halftone, 'repeat'); ctx.fillRect(0, 0, SW, SH); ctx.restore();
   const col = grey ? '#7a7f8f' : TYPE_COLORS[m.type] || pal.b;
-  const R = [{ x: 60, y: 120, w: SW - 120, h: 440 }, { x: 60, y: 590, w: (SW - 150) / 2, h: 430 }, { x: 90 + (SW - 150) / 2, y: 590, w: (SW - 150) / 2, h: 430 }];
+  const R = COMIC_LAYOUTS[(s.layout || 0) % COMIC_LAYOUTS.length];
   const sp = A.sprites, photos = A.panels || [];
   R.forEach((r, i) => {
     const t0 = 0.5 + i * 2.4, k = ease((life - t0) / 0.55); if (k <= 0) return;
@@ -2251,7 +2412,7 @@ function comicPage(ctx, life, m, s, A, pal, grey) {
         if ((m.kind === 'death' && i === 2) || (m.kind === 'battle' && i === 2 && sp.length > 1 && which === sp[1])) ctx.globalAlpha *= 0.45;
         drawSprite(ctx, which, r.w / 2, r.h * 0.48, Math.min(r.h * 0.95, 420), pl, i); ctx.restore();
       }
-      if (m.kind === 'battle' && i === 1) txt(ctx, 'POW!', r.w * 0.78, r.h * 0.3, F.ui(110, 800), '#ffd166', 'center', 1, 0);
+      if (m.kind === 'battle' && i === 1) txt(ctx, 'POW!', r.w * 0.72, r.h * 0.3, F.ui(Math.round(Math.min(110, r.w * 0.15)), 800), '#ffd166', 'center', 1, 0);
     }
     ctx.restore();
     /* panel caption box */
@@ -2278,6 +2439,7 @@ function buildSlides(ms, mood) {
   const team = (alive.filter((e) => e.state === 'team').length ? alive.filter((e) => e.state === 'team') : alive).slice(0, 6);
   const span = ms.length ? [ms[0].at, ms[ms.length - 1].at].filter((x) => x > 1e12) : [];
   const S = (o) => slides.push(Object.assign({ need: [], tr: 'fade' }, o));
+  let comicN = Math.floor(Math.random() * 6);
   S({ kind: 'title', dur: 7, draw(ctx, life, A) {
     gradientBg(ctx, mood === 'triumph' ? d.cover.color : '#3b3a5a', pal.dark, life);
     particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 60); vignette(ctx, 0.7);
@@ -2310,6 +2472,7 @@ function buildSlides(ms, mood) {
     if (m.bg) need.push({ sprite: m.bg, bgMon: 1, grey });
     if ((j.comic || {})[m.id]) {
       [1, 2, 3].forEach((i) => { if (j.pics && j.pics[`${m.id}:p${i}`]) need.push({ photo: `${D().id}:j:${m.id}:p${i}`, panel: i, grey }); });
+      s.layout = comicN++;
       S({ kind: 'comic', dur: 10, tr: tr0(m), need, draw(ctx, life, A) { comicPage(ctx, life, m, s, A, pal, grey); } });
       return;
     }
