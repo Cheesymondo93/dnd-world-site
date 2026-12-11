@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="30 (journey slideshow + bookshelf), 11 Dec 2026">
+<meta name="diary-version" content="31 (special looks, comic strips, background Pokémon), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,6 +437,21 @@ select.line { cursor: pointer; }
 .jm-move { display: inline-flex; gap: 4px; }
 .jm-acts .toggle { margin-left: auto; font-size: .95rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.jm-sprs .bgmon { width: 44px !important; height: 44px !important; opacity: .55; align-self: flex-start; margin-left: 2px; }
+.jm-comic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+.jc { background: #fff3d6; border: 3px solid #111; border-radius: 4px; padding: 6px; min-width: 0; }
+.jc-ph { aspect-ratio: 16 / 9; background: #fffaf0; border: 2px dashed #b9a98f; display: grid; place-items: center; cursor: pointer; overflow: hidden; font-family: var(--ui); font-weight: 800; font-size: 1.6rem; color: #b9a98f; }
+.jc-ph.has { border: none; }
+.jc-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jc-n { font-family: var(--ui); font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 2px; }
+.jc-acts { display: flex; gap: 4px; flex-wrap: wrap; }
+.jc .jm-prompt summary { font-size: .75rem; }
+.jm.comic .jm-ph { display: none; }
+.jm.comic { grid-template-columns: 1fr; }
+.poke-card .mark-chip { grid-column: 1 / -1; }
+.mark-chip { border: 1.5px dashed var(--rule); background: transparent; border-radius: 999px; padding: 1px 10px; font-size: .9rem; color: var(--ink-2); justify-self: start; }
+.mark-chip.set { border-style: solid; background: #fff3f7; color: var(--ink); }
+@media (max-width: 640px) { .jm-comic { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .show-panel { grid-template-columns: 1fr; transform: none; padding: 14px; }
   .sp-film { display: none; }
@@ -879,6 +894,37 @@ const RUN_MARK = {
   lost: '<svg viewBox="0 0 24 24" class="sp-mark" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d9d6de" stroke="#55505c" stroke-width="1.5"/><path d="M1.5 12h21" stroke="#55505c" stroke-width="1.5"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="#55505c" stroke-width="1.5"/><path d="m9 2 2 4-2 3 3 3" fill="none" stroke="#55505c" stroke-width="1.3" stroke-linecap="round"/></svg>'
 };
 const RUN_WORD = { won: 'Champion!', lost: 'Run ended', going: 'In progress' };
+/* One special look per Pokémon, worded precisely (colour, item, which side) so AI pictures draw it the same way every time. */
+const MARKS = [
+  ['bow', '🎀 Pink bow', 'a small pastel-pink satin ribbon bow tied on the top-left of its head'],
+  ['scarf', '🧣 Red scarf', 'a short red knitted scarf with two white stripes, wrapped once around its neck, both ends hanging down on its right side'],
+  ['ruffle', '💨 Ruffled hair', 'an extra-messy, ruffled tuft of hair sticking straight up from the very top of its head, as if it has just woken up'],
+  ['bald', '🥚 Bald spot', 'a small, smooth, round bald patch on the very top of its head where the fur, feathers or scales are missing'],
+  ['scar', '⚡ Scar over eye', 'a thin pale scar running straight down through its left eye'],
+  ['daisy', '🌼 Daisy', 'a single small white daisy with a yellow centre tucked on the right side of its head'],
+  ['bandana', '🔵 Polka-dot bandana', 'a navy-blue bandana with small white polka dots knotted around its neck, the knot at the back'],
+  ['glasses', '👓 Round glasses', 'small round gold-rimmed glasses perched on its face'],
+  ['star', '⭐ Star marking', 'a small white five-pointed star marking in the middle of its forehead'],
+  ['bell', '🔔 Bell collar', 'a thin red collar around its neck with one tiny round gold bell at the front'],
+  ['notch', '✂️ Notched ear', 'a small V-shaped notch missing from the tip of its right ear (or the right edge of its head crest if it has no ears)'],
+  ['eyes', '👁️ Odd eyes', 'odd-coloured eyes: its left eye sky blue and its right eye amber'],
+  ['plaster', '🩹 Plaster', 'a small beige sticking plaster stuck diagonally across its right cheek'],
+  ['hat', '🎩 Tiny top hat', 'a tiny black top hat tilted to its left on top of its head']
+];
+function markText(e) { if (!e || !e.mark) return ''; if (e.mark === 'own') return String(e.markText || '').trim(); const m = MARKS.find((x) => x[0] === e.mark); return m ? m[2] : ''; }
+const markLabel = (e) => (e && e.mark === 'own' ? (e.markText ? '✏️ ' + e.markText : '') : (MARKS.find((x) => x[0] === (e && e.mark)) || [])[1] || '');
+function markFieldHtml(e) {
+  return `<div class="field"><label for="mp-mark">Special look <span class="note">(so AI pictures always draw them the same)</span></label>
+    <select class="line" id="mp-mark"><option value="">Nothing special</option>${MARKS.map(([id, n]) => `<option value="${id}" ${e.mark === id ? 'selected' : ''}>${n}</option>`).join('')}<option value="own" ${e.mark === 'own' ? 'selected' : ''}>✏️ Something else…</option></select>
+    <input class="line" id="mp-mark-own" ${e.mark === 'own' ? '' : 'hidden'} maxlength="140" value="${esc(e.markText || '')}" placeholder="Be exact: colour, item and where, e.g. a yellow leaf stuck to its left cheek">
+    <p class="note mark-say">${markText(e) ? 'Every prompt will say: <i>always drawn with ' + esc(markText(e)) + '</i>' : ''}</p></div>`;
+}
+function wireMarkField(box, k, after) {
+  const sel = box.querySelector('#mp-mark'), own = box.querySelector('#mp-mark-own'), say = box.querySelector('.mark-say');
+  const show = () => { const t = markText(encOf(k)); say.innerHTML = t ? 'Every prompt will say: <i>always drawn with ' + esc(t) + '</i>' : ''; if (after) after(); };
+  sel.addEventListener('change', () => { own.hidden = sel.value !== 'own'; setEnc(k, { mark: sel.value }); show(); if (sel.value === 'own') own.focus(); });
+  own.addEventListener('input', () => { setEnc(k, { markText: own.value }); show(); });
+}
 function displayName(e) { const m = mon(e.species); return e.nick || (m ? m.name : 'Unknown'); }
 
 /* ============================================================================
@@ -1008,7 +1054,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 30 · journey slideshow and bookshelf, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 31 · special looks, comic strips and background Pokémon, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1267,6 +1313,7 @@ function openMonPage(k) {
           <div class="field" id="death-f" ${e.state === 'dead' ? '' : 'hidden'}><label for="mp-death">What happened?</label><input class="line" id="mp-death" value="${esc(e.death || '')}" placeholder="e.g. Crit from Kabu’s Centiskorch" maxlength="80"></div>
         </div>
         <label class="toggle" style="margin:6px 0"><input type="checkbox" id="mp-shiny" ${e.shiny ? 'checked' : ''}> ✨ Shiny</label>
+        ${markFieldHtml(e)}
         <div class="field"><label for="mp-notes">Diary entry</label><textarea class="line" id="mp-notes" rows="4" placeholder="Write about your adventures together…">${esc(e.notes || '')}</textarea></div>
         <p class="note">Met ${e.met ? 'on ' + fmtDate(e.met) : ''} at ${esc(areaName(k))}.</p>
       </div>
@@ -1300,6 +1347,7 @@ function openMonPage(k) {
     bind('#mp-notes', 'notes'); bind('#mp-death', 'death');
     box.querySelector('#mp-gender').addEventListener('change', (ev) => setEnc(k, { gender: ev.target.value }));
     box.querySelector('#mp-nature').addEventListener('change', (ev) => setEnc(k, { nature: ev.target.value }));
+    wireMarkField(box, k);
     box.querySelector('#mp-shiny').addEventListener('change', (ev) => { setEnc(k, { shiny: ev.target.checked }); save(); const s = box.querySelector('#mp-spr'); if (s) s.src = spriteUrl(mon(encOf(k).species).sprite, ev.target.checked); });
     box.querySelector('#mp-partner')?.addEventListener('change', (ev) => {
       const old = e.partner; if (old && encOf(old)) setEnc(old, { partner: null });
@@ -1353,6 +1401,7 @@ function teamCard(e) {
     ${sprite(e.species, 'big', m.name, e.shiny)}
     <div><div class="pn">${esc(displayName(e))}${e.gender ? ` <span style="font-size:1.1rem">${e.gender === 'm' ? '♂' : '♀'}</span>` : ''}</div><div class="ps">${esc(m.name)} · ${esc(areaName(e.k))}</div></div>
     <div>${m.types.map(tyPill).join(' ')} ${partner}</div>
+    <button class="mark-chip ${e.mark ? 'set' : ''}" data-act="mark" title="Special look for AI pictures">${e.mark ? esc(markLabel(e) || '✏️ Special look') : '＋ special look'}</button>
     <div class="row">
       <span class="lvl ${over ? 'over' : ''}" title="${over ? 'Over the level cap!' : 'Current level'}"><button data-act="dn" aria-label="Level down">−</button><input data-act="lvl" type="number" min="1" max="100" value="${esc(e.level || '')}" placeholder="Lv" aria-label="Level"><button data-act="up" aria-label="Level up">+</button></span>
       ${over ? '<span class="tag bad">over cap</span>' : ''}
@@ -1385,6 +1434,8 @@ function renderTeam(page) {
     card.querySelector('[data-act="dn"]').addEventListener('click', () => setLvl((encOf(k).level || encOf(k).metLevel || 2) - 1));
     card.querySelector('[data-act="lvl"]').addEventListener('change', (ev) => setLvl(+ev.target.value));
     card.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
+    card.querySelector('[data-act="mark"]').addEventListener('click', () => modal(`<h2>${esc(displayName(encOf(k)))}’s special look</h2>
+      <p class="note">Pick one detail that makes ${esc(displayName(encOf(k)))} unmistakably yours. Every AI prompt describes it the same way, so it shows up in every picture.</p>${markFieldHtml(encOf(k))}`, (box) => wireMarkField(box, k), () => renderPage()));
     card.querySelector('[data-act="move"]').addEventListener('click', () => {
       const e = encOf(k);
       if (e.state !== 'team' && partyCount() >= 6) return toast('Your party is full (6). Box someone first.');
@@ -1599,8 +1650,9 @@ const trainerName = () => D().trainer || 'the trainer';
 function monWho(e, species) {
   const m = mon(species || e.species); if (!m) return 'their Pokémon';
   const g = e.gender === 'm' ? 'male ' : e.gender === 'f' ? 'female ' : '';
-  const sh = e.shiny ? 'shiny ' : '';
-  return e.nick ? `${e.nick} (${an(sh + g + m.name)})` : an(sh + g + m.name);
+  const sh = e.shiny ? 'shiny ' : '', mk = markText(e);
+  const base = an(sh + g + m.name) + (mk ? `, always drawn with ${mk}` : '');
+  return e.nick ? `${e.nick} (${base})` : mk ? `${an(sh + g + m.name)} (always drawn with ${mk})` : base;
 }
 function speciesAt(e, ts) { const h = e.history && e.history.length ? e.history : [e.species]; let i = 0; (e.evoAt || []).forEach((t, n) => { if (t <= ts) i = n + 1; }); return h[Math.min(i, h.length - 1)]; }
 function promptEnd(p) {
@@ -1613,14 +1665,14 @@ function aliveAt(ts) {
 }
 function teamWords(ts) {
   const list = aliveAt(ts).sort((a, b) => (b.state === 'team') - (a.state === 'team')).slice(0, 6);
-  return list.length ? list.map((e) => (e.nick ? `${e.nick} the ${mon(e.species).name}` : mon(e.species).name)).join(', ') : '';
+  return list.length ? list.map((e) => (e.nick ? `${e.nick} the ${mon(e.species).name}` : mon(e.species).name) + (markText(e) ? ` (with ${markText(e)})` : '')).join(', ') : '';
 }
 function journeyMoments() {
   const d = D(), j = J(), out = [], caught = caughtList();
   const push = (m) => { m.auto = m.at; if (j.at[m.id] != null) m.at = j.at[m.id]; if (!m.photoKey) m.photoKey = `${d.id}:j:${m.id}`; out.push(m); };
   const first = Math.min(d.created || Date.now(), ...caught.map((e) => e.met || e.created || Infinity));
   const starter = encOf('starter');
-  push({ id: 'start', at: first - 2, kind: 'start', title: 'Our adventure begins', sub: 'Postwick, Galar', mons: starter && starter.species ? [{ k: (starter.history || [starter.species])[0] }] : [],
+  push({ id: 'start', at: first - 2, kind: 'start', cx: { who: starter && starter.species ? monWho(starter, (starter.history || [starter.species])[0]) : '' }, title: 'Our adventure begins', sub: 'Postwick, Galar', mons: starter && starter.species ? [{ k: (starter.history || [starter.species])[0] }] : [],
     prompt: promptEnd(`${trainerWho()} setting off from a cosy cottage in Postwick, a sleepy farming village in the Galar region (Pokémon Sword), on the first morning of their Pokémon journey${starter && starter.species ? `, with ${monWho(starter, (starter.history || [starter.species])[0])} bounding along beside them` : ''}, Wooloo grazing in the fields, morning sun.`) });
   const areaTs = (k) => { const e = encOf(k); return e && e.status ? (e.met || e.created || null) : null; };
   caught.forEach((e) => {
@@ -1634,16 +1686,16 @@ function journeyMoments() {
       : `Invent an original, heartwarming way that ${trainerWho()} first met ${monWho(e, orig)}${nat ? ` with ${nat}` : ''} at ${place} in the Galar region from Pokémon Sword. Show that exact first moment, with the ${m0.name}’s personality obvious from its pose and face.`;
     push({ id: 'met:' + e.k, at: met, kind: 'met', enc: e.k, title: isStarter ? `Choosing ${e.nick || m0.name}` : `Meeting ${e.nick || m0.name}`,
       sub: [place, e.metLevel ? 'Lv ' + e.metLevel : '', e.nature ? e.nature + ' nature' : ''].filter(Boolean).join(' · '),
-      mons: [{ k: orig, shiny: e.shiny }], photoKey: `${d.id}:${e.k}`, prompt: promptEnd(pr), type: m0.types[0] });
+      mons: [{ k: orig, shiny: e.shiny }], photoKey: `${d.id}:${e.k}`, prompt: promptEnd(pr), type: m0.types[0], cx: { who: monWho(e, orig), place } });
     for (let i = 1; i < hist.length; i++) {
       const a = mon(hist[i - 1]), b = mon(hist[i]); if (!a || !b) continue;
       push({ id: `evo:${e.k}:${i}`, at: (e.evoAt || [])[i - 1] || met + i, kind: 'evo', enc: e.k, title: `${e.nick || a.name} evolved into ${b.name}!`, sub: `${a.name} → ${b.name}`,
-        mons: [{ k: hist[i - 1], shiny: e.shiny }, { k: hist[i], shiny: e.shiny }], type: b.types[0],
+        mons: [{ k: hist[i - 1], shiny: e.shiny }, { k: hist[i], shiny: e.shiny }], type: b.types[0], cx: { who: monWho(e, hist[i - 1]), to: b.name },
         prompt: promptEnd(`${monWho(e, hist[i - 1])} glowing with bright white light as it evolves into ${an(b.name)}, caught mid-transformation, while ${trainerWho()} watches in awe. Sparkles, wind, a big emotional moment.`) });
     }
     (e.pastDeaths || []).forEach((p, i) => {
       push(deathMoment(e, `death:${e.k}:${i}`, p.at || met + 1, p.death, p.lv));
-      if (p.revAt) push({ id: `rev:${e.k}:${i}`, at: p.revAt, kind: 'rev', enc: e.k, title: `${displayName(e)} came back!`, sub: 'A revive, and a second chance', mons: [{ k: e.species, shiny: e.shiny }], type: mon(e.species).types[0],
+      if (p.revAt) push({ id: `rev:${e.k}:${i}`, at: p.revAt, kind: 'rev', enc: e.k, title: `${displayName(e)} came back!`, sub: 'A revive, and a second chance', mons: [{ k: e.species, shiny: e.shiny }], type: mon(e.species).types[0], cx: { who: monWho(e) },
         prompt: promptEnd(`A joyful reunion: ${monWho(e)} has just been revived and leaps into the arms of ${trainerWho()} inside a Pokémon Center, golden light, happy tears, a nurse smiling in the background.`) });
     });
     if (e.state === 'dead') push(deathMoment(e, 'death:' + e.k, e.diedAt || Date.now(), e.death, e.diedLevel));
@@ -1656,6 +1708,7 @@ function journeyMoments() {
     const finWho = fin ? monWho(fin, speciesAt(fin, ts)) : `one of ${trainerName()}’s Pokémon`;
     push({ id: 'b:' + b.id, at: ts, kind: 'battle', battle: b.id, title: champ ? 'Champion Leon defeated!' : `Beat ${b.who}`, sub: [b.at, b.badge].filter(Boolean).join(' · '),
       fin: fin ? fin.k : '', ace: ace ? ace.k : '', mons: [fin ? { k: speciesAt(fin, ts), shiny: fin.shiny } : null, ace ? { k: ace.k } : null].filter(Boolean), type: b.type || (ace && mon(ace.k) ? mon(ace.k).types[0] : 'normal'), major: b.major,
+      cx: { who: finWho, opp: `${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}`, rival: b.who, place: b.at, badge: b.badge, stadium: gym || champ || b.kind === 'cup' },
       prompt: promptEnd(`A dramatic, cinematic Pokémon battle in ${b.at} in the Galar region (Pokémon Sword): ${finWho} lands the final, winning move against ${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}${gym || champ || b.kind === 'cup' ? ', in a packed stadium with a roaring crowd and giant floodlights' : ''}. ${trainerWho()} cheers from the trainer’s box. Energy, motion, sparks.`) });
   });
   TOWNS.forEach((t) => {
@@ -1663,23 +1716,48 @@ function journeyMoments() {
     if (!ts.length) return;
     const at = Math.min(...ts) - 1 + (t.o || 0) / 10;
     const team = teamWords(at);
-    push({ id: 'town:' + t.id, at, kind: 'town', title: t.fun, sub: t.n, mons: aliveAt(at).slice(0, 3).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'normal',
+    push({ id: 'town:' + t.id, at, kind: 'town', title: t.fun, sub: t.n, mons: aliveAt(at).slice(0, 3).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'normal', cx: { team, place: t.n, act: t.p },
       prompt: promptEnd(`${trainerWho()}${team ? ` and their Pokémon (${team})` : ''} ${t.p}. A happy, candid, slice-of-life moment.`) });
   });
   if (d.defeated.ca) {
     const team = teamWords(d.defeated.ca + 5);
-    push({ id: 'hof', at: d.defeated.ca + 5, kind: 'hof', title: 'Champion of Galar', sub: 'Entered into the Hall of Fame', mons: aliveAt(d.defeated.ca).filter((e) => e.state === 'team').map((e) => ({ k: e.species, shiny: e.shiny })), type: 'dragon',
+    push({ id: 'hof', at: d.defeated.ca + 5, kind: 'hof', title: 'Champion of Galar', sub: 'Entered into the Hall of Fame', mons: aliveAt(d.defeated.ca).filter((e) => e.state === 'team').map((e) => ({ k: e.species, shiny: e.shiny })), type: 'dragon', cx: { team },
       prompt: promptEnd(`A triumphant Hall of Fame portrait: ${trainerWho()}, the new Champion of Galar, lifting the trophy in the middle of Wyndon Stadium${team ? `, with ${team} gathered proudly around them` : ''}. Confetti, fireworks, golden stadium lights.`) });
   }
-  j.own.forEach((o) => push({ id: 'own:' + o.id, at: o.at, kind: 'own', title: o.t || 'A special moment', sub: o.note || '', mons: aliveAt(o.at).slice(0, 2).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'fairy',
+  j.own.forEach((o) => push({ id: 'own:' + o.id, at: o.at, kind: 'own', title: o.t || 'A special moment', sub: o.note || '', mons: aliveAt(o.at).slice(0, 2).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'fairy', cx: { team: teamWords(o.at), title: o.t || 'A special moment', note: o.note || '' },
     prompt: promptEnd(`${o.t || 'A special moment'}${o.note ? ': ' + o.note : ''}. Featuring ${trainerWho()}${teamWords(o.at) ? ` and their Pokémon (${teamWords(o.at)})` : ''} in the Galar region from Pokémon Sword. A warm, candid moment.`) }));
+  const st = (ART_STYLES.find((x) => x.id === j.style) || ART_STYLES[0]).p, bg = j.bg || {};
+  out.forEach((m) => {
+    const bm = bg[m.id] && mon(bg[m.id]);
+    m.bgLine = bm ? `In the background, ${an(bm.name)} watches curiously. ` : '';
+    if (bm) { m.bg = bm.key; m.prompt = m.prompt.replace(st, m.bgLine + st); }
+    m.panels = comicPanels(m, st);
+  });
   const order = ['start', 'town', 'met', 'evo', 'battle', 'death', 'rev', 'hof', 'own'];
   out.sort((a, b) => a.at - b.at || order.indexOf(a.kind) - order.indexOf(b.kind));
   return out;
 }
+/* Comic strips: three panels per moment, each with its own prompt. */
+const PANEL_NAMES = { met: ['First sight', 'Trust', 'Together'], battle: ['The face-off', 'The big move', 'Victory!'], evo: ['A glow…', 'Changing…', 'Evolved!'], death: ['The last stand', 'Falling', 'Goodbye'], rev: ['Missing you', 'A second chance', 'Reunited'], town: ['Arriving', 'The fun part', 'Winding down'], start: ['Home', 'Setting off', 'The open road'], hof: ['The final blow', 'The trophy', 'Hall of Fame'], own: ['Beginning', 'The moment', 'After'] };
+function comicPanels(m, st) {
+  const T = trainerWho(), c = m.cx || {}, team = c.team ? ` and their Pokémon (${c.team})` : '';
+  const P = {
+    met: [`${T} first spots ${c.who} at ${c.place}, half hidden, both curious and a little wary`, `The turning point: ${c.who} decides to trust ${T} and taps the Poké Ball as it glows`, `${T} and ${c.who} walking away together along the path at ${c.place}, already best friends`],
+    battle: [`The face-off at ${c.place}: ${c.who} squares up to ${c.opp}, ${c.rival} and ${T} calling out commands from opposite ends${c.stadium ? ' of a packed stadium' : ''}`, `The decisive move: ${c.who} unleashes its most powerful attack straight at ${c.opp} in a huge burst of energy`, `Victory: ${c.opp} has fainted, ${c.who} stands tall and ${T} runs over to celebrate${c.badge ? `, ${c.rival} holding out the ${c.badge}` : ''}`],
+    evo: [`${c.who} starts to glow with soft white light in front of ${T}`, `Mid-evolution: a dazzling white silhouette of ${c.who} changing shape, sparkles swirling all around`, `The brand-new ${c.to} revealed, proud and bigger, ${T} amazed and delighted`],
+    death: [`The last stand: ${c.who} bravely protects the team${c.cause ? ` (${c.cause})` : ''}`, `The moment it falls: ${c.who} sinks to the ground as ${T} reaches out, everything goes quiet`, `Goodbye: ${T} leaves a flower and a Poké Ball at a little grave for ${c.who} on a hillside at sunset`],
+    rev: [`${T} sitting sadly beside a Pokémon Center PC, thinking of ${c.who}`, `A revive glows bright gold as ${c.who} begins to stir`, `The reunion: ${c.who} leaps into ${T}’s arms, happy tears`],
+    town: [`${T}${team} arriving in ${c.place}, looking around in wonder`, `${T}${team} ${c.act}`, `Evening in ${c.place}: ${T}${team} tired and happy, winding down together`],
+    start: [`${T} saying goodbye to Mum at the door of a cosy cottage in Postwick`, `${T} setting off down the farm lane${c.who ? ` with ${c.who}` : ''}, Wooloo grazing in the fields`, `${T} at the top of a hill looking out over the whole Galar region, the adventure ahead`],
+    hof: [`The final blow against Champion Leon in Wyndon Stadium`, `${T} lifting the Champion’s trophy as confetti falls`, `The Hall of Fame photo: ${T}${team} smiling together`],
+    own: [`The start of “${c.title}”${c.note ? ` (${c.note})` : ''}, featuring ${T}${team}`, `The heart of “${c.title}”${c.note ? `: ${c.note}` : ''}, featuring ${T}${team}`, `How “${c.title}” ended, featuring ${T}${team}`]
+  }[m.kind] || [m.title, m.title, m.title];
+  const names = PANEL_NAMES[m.kind] || PANEL_NAMES.own;
+  return P.map((x, i) => ({ n: names[i], p: `Comic book panel ${i + 1} of 3 (“${names[i]}”) in a three-panel strip set in the Galar region from Pokémon Sword: ${x}. ${m.bgLine || ''}Keep every character looking exactly the same in all three panels. ${st} Bold ink outlines and comic-book shading. Wide landscape panel. No speech bubbles, no text, no logos.` }));
+}
 function deathMoment(e, id, at, cause, lv) {
   const m = mon(e.species);
-  return { id, at, kind: 'death', enc: e.k, title: `Farewell, ${displayName(e)}`, sub: [cause || 'Lost in battle', lv ? 'Lv ' + lv : ''].filter(Boolean).join(' · '), cause, lv,
+  return { id, at, kind: 'death', enc: e.k, cx: { who: monWho(e), cause }, title: `Farewell, ${displayName(e)}`, sub: [cause || 'Lost in battle', lv ? 'Lv ' + lv : ''].filter(Boolean).join(' · '), cause, lv,
     mons: [{ k: e.species, shiny: e.shiny }], type: m.types[0],
     prompt: promptEnd(`A gentle, bittersweet memorial scene for ${monWho(e)}, who was lost ${cause ? `(${cause})` : 'in battle'} on the journey through Galar. ${trainerWho()} kneels to leave a flower and a Poké Ball at a little grave on a hillside at sunset, the rest of the team close by. Peaceful and hopeful, nothing upsetting shown.`) };
 }
@@ -1727,6 +1805,7 @@ function renderJourney(page) {
   });
   html += `</div><div class="toolbar" style="margin-top:14px"><button class="btn" id="j-add">＋ Add a moment</button></div>
     <input type="file" id="j-file" accept="image/*" hidden>
+    <datalist id="dex-names">${Object.values(DEX).map((x) => `<option value="${esc(x[0])}">`).join('')}</datalist>
     <p class="source">Battles, towns and the Hall of Fame join the timeline as you tick them off. Use ↑ and ↓ to fix the order if you filled things in later. Pictures stay on this device. The built-in music is composed live in your browser by this page, so it is original and free to use anywhere, including in videos you share.</p>`;
   page.innerHTML = html;
   const rerender = () => { const y = window.scrollY; renderPage(); window.scrollTo(0, y); };
@@ -1763,6 +1842,21 @@ function renderJourney(page) {
   const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
   page.querySelectorAll('.jm').forEach((card) => {
     const m = byId[card.dataset.id]; if (!m) return;
+    card.querySelector('[data-act="comic"]').addEventListener('change', (ev) => { j.comic = j.comic || {}; if (ev.target.checked) j.comic[m.id] = 1; else delete j.comic[m.id]; save(); rerender(); });
+    card.querySelector('[data-act="bg"]').addEventListener('change', (ev) => {
+      const v = ev.target.value.trim().toLowerCase(), k = Object.keys(DEX).find((x) => DEX[x][0].toLowerCase() === v || x === v);
+      j.bg = j.bg || {};
+      if (!v) delete j.bg[m.id]; else if (k) j.bg[m.id] = k; else { toast('I don’t know that Pokémon. Pick one from the list.'); return; }
+      save(); rerender();
+    });
+    card.querySelectorAll('.jc').forEach((pc) => {
+      const i = pc.dataset.panel, key = `${D().id}:j:${m.id}:p${i}`, ph = pc.querySelector('.jc-ph'), rmb = pc.querySelector('[data-pact="rm"]');
+      photoUrl(key).then((url) => { if (url) { ph.classList.add('has'); ph.innerHTML = `<img src="${url}" alt="Panel ${i}">`; rmb.hidden = false; } });
+      const pick = () => { upFor = { photoKey: key, kind: 'panel', id: `${m.id}:p${i}` }; file.click(); };
+      ph.addEventListener('click', pick); pc.querySelector('[data-pact="up"]').addEventListener('click', pick);
+      pc.querySelector('[data-pact="copy"]').addEventListener('click', () => copyText(m.panels[i - 1].p, pc.querySelector('.jm-prompt')));
+      rmb.addEventListener('click', async () => { try { await photoDb.del(key); } catch (e) { /* ignore */ } if (photoUrls[key]) URL.revokeObjectURL(photoUrls[key]); delete photoUrls[key]; if (j.pics) delete j.pics[`${m.id}:p${i}`]; save(); rerender(); });
+    });
     const ph = card.querySelector('.jm-ph');
     photoUrl(m.photoKey).then((url) => { if (url) { ph.classList.add('has'); ph.innerHTML = `<img src="${url}" alt="${esc(m.title)}">`; card.querySelector('[data-act="rm"]').hidden = false; } });
     const pick = () => { upFor = m; file.click(); };
@@ -1802,18 +1896,27 @@ function journeyCard(m) {
     const opts = caughtList().filter((e) => mon(e.species)).map((e) => `<option value="${esc(e.k)}" ${m.fin === e.k ? 'selected' : ''}>${esc(displayName(e))} (${esc(mon(e.species).name)})</option>`).join('');
     who = `<label class="jm-who">Who finished the fight? <select class="line" data-act="who"><option value="">Choose…</option>${opts}</select></label>`;
   }
-  const spr = m.mons.map((x) => sprite(x.k, m.kind === 'death' ? 'spr grey' : 'spr', '', x.shiny)).join('');
-  return `<div class="jm k-${m.kind} ${off ? 'off' : ''}" data-id="${esc(m.id)}">
+  const spr = m.mons.map((x) => sprite(x.k, m.kind === 'death' ? 'spr grey' : 'spr', '', x.shiny)).join('') + (m.bg ? sprite(m.bg, 'spr bgmon', '') : '');
+  const comic = !!(j.comic || {})[m.id];
+  const comicHtml = comic ? `<div class="jm-comic">${m.panels.map((pn, i) => `<div class="jc" data-panel="${i + 1}">
+      <div class="jc-ph" role="button" tabindex="0" aria-label="Add panel ${i + 1} picture"><span>${i + 1}</span></div>
+      <div class="jc-n">${i + 1}. ${esc(pn.n)}</div>
+      <div class="jc-acts"><button class="btn small" data-pact="copy">📋 Prompt</button><button class="btn small ghost" data-pact="up">📷</button><button class="btn small ghost" data-pact="rm" hidden aria-label="Remove picture">✕</button></div>
+      <details class="jm-prompt"><summary>Panel ${i + 1} prompt</summary><p>${esc(pn.p)}</p></details></div>`).join('')}</div>` : '';
+  return `<div class="jm k-${m.kind} ${off ? 'off' : ''} ${comic ? 'comic' : ''}" data-id="${esc(m.id)}">
     <div class="jm-ph" role="button" tabindex="0" aria-label="Add a picture for ${esc(m.title)}"><div class="jm-sprs">${spr || '<span class="ph-star">✿</span>'}</div><span class="jm-add">＋ picture</span></div>
     <div class="jm-body">
       <div class="jm-kind">${esc(kindLab)}${when ? ' · ' + when : ''}</div>
       <div class="jm-title">${esc(m.title)}</div>
       ${m.sub ? `<div class="jm-sub">${esc(m.sub)}</div>` : ''}
       ${who}
+      <label class="jm-who">Background Pokémon <input class="line" data-act="bg" list="dex-names" value="${esc(m.bg ? mon(m.bg).name : '')}" placeholder="optional, e.g. Wooloo" style="width:12em"></label>
+      ${comicHtml}
       <input class="line jm-cap" data-act="cap" value="${esc(j.cap[m.id] || '')}" placeholder="Slideshow caption: ${esc(defaultCaption(m) || 'add a few words')}" maxlength="120" aria-label="Slideshow caption">
       <details class="jm-prompt"><summary>AI picture prompt</summary><p>${esc(m.prompt)}</p></details>
       <div class="jm-acts"><button class="btn small" data-act="copy">📋 Copy prompt</button><button class="btn small ghost" data-act="up">📷 Add picture</button><button class="btn small ghost" data-act="rm" hidden>Remove picture</button>
         ${m.kind === 'own' ? '<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost danger" data-act="del">Delete</button>' : ''}
+        <label class="toggle"><input type="checkbox" data-act="comic" ${comic ? 'checked' : ''}> 🗯️ Comic strip</label>
         <span class="jm-move"><button class="btn small ghost" data-move="-1" aria-label="Move earlier">↑</button><button class="btn small ghost" data-move="1" aria-label="Move later">↓</button></span>
         <label class="toggle"><input type="checkbox" data-act="on" ${off ? '' : 'checked'}> In slideshow</label></div>
     </div></div>`;
@@ -2095,6 +2198,56 @@ function shelfSlide(pal, mood, stats, credit) {
     const out = ease((life - 14.2) / 1.6); if (out > 0) { ctx.fillStyle = `rgba(0,0,0,${out})`; ctx.fillRect(0, 0, SW, SH); }
   } };
 }
+const tr0 = (m) => (m.kind === 'death' ? 'black' : m.kind === 'battle' || m.kind === 'evo' || m.kind === 'rev' ? 'flash' : 'fade');
+let halftone = null;
+function comicPage(ctx, life, m, s, A, pal, grey) {
+  /* a comic page: one wide panel on top, two below, revealed one at a time */
+  if (!halftone) { const t = document.createElement('canvas'); t.width = t.height = 18; const x = t.getContext('2d'); x.fillStyle = 'rgba(58,46,42,.13)'; x.beginPath(); x.arc(9, 9, 3.2, 0, 7); x.fill(); halftone = t; }
+  const base = grey ? '#e4e1ea' : '#fff3d6';
+  ctx.fillStyle = base; ctx.fillRect(0, 0, SW, SH);
+  ctx.save(); ctx.globalAlpha *= 0.9; ctx.fillStyle = ctx.createPattern(halftone, 'repeat'); ctx.fillRect(0, 0, SW, SH); ctx.restore();
+  const col = grey ? '#7a7f8f' : TYPE_COLORS[m.type] || pal.b;
+  const R = [{ x: 60, y: 120, w: SW - 120, h: 440 }, { x: 60, y: 590, w: (SW - 150) / 2, h: 430 }, { x: 90 + (SW - 150) / 2, y: 590, w: (SW - 150) / 2, h: 430 }];
+  const sp = A.sprites, photos = A.panels || [];
+  R.forEach((r, i) => {
+    const t0 = 0.5 + i * 2.4, k = ease((life - t0) / 0.55); if (k <= 0) return;
+    const pop = 1 + (1 - k) * 0.12, rot = [-0.006, 0.008, -0.01][i];
+    ctx.save(); ctx.globalAlpha *= k; ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(rot); ctx.scale(pop, pop); ctx.translate(-r.w / 2, -r.h / 2);
+    ctx.fillStyle = '#111'; ctx.fillRect(-10, -10, r.w + 20, r.h + 20);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, r.w, r.h); ctx.clip();
+    const P = photos[i], pl = Math.max(0, life - t0);
+    if (P) { coverDraw(ctx, grey ? P.grey : P.img, 0, 0, r.w, r.h, 1.04 + Math.min(1, pl / 8) * 0.08, (i % 2 ? 1 : -1) * Math.min(1, pl / 8) * 0.5, 0); }
+    else {
+      const g = ctx.createLinearGradient(0, 0, r.w, r.h); g.addColorStop(0, col); g.addColorStop(1, '#22182a'); ctx.fillStyle = g; ctx.fillRect(0, 0, r.w, r.h);
+      ctx.save(); ctx.globalAlpha *= 0.18; ctx.translate(r.w / 2, r.h / 2); for (let a = 0; a < 18; a++) { ctx.rotate(Math.PI / 9); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r.w, -40); ctx.lineTo(r.w, 40); ctx.fill(); } ctx.restore();
+      if (A.bg && i === 0) { ctx.save(); ctx.globalAlpha *= 0.7; drawSprite(ctx, A.bg, r.w * 0.85, r.h * 0.38, 220, pl * 0.6, 9, true); ctx.restore(); }
+      const which = m.kind === 'evo' ? [sp[0], null, sp[1]][i] || sp[0] : sp[i % Math.max(1, sp.length)];
+      if (which) {
+        ctx.save();
+        if (m.kind === 'evo' && i === 1) ctx.filter = 'brightness(0) invert(1)';
+        if ((m.kind === 'death' && i === 2) || (m.kind === 'battle' && i === 2 && sp.length > 1 && which === sp[1])) ctx.globalAlpha *= 0.45;
+        drawSprite(ctx, which, r.w / 2, r.h * 0.48, Math.min(r.h * 0.95, 420), pl, i); ctx.restore();
+      }
+      if (m.kind === 'battle' && i === 1) txt(ctx, 'POW!', r.w * 0.78, r.h * 0.3, F.ui(110, 800), '#ffd166', 'center', 1, 0);
+    }
+    ctx.restore();
+    /* panel caption box */
+    const pn = (m.panels[i] || {}).n || '';
+    ctx.font = F.ui(30, 800); const cw = ctx.measureText(pn.toUpperCase()).width + 36;
+    ctx.fillStyle = '#ffe066'; ctx.fillRect(14, r.h - 62, cw, 48); ctx.lineWidth = 4; ctx.strokeStyle = '#111'; ctx.strokeRect(14, r.h - 62, cw, 48);
+    txt(ctx, pn.toUpperCase(), 32, r.h - 27, F.ui(30, 800), '#111', 'left', 1, 0);
+    ctx.restore();
+  });
+  /* title strip */
+  const tk = ease((life - 0.1) / 0.6);
+  ctx.save(); ctx.globalAlpha *= tk; ctx.translate(0, (1 - tk) * -30);
+  ctx.font = F.hand(70); const tw = Math.min(SW - 120, ctx.measureText(s.title).width + 70);
+  ctx.fillStyle = '#fffaf0'; ctx.fillRect(60, 22, tw, 82); ctx.lineWidth = 5; ctx.strokeStyle = '#111'; ctx.strokeRect(60, 22, tw, 82);
+  txt(ctx, s.title, 95, 85, F.hand(70), '#111', 'left', 1, 0);
+  if (s.cap) txt(ctx, s.cap, SW - 60, 78, F.ui(30, 700), '#3a2e2a', 'right', ease((life - 0.8) / 0.8), 0);
+  ctx.restore();
+  const out = ease((life - 9) / 1); if (out > 0) { ctx.fillStyle = `rgba(0,0,0,${out * 0.2})`; ctx.fillRect(0, 0, SW, SH); }
+}
 function buildSlides(ms, mood) {
   const d = D(), j = J(), pal = PALETTES[mood], slides = [];
   const caught = caughtList().filter((e) => mon(e.species));
@@ -2131,9 +2284,15 @@ function buildSlides(ms, mood) {
     const label = m.kind === 'battle' ? (m.major ? 'Victory' : 'Rival battle') + ' · ' + (BATTLES.find((x) => x.id === m.battle).at) : `${KIND_LABEL[m.kind]}${m.kind === 'met' || m.kind === 'town' ? ' · ' + (m.kind === 'town' ? m.sub : areaName(m.enc)) : ''}`;
     const s = { label, title: m.title, cap: j.cap[m.id] || (m.kind === 'town' ? '' : defaultCaption(m)) };
     const need = m.mons.map((x) => ({ sprite: x.k, shiny: x.shiny, grey }));
+    if (m.bg) need.push({ sprite: m.bg, bgMon: 1, grey });
+    if ((j.comic || {})[m.id]) {
+      [1, 2, 3].forEach((i) => { if (j.pics && j.pics[`${m.id}:p${i}`]) need.push({ photo: `${D().id}:j:${m.id}:p${i}`, panel: i, grey }); });
+      S({ kind: 'comic', dur: 10, tr: tr0(m), need, draw(ctx, life, A) { comicPage(ctx, life, m, s, A, pal, grey); } });
+      return;
+    }
     if (photo) need.push({ photo: m.photoKey, grey });
     const dur = photo ? 7 : m.kind === 'death' ? 7.5 : 6;
-    const tr = m.kind === 'death' ? 'black' : m.kind === 'battle' || m.kind === 'evo' || m.kind === 'rev' ? 'flash' : 'fade';
+    const tr = tr0(m);
     S({ kind: m.kind, dur, tr, need, draw(ctx, life, A) {
       const P = A.photo, sp = A.sprites;
       if (P) {
@@ -2148,6 +2307,7 @@ function buildSlides(ms, mood) {
       if (m.kind === 'evo') { evoCard(ctx, life, m, sp, pal); lowerThird(ctx, s, life, dur, pal); return; }
       typeBack(ctx, m.type, life, pal, m.kind === 'death' || (m.kind === 'rev' && life < 1.5));
       if (m.kind === 'town' || m.kind === 'own' || m.kind === 'start') particles(ctx, 'bokeh', life, pal, 24);
+      if (A.bg) { ctx.save(); ctx.globalAlpha *= 0.75 * ease((life - 0.6) / 1); drawSprite(ctx, A.bg, SW * 0.8, SH * 0.3, 300, life * 0.7, 5, true); ctx.restore(); }
       if (m.kind === 'death') particles(ctx, 'petals', life, pal, 34);
       if (m.kind === 'hof') particles(ctx, 'confetti', life, pal, 70);
       if (m.kind === 'rev' || m.kind === 'met') particles(ctx, 'sparkle', life, pal, 40);
@@ -2337,8 +2497,11 @@ async function playShow(record) {
   try { if (document.fonts) await Promise.race([Promise.all([document.fonts.load(F.hand(80)), document.fonts.load(F.ui(30)), document.fonts.load(F.ui(30, 700))]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* fall back to system fonts */ }
   await Promise.all(slides.map(async (s) => {
     s.assets = { sprites: [], photo: null };
-    s.assets.sprites = await Promise.all(s.need.filter((x) => x.sprite).map((x) => getSprite(x.sprite, x.shiny, x.grey)));
-    const p = s.need.find((x) => x.photo); if (p) s.assets.photo = await getPhoto(p.photo);
+    s.assets.sprites = await Promise.all(s.need.filter((x) => x.sprite && !x.bgMon).map((x) => getSprite(x.sprite, x.shiny, x.grey)));
+    const bgm = s.need.find((x) => x.bgMon); if (bgm) s.assets.bg = await getSprite(bgm.sprite, false, bgm.grey);
+    s.assets.panels = [];
+    await Promise.all(s.need.filter((x) => x.panel).map(async (x) => { s.assets.panels[x.panel - 1] = await getPhoto(x.photo); }));
+    const p = s.need.find((x) => x.photo && !x.panel); if (p) s.assets.photo = await getPhoto(p.photo);
     if (s.prep) s.assets.extra = await s.prep().catch(() => ({}));
   }));
   back.querySelector('.show-load').remove();
