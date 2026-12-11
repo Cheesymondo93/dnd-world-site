@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="28 (evolution guide), 10 Dec 2026">
+<meta name="diary-version" content="30 (journey slideshow + bookshelf), 11 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,16 @@ a { color: inherit; }
   box-shadow: inset -6px 0 8px rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35); writing-mode: vertical-rl; font-weight: 800; font-size: .72rem; padding: 6px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .shelf .spine.active { height: 110px; outline: 3px solid #fff8; }
+.shelf .spine:not(.new) { overflow: visible; }
+.shelf .spine .sp-t { display: block; overflow: hidden; text-overflow: ellipsis; max-height: 100%; }
+.shelf .spine.run-won .sp-t, .shelf .spine.run-lost .sp-t { max-height: calc(100% - 26px); margin-top: 24px; }
+.shelf .spine .sp-mark { position: absolute; top: 4px; left: 50%; width: 22px; height: 22px; transform: translateX(-50%); writing-mode: horizontal-tb; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.shelf .spine.run-won { box-shadow: inset -6px 0 8px rgba(0,0,0,.25), 0 0 0 2px #ffd166, 0 6px 14px rgba(0,0,0,.35); }
+.shelf .spine.run-lost { filter: saturate(.45) brightness(.9); }
+.shelf .spine.run-going::after { /* bookmark ribbon: longer the further you are */
+  content: ""; position: absolute; top: 100%; left: 62%; width: 8px; height: var(--rib, 12px); background: #d64545; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: inset -2px 0 0 rgba(0,0,0,.2);
+}
+.shelf { padding-bottom: 46px; }
 .shelf .spine.new { background: transparent; border: 2px dashed rgba(255,255,255,.4); color: #f3e6e9; box-shadow: none; }
 .shelf-label { color: #e8d5da; font-family: var(--ui); font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
 
@@ -380,6 +390,75 @@ select.line { cursor: pointer; }
 .empty .big { font-family: var(--hand); font-size: 2rem; color: var(--ink); display: block; }
 .source { margin-top: 28px; font-size: .9rem; color: var(--ink-3); }
 
+
+/* ---------- Journey ---------- */
+.show-panel { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: start; margin: 12px 0 8px; padding: 18px 20px; border-radius: 16px; background: linear-gradient(135deg, #2c2140, #4a2f4f); color: #fff6e6; box-shadow: 0 10px 26px rgba(0,0,0,.18); transform: rotate(-.4deg); }
+.show-panel .note { color: rgba(255,246,230,.8); }
+.sp-film { width: 96px; height: 96px; border-radius: 22px; background: #c79a2b; display: grid; place-items: center; color: #2c2140; box-shadow: inset 0 -6px 0 rgba(0,0,0,.18); }
+.sp-film svg { width: 60px; height: 60px; }
+.sp-title { font-family: var(--hand); font-size: 2.3rem; line-height: 1; margin-bottom: 6px; }
+.sp-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+.sp-row .lab { font-family: var(--ui); font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #f6d77b; min-width: 54px; }
+.sp-row select.line { background: rgba(255,255,255,.95); color: var(--ink); border-radius: 8px; padding: 2px 8px; }
+.seg { display: inline-flex; border-radius: 999px; background: rgba(255,255,255,.12); padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: none; background: transparent; color: inherit; padding: 4px 12px; border-radius: 999px; font-size: 1rem; }
+.seg button[aria-pressed="true"] { background: #fff6e6; color: #2c2140; }
+.btn.sp-play { font-size: 1.25rem; padding: 6px 22px; background: #c79a2b; color: #2c2140; }
+.show-panel .btn:not(.primary) { background: rgba(255,255,255,.95); }
+.jt { position: relative; margin-top: 10px; padding-left: 26px; }
+.jt::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: repeating-linear-gradient(var(--accent) 0 10px, transparent 10px 16px); opacity: .5; }
+.jt-leg { position: relative; margin: 22px 0 8px; font-family: var(--hand); font-size: 1.9rem; line-height: 1.05; color: var(--accent); }
+.jt-leg span { display: block; font-family: var(--body); font-size: 1rem; color: var(--ink-3); }
+.jt-leg::before { content: ""; position: absolute; left: -24px; top: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--paper); }
+.jm { position: relative; display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 12px; margin: 10px 0; background: #fff; border-radius: 14px; border: 1.5px solid var(--rule); box-shadow: 0 3px 0 rgba(0,0,0,.04); }
+.jm::before { content: ""; position: absolute; left: -22px; top: 24px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2.5px solid var(--kc, var(--accent)); }
+.jm.off { opacity: .55; }
+.jm.k-battle { --kc: #e39a3b; } .jm.k-death { --kc: #8a7f99; background: #f6f4f8; } .jm.k-town { --kc: #3d9a8f; } .jm.k-evo { --kc: #4a90c2; } .jm.k-rev { --kc: #5fa86b; } .jm.k-hof { --kc: #c79a2b; background: #fffaf0; } .jm.k-own { --kc: #b06ab3; }
+.jm-ph { aspect-ratio: 4 / 3; border-radius: 10px; border: 2px dashed var(--rule); background: var(--paper-2); display: grid; place-items: center; position: relative; overflow: hidden; cursor: pointer; }
+.jm-ph.has { border: none; }
+.jm-ph img:not(.spr) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jm-ph.has .jm-sprs, .jm-ph.has .jm-add { display: none; }
+.jm-sprs { display: flex; align-items: center; justify-content: center; }
+.jm-sprs .spr { width: 72px; height: 72px; image-rendering: pixelated; margin: 0 -8px; }
+.jm-sprs .spr:only-child { width: 96px; height: 96px; }
+.spr.grey { filter: grayscale(1); opacity: .8; }
+.ph-star { font-size: 2.4rem; color: var(--ink-3); }
+.jm-add { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-family: var(--ui); font-weight: 800; font-size: .72rem; color: var(--ink-2); letter-spacing: .03em; }
+.jm-kind { font-family: var(--ui); font-weight: 800; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--kc, var(--accent)); }
+.jm-title { font-family: var(--hand); font-size: 1.75rem; line-height: 1.05; }
+.jm-sub { color: var(--ink-2); font-size: 1rem; }
+.jm-who { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 0; font-size: 1rem; }
+.jm-who select { width: auto; max-width: 100%; }
+.jm-cap { margin-top: 6px; font-size: 1rem; }
+.jm-prompt { margin-top: 6px; font-size: .95rem; }
+.jm-prompt summary { cursor: pointer; color: var(--ink-2); font-family: var(--ui); font-weight: 700; font-size: .85rem; }
+.jm-prompt p { margin: 6px 0 0; padding: 8px 10px; background: var(--paper-2); border-radius: 8px; font-family: var(--ui); font-size: .9rem; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+.jm-acts { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; }
+.jm-move { display: inline-flex; gap: 4px; }
+.jm-acts .toggle { margin-left: auto; font-size: .95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+@media (max-width: 640px) {
+  .show-panel { grid-template-columns: 1fr; transform: none; padding: 14px; }
+  .sp-film { display: none; }
+  .jm { grid-template-columns: 1fr; }
+  .jm-ph { max-height: 220px; }
+  .jt { padding-left: 18px; } .jt::before { left: 3px; } .jm::before { left: -19px; } .jt-leg::before { left: -21px; }
+}
+/* Slideshow player */
+.show-back { position: fixed; inset: 0; z-index: 80; background: #000; display: grid; place-items: center; animation: fade .3s; touch-action: manipulation; }
+.show-back canvas { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; display: block; background: #000; }
+.show-load { position: absolute; inset: 0; display: grid; place-items: center; color: #f6e7c8; font-family: var(--hand); font-size: 2.6rem; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+.show-rec { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(201,70,61,.9); color: #fff; font-family: var(--ui); font-weight: 800; font-size: .85rem; padding: 6px 14px; border-radius: 999px; }
+.show-ui { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 10px); width: min(760px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(20,16,24,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; opacity: 0; transition: opacity .3s, transform .3s; font-family: var(--ui); }
+.show-ui.show { opacity: 1; transform: translate(-50%, 0); }
+.show-ui button { width: 42px; height: 42px; flex: none; border: none; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 1.05rem; }
+.show-ui button:hover { background: rgba(255,255,255,.22); }
+.show-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); cursor: pointer; overflow: hidden; }
+.show-bar span { display: block; height: 100%; width: 0; background: #f6d77b; }
+.show-time { font-size: .8rem; font-weight: 700; white-space: nowrap; opacity: .85; }
+.show-end { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 640px) { .show-ui { gap: 4px; padding: 6px 8px; } .show-ui button { width: 36px; height: 36px; } .show-time { display: none; } }
 @media (max-width: 860px) {
   .enc { grid-template-columns: 1fr 1fr auto; }
   .enc .enc-place { grid-column: 1 / 3; grid-row: 1; }
@@ -593,6 +672,7 @@ const ICONS = {
   brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/><path d="m10.5 9.5 3.5 2.5-3.5 2.5z" fill="currentColor"/></svg>',
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
 const TABS = [
@@ -603,6 +683,7 @@ const TABS = [
   { id: 'rules', label: 'Rules', icon: 'rules', color: '#5fa86b' },
   { id: 'bag', label: 'Bag', icon: 'bag', color: '#3d9a8f' },
   { id: 'memorial', label: 'Memorial', icon: 'heart', color: '#8a7f99' },
+  { id: 'journey', label: 'Journey', icon: 'film', color: '#c79a2b' },
   { id: 'cover', label: 'Cover', icon: 'brush', color: '#b06ab3' }
 ];
 
@@ -785,6 +866,19 @@ function levelCap() {
   return { level: Math.max(...battleMons(next).map((m) => m.l)), battle: next };
 }
 function reviveTokens() { return rule('revive') ? Math.max(0, badges() - (D().revivesUsed || 0)) : 0; }
+/* How a run stands: 'won' (Champion), 'lost' (wiped out or ended) or 'going'. d.result overrides the guess. */
+function runStatus(x) {
+  if (x.result === 'won' || x.result === 'lost' || x.result === 'going') return x.result;
+  if (x.defeated && x.defeated.ca) return 'won';
+  const c = Object.values(x.enc || {}).filter((e) => e.status === 'caught' && e.species);
+  return c.length && c.every((e) => e.state === 'dead') ? 'lost' : 'going';
+}
+const runProgress = (x) => Math.min(1, (BATTLES.filter((b) => b.badge && x.defeated && x.defeated[b.id]).length + (x.defeated && x.defeated.ca ? 1 : 0)) / 9);
+const RUN_MARK = {
+  won: '<svg viewBox="0 0 24 24" class="sp-mark" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffd166" stroke="#7a5a12" stroke-width="1.5"/><path d="M6 16 5 8l4 3 3-5 3 5 4-3-1 8z" fill="#fff6d6" stroke="#7a5a12" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  lost: '<svg viewBox="0 0 24 24" class="sp-mark" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d9d6de" stroke="#55505c" stroke-width="1.5"/><path d="M1.5 12h21" stroke="#55505c" stroke-width="1.5"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="#55505c" stroke-width="1.5"/><path d="m9 2 2 4-2 3 3 3" fill="none" stroke="#55505c" stroke-width="1.3" stroke-linecap="round"/></svg>'
+};
+const RUN_WORD = { won: 'Champion!', lost: 'Run ended', going: 'In progress' };
 function displayName(e) { const m = mon(e.species); return e.nick || (m ? m.name : 'Unknown'); }
 
 /* ============================================================================
@@ -813,7 +907,7 @@ function renderCoverScreen(closing) {
   document.getElementById('close-diary').hidden = true;
   document.title = 'Pokémon Sword Nuzlocke Diary';
   const spines = Object.values(store.diaries).sort((a, b) => a.created - b.created).map((x) =>
-    `<button class="spine ${x.id === d.id ? 'active' : ''}" style="--c:${x.cover.color}" data-diary="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button>`).join('');
+    { const st = runStatus(x), pr = runProgress(x); return `<button class="spine ${x.id === d.id ? 'active' : ''} run-${st}" style="--c:${x.cover.color};--rib:${Math.round(10 + 34 * pr)}px" data-diary="${x.id}" title="${esc(x.title)} · ${RUN_WORD[st]}${st === 'going' ? ` (${Math.round(pr * 100)}% of the way)` : ''}"><span class="sp-t">${esc(x.title)}</span>${RUN_MARK[st] || ''}</button>`; }).join('');
   root.innerHTML = `<section class="cover-screen">
     ${bookHtml(d, closing ? 'open' : '')}
     <div class="shelf-label">Your bookshelf</div>
@@ -863,7 +957,7 @@ function headHtml(title, sub) {
 }
 function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
-  ({ encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, cover: renderSettings })[tab](page);
+  ({ encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, cover: renderSettings })[tab](page);
 }
 
 /* ---------- Encounters ---------- */
@@ -914,7 +1008,7 @@ function renderEncounters(page) {
       <div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`;
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 28 · evolution guide, 11 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 30 · journey slideshow and bookshelf, 11 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them (🌿 walking and grass, 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers, 🎁 gifts). Wild Area grass changes with the weather. Levels and access come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1220,7 +1314,7 @@ function openMonPage(k) {
     });
     box.querySelectorAll('[data-evo]').forEach((b) => b.addEventListener('click', () => {
       const to = b.dataset.evo;
-      setEnc(k, { species: to, history: [...(e.history || [e.species]), to] });
+      setEnc(k, { species: to, history: [...(e.history || [e.species]), to], evoAt: [...(e.evoAt || []), Date.now()] });
       close(); openMonPage(k);
       const s = document.getElementById('mp-spr'); if (s) s.classList.add('sparkle');
       confetti(); toast(`Congratulations! ${displayName(encOf(k))} evolved into ${mon(to).name}!`);
@@ -1230,7 +1324,7 @@ function openMonPage(k) {
       close(); openPicker(area);
     });
     box.querySelector('#mp-undo')?.addEventListener('click', () => {
-      const h = (e.history || []).slice(0, -1); setEnc(k, { species: h[h.length - 1], history: h }); close(); openMonPage(k);
+      const h = (e.history || []).slice(0, -1); setEnc(k, { species: h[h.length - 1], history: h, evoAt: (e.evoAt || []).slice(0, Math.max(0, h.length - 1)) }); close(); openMonPage(k);
     });
   }, () => renderPage());
 }
@@ -1447,8 +1541,904 @@ function renderMemorial(page) {
   page.innerHTML = html;
   page.querySelectorAll('[data-revive]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.revive; D().revivesUsed = (D().revivesUsed || 0) + 1;
-    setEnc(k, { state: 'box', death: '' }); renderPage(); confetti(); toast(`${displayName(encOf(k))} is back! They’re resting in the box.`);
+    const e = encOf(k), past = [...(e.pastDeaths || []), { at: e.diedAt || Date.now(), death: e.death || '', lv: e.diedLevel || '', revAt: Date.now() }];
+    setEnc(k, { state: 'box', death: '', diedAt: null, diedLevel: '', pastDeaths: past }); renderPage(); confetti(); toast(`${displayName(encOf(k))} is back! They’re resting in the box.`);
   }));
+}
+
+/* ---------- Journey & slideshow ----------
+ * d.journey = { mood, music, look, style, who:{battleId:encKey}, cap:{momentId:text}, off:{momentId:1},
+ *               at:{momentId:ts} (hand-moved order), own:[{id,t,note,at}], musicName }
+ * Moment photos: "how we met" reuses the mon's photo key "<diaryId>:<encKey>"; every other moment
+ * uses "<diaryId>:j:<momentId>". A chosen song lives in the same store as "<diaryId>:j:music". */
+const NATURE_FEEL = { Hardy: 'tough and steady', Lonely: 'a little lonely but fiercely loyal', Brave: 'fearless', Adamant: 'stubborn and determined', Naughty: 'mischievous', Bold: 'bold and cheeky', Docile: 'gentle and easygoing', Relaxed: 'laid-back and sleepy', Impish: 'playful and impish', Lax: 'carefree', Timid: 'timid and skittish', Hasty: 'always in a hurry', Serious: 'serious and focused', Jolly: 'cheerful and bouncy', Naive: 'curious and innocent', Modest: 'modest and thoughtful', Mild: 'soft-hearted', Quiet: 'quiet and watchful', Bashful: 'bashful and blushing', Rash: 'hot-headed', Calm: 'calm and serene', Gentle: 'kind and gentle', Sassy: 'sassy', Careful: 'careful and cautious', Quirky: 'quirky and unpredictable' };
+const ART_STYLES = [
+  { id: 'story', n: 'Storybook watercolour', p: 'Soft storybook watercolour illustration, warm golden light, gentle linework.' },
+  { id: 'anime', n: 'Anime film still', p: 'Anime key-frame style, vibrant colours and cinematic lighting, like a still from an animated Pokémon film.' },
+  { id: '3d', n: '3D animated film', p: 'Polished 3D animated film style, soft lighting, expressive faces.' },
+  { id: 'photo', n: 'Real-life photo', p: 'Photo-realistic, as if Pokémon were real animals, shot on 35mm film in natural light.' }
+];
+/* Towns: shown once you have reached them. "pre" lists the battles and areas that come straight after the visit,
+   so the town slots in just before the first of those you recorded. */
+const TOWNS = [
+  { id: 'wedgehurst', n: 'Wedgehurst', pre: ['r2', 'route-2', 'rolling-fields', 'r3'], fun: 'Picnic on the station platform before the train to the Wild Area', p: 'sharing a picnic on the platform of Wedgehurst’s little red-brick railway station, waiting for the train to the Wild Area, excited and a bit nervous' },
+  { id: 'camp', n: 'The Wild Area', pre: ['motostoke', 'route-3', 'r3'], o: -2, fun: 'First night camping and cooking curry in the Wild Area', p: 'camping for the first time in the Wild Area: a tent by a lake at dusk, cooking a big pot of curry over a campfire while the Pokémon play' },
+  { id: 'motostoke', n: 'Motostoke', pre: ['route-3', 'galar-mine', 'route-4', 'r3', 'b1', '1'], fun: 'Ice cream in the steam-and-clockwork city of Motostoke', p: 'getting ice cream together on the cobbled streets of Motostoke, a Victorian industrial city of giant turning cogs, brick chimneys and steam, on the night of the Gym Challenge opening ceremony' },
+  { id: 'turffield', n: 'Turffield', pre: ['1', 'route-5'], fun: 'A picnic by the ancient hillside geoglyph in Turffield', p: 'having a picnic in the rolling green farm fields of Turffield, beside a giant ancient geoglyph carved into the hillside, Wooloo wandering past' },
+  { id: 'hulbury', n: 'Hulbury', pre: ['2', 'galar-mine-no-2'], fun: 'Fresh seafood on the harbour in Hulbury', p: 'eating fresh seafood on the harbour wall of Hulbury, a seaside port town with a lighthouse, fishing boats and seagulls, sun sparkling on the water' },
+  { id: 'hammerlocke', n: 'Hammerlocke', pre: ['route-6', 'r5', '4a'], fun: 'Sunset on the castle walls of Hammerlocke', p: 'watching the sunset from the medieval castle walls of Hammerlocke, a walled city built around a castle stadium, dragon banners in the wind' },
+  { id: 'stow', n: 'Stow-on-Side', pre: ['r5', '4a', 'b3', 'glimwood-tangle'], fun: 'Shopping at the hillside bazaar of Stow-on-Side', p: 'browsing the colourful market stalls of Stow-on-Side, a sandy hillside town with a bazaar and an ancient mural above the town' },
+  { id: 'ballonlea', n: 'Ballonlea', pre: ['5', 'route-7', 'r6'], fun: 'Wandering the glowing mushroom town of Ballonlea', p: 'wandering wide-eyed through Ballonlea at night, a fairy-tale village inside a forest of giant glowing mushrooms' },
+  { id: 'circhester', n: 'Circhester', pre: ['r7', '6a', 'route-9'], fun: 'Warming up in the hot springs of snowy Circhester', p: 'relaxing in a steaming hot spring in snowy Circhester, an old stone city in the mountains, snowflakes falling' },
+  { id: 'spikemuth', n: 'Spikemuth', pre: ['m2', '7'], fun: 'A punk gig under the neon lights of Spikemuth', p: 'cheering at a punk rock gig in the neon-lit back streets of Spikemuth, everyone jumping along to the music' },
+  { id: 'wyndon', n: 'Wyndon', pre: ['e1', 'e2', 'oleana', 'e3', 'ca'], fun: 'A Ferris wheel ride over Wyndon before the final', p: 'riding a giant Ferris wheel over Wyndon, a grand capital city at night, the stadium lit up below on the eve of the Champion Cup final' }
+];
+const LEGS = [
+  ['Where it all began', 'Postwick, the Wild Area and the first Gym'], ['Salt air', 'On to Hulbury and the Water Gym'], ['Fire and steam', 'Back to Motostoke'],
+  ['Into the old towns', 'Hammerlocke and Stow-on-Side'], ['The glimmering woods', 'Through Glimwood Tangle to Ballonlea'], ['Snow and stone', 'North to Circhester'],
+  ['Neon nights', 'Spikemuth'], ['The dragon’s den', 'Raihan in Hammerlocke'], ['The Champion Cup', 'Wyndon and the final']
+];
+const KIND_LABEL = { start: 'The beginning', met: 'First met', evo: 'Evolution', battle: 'Victory', town: 'Day out', death: 'In memoriam', rev: 'Back from the brink', hof: 'Hall of Fame', own: 'Special moment' };
+const MOMENT_IDEAS = ['Our first Dynamax', 'Max Raid with friends', 'Riding the Rotom Bike', 'Spotting our first shiny', 'Curry night', 'Getting lost in a sandstorm', 'Training on the beach', 'Sheltering from a thunderstorm'];
+const MUSIC_OPTS = [['auto', 'Match the mood'], ['triumph', 'Original theme: triumphant'], ['memorial', 'Original theme: gentle and sad'], ['file', 'My own song'], ['none', 'No music']];
+
+function J() {
+  const d = D(); if (!d.journey) d.journey = {};
+  const j = d.journey;
+  ['who', 'cap', 'off', 'at'].forEach((x) => { if (!j[x] || typeof j[x] !== 'object') j[x] = {}; });
+  if (!Array.isArray(j.own)) j.own = [];
+  return j;
+}
+const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+function trainerWho() {
+  const d = D(), j = J();
+  const base = d.trainer ? `a young Pokémon trainer called ${d.trainer}` : 'a young Pokémon trainer';
+  return j.look ? `${base} (${j.look})` : base;
+}
+const trainerName = () => D().trainer || 'the trainer';
+function monWho(e, species) {
+  const m = mon(species || e.species); if (!m) return 'their Pokémon';
+  const g = e.gender === 'm' ? 'male ' : e.gender === 'f' ? 'female ' : '';
+  const sh = e.shiny ? 'shiny ' : '';
+  return e.nick ? `${e.nick} (${an(sh + g + m.name)})` : an(sh + g + m.name);
+}
+function speciesAt(e, ts) { const h = e.history && e.history.length ? e.history : [e.species]; let i = 0; (e.evoAt || []).forEach((t, n) => { if (t <= ts) i = n + 1; }); return h[Math.min(i, h.length - 1)]; }
+function promptEnd(p) {
+  p = p.replace(/(^|[.!?] )a young/g, (x) => x.replace('a young', 'A young'));
+  const st = ART_STYLES.find((s) => s.id === J().style) || ART_STYLES[0];
+  return `${p} ${st.p} Wide 16:9 landscape picture. Original artwork, no text, no logos.`;
+}
+function aliveAt(ts) {
+  return caughtList().filter((e) => (e.met || 0) <= ts && !(e.state === 'dead' && (e.diedAt || 0) < ts) && mon(e.species));
+}
+function teamWords(ts) {
+  const list = aliveAt(ts).sort((a, b) => (b.state === 'team') - (a.state === 'team')).slice(0, 6);
+  return list.length ? list.map((e) => (e.nick ? `${e.nick} the ${mon(e.species).name}` : mon(e.species).name)).join(', ') : '';
+}
+function journeyMoments() {
+  const d = D(), j = J(), out = [], caught = caughtList();
+  const push = (m) => { m.auto = m.at; if (j.at[m.id] != null) m.at = j.at[m.id]; if (!m.photoKey) m.photoKey = `${d.id}:j:${m.id}`; out.push(m); };
+  const first = Math.min(d.created || Date.now(), ...caught.map((e) => e.met || e.created || Infinity));
+  const starter = encOf('starter');
+  push({ id: 'start', at: first - 2, kind: 'start', title: 'Our adventure begins', sub: 'Postwick, Galar', mons: starter && starter.species ? [{ k: (starter.history || [starter.species])[0] }] : [],
+    prompt: promptEnd(`${trainerWho()} setting off from a cosy cottage in Postwick, a sleepy farming village in the Galar region (Pokémon Sword), on the first morning of their Pokémon journey${starter && starter.species ? `, with ${monWho(starter, (starter.history || [starter.species])[0])} bounding along beside them` : ''}, Wooloo grazing in the fields, morning sun.`) });
+  const areaTs = (k) => { const e = encOf(k); return e && e.status ? (e.met || e.created || null) : null; };
+  caught.forEach((e) => {
+    const met = e.met || e.created || first;
+    const hist = e.history && e.history.length ? e.history : [e.species];
+    const orig = hist[0], m0 = mon(orig); if (!m0) return;
+    const place = areaName(e.k), isStarter = e.k === 'starter';
+    const nat = e.nature ? `${an(e.nature)} nature (${NATURE_FEEL[e.nature] || e.nature.toLowerCase()})` : '';
+    const pr = isStarter
+      ? `Invent an original, heartwarming version of the moment ${trainerWho()} chose ${monWho(e, orig)}${nat ? ` with ${nat}` : ''} as their very first partner Pokémon in Postwick, in the Galar region from Pokémon Sword. Make the ${m0.name}’s personality obvious from its pose and face.`
+      : `Invent an original, heartwarming way that ${trainerWho()} first met ${monWho(e, orig)}${nat ? ` with ${nat}` : ''} at ${place} in the Galar region from Pokémon Sword. Show that exact first moment, with the ${m0.name}’s personality obvious from its pose and face.`;
+    push({ id: 'met:' + e.k, at: met, kind: 'met', enc: e.k, title: isStarter ? `Choosing ${e.nick || m0.name}` : `Meeting ${e.nick || m0.name}`,
+      sub: [place, e.metLevel ? 'Lv ' + e.metLevel : '', e.nature ? e.nature + ' nature' : ''].filter(Boolean).join(' · '),
+      mons: [{ k: orig, shiny: e.shiny }], photoKey: `${d.id}:${e.k}`, prompt: promptEnd(pr), type: m0.types[0] });
+    for (let i = 1; i < hist.length; i++) {
+      const a = mon(hist[i - 1]), b = mon(hist[i]); if (!a || !b) continue;
+      push({ id: `evo:${e.k}:${i}`, at: (e.evoAt || [])[i - 1] || met + i, kind: 'evo', enc: e.k, title: `${e.nick || a.name} evolved into ${b.name}!`, sub: `${a.name} → ${b.name}`,
+        mons: [{ k: hist[i - 1], shiny: e.shiny }, { k: hist[i], shiny: e.shiny }], type: b.types[0],
+        prompt: promptEnd(`${monWho(e, hist[i - 1])} glowing with bright white light as it evolves into ${an(b.name)}, caught mid-transformation, while ${trainerWho()} watches in awe. Sparkles, wind, a big emotional moment.`) });
+    }
+    (e.pastDeaths || []).forEach((p, i) => {
+      push(deathMoment(e, `death:${e.k}:${i}`, p.at || met + 1, p.death, p.lv));
+      if (p.revAt) push({ id: `rev:${e.k}:${i}`, at: p.revAt, kind: 'rev', enc: e.k, title: `${displayName(e)} came back!`, sub: 'A revive, and a second chance', mons: [{ k: e.species, shiny: e.shiny }], type: mon(e.species).types[0],
+        prompt: promptEnd(`A joyful reunion: ${monWho(e)} has just been revived and leaps into the arms of ${trainerWho()} inside a Pokémon Center, golden light, happy tears, a nurse smiling in the background.`) });
+    });
+    if (e.state === 'dead') push(deathMoment(e, 'death:' + e.k, e.diedAt || Date.now(), e.death, e.diedLevel));
+  });
+  BATTLES.forEach((b) => {
+    const ts = d.defeated[b.id]; if (!ts) return;
+    const mons = battleMons(b), ace = mons[mons.length - 1];
+    const fin = j.who[b.id] && encOf(j.who[b.id]) && mon(encOf(j.who[b.id]).species) ? { k: j.who[b.id], ...encOf(j.who[b.id]) } : null;
+    const gym = b.kind === 'gym', champ = b.kind === 'champion';
+    const finWho = fin ? monWho(fin, speciesAt(fin, ts)) : `one of ${trainerName()}’s Pokémon`;
+    push({ id: 'b:' + b.id, at: ts, kind: 'battle', battle: b.id, title: champ ? 'Champion Leon defeated!' : `Beat ${b.who}`, sub: [b.at, b.badge].filter(Boolean).join(' · '),
+      fin: fin ? fin.k : '', ace: ace ? ace.k : '', mons: [fin ? { k: speciesAt(fin, ts), shiny: fin.shiny } : null, ace ? { k: ace.k } : null].filter(Boolean), type: b.type || (ace && mon(ace.k) ? mon(ace.k).types[0] : 'normal'), major: b.major,
+      prompt: promptEnd(`A dramatic, cinematic Pokémon battle in ${b.at} in the Galar region (Pokémon Sword): ${finWho} lands the final, winning move against ${b.who}’s ${ace && mon(ace.k) ? mon(ace.k).name : 'last Pokémon'}${gym || champ || b.kind === 'cup' ? ', in a packed stadium with a roaring crowd and giant floodlights' : ''}. ${trainerWho()} cheers from the trainer’s box. Energy, motion, sparks.`) });
+  });
+  TOWNS.forEach((t) => {
+    const ts = t.pre.map((x) => d.defeated[x] || areaTs(x)).filter(Boolean);
+    if (!ts.length) return;
+    const at = Math.min(...ts) - 1 + (t.o || 0) / 10;
+    const team = teamWords(at);
+    push({ id: 'town:' + t.id, at, kind: 'town', title: t.fun, sub: t.n, mons: aliveAt(at).slice(0, 3).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'normal',
+      prompt: promptEnd(`${trainerWho()}${team ? ` and their Pokémon (${team})` : ''} ${t.p}. A happy, candid, slice-of-life moment.`) });
+  });
+  if (d.defeated.ca) {
+    const team = teamWords(d.defeated.ca + 5);
+    push({ id: 'hof', at: d.defeated.ca + 5, kind: 'hof', title: 'Champion of Galar', sub: 'Entered into the Hall of Fame', mons: aliveAt(d.defeated.ca).filter((e) => e.state === 'team').map((e) => ({ k: e.species, shiny: e.shiny })), type: 'dragon',
+      prompt: promptEnd(`A triumphant Hall of Fame portrait: ${trainerWho()}, the new Champion of Galar, lifting the trophy in the middle of Wyndon Stadium${team ? `, with ${team} gathered proudly around them` : ''}. Confetti, fireworks, golden stadium lights.`) });
+  }
+  j.own.forEach((o) => push({ id: 'own:' + o.id, at: o.at, kind: 'own', title: o.t || 'A special moment', sub: o.note || '', mons: aliveAt(o.at).slice(0, 2).map((e) => ({ k: e.species, shiny: e.shiny })), type: 'fairy',
+    prompt: promptEnd(`${o.t || 'A special moment'}${o.note ? ': ' + o.note : ''}. Featuring ${trainerWho()}${teamWords(o.at) ? ` and their Pokémon (${teamWords(o.at)})` : ''} in the Galar region from Pokémon Sword. A warm, candid moment.`) }));
+  const order = ['start', 'town', 'met', 'evo', 'battle', 'death', 'rev', 'hof', 'own'];
+  out.sort((a, b) => a.at - b.at || order.indexOf(a.kind) - order.indexOf(b.kind));
+  return out;
+}
+function deathMoment(e, id, at, cause, lv) {
+  const m = mon(e.species);
+  return { id, at, kind: 'death', enc: e.k, title: `Farewell, ${displayName(e)}`, sub: [cause || 'Lost in battle', lv ? 'Lv ' + lv : ''].filter(Boolean).join(' · '), cause, lv,
+    mons: [{ k: e.species, shiny: e.shiny }], type: m.types[0],
+    prompt: promptEnd(`A gentle, bittersweet memorial scene for ${monWho(e)}, who was lost ${cause ? `(${cause})` : 'in battle'} on the journey through Galar. ${trainerWho()} kneels to leave a flower and a Poké Ball at a little grave on a hillside at sunset, the rest of the team close by. Peaceful and hopeful, nothing upsetting shown.`) };
+}
+function badgesAt(ts) { return BATTLES.filter((b) => b.badge && D().defeated[b.id] && D().defeated[b.id] <= ts).length; }
+function journeyMood() {
+  const j = J();
+  if (j.mood === 'triumph' || j.mood === 'memorial') return j.mood;
+  return runStatus(D()) === 'lost' ? 'memorial' : 'triumph';
+}
+function defaultCaption(m) {
+  if (m.kind === 'battle') { const e = m.fin && encOf(m.fin); return e ? `${displayName(e)} landed the final blow` : m.sub; }
+  return m.sub;
+}
+
+function renderJourney(page) {
+  const d = D(), j = J(), ms = journeyMoments(), mood = journeyMood();
+  const withPic = ms.filter((m) => (m.kind === 'met' ? encOf(m.enc).photo : j.pics && j.pics[m.id])).length;
+  let html = headHtml('Our journey', `${ms.length} moment${ms.length === 1 ? '' : 's'} so far · the story your slideshow will tell`);
+  html += `<div class="show-panel">
+    <div class="sp-film">${ICONS.film}</div>
+    <div class="sp-main">
+      <div class="sp-title">The slideshow</div>
+      <div class="sp-row"><span class="lab">Mood</span><div class="seg" role="group" aria-label="Slideshow mood">
+        ${[['auto', 'Let the story decide'], ['triumph', '🏆 Triumphant'], ['memorial', '🕊️ In memoriam']].map(([v, n]) => `<button data-mood="${v}" aria-pressed="${(j.mood || 'auto') === v}">${n}</button>`).join('')}</div>
+        ${(j.mood || 'auto') === 'auto' ? `<span class="note">Right now: ${mood === 'triumph' ? 'triumphant' : 'in memoriam'}</span>` : ''}</div>
+      <div class="sp-row"><span class="lab">The run</span><select class="line" id="j-result" style="width:auto">${[['', 'Work it out for me'], ['going', 'Still going'], ['won', 'We became Champion!'], ['lost', 'It ended (wiped out or gave up)']].map(([v, n]) => `<option value="${v}" ${(d.result || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <span class="note">${{ won: '👑 Gold crown on its spine', lost: '◐ Cracked ball token on its spine', going: `🔖 Bookmark ribbon, ${Math.round(runProgress(d) * 100)}% of the way` }[runStatus(d)]}</span></div>
+      <div class="sp-row"><span class="lab">Music</span><select class="line" id="j-music" style="width:auto">${MUSIC_OPTS.map(([v, n]) => `<option value="${v}" ${(j.music || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        ${j.music === 'file' ? `<label class="btn small">${j.musicName ? 'Change song' : 'Choose a song'}<input type="file" id="j-song" accept="audio/*" hidden></label><span class="note">${j.musicName ? '♪ ' + esc(j.musicName) : 'No song chosen yet'}</span>` : ''}</div>
+      <div class="toolbar"><button class="btn primary sp-play" id="j-play">▶ Play the slideshow</button><button class="btn" id="j-video">⬇ Save as a video</button></div>
+      <p class="note">${withPic} of ${ms.length} moments have a picture. The rest get an animated card with their sprites, so it always looks finished.</p>
+    </div></div>`;
+  html += `<h2 class="ch"><small>Pictures with AI</small>Help the AI draw your story</h2>
+    <p class="note">Tap <b>Copy prompt</b> on any moment, paste it into your AI picture app, then add the picture here. Describing yourself once makes every picture match.</p>
+    <div class="form-grid">
+      <div class="field"><label for="j-look">What you look like in the pictures</label><input class="line" id="j-look" value="${esc(j.look || '')}" maxlength="140" placeholder="e.g. a girl with curly red hair, a yellow raincoat and green trainers"></div>
+      <div class="field"><label for="j-style">Picture style</label><select class="line" id="j-style">${ART_STYLES.map((s) => `<option value="${s.id}" ${(j.style || 'story') === s.id ? 'selected' : ''}>${s.n}</option>`).join('')}</select></div>
+    </div>`;
+  html += `<h2 class="ch"><small>Every step of the way</small>The timeline</h2><div class="jt">`;
+  let leg = -1;
+  ms.forEach((m) => {
+    const b = Math.min(8, badgesAt(m.at));
+    if (b !== leg) { leg = b; html += `<div class="jt-leg"><b>${esc(LEGS[b][0])}</b><span>${esc(LEGS[b][1])}</span></div>`; }
+    html += journeyCard(m);
+  });
+  html += `</div><div class="toolbar" style="margin-top:14px"><button class="btn" id="j-add">＋ Add a moment</button></div>
+    <input type="file" id="j-file" accept="image/*" hidden>
+    <p class="source">Battles, towns and the Hall of Fame join the timeline as you tick them off. Use ↑ and ↓ to fix the order if you filled things in later. Pictures stay on this device. The built-in music is composed live in your browser by this page, so it is original and free to use anywhere, including in videos you share.</p>`;
+  page.innerHTML = html;
+  const rerender = () => { const y = window.scrollY; renderPage(); window.scrollTo(0, y); };
+  page.querySelectorAll('[data-mood]').forEach((b) => b.addEventListener('click', () => { j.mood = b.dataset.mood; save(); rerender(); }));
+  page.querySelector('#j-result').addEventListener('change', (ev) => { d.result = ev.target.value; save(); rerender(); });
+  page.querySelector('#j-music').addEventListener('change', (ev) => { j.music = ev.target.value; save(); rerender(); });
+  page.querySelector('#j-song')?.addEventListener('change', async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { await photoDb.put(`${d.id}:j:music`, f); j.musicName = f.name; save(); toast('Song saved for your slideshow ♪'); rerender(); } catch (e) { toast('That song could not be saved.'); }
+  });
+  page.querySelector('#j-play').addEventListener('click', () => playShow(false));
+  page.querySelector('#j-video').addEventListener('click', () => {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('This browser can’t record video. Try Chrome, Edge or Safari 14.5+.'); return; }
+    modal(`<h2>Save as a video</h2><p>The slideshow plays once from start to finish while it records, with the music. Keep this screen open until it ends, then the video downloads.</p>
+      <p class="note">It takes as long as the slideshow itself (about ${Math.round(estimateShowSecs() / 60 * 10) / 10} min).</p>
+      <div class="toolbar"><button class="btn primary" id="rv-go">Start recording</button><button class="btn" id="rv-no">Not now</button></div>`, (box, close) => {
+      box.querySelector('#rv-no').addEventListener('click', close);
+      box.querySelector('#rv-go').addEventListener('click', () => { close(); playShow(true); });
+    });
+  });
+  const updatePrompts = () => { journeyMoments().forEach((m) => { const p = page.querySelector(`.jm[data-id="${CSS.escape(m.id)}"] .jm-prompt p`); if (p) p.textContent = m.prompt; }); };
+  page.querySelector('#j-look').addEventListener('input', (ev) => { j.look = ev.target.value.trim(); save(); updatePrompts(); });
+  page.querySelector('#j-style').addEventListener('change', (ev) => { j.style = ev.target.value; save(); updatePrompts(); });
+  const file = page.querySelector('#j-file'); let upFor = null;
+  file.addEventListener('change', async () => {
+    const f = file.files[0], m = upFor; file.value = ''; if (!f || !m) return;
+    try {
+      const blob = await shrinkImage(f); await photoDb.put(m.photoKey, blob);
+      if (photoUrls[m.photoKey]) URL.revokeObjectURL(photoUrls[m.photoKey]); delete photoUrls[m.photoKey];
+      if (m.kind === 'met') setEnc(m.enc, { photo: true }); else { j.pics = j.pics || {}; j.pics[m.id] = 1; save(); }
+      toast('Picture added to your journey ♡'); rerender();
+    } catch (e) { toast('That picture could not be saved.'); }
+  });
+  const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
+  page.querySelectorAll('.jm').forEach((card) => {
+    const m = byId[card.dataset.id]; if (!m) return;
+    const ph = card.querySelector('.jm-ph');
+    photoUrl(m.photoKey).then((url) => { if (url) { ph.classList.add('has'); ph.innerHTML = `<img src="${url}" alt="${esc(m.title)}">`; card.querySelector('[data-act="rm"]').hidden = false; } });
+    const pick = () => { upFor = m; file.click(); };
+    ph.addEventListener('click', pick);
+    card.querySelector('[data-act="up"]').addEventListener('click', pick);
+    card.querySelector('[data-act="rm"]').addEventListener('click', async () => {
+      try { await photoDb.del(m.photoKey); } catch (e) { /* ignore */ }
+      if (photoUrls[m.photoKey]) URL.revokeObjectURL(photoUrls[m.photoKey]); delete photoUrls[m.photoKey];
+      if (m.kind === 'met') setEnc(m.enc, { photo: false }); else if (j.pics) { delete j.pics[m.id]; save(); }
+      rerender();
+    });
+    card.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(m.prompt, card.querySelector('.jm-prompt')));
+    card.querySelector('[data-act="on"]').addEventListener('change', (ev) => { if (ev.target.checked) delete j.off[m.id]; else j.off[m.id] = 1; card.classList.toggle('off', !ev.target.checked); save(); });
+    card.querySelector('[data-act="cap"]').addEventListener('input', (ev) => { const v = ev.target.value.trim(); if (v) j.cap[m.id] = v; else delete j.cap[m.id]; save(); });
+    card.querySelector('[data-act="who"]')?.addEventListener('change', (ev) => { if (ev.target.value) j.who[m.battle] = ev.target.value; else delete j.who[m.battle]; save(); rerender(); });
+    card.querySelectorAll('[data-move]').forEach((btn) => btn.addEventListener('click', () => {
+      const i = ms.indexOf(m), dir = +btn.dataset.move;
+      const a = ms[i + dir], b2 = ms[i + dir * 2];
+      if (!a) return;
+      j.at[m.id] = b2 ? (a.at + b2.at) / 2 : a.at + dir;
+      save(); rerender();
+    }));
+    card.querySelector('[data-act="del"]')?.addEventListener('click', () => {
+      j.own = j.own.filter((o) => 'own:' + o.id !== m.id); delete j.at[m.id]; delete j.cap[m.id];
+      photoDb.del(m.photoKey).catch(() => {}); save(); rerender();
+    });
+    card.querySelector('[data-act="edit"]')?.addEventListener('click', () => openMomentEditor(j.own.find((o) => 'own:' + o.id === m.id)));
+  });
+  page.querySelector('#j-add').addEventListener('click', () => openMomentEditor(null));
+}
+function journeyCard(m) {
+  const j = J(), off = !!j.off[m.id];
+  const kindLab = m.kind === 'battle' && m.major ? (BATTLES.find((b) => b.id === m.battle).kind === 'gym' ? 'Gym victory' : 'Big battle') : KIND_LABEL[m.kind];
+  const when = m.at > 1e12 ? fmtDate(m.at) : '';
+  let who = '';
+  if (m.kind === 'battle') {
+    const opts = caughtList().filter((e) => mon(e.species)).map((e) => `<option value="${esc(e.k)}" ${m.fin === e.k ? 'selected' : ''}>${esc(displayName(e))} (${esc(mon(e.species).name)})</option>`).join('');
+    who = `<label class="jm-who">Who finished the fight? <select class="line" data-act="who"><option value="">Choose…</option>${opts}</select></label>`;
+  }
+  const spr = m.mons.map((x) => sprite(x.k, m.kind === 'death' ? 'spr grey' : 'spr', '', x.shiny)).join('');
+  return `<div class="jm k-${m.kind} ${off ? 'off' : ''}" data-id="${esc(m.id)}">
+    <div class="jm-ph" role="button" tabindex="0" aria-label="Add a picture for ${esc(m.title)}"><div class="jm-sprs">${spr || '<span class="ph-star">✿</span>'}</div><span class="jm-add">＋ picture</span></div>
+    <div class="jm-body">
+      <div class="jm-kind">${esc(kindLab)}${when ? ' · ' + when : ''}</div>
+      <div class="jm-title">${esc(m.title)}</div>
+      ${m.sub ? `<div class="jm-sub">${esc(m.sub)}</div>` : ''}
+      ${who}
+      <input class="line jm-cap" data-act="cap" value="${esc(j.cap[m.id] || '')}" placeholder="Slideshow caption: ${esc(defaultCaption(m) || 'add a few words')}" maxlength="120" aria-label="Slideshow caption">
+      <details class="jm-prompt"><summary>AI picture prompt</summary><p>${esc(m.prompt)}</p></details>
+      <div class="jm-acts"><button class="btn small" data-act="copy">📋 Copy prompt</button><button class="btn small ghost" data-act="up">📷 Add picture</button><button class="btn small ghost" data-act="rm" hidden>Remove picture</button>
+        ${m.kind === 'own' ? '<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost danger" data-act="del">Delete</button>' : ''}
+        <span class="jm-move"><button class="btn small ghost" data-move="-1" aria-label="Move earlier">↑</button><button class="btn small ghost" data-move="1" aria-label="Move later">↓</button></span>
+        <label class="toggle"><input type="checkbox" data-act="on" ${off ? '' : 'checked'}> In slideshow</label></div>
+    </div></div>`;
+}
+function copyText(text, details) {
+  const fallback = () => { if (details) { details.open = true; const r = document.createRange(); r.selectNodeContents(details.querySelector('p')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } toast('Press and hold the highlighted prompt to copy it'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Prompt copied! Paste it into your AI app'), fallback);
+  else fallback();
+}
+function openMomentEditor(o) {
+  const j = J(), ms = journeyMoments().filter((m) => !o || m.id !== 'own:' + o.id);
+  const afterId = o ? (ms.filter((m) => m.at < o.at).pop() || {}).id : (ms[ms.length - 1] || {}).id;
+  modal(`<h2>${o ? 'Edit this moment' : 'Add a moment'}</h2>
+    <div class="field"><label for="om-t">What happened?</label><input class="line" id="om-t" maxlength="70" value="${esc(o ? o.t : '')}" placeholder="e.g. Ice cream in Motostoke"></div>
+    <div class="chips">${MOMENT_IDEAS.map((x) => `<button class="mchip link" data-idea="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="field"><label for="om-n">A few words for the caption and the AI prompt</label><textarea class="line" id="om-n" rows="3" maxlength="200" placeholder="Who was there, where, what made it special">${esc(o ? o.note : '')}</textarea></div>
+    <div class="field"><label for="om-a">When? Put it after…</label><select class="line" id="om-a"><option value="">Right at the start</option>${ms.map((m) => `<option value="${esc(m.id)}" ${m.id === afterId ? 'selected' : ''}>${esc(m.title)}</option>`).join('')}</select></div>
+    <div class="toolbar"><button class="btn primary" id="om-save">${o ? 'Save' : 'Add to the journey'}</button></div>`, (box, close) => {
+    box.querySelectorAll('[data-idea]').forEach((b) => b.addEventListener('click', () => { box.querySelector('#om-t').value = b.dataset.idea; }));
+    box.querySelector('#om-save').addEventListener('click', () => {
+      const t = box.querySelector('#om-t').value.trim(); if (!t) { toast('Give the moment a name first'); return; }
+      const aid = box.querySelector('#om-a').value, i = ms.findIndex((m) => m.id === aid);
+      const at = i < 0 ? (ms[0] ? ms[0].at - 1 : Date.now()) : ms[i + 1] ? (ms[i].at + ms[i + 1].at) / 2 : ms[i].at + 1;
+      const rec = o || { id: uid() }; rec.t = t; rec.note = box.querySelector('#om-n').value.trim(); rec.at = at;
+      if (!o) j.own.push(rec); delete j.at['own:' + rec.id];
+      save(); close(); renderPage();
+    });
+  });
+}
+
+/* ============================================================================
+ * SLIDESHOW: drawn on a 1920×1080 canvas so it can also be recorded as a video.
+ * ==========================================================================*/
+const SW = 1920, SH = 1080;
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp01(x); return 1 - Math.pow(1 - x, 3); };
+const easeIO = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const PALETTES = {
+  triumph: { a: '#ffd166', b: '#ef476f', ink: '#fffaf0', glow: 'rgba(255,209,102,.55)', dark: '#1b1030' },
+  memorial: { a: '#c9c3e6', b: '#7a8db3', ink: '#f4f1fb', glow: 'rgba(201,195,230,.45)', dark: '#12131f' }
+};
+function estimateShowSecs() { const ms = journeyMoments().filter((m) => !J().off[m.id]); return 14 + ms.length * 6.4 + 22; }
+function loadImg(src, cors) {
+  return new Promise((res) => { if (!src) return res(null); const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+function softCopy(img, w, grey) { /* a tiny copy: scaled back up it makes a cheap, smooth blur that works on every browser */
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.max(1, Math.round(w * img.height / img.width));
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  if (grey) greyOut(x, c.width, c.height);
+  return c;
+}
+function greyOut(x, w, h) { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; }
+function greyCopy(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); greyOut(x, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0); return c;
+}
+function coverDraw(ctx, img, x, y, w, h, zoom = 1, px = 0, py = 0) {
+  const iw = img.width, ih = img.height, s = Math.max(w / iw, h / ih) * zoom;
+  const dw = iw * s, dh = ih * s;
+  ctx.drawImage(img, x + (w - dw) / 2 + px * (dw - w) / 2, y + (h - dh) / 2 + py * (dh - h) / 2, dw, dh);
+}
+function wrapLines(ctx, text, maxW, maxLines = 3) {
+  const words = String(text || '').split(/\s+/).filter(Boolean), lines = []; let cur = '';
+  words.forEach((w) => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…'; }
+  return lines;
+}
+function txt(ctx, s, x, y, font, color, align = 'center', alpha = 1, shadow = 18) {
+  ctx.save(); ctx.globalAlpha *= clamp01(alpha); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = shadow; ctx.shadowOffsetY = 3; }
+  ctx.fillText(s, x, y); ctx.restore();
+}
+function spaced(ctx, s, x, y, font, color, alpha, sp = 6) { ctx.save(); ctx.font = font; if ('letterSpacing' in ctx) ctx.letterSpacing = sp + 'px'; txt(ctx, s, x, y, font, color, 'center', alpha, 10); ctx.restore(); }
+const F = { hand: (px) => `700 ${px}px Caveat, "Comic Sans MS", cursive`, ui: (px, w = 800) => `${w} ${px}px Nunito, system-ui, sans-serif` };
+function particles(ctx, kind, time, pal, n = 46) {
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const r1 = rnd(i), r2 = rnd(i + 99), r3 = rnd(i + 199);
+    if (kind === 'petals' || kind === 'snow') {
+      const sp = 40 + r2 * 50, y = ((r1 * SH + time * sp) % (SH + 80)) - 40, x = (r3 * SW + Math.sin(time * 0.6 + i) * 60) % SW;
+      ctx.globalAlpha = 0.35 + r2 * 0.4;
+      ctx.fillStyle = kind === 'snow' ? '#ffffff' : i % 3 ? '#f4c6d7' : '#ffffff';
+      ctx.beginPath();
+      if (kind === 'snow') ctx.arc(x, y, 2 + r2 * 4, 0, 7);
+      else ctx.ellipse(x, y, 7 + r2 * 6, 4 + r2 * 3, time + i, 0, 7);
+      ctx.fill();
+    } else if (kind === 'confetti') {
+      const sp = 160 + r2 * 160, y = ((r1 * SH * 1.2 + time * sp) % (SH + 60)) - 30, x = r3 * SW + Math.sin(time * 2 + i) * 30;
+      ctx.globalAlpha = 0.9; ctx.fillStyle = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff'][i % 5];
+      ctx.save(); ctx.translate(x, y); ctx.rotate(time * 3 + i); ctx.fillRect(-9, -4, 18, 8); ctx.restore();
+    } else { /* sparkle / bokeh */
+      const x = r1 * SW, y = r3 * SH + Math.sin(time * 0.5 + i) * 20, tw = 0.5 + 0.5 * Math.sin(time * (1 + r2 * 2) + i * 3);
+      ctx.globalAlpha = (kind === 'bokeh' ? 0.12 : 0.55) * tw;
+      ctx.fillStyle = kind === 'bokeh' ? pal.a : '#ffffff';
+      ctx.beginPath(); ctx.arc(x, y, kind === 'bokeh' ? 20 + r2 * 60 : 2 + r2 * 3.5, 0, 7); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function vignette(ctx, strength = 0.6) {
+  const g = ctx.createRadialGradient(SW / 2, SH / 2, SH * 0.35, SW / 2, SH / 2, SH * 1.05);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${strength})`); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+}
+function gradientBg(ctx, c1, c2, time) {
+  const g = ctx.createLinearGradient(0, 0, SW, SH); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+  const r = ctx.createRadialGradient(SW * (0.3 + 0.1 * Math.sin(time * 0.2)), SH * 0.35, 0, SW * 0.3, SH * 0.35, SH);
+  r.addColorStop(0, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, SW, SH);
+}
+function lowerThird(ctx, s, life, dur, pal) {
+  const inT = ease((life - 0.5) / 0.9), outT = 1 - ease((life - (dur - 0.9)) / 0.7), a = Math.min(inT, outT);
+  if (a <= 0) return;
+  const g = ctx.createLinearGradient(0, SH - 420, 0, SH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)');
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = g; ctx.fillRect(0, SH - 420, SW, 420); ctx.restore();
+  const dy = (1 - inT) * 40;
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = pal.a; ctx.fillRect(120, SH - 262 + dy, 70 * inT, 5); ctx.restore();
+  txt(ctx, s.label.toUpperCase(), 210, SH - 250 + dy, F.ui(28), pal.a, 'left', a, 6);
+  txt(ctx, s.title, 120, SH - 160 + dy * 1.3, F.hand(s.title.length > 34 ? 88 : 108), pal.ink, 'left', a);
+  if (s.cap) { ctx.save(); ctx.font = F.ui(36, 700); const ls = wrapLines(ctx, s.cap, SW - 260, 2); ctx.restore(); ls.forEach((l, i) => txt(ctx, l, 122, SH - 96 + i * 46 + dy * 1.5, F.ui(36, 700), 'rgba(255,250,240,.88)', 'left', a, 8)); }
+}
+function drawSprite(ctx, img, cx, cy, size, life, i = 0, flip = false) {
+  if (!img) return;
+  const bob = Math.sin(life * 2.2 + i) * 10;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx, cy + size * 0.42, size * 0.32 - bob, size * 0.06, 0, 0, 7); ctx.fill();
+  ctx.imageSmoothingEnabled = false; ctx.translate(cx, cy + bob); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -size / 2, -size / 2, size, size); ctx.restore();
+}
+function photoBack(ctx, P, life, dur, seed, grey) {
+  const img = grey ? P.grey : P.img, soft = grey ? P.softGrey : P.soft, k = clamp01(life / (dur + 1.2));
+  const ratio = img.width / img.height, wide = ratio > 1.55 && ratio < 1.95;
+  const z0 = 1.04 + rnd(seed) * 0.04, z1 = z0 + 0.1, dir = rnd(seed + 5) < 0.5 ? -1 : 1;
+  ctx.imageSmoothingEnabled = true;
+  if (wide) { coverDraw(ctx, img, 0, 0, SW, SH, z0 + (z1 - z0) * k, dir * (k - 0.5) * 0.9, (rnd(seed + 9) - 0.5) * 0.6); return; }
+  coverDraw(ctx, soft, 0, 0, SW, SH, 1.15 + k * 0.05);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, SW, SH);
+  const h = SH * 0.86 * (1 + k * 0.06), w = h * ratio > SW * 0.84 ? SW * 0.84 : h * ratio, hh = w / ratio;
+  const x = (SW - w) / 2 + dir * (k - 0.5) * 50, y = (SH - hh) / 2 - 30 * k;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 10, y - 10, w + 20, hh + 20); ctx.restore();
+  ctx.drawImage(img, x, y, w, hh);
+}
+function typeBack(ctx, type, life, pal, grey) {
+  const c = grey ? '#59606f' : TYPE_COLORS[type] || pal.b;
+  gradientBg(ctx, c, grey ? '#1a1b26' : pal.dark, life);
+  ctx.save(); ctx.globalAlpha = 0.09; ctx.translate(SW / 2, SH / 2); ctx.rotate(life * 0.05);
+  for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1400, -90); ctx.lineTo(1400, 90); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ---------- Finale: the diary closes and goes on the bookshelf ---------- */
+const hashN = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function shelfDiaries() { /* every diary on your bookshelf, oldest first */
+  return Object.values(store.diaries).sort((a, b) => (a.created || 0) - (b.created || 0));
+}
+function coverAssets(c) { /* pattern tile + sticker picture for drawing a diary cover on the canvas */
+  const tile = document.createElement('canvas'); tile.width = tile.height = 28; const x = tile.getContext('2d');
+  x.fillStyle = x.strokeStyle = '#fff';
+  const out = { tile: null, sticker: null };
+  const p = c.pattern;
+  const done = () => { out.tile = p === 'plain' || !PATTERNS[p] ? null : tile; return out; };
+  if (p === 'dots') { x.beginPath(); x.arc(14, 14, 2.8, 0, 7); x.fill(); }
+  else if (p === 'grid') { x.globalAlpha = 0.27; x.fillRect(0, 0, 28, 2); x.fillRect(0, 0, 2, 28); }
+  else if (p === 'stripes') { x.globalAlpha = 0.4; x.lineWidth = 6; for (let i = -28; i < 56; i += 14) { x.beginPath(); x.moveTo(i, 28); x.lineTo(i + 28, 0); x.stroke(); } }
+  const jobs = [];
+  if (p === 'hearts' || p === 'stars') { const m = /url\("(.+)"\)/.exec(PATTERNS[p]); if (m) jobs.push(loadImg(m[1]).then((img) => { if (img) x.drawImage(img, 0, 0, 28, 28); })); }
+  const svg = STICKERS[c.sticker];
+  if (svg) jobs.push(loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '))).then((img) => {
+    if (!img) return;
+    try { const t = document.createElement('canvas'); t.width = t.height = 128; const tx = t.getContext('2d'); tx.drawImage(img, 0, 0, 128, 128); tx.getImageData(0, 0, 1, 1); out.sticker = t; } catch (e) { /* this browser won't let SVG stickers into a recordable canvas */ }
+  }));
+  return Promise.all(jobs).then(done, done);
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r[0], y); ctx.lineTo(x + w - r[1], y); ctx.quadraticCurveTo(x + w, y, x + w, y + r[1]); ctx.lineTo(x + w, y + h - r[1]); ctx.quadraticCurveTo(x + w, y + h, x + w - r[1], y + h); ctx.lineTo(x + r[0], y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r[0]); ctx.lineTo(x, y + r[0]); ctx.quadraticCurveTo(x, y, x + r[0], y); ctx.closePath(); }
+function drawCover(ctx, d, ca, x, y, w, h) {
+  const k = w / 340;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 50 * k; ctx.shadowOffsetY = 26 * k;
+  roundRect(ctx, x, y, w, h, [6 * k, 18 * k]); ctx.fillStyle = d.cover.color; ctx.fill(); ctx.restore();
+  ctx.save(); roundRect(ctx, x, y, w, h, [6 * k, 18 * k]); ctx.clip();
+  if (ca && ca.tile) { ctx.globalAlpha = 0.35; ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = ctx.createPattern(ca.tile, 'repeat'); ctx.fillRect(0, 0, w / k, h / k); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+  const sh = ctx.createLinearGradient(x, 0, x + 30 * k, 0); sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.fillRect(x, y, 30 * k, h);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x + 22 * k, y, 3 * k, h);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x + w - 46 * k, y, 16 * k, h);
+  ctx.restore();
+  /* label with tape */
+  ctx.save(); ctx.translate(x + w * 0.52, y + h * 0.24 + 60 * k); ctx.rotate(-0.035);
+  const lw = w * 0.7, lh = 108 * k;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16 * k; ctx.shadowOffsetY = 6 * k; ctx.fillStyle = '#fffaf0'; roundRect(ctx, -lw / 2, -lh / 2, lw, lh, [6 * k, 6 * k]); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(246,215,123,.85)';
+  [[-lw / 2 + 6 * k, -0.42], [lw / 2 - 6 * k, 0.38]].forEach(([tx, r]) => { ctx.save(); ctx.translate(tx, -lh / 2); ctx.rotate(r); ctx.fillRect(-28 * k, -10 * k, 56 * k, 20 * k); ctx.restore(); });
+  ctx.font = F.hand(Math.round((d.title.length > 18 ? 30 : 38) * k)); ctx.fillStyle = '#3a2e2a'; ctx.textAlign = 'center';
+  ctx.fillText(wrapLines(ctx, d.title, lw - 20 * k, 1)[0], 0, 4 * k);
+  ctx.font = F.ui(Math.round(15 * k), 700); ctx.fillStyle = '#6d5c55'; ctx.fillText(d.trainer ? `${d.trainer}’s Galar adventure` : 'A Galar adventure', 0, 36 * k);
+  ctx.restore();
+  if (ca && ca.sticker) { ctx.save(); ctx.translate(x + w * 0.34 + 42 * k, y + h * 0.87 - 42 * k); ctx.rotate(-0.14); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6 * k; ctx.shadowOffsetY = 4 * k; ctx.drawImage(ca.sticker, -42 * k, -42 * k, 84 * k, 84 * k); ctx.restore(); }
+}
+function drawInside(ctx, d, x, y, w, h) { /* the first page you see when the diary is open */
+  const k = w / 340;
+  ctx.save(); roundRect(ctx, x, y, w, h, [6 * k, 16 * k]); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.clip();
+  ctx.fillStyle = '#e9dcc6'; for (let ly = y + 32 * k; ly < y + h; ly += 32 * k) ctx.fillRect(x, ly, w, 1.2 * k);
+  ctx.fillStyle = 'rgba(242,167,167,.9)'; ctx.fillRect(x + 34 * k, y, 1.6 * k, h);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#6d5c55'; ctx.font = F.ui(Math.round(17 * k), 700); ctx.fillText('This diary belongs to', x + w / 2, y + h * 0.36);
+  ctx.fillStyle = '#3a2e2a'; ctx.font = F.hand(Math.round(48 * k)); ctx.fillText(d.trainer || 'a brave trainer', x + w / 2, y + h * 0.36 + 56 * k);
+  ctx.restore();
+}
+function drawSpine(ctx, b, x, bottom, w, h, glow) {
+  const st = runStatus(b);
+  if (st === 'going') { /* bookmark ribbon hanging out of the bottom, longer the further through the run */
+    const len = 30 + 110 * runProgress(b), rx = x + w * 0.62, rw = Math.max(8, w * 0.14);
+    ctx.save(); ctx.fillStyle = '#d64545'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+    ctx.beginPath(); ctx.moveTo(rx, bottom - 4); ctx.lineTo(rx + rw, bottom - 4); ctx.lineTo(rx + rw, bottom + len); ctx.lineTo(rx + rw / 2, bottom + len - rw * 0.9); ctx.lineTo(rx, bottom + len); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.save();
+  if (st === 'won') { ctx.shadowColor = 'rgba(255,209,102,.9)'; ctx.shadowBlur = 18; }
+  if (glow > 0) { ctx.shadowColor = `rgba(255,214,102,${0.9 * glow})`; ctx.shadowBlur = 40 * glow; }
+  roundRect(ctx, x, bottom - h, w, h, [4, 6]); ctx.fillStyle = b.cover.color; ctx.fill(); ctx.restore();
+  ctx.save(); roundRect(ctx, x, bottom - h, w, h, [4, 6]); ctx.clip();
+  const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); ctx.fillStyle = g; ctx.fillRect(x, bottom - h, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, bottom - h + 22, w, 6); ctx.fillRect(x, bottom - 30, w, 6);
+  if (st === 'lost') { ctx.fillStyle = 'rgba(40,36,48,.45)'; ctx.fillRect(x, bottom - h, w, h); }
+  const tok = st === 'going' ? 0 : 1, r = w * 0.3;
+  ctx.save(); ctx.translate(x + w / 2, bottom - h / 2 + tok * 22); ctx.rotate(Math.PI / 2);
+  ctx.font = F.ui(Math.round(Math.min(24, w * 0.34)), 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(wrapLines(ctx, b.title, h - 90 - tok * 50, 1)[0], 0, 0);
+  ctx.restore();
+  if (tok) { /* the token: a gold crown for a win, a cracked grey ball for a run that ended */
+    const cx = x + w / 2, cy = bottom - h + 52;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = st === 'won' ? '#ffd166' : '#d9d6de'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = st === 'won' ? '#7a5a12' : '#55505c'; ctx.stroke();
+    if (st === 'won') { const k = r / 11; ctx.beginPath(); ctx.moveTo(cx - 6 * k, cy + 4 * k); ctx.lineTo(cx - 7 * k, cy - 4 * k); ctx.lineTo(cx - 3 * k, cy - 1 * k); ctx.lineTo(cx, cy - 6 * k); ctx.lineTo(cx + 3 * k, cy - 1 * k); ctx.lineTo(cx + 7 * k, cy - 4 * k); ctx.lineTo(cx + 6 * k, cy + 4 * k); ctx.closePath(); ctx.fillStyle = '#fff6d6'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx - r * 0.3, cy - r * 0.9); ctx.lineTo(cx - r * 0.1, cy - r * 0.5); ctx.lineTo(cx - r * 0.3, cy - r * 0.2); ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.28, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function shelfSlide(pal, mood, stats, credit) {
+  const d = D(), books = shelfDiaries();
+  const spineW = (b) => 62 + (hashN(b.id) % 28), spineH = (b) => 290 + (hashN(b.id + 'h') % 60);
+  let tot = books.reduce((s, b) => s + spineW(b) + 8, -8); const sc = Math.min(1, (SW - 240) / tot); tot *= sc;
+  const shelfY = 830; let cx = SW / 2 - tot / 2;
+  const slots = books.map((b) => { const w = spineW(b) * sc, s = { b, x: cx, w, h: spineH(b) * Math.max(0.8, sc) }; cx += w + 8 * sc; return s; });
+  const mine = slots.find((s) => s.b.id === d.id);
+  const BW = 380, BH = BW * 4 / 3, BX = SW / 2 - BW / 2, BY = 360 - BH / 2 + 40;
+  return { kind: 'shelf', dur: 16, tr: 'black', need: [], prep: () => Promise.all(books.map((b) => (b.id === d.id ? coverAssets(b.cover) : null))).then((a) => ({ cover: a[books.indexOf(books.find((b) => b.id === d.id))] })), draw(ctx, life, A) {
+    const bg = ctx.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, mood === 'triumph' ? '#2b1d2e' : '#181927'); bg.addColorStop(1, '#0d0a0f'); ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+    const lamp = ctx.createRadialGradient(SW / 2, 380, 0, SW / 2, 380, 900); lamp.addColorStop(0, 'rgba(255,220,160,.22)'); lamp.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = lamp; ctx.fillRect(0, 0, SW, SH);
+    particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 30);
+    /* shelf and the other diaries */
+    const sIn = ease((life - 3.1) / 1.1);
+    if (sIn > 0) {
+      ctx.save(); ctx.globalAlpha *= sIn; ctx.translate(0, (1 - sIn) * 60);
+      const wood = ctx.createLinearGradient(0, shelfY, 0, shelfY + 46); wood.addColorStop(0, '#8b5e3c'); wood.addColorStop(1, '#5a3b25');
+      ctx.fillStyle = wood; ctx.fillRect(SW / 2 - tot / 2 - 90, shelfY, tot + 180, 40); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(SW / 2 - tot / 2 - 90, shelfY + 40, tot + 180, 14);
+      slots.forEach((s) => { if (s !== mine) drawSpine(ctx, s.b, s.x, shelfY, s.w, s.h, 0); });
+      ctx.restore();
+    }
+    /* our diary */
+    const close = easeIO((life - 1) / 2), q = easeIO((life - 3.6) / 2.8);
+    const bx = BX + (mine.x - BX) * q, by = BY + (shelfY - mine.h - BY) * q, bw = BW + (mine.w - BW) * q, bh = BH + (mine.h - BH) * q;
+    const spineA = clamp01((q - 0.55) / 0.35);
+    if (spineA < 1) {
+      ctx.save(); ctx.globalAlpha *= 1 - spineA;
+      if (close < 1) {
+        drawInside(ctx, d, bx, by, bw, bh);
+        const s = -Math.cos(Math.PI * close);
+        ctx.save(); ctx.translate(bx, 0); ctx.scale(s, 1); ctx.translate(-bx, 0);
+        if (s < 0) { ctx.save(); roundRect(ctx, bx, by, bw, bh, [6, 18]); ctx.fillStyle = d.cover.color; ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill(); ctx.restore(); }
+        else drawCover(ctx, d, A.extra && A.extra.cover, bx, by, bw, bh);
+        ctx.restore();
+      } else { const pop = 1 + 0.03 * Math.sin(clamp01((life - 3) / 0.6) * Math.PI); ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(pop, pop); ctx.translate(-(bx + bw / 2), -(by + bh / 2)); drawCover(ctx, d, A.extra && A.extra.cover, bx, by, bw, bh); ctx.restore(); }
+      ctx.restore();
+    }
+    if (spineA > 0) { const glow = life > 6.4 ? 0.55 + 0.45 * Math.sin((life - 6.4) * 2) : 0; ctx.save(); ctx.globalAlpha *= spineA; drawSpine(ctx, d, bx, by + bh, bw, bh, glow); ctx.restore(); }
+    /* the last words */
+    txt(ctx, mood === 'triumph' ? 'Thank you for the adventure' : 'Thank you for the memories', SW / 2, 170, F.hand(110), pal.ink, 'center', ease((life - 6.6) / 1.2));
+    txt(ctx, stats, SW / 2, 250, F.ui(34, 700), pal.a, 'center', ease((life - 7.4) / 1));
+    txt(ctx, `${d.title}${d.trainer ? ' · by ' + d.trainer : ''}`, SW / 2, 310, F.ui(28, 700), 'rgba(255,250,240,.75)', 'center', ease((life - 8) / 1), 6);
+    if (credit) txt(ctx, credit, SW / 2, SH - 70, F.ui(22, 700), 'rgba(255,250,240,.5)', 'center', ease((life - 8.6) / 1), 4);
+    const out = ease((life - 14.2) / 1.6); if (out > 0) { ctx.fillStyle = `rgba(0,0,0,${out})`; ctx.fillRect(0, 0, SW, SH); }
+  } };
+}
+function buildSlides(ms, mood) {
+  const d = D(), j = J(), pal = PALETTES[mood], slides = [];
+  const caught = caughtList().filter((e) => mon(e.species));
+  const lost = caught.filter((e) => e.state === 'dead'), alive = caught.filter((e) => e.state !== 'dead');
+  const team = (alive.filter((e) => e.state === 'team').length ? alive.filter((e) => e.state === 'team') : alive).slice(0, 6);
+  const span = ms.length ? [ms[0].at, ms[ms.length - 1].at].filter((x) => x > 1e12) : [];
+  const S = (o) => slides.push(Object.assign({ need: [], tr: 'fade' }, o));
+  S({ kind: 'title', dur: 7, draw(ctx, life, A) {
+    gradientBg(ctx, mood === 'triumph' ? d.cover.color : '#3b3a5a', pal.dark, life);
+    particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 60); vignette(ctx, 0.7);
+    spaced(ctx, mood === 'triumph' ? 'A POKÉMON SWORD NUZLOCKE' : 'A NUZLOCKE REMEMBERED', SW / 2, SH / 2 - 170, F.ui(30), pal.a, ease((life - 0.3) / 1), 10);
+    const s = 1 + 0.03 * ease(life / 6);
+    ctx.save(); ctx.translate(SW / 2, SH / 2 + 10); ctx.scale(s, s); txt(ctx, d.title, 0, 0, F.hand(d.title.length > 22 ? 130 : 170), pal.ink, 'center', ease((life - 0.8) / 1.2), 30); ctx.restore();
+    txt(ctx, d.trainer ? `${d.trainer}’s journey through Galar` : 'A journey through Galar', SW / 2, SH / 2 + 120, F.ui(40, 700), 'rgba(255,250,240,.9)', 'center', ease((life - 1.8) / 1));
+    if (span.length) txt(ctx, span.length > 1 && fmtDate(span[0]) !== fmtDate(span[1]) ? `${fmtDate(span[0])} – ${fmtDate(span[span.length - 1])}` : fmtDate(span[0]), SW / 2, SH / 2 + 190, F.ui(30, 700), pal.a, 'center', ease((life - 2.4) / 1));
+    void A;
+  } });
+  let leg = -1;
+  ms.forEach((m, mi) => {
+    const b = Math.min(8, badgesAt(m.at));
+    if (b !== leg) {
+      leg = b; const L = LEGS[b], n = b;
+      S({ kind: 'leg', dur: 3.8, tr: 'black', draw(ctx, life) {
+        ctx.fillStyle = pal.dark; ctx.fillRect(0, 0, SW, SH); particles(ctx, 'bokeh', life, pal, 18);
+        const w = 520 * ease((life - 0.2) / 1);
+        ctx.fillStyle = pal.a; ctx.fillRect(SW / 2 - w / 2, SH / 2 + 34, w, 4);
+        spaced(ctx, n ? `${n} BADGE${n === 1 ? '' : 'S'}` : 'CHAPTER ONE', SW / 2, SH / 2 - 92, F.ui(28), pal.a, ease((life - 0.1) / 0.8), 12);
+        txt(ctx, L[0], SW / 2, SH / 2 + 4, F.hand(120), pal.ink, 'center', ease((life - 0.3) / 0.9));
+        txt(ctx, L[1], SW / 2, SH / 2 + 100, F.ui(36, 700), 'rgba(255,250,240,.8)', 'center', ease((life - 0.8) / 0.9));
+      } });
+    }
+    const photo = m.kind === 'met' ? encOf(m.enc).photo : j.pics && j.pics[m.id];
+    const grey = m.kind === 'death', seed = mi * 7 + 3;
+    const label = m.kind === 'battle' ? (m.major ? 'Victory' : 'Rival battle') + ' · ' + (BATTLES.find((x) => x.id === m.battle).at) : `${KIND_LABEL[m.kind]}${m.kind === 'met' || m.kind === 'town' ? ' · ' + (m.kind === 'town' ? m.sub : areaName(m.enc)) : ''}`;
+    const s = { label, title: m.title, cap: j.cap[m.id] || (m.kind === 'town' ? '' : defaultCaption(m)) };
+    const need = m.mons.map((x) => ({ sprite: x.k, shiny: x.shiny, grey }));
+    if (photo) need.push({ photo: m.photoKey, grey });
+    const dur = photo ? 7 : m.kind === 'death' ? 7.5 : 6;
+    const tr = m.kind === 'death' ? 'black' : m.kind === 'battle' || m.kind === 'evo' || m.kind === 'rev' ? 'flash' : 'fade';
+    S({ kind: m.kind, dur, tr, need, draw(ctx, life, A) {
+      const P = A.photo, sp = A.sprites;
+      if (P) {
+        if (m.kind === 'rev') { photoBack(ctx, P, life, dur, seed, true); ctx.save(); ctx.globalAlpha = ease((life - 1) / 2.5); photoBack(ctx, P, life, dur, seed, false); ctx.restore(); }
+        else photoBack(ctx, P, life, dur, seed, grey);
+        if (m.kind === 'death') particles(ctx, 'petals', life, pal, 30);
+        if (m.kind === 'hof') particles(ctx, 'confetti', life, pal, 70);
+        if (m.kind === 'battle' && m.major) stamp(ctx, life, pal, BATTLES.find((x) => x.id === m.battle));
+        vignette(ctx, 0.45); lowerThird(ctx, s, life, dur, pal); return;
+      }
+      if (m.kind === 'battle') { battleCard(ctx, life, dur, m, sp, pal); lowerThird(ctx, s, life, dur, pal); return; }
+      if (m.kind === 'evo') { evoCard(ctx, life, m, sp, pal); lowerThird(ctx, s, life, dur, pal); return; }
+      typeBack(ctx, m.type, life, pal, m.kind === 'death' || (m.kind === 'rev' && life < 1.5));
+      if (m.kind === 'town' || m.kind === 'own' || m.kind === 'start') particles(ctx, 'bokeh', life, pal, 24);
+      if (m.kind === 'death') particles(ctx, 'petals', life, pal, 34);
+      if (m.kind === 'hof') particles(ctx, 'confetti', life, pal, 70);
+      if (m.kind === 'rev' || m.kind === 'met') particles(ctx, 'sparkle', life, pal, 40);
+      const n = sp.length, size = n > 2 ? 440 : n === 2 ? 560 : 720;
+      sp.forEach((img, i) => {
+        const cx = SW / 2 + (i - (n - 1) / 2) * size * 1.05, appear = ease((life - 0.2 - i * 0.25) / 0.8);
+        ctx.save(); ctx.globalAlpha *= appear; drawSprite(ctx, img, cx, SH * 0.4 + (1 - appear) * 40, size * (0.9 + 0.1 * appear), life, i); ctx.restore();
+      });
+      if (m.kind === 'death') { txt(ctx, '✿', SW / 2, SH * 0.66, F.ui(60), 'rgba(255,255,255,.7)', 'center', ease((life - 1.5) / 1)); }
+      vignette(ctx, 0.5); lowerThird(ctx, s, life, dur, pal);
+    } });
+  });
+  const finTeam = () => team.map((e) => ({ sprite: e.species, shiny: e.shiny })), finLost = () => lost.map((e) => ({ sprite: e.species, shiny: e.shiny, grey: true }));
+  const teamSlide = (title, sub) => S({ kind: 'team', dur: 4 + team.length * 0.8, tr: 'black', need: finTeam(), draw(ctx, life, A) {
+    gradientBg(ctx, mood === 'triumph' ? d.cover.color : '#3b3a5a', pal.dark, life); particles(ctx, mood === 'triumph' ? 'confetti' : 'sparkle', life, pal, mood === 'triumph' ? 60 : 40); vignette(ctx, 0.55);
+    spaced(ctx, sub, SW / 2, 170, F.ui(30), pal.a, ease(life / 0.8), 10);
+    txt(ctx, title, SW / 2, 290, F.hand(130), pal.ink, 'center', ease((life - 0.3) / 1));
+    const n = team.length, gap = Math.min(300, (SW - 200) / Math.max(1, n));
+    team.forEach((e, i) => {
+      const t = ease((life - 1 - i * 0.6) / 0.7), cx = SW / 2 + (i - (n - 1) / 2) * gap;
+      ctx.save(); ctx.globalAlpha *= t; drawSprite(ctx, A.sprites[i], cx, 600 + (1 - t) * 60, Math.min(380, gap * 1.1), life, i); ctx.restore();
+      txt(ctx, displayName(e), cx, 800, F.hand(58), pal.ink, 'center', t);
+      txt(ctx, `${mon(e.species).name}${e.level ? ' · Lv ' + e.level : ''}`, cx, 848, F.ui(26, 700), 'rgba(255,250,240,.75)', 'center', t, 6);
+    });
+  } });
+  const lostSlide = (big) => {
+    const per = big ? 1.4 : 0.7;
+    S({ kind: 'lost', dur: (big ? 6 : 4.5) + lost.length * per, tr: 'black', need: finLost(), draw(ctx, life, A) {
+      ctx.fillStyle = '#12131f'; ctx.fillRect(0, 0, SW, SH); particles(ctx, 'petals', life, PALETTES.memorial, 40);
+      spaced(ctx, big ? 'IN LOVING MEMORY' : 'AND THOSE WE LOST ALONG THE WAY', SW / 2, 150, F.ui(30), PALETTES.memorial.a, ease(life / 1), 10);
+      txt(ctx, 'Forever in our hearts', SW / 2, 260, F.hand(110), '#f4f1fb', 'center', ease((life - 0.5) / 1.2));
+      const n = lost.length, cols = Math.min(n, 6), rows = Math.ceil(n / cols), cell = Math.min(270, (SW - 200) / cols), rowH = Math.min(300, (SH - 380) / rows);
+      lost.forEach((e, i) => {
+        const t = ease((life - 1.2 - i * per) / 1.2), r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
+        const cx = SW / 2 + (c - (inRow - 1) / 2) * cell, cy = 380 + r * rowH + rowH * 0.38;
+        ctx.save(); ctx.globalAlpha *= t * 0.9; drawSprite(ctx, A.sprites[i], cx, cy, Math.min(270, rowH * 0.85), life * 0.4, i); ctx.restore();
+        txt(ctx, displayName(e), cx, cy + rowH * 0.42, F.hand(Math.min(54, rowH * 0.2)), '#f4f1fb', 'center', t);
+        txt(ctx, [mon(e.species).name, e.diedLevel ? 'Lv ' + e.diedLevel : ''].filter(Boolean).join(' · '), cx, cy + rowH * 0.42 + 36, F.ui(22, 700), 'rgba(244,241,251,.6)', 'center', t, 4);
+      });
+    } });
+  };
+  if (mood === 'triumph') { if (team.length) teamSlide(d.defeated.ca ? 'Champions of Galar' : 'The team that made it', d.defeated.ca ? 'HALL OF FAME' : 'STILL GOING STRONG'); if (lost.length) lostSlide(false); }
+  else { if (lost.length) lostSlide(true); if (team.length) teamSlide('Those who carried on', 'WITH LOVE'); }
+  const stats = [`${caught.length} Pokémon caught`, `${lost.length} lost`, `${badges()} badge${badges() === 1 ? '' : 's'}`].concat(d.defeated.ca ? ['Champion'] : []);
+  const mus = musicChoice(), credit = mus === 'none' ? '' : mus === 'file' ? `Music: ${J().musicName || 'your own song'}` : 'Music: an original theme composed live in your browser';
+  S(shelfSlide(pal, mood, stats.join('  ·  '), credit));
+  return slides;
+}
+function stamp(ctx, life, pal, b) {
+  if (!b || !b.badge) return;
+  const t = clamp01((life - 1.4) / 0.35), s = t < 1 ? 2.4 - 1.4 * ease(t) : 1;
+  if (life < 1.4) return;
+  ctx.save(); ctx.translate(SW - 300, 230); ctx.rotate(-0.18); ctx.scale(s, s); ctx.globalAlpha *= Math.min(1, t * 2);
+  ctx.strokeStyle = pal.a; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 130, 0, 7); ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 112, 0, 7); ctx.stroke();
+  txt(ctx, b.badge.replace(' Badge', ''), 0, -8, F.hand(64), pal.a, 'center', 1, 0);
+  txt(ctx, 'BADGE', 0, 42, F.ui(30), pal.a, 'center', 1, 0);
+  ctx.restore();
+}
+function battleCard(ctx, life, dur, m, sp, pal) {
+  typeBack(ctx, m.type, life, pal, false);
+  const b = BATTLES.find((x) => x.id === m.battle);
+  const ours = m.fin ? sp[0] : null, theirs = m.fin ? sp[1] : sp[0];
+  const slide = ease((life - 0.1) / 0.8);
+  ctx.save(); ctx.globalAlpha *= 0.35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(SW / 2 + 140, 0); ctx.lineTo(SW / 2 - 140, SH); ctx.lineTo(SW / 2 - 150, SH); ctx.lineTo(SW / 2 + 130, 0); ctx.fill(); ctx.restore();
+  if (ours) drawSprite(ctx, ours, SW * 0.2 - (1 - slide) * 500, SH * 0.4, 620, life, 0, true);
+  else txt(ctx, trainerName(), SW * 0.2 - (1 - slide) * 500, SH * 0.45, F.hand(110), pal.ink, 'center', slide);
+  if (theirs) { const hit = life > 2.2 ? clamp01((life - 2.2) / 0.6) : 0; ctx.save(); ctx.globalAlpha *= 1 - hit * 0.65; drawSprite(ctx, theirs, SW * 0.8 + (1 - slide) * 500 + Math.sin(life * 40) * 8 * (life > 2.1 && life < 2.5), SH * 0.4 + hit * 30, 580, life * (1 - hit), 1); ctx.restore(); }
+  const vs = clamp01((life - 0.7) / 0.3);
+  if (life < 2.2) txt(ctx, 'VS', SW / 2, SH * 0.48, F.ui(130 + (1 - vs) * 110, 800), pal.a, 'center', vs, 30);
+  else { const w = ease((life - 2.2) / 0.5); txt(ctx, m.kind === 'battle' && b.kind === 'champion' ? 'CHAMPION!' : 'VICTORY!', SW / 2, SH * 0.48, F.ui(108 + (1 - w) * 50, 800), pal.a, 'center', w, 40); }
+  if (life > 2.15 && life < 2.4) { ctx.fillStyle = `rgba(255,255,255,${1 - (life - 2.15) / 0.25})`; ctx.fillRect(0, 0, SW, SH); }
+  if (b.major) stamp(ctx, life + 1, pal, b);
+  vignette(ctx, 0.5); void dur;
+}
+function evoCard(ctx, life, m, sp, pal) {
+  typeBack(ctx, m.type, life, pal, false); particles(ctx, 'sparkle', life, pal, 60);
+  const t = clamp01((life - 0.8) / 2.2), pulse = 0.5 + 0.5 * Math.sin(life * (6 + t * 18)), size = 700;
+  const glow = ctx.createRadialGradient(SW / 2, SH * 0.42, 0, SW / 2, SH * 0.42, 420); glow.addColorStop(0, `rgba(255,255,255,${0.15 + t * 0.6})`); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, SW, SH);
+  const showNew = life > 3 ? 1 : t > 0.5 && pulse > 0.5 ? 1 : 0;
+  const img = showNew ? sp[1] : sp[0];
+  if (img) {
+    ctx.save(); if (life < 3 && life > 0.8) { ctx.filter = 'brightness(0) invert(1)'; }
+    drawSprite(ctx, img, SW / 2, SH * 0.42, size * (life < 3 ? 1 + 0.04 * pulse : 1), life, 0); ctx.restore();
+  }
+  if (life > 3 && life < 3.4) { ctx.fillStyle = `rgba(255,255,255,${1 - (life - 3) / 0.4})`; ctx.fillRect(0, 0, SW, SH); }
+  vignette(ctx, 0.45);
+}
+
+/* ---------- Music ----------
+ * Two short original themes, written for this page and played by the Web Audio API in your browser.
+ * No recording or sample is used, so there is nothing to license: they are free to use anywhere. */
+const SONGS = {
+  triumph: { bpm: 100, chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G'],
+    mel: ['G4 - C5 - D5 - E5 -', 'D5 - - - B4 - G4 -', 'A4 - C5 - E5 - D5 C5', 'C5 - - - A4 - - -', 'G4 - C5 - E5 - G5 -', 'G5 - F5 E5 D5 - B4 -', 'C5 - A4 - C5 - F5 E5', 'D5 - - - - - . .'] },
+  memorial: { bpm: 64, chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E'],
+    mel: ['A4 - - - C5 - B4 A4', 'C5 - - - - - . .', 'G4 - - - E4 - G4 -', 'D5 - - - B4 - - -', 'A4 - - - C5 - E5 -', 'F5 - E5 - C5 - - -', 'D5 - - - C5 - B4 -', 'B4 - - - G#4 - - -'] }
+};
+const CHORD_ROOT = { C: [36, 4], G: [43, 4], Am: [45, 3], F: [41, 4], Dm: [38, 3], E: [40, 4] };
+const midiOf = (n) => { const m = /^([A-G])(#|b)?(\d)$/.exec(n); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function musicChoice() { const j = J(), v = j.music || 'auto'; return v === 'auto' ? journeyMood() : v; }
+function makeSong(ac, out, which) {
+  const song = SONGS[which], step = 60 / song.bpm / 2, tri = which === 'triumph';
+  const bus = ac.createGain(); bus.gain.value = 0.9; bus.connect(out);
+  const verb = ac.createConvolver(), len = ac.sampleRate * 3, ir = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = tri ? 0.28 : 0.45; verb.connect(wet); wet.connect(bus);
+  const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); { const ch = noise.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+  const send = (node, amt) => { node.connect(bus); if (amt) { const g = ac.createGain(); g.gain.value = amt; node.connect(g); g.connect(verb); } };
+  const tone = (type, f, t, dur, peak, att, rel, rv, opts = {}) => {
+    const o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (opts.det) o.detune.value = opts.det;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att);
+    if (opts.pluck) g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    else { g.gain.setValueAtTime(peak, t + Math.max(att, dur)); g.gain.linearRampToValueAtTime(0, t + Math.max(att, dur) + rel); }
+    let node = o;
+    if (opts.lp) { const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = opts.lp; f2.Q.value = 0.6; o.connect(f2); node = f2; }
+    if (opts.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5; lg.gain.value = 6; l.connect(lg); lg.connect(o.detune); l.start(t); l.stop(t + dur + rel + 0.1); }
+    node.connect(g); send(g, rv); o.start(t); o.stop(t + (opts.pluck ? dur : Math.max(att, dur) + rel) + 0.05);
+  };
+  const hit = (t, kind) => {
+    if (kind === 'kick') { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(g); send(g, 0); o.start(t); o.stop(t + 0.35); return; }
+    const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7500 : 1700;
+    g.gain.setValueAtTime(kind === 'hat' ? 0.05 : 0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + (kind === 'hat' ? 0.05 : 0.18));
+    s.connect(f); f.connect(g); send(g, kind === 'hat' ? 0 : 0.3); s.start(t); s.stop(t + 0.25);
+  };
+  const mel = song.mel.map((bar) => bar.split(' '));
+  let n = 0, next = ac.currentTime + 0.15, timer = null;
+  const schedule = (s, t) => {
+    const loop = Math.floor(s / 64), bar = Math.floor(s / 8) % 8, pos = s % 8;
+    const [root, third] = CHORD_ROOT[song.chords[bar]], triad = [root + 24, root + 24 + third, root + 31];
+    if (pos === 0) {
+      triad.forEach((m, i) => { tone('sawtooth', hz(m), t, step * 7.6, tri ? 0.022 : 0.018, tri ? 0.4 : 1.1, 1.2, 0.5, { lp: tri ? 1500 : 900, det: i % 2 ? 7 : -7 }); tone('triangle', hz(m), t, step * 7.6, 0.02, 0.6, 1.2, 0.5); });
+      tone('triangle', hz(root), t, step * (tri ? 3.6 : 7.4), 0.2, 0.02, 0.3, 0); tone('sine', hz(root - 12 + 12), t, step * (tri ? 3.6 : 7.4), 0.12, 0.02, 0.3, 0);
+    }
+    if (tri && pos === 4) { tone('triangle', hz(root + 7), t, step * 3.6, 0.16, 0.02, 0.3, 0); }
+    const arp = [0, 1, 2, 1, 0, 2, 1, 2][pos], am = triad[arp] + 12;
+    if (tri || pos % 2 === 0 || loop > 0) tone('triangle', hz(am), t, tri ? 0.45 : 1.4, tri ? 0.07 : 0.06, 0.005, 0, 0.5, { pluck: true });
+    const note = mel[bar][pos];
+    if (note && note !== '-' && note !== '.' && (loop > 0 || bar >= (tri ? 0 : 2))) {
+      let h = 1; while (pos + h < 8 && mel[bar][pos + h] === '-') h++;
+      const m = midiOf(note) + (loop % 2 && loop > 0 && tri ? 12 : 0);
+      if (tri) { tone('sawtooth', hz(m), t, step * h * 0.95, 0.06, 0.04, 0.25, 0.35, { lp: 2400, vib: true }); tone('square', hz(m - 12), t, step * h * 0.95, 0.02, 0.04, 0.2, 0.3, { lp: 1200 }); }
+      else { tone('sine', hz(m), t, step * h * 1.6, 0.16, 0.01, 0, 0.6, { pluck: true }); tone('triangle', hz(m + 12), t, step * h, 0.025, 0.01, 0, 0.6, { pluck: true }); }
+    }
+    if (tri && (loop > 0 || bar >= 4)) { if (pos === 0 || pos === 4) hit(t, 'kick'); if (pos === 2 || pos === 6) hit(t, 'snare'); hit(t, 'hat'); }
+  };
+  return {
+    start() { const tick = () => { while (next < ac.currentTime + 0.3) { schedule(n++, next); next += step; } }; tick(); timer = setInterval(tick, 40); },
+    stop() { clearInterval(timer); }
+  };
+}
+
+/* ---------- Player ---------- */
+let showOpen = false;
+async function playShow(record) {
+  if (showOpen) return; showOpen = true;
+  const d = D(), mood = journeyMood(), music = musicChoice();
+  let ac = null;
+  try { if (music !== 'none') { ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } } catch (e) { ac = null; }
+  const back = document.createElement('div'); back.className = 'show-back';
+  back.innerHTML = `<canvas width="${SW}" height="${SH}" aria-label="Slideshow of ${esc(d.title)}"></canvas>
+    <div class="show-load">Gathering your memories…</div>
+    ${record ? '<div class="show-rec">● Recording · keep this screen open</div>' : ''}
+    <div class="show-ui" ${record ? 'hidden' : ''}>
+      <button data-c="prev" aria-label="Previous">⏮</button><button data-c="play" aria-label="Pause">⏸</button><button data-c="next" aria-label="Next">⏭</button>
+      <div class="show-bar"><span></span></div><span class="show-time">0:00</span>
+      <button data-c="full" aria-label="Full screen">⛶</button><button data-c="x" aria-label="Close slideshow">✕</button>
+    </div>
+    <div class="show-end" hidden><button class="btn primary" data-c="again">▶ Watch again</button><button class="btn" data-c="x">Close</button></div>`;
+  document.body.appendChild(back);
+  const cv = back.querySelector('canvas'), ctx = cv.getContext('2d'), ui = back.querySelector('.show-ui');
+  const ms = journeyMoments().filter((m) => !J().off[m.id]);
+  const slides = buildSlides(ms, mood);
+  const spriteCache = {}, photoCache = {};
+  const getSprite = (k, shiny, grey) => {
+    const m = mon(k); if (!m) return Promise.resolve(null);
+    const key = `${k}|${shiny ? 1 : 0}`;
+    if (!spriteCache[key]) spriteCache[key] = loadImg(spriteUrl(m.sprite, shiny), true).then((img) => img && { img, grey: greyCopy(img) });
+    return spriteCache[key].then((s) => (s ? (grey ? s.grey : s.img) : null));
+  };
+  const getPhoto = (key) => {
+    if (!photoCache[key]) photoCache[key] = photoUrl(key).then((u) => loadImg(u)).then((img) => img && { img, grey: greyCopy(img), soft: softCopy(img, 40), softGrey: softCopy(img, 40, true) });
+    return photoCache[key];
+  };
+  try { if (document.fonts) await Promise.race([Promise.all([document.fonts.load(F.hand(80)), document.fonts.load(F.ui(30)), document.fonts.load(F.ui(30, 700))]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* fall back to system fonts */ }
+  await Promise.all(slides.map(async (s) => {
+    s.assets = { sprites: [], photo: null };
+    s.assets.sprites = await Promise.all(s.need.filter((x) => x.sprite).map((x) => getSprite(x.sprite, x.shiny, x.grey)));
+    const p = s.need.find((x) => x.photo); if (p) s.assets.photo = await getPhoto(p.photo);
+    if (s.prep) s.assets.extra = await s.prep().catch(() => ({}));
+  }));
+  back.querySelector('.show-load').remove();
+  const TR = { fade: 1.1, black: 1.6, flash: 0.6 };
+  let acc = 0; slides.forEach((s) => { s.t0 = acc; acc += s.dur; });
+  const total = acc;
+  /* audio */
+  let out = null, song = null, audioEl = null, recDest = null;
+  if (ac) {
+    out = ac.createGain(); out.gain.value = 0;
+    const comp = ac.createDynamicsCompressor(); out.connect(comp); comp.connect(ac.destination);
+    if (record && ac.createMediaStreamDestination) { recDest = ac.createMediaStreamDestination(); comp.connect(recDest); }
+    if (music === 'file') {
+      try { const blob = await photoDb.get(`${d.id}:j:music`); if (blob) { audioEl = new Audio(URL.createObjectURL(blob)); audioEl.loop = true; ac.createMediaElementSource(audioEl).connect(out); } } catch (e) { audioEl = null; }
+      if (!audioEl) toast('No song chosen yet, so the slideshow plays without music.');
+    } else song = makeSong(ac, out, music);
+  }
+  const fadeTo = (v, secs) => { if (!out) return; const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(v, t + secs); };
+  const startAudio = () => { if (!ac) return; ac.resume(); if (song) song.start(); if (audioEl) audioEl.play().catch(() => {}); fadeTo(0.85, 2); };
+  /* recording */
+  let rec = null; const chunks = [];
+  if (record) {
+    const stream = cv.captureStream(30); if (recDest) recDest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+    const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+    try { rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 8e6 } : undefined); } catch (e) { rec = new MediaRecorder(stream); }
+    rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    rec.onstop = () => {
+      const mt = rec.mimeType || type || 'video/webm', blob = new Blob(chunks, { type: mt });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(d.title || 'journey').replace(/[^\w-]+/g, '-').toLowerCase()}-slideshow.${mt.includes('mp4') ? 'mp4' : 'webm'}`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      toast('Your slideshow video is downloading ♡');
+    };
+  }
+  /* clock */
+  let t0 = performance.now(), pausedAt = null, raf = 0, ended = false;
+  const now = () => (pausedAt != null ? pausedAt : (performance.now() - t0) / 1000);
+  const seek = (s) => { const t = Math.max(0, Math.min(total - 0.01, s)); if (pausedAt != null) pausedAt = t; else t0 = performance.now() - t * 1000; ended = false; back.querySelector('.show-end').hidden = true; };
+  const bufA = document.createElement('canvas'); bufA.width = SW; bufA.height = SH; const bctx = bufA.getContext('2d');
+  const drawSlide = (c, s, life) => { c.save(); c.globalAlpha = 1; c.filter = 'none'; s.draw(c, life, s.assets); c.restore(); };
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const bar = back.querySelector('.show-bar span'), timeEl = back.querySelector('.show-time');
+  const frame = () => {
+    const t = Math.min(now(), total);
+    let i = slides.findIndex((s) => t < s.t0 + s.dur); if (i < 0) i = slides.length - 1;
+    const s = slides[i], life = t - s.t0, prev = slides[i - 1], T = TR[s.tr] || 1;
+    if (prev && life < T) {
+      const k = life / T;
+      if (s.tr === 'black') {
+        if (k < 0.5) { drawSlide(ctx, prev, prev.dur + life); ctx.fillStyle = `rgba(0,0,0,${easeIO(k * 2)})`; ctx.fillRect(0, 0, SW, SH); }
+        else { drawSlide(ctx, s, life); ctx.fillStyle = `rgba(0,0,0,${1 - easeIO((k - 0.5) * 2)})`; ctx.fillRect(0, 0, SW, SH); }
+      } else {
+        drawSlide(ctx, prev, prev.dur + life); drawSlide(bctx, s, life);
+        ctx.save(); ctx.globalAlpha = easeIO(k); ctx.drawImage(bufA, 0, 0); ctx.restore();
+        if (s.tr === 'flash') { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - Math.abs(k - 0.5) * 2)})`; ctx.fillRect(0, 0, SW, SH); }
+      }
+    } else drawSlide(ctx, s, life);
+    bar.style.width = (t / total * 100) + '%'; timeEl.textContent = `${fmt(t)} / ${fmt(total)}`;
+    if (t >= total - 2.5 && out && !ended) fadeTo(0, 2.4);
+    if (t >= total && !ended) {
+      ended = true;
+      if (record) { setTimeout(() => { if (rec && rec.state !== 'inactive') rec.stop(); close(); }, 300); return; }
+      back.querySelector('.show-end').hidden = false; ui.classList.add('show'); pausedAt = total;
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  let hideT = 0; const poke = () => { ui.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => { if (pausedAt == null) ui.classList.remove('show'); }, 2600); };
+  const playBtn = back.querySelector('[data-c="play"]');
+  const togglePause = () => {
+    if (ended) return;
+    if (pausedAt == null) { pausedAt = now(); if (ac) ac.suspend(); if (audioEl) audioEl.pause(); playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play'); }
+    else { t0 = performance.now() - pausedAt * 1000; pausedAt = null; if (ac) ac.resume(); if (audioEl) audioEl.play().catch(() => {}); playBtn.textContent = '⏸'; playBtn.setAttribute('aria-label', 'Pause'); }
+    poke();
+  };
+  const jump = (dir) => { const t = now(); let i = slides.findIndex((s) => t < s.t0 + s.dur); if (i < 0) i = slides.length - 1; if (dir < 0 && t - slides[i].t0 > 1.5) seek(slides[i].t0); else seek((slides[i + dir] || slides[i]).t0); poke(); };
+  function close() {
+    cancelAnimationFrame(raf); clearTimeout(hideT); document.removeEventListener('keydown', onKey);
+    if (song) song.stop(); if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+    if (ac) ac.close().catch(() => {});
+    if (rec && rec.state !== 'inactive' && !ended) { rec.onstop = null; rec.stop(); toast('Recording cancelled.'); }
+    if (document.fullscreenElement === back) document.exitFullscreen().catch(() => {});
+    back.remove(); showOpen = false;
+  }
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') close();
+    else if (record) return;
+    else if (ev.key === ' ') { ev.preventDefault(); togglePause(); }
+    else if (ev.key === 'ArrowRight') jump(1); else if (ev.key === 'ArrowLeft') jump(-1);
+  };
+  document.addEventListener('keydown', onKey);
+  back.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-c]')?.dataset.c;
+    if (c === 'x') close(); else if (c === 'prev') jump(-1); else if (c === 'next') jump(1); else if (c === 'play') togglePause();
+    else if (c === 'again') { seek(0); pausedAt = null; t0 = performance.now(); if (ac) { ac.resume(); fadeTo(0.85, 2); } }
+    else if (c === 'full') { const el = back; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }
+    else if (!record && ev.target === cv) { ui.classList.contains('show') ? togglePause() : poke(); }
+  });
+  back.addEventListener('pointermove', () => { if (!record) poke(); });
+  back.querySelector('.show-bar').addEventListener('click', (ev) => { const r = ev.currentTarget.getBoundingClientRect(); seek((ev.clientX - r.left) / r.width * total); });
+  if (record && rec) rec.start(1000);
+  t0 = performance.now(); startAudio(); poke(); frame();
 }
 
 /* ---------- Cover & settings ---------- */
