@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="37 (best picks from all your Pokémon and a recommended team on Challenges), 13 Dec 2026">
+<meta name="diary-version" content="39 (best-pick goal mode; goals move to the next Pokémon when they become dupes; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +187,13 @@ h2.ch small { display: block; font-family: var(--body); font-size: 1rem; color: 
 .enc.dead::after { content: "In memory"; position: absolute; right: 10px; top: -10px; background: #555; color: #fff; font-family: var(--ui); font-size: .66rem; font-weight: 800; padding: 1px 8px; border-radius: 6px; transform: rotate(3deg); }
 .enc-place { font-size: 1.12rem; line-height: 1.15; }
 .enc-place small { display: block; color: var(--ink-3); font-size: .86rem; }
+.tip { margin-top: 4px; font-size: .9rem; line-height: 1.25; color: var(--ink-2); font-family: var(--body); }
+.tip.goal { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #fff4c7; border: 1px dashed #d9a400; }
+.tip.goal.met { background: #d9f2df; border-color: #3c9a5a; color: #2f6f43; }
+.tip .link-btn { font-size: .85rem; }
+.pk.fav { box-shadow: 0 0 0 2px #f0b429 inset; }
+.pk.goal { box-shadow: 0 0 0 3px #e0525b inset; background: #fff1f1; }
+.pk-badge { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); white-space: nowrap; font-family: var(--ui); font-weight: 800; font-size: .66rem; background: #fff; border-radius: 6px; padding: 1px 5px; border: 1px solid var(--rule); z-index: 1; }
 .mon-pick {
   display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 2px 10px 2px 4px; border-radius: 10px; background: #fff; border: 1.5px dashed var(--ink-3); text-align: left;
 }
@@ -1115,6 +1122,95 @@ function renderPage() {
 }
 
 /* ---------- Encounters ---------- */
+/* ---------- Wild Pokémon tips (setting on Encounters: d.opts.tips = '' | 'community' | 'goal') ----------
+ * COMMUNITY_PICKS: families Sword Nuzlocke players often rate highly, picked by hand from community guides and tier lists
+ * (not a live poll). Keyed by any member; the whole family is highlighted. */
+const COMMUNITY_PICKS = {
+  rookidee: 'Corviknight: Steel/Flying wall with only two weaknesses, and it’s there from Route 1',
+  chewtle: 'Drednaw: strong Water/Rock hitter early on, great into Kabu',
+  rolycoly: 'Coalossal: tough Rock/Fire, Steam Engine makes it fast after a Water hit',
+  toxel: 'Toxtricity: hard-hitting special attacker that’s great into Nessa and Opal',
+  machop: 'Machamp: No Guard makes Dynamic Punch always hit',
+  hatenna: 'Hatterene: Magic Bounce and big special power, great into Bea',
+  impidimp: 'Grimmsnarl: bulky Dark/Fairy with strong physical attacks',
+  joltik: 'Galvantula: fast, and Compound Eyes makes Thunder land',
+  sizzlipede: 'Centiskorch: hard-hitting Fire/Bug, handy into Opal’s Fairies',
+  arrokuda: 'Barraskewda: very fast Water attacker that hits hard',
+  wingull: 'Pelipper: Drizzle rain powers up Water moves and stops Kabu’s fire',
+  lotad: 'Ludicolo: Water/Grass with few weaknesses',
+  ralts: 'Gardevoir or Gallade: strong whichever way you evolve it',
+  gastly: 'Gengar: fast and powerful special attacker (needs a trade or Haunter is still fine)',
+  drilbur: 'Excadrill: Ground/Steel powerhouse',
+  honedge: 'Aegislash: Stance Change makes it a wall and a hitter',
+  axew: 'Haxorus: huge Attack, Dragon Dance sweeper',
+  applin: 'Flapple or Appletun: an early Dragon type',
+  dreepy: 'Dragapult: one of the fastest, strongest Pokémon in the game',
+  gible: 'Garchomp: a late-game monster if you get one',
+  larvitar: 'Tyranitar: huge bulk and Attack',
+  snom: 'Frosmoth: Quiver Dance sweeper with Ice Scales',
+  inkay: 'Malamar: Contrary Superpower keeps getting stronger',
+  cufant: 'Copperajah: big Steel attacker, great into Opal',
+  'darumaka-galar': 'Galarian Darmanitan: enormous Ice attacks',
+  eevee: 'Eevee: evolve it into whatever your team is missing',
+  togepi: 'Togekiss: Serene Grace Air Slash flinches a lot',
+  ferroseed: 'Ferrothorn: very hard to knock out',
+  duskull: 'Dusknoir: very bulky Ghost',
+  riolu: 'Lucario: fast Fighting/Steel attacker',
+  lapras: 'Lapras: bulky Water/Ice that handles Dragons',
+  sneasel: 'Weavile: very fast Dark/Ice attacker',
+  'yamask-galar': 'Runerigus: Ground/Ghost wall'
+};
+function communityPick(k) {
+  const m = mon(k); if (!m) return '';
+  const hit = Object.keys(COMMUNITY_PICKS).find((b) => mon(b) && mon(b).family === m.family);
+  return hit ? COMMUNITY_PICKS[hit] : '';
+}
+/* Who you can meet here right now: not a dupe, not in a locked spot, not over the catch limit. Rarity and weather don't matter. */
+function goalChoices(a) {
+  const fams = familiesCaught(a.k), limit = catchLimit(), out = new Set();
+  const ok = (k) => mon(k) && !(rule('dupes') && fams.has(mon(k).family));
+  if (a.g) {
+    a.g.forEach((g) => {
+      if ((g.gate && !gateOpen(g.gate)) || (lvMin(g.lv) > limit && g.m !== 'gift')) return;
+      g.k.filter((k) => !(Array.isArray(k) && k[1] > limit && g.m !== 'gift')).forEach((k) => { k = Array.isArray(k) ? k[0] : k; if (ok(k)) out.add(k); });
+    });
+    if (out.size) return [...out];
+  }
+  (a.m || []).forEach((k) => { if (ok(k)) out.add(k); });
+  return [...out];
+}
+/* Best-pick ranking: community favourites first, then the strongest final form the family can reach (base stat total). */
+let FAMILY_BST = null;
+function familyBest(k) { if (!FAMILY_BST) { FAMILY_BST = {}; Object.keys(DEX).forEach((x) => { const f = DEX[x][3]; FAMILY_BST[f] = Math.max(FAMILY_BST[f] || 0, BST[x] || 0); }); } return FAMILY_BST[mon(k).family] || 0; }
+const goalRank = (k) => (communityPick(k) ? 1000 : 0) + familyBest(k);
+/* d.goals[areaKey] = the goal. Random mode picks once and keeps it until you reroll; best-pick mode always takes the top of the
+ * ranking. Either way, if the goal turns into a dupe before the area is written up, the next one takes its place. */
+function areaGoal(a, reroll) {
+  const d = D(); d.goals = d.goals || {};
+  const best = d.opts.tips === 'best', e = encOf(a.k) || {}, g0 = d.goals[a.k];
+  if (e.status) return g0 || null;
+  const choices = goalChoices(a);
+  let pick = null;
+  if (best) pick = choices.sort((x, y) => goalRank(y) - goalRank(x) || (DEX[x][5] - DEX[y][5]))[0] || null;
+  else if (!reroll && g0 && choices.includes(g0)) return g0;
+  else { const c = choices.length > 1 && reroll ? choices.filter((k) => k !== g0) : choices; pick = c.length ? c[Math.floor(Math.random() * c.length)] : null; }
+  if (pick !== g0) { if (pick) d.goals[a.k] = pick; else delete d.goals[a.k]; save(); }
+  return pick;
+}
+function tipHtml(a) {
+  if (a.custom) return '';
+  const tips = D().opts.tips, e = encOf(a.k) || {};
+  if (tips === 'goal' || tips === 'best') {
+    const g = areaGoal(a); if (!g) return '';
+    const met = e.species && mon(e.species) && mon(e.species).family === mon(g).family;
+    return `<div class="tip goal ${met ? 'met' : ''}">${tips === 'best' ? '🏆' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || tips === 'best' ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}</div>`;
+  }
+  if (tips === 'community' && !e.status) {
+    const seen = new Set(), list = goalChoices(a).filter((k) => communityPick(k) && !seen.has(mon(k).family) && seen.add(mon(k).family));
+    return list.length ? `<div class="tip fav">⭐ Fan favourites here: ${list.map((k) => `<b title="${esc(communityPick(k))}">${esc(mon(k).name)}</b>`).join(', ')}</div>` : '';
+  }
+  return '';
+}
 function encRow(a) {
   const e = encOf(a.k) || {};
   const m = e.species ? mon(e.species) : null;
@@ -1131,7 +1227,7 @@ function encRow(a) {
   }
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
   return `<div class="enc ${e.status || ''} ${e.state === 'dead' ? 'dead' : ''}" data-k="${esc(a.k)}">
-    <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}</div>
+    <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}${tipHtml(a)}</div>
     <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name, e.shiny) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${e.shiny && m ? '<span class="tag shiny">✨ shiny</span>' : ''}${state}${dupe}${off}</span></span></button>
     <input class="line nick" data-act="nick" placeholder="${m ? 'Nickname…' : ''}" value="${esc(e.nick || '')}" aria-label="Nickname for ${esc(a.n)}" ${m ? '' : 'disabled'}>
     <select class="line status" data-act="status" aria-label="What happened on ${esc(a.n)}">
@@ -1150,6 +1246,7 @@ function renderEncounters(page) {
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="only-open" ${ui.onlyOpen ? 'checked' : ''}> Hide areas I’ve finished</label>
     <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> Include Isle of Armor & Crown Tundra</label>
     <label class="toggle">Order: <select class="line" id="order" style="width:auto"><option value="story" ${d.opts.order !== 'catch' ? 'selected' : ''}>Story chapters</option><option value="catch" ${d.opts.order === 'catch' ? 'selected' : ''}>When I can first catch there</option></select></label>
+    <label class="toggle">Wild tips: <select class="line" id="tips" style="width:auto"><option value="" ${!d.opts.tips ? 'selected' : ''}>Off</option><option value="community" ${d.opts.tips === 'community' ? 'selected' : ''}>⭐ Community picks</option><option value="goal" ${d.opts.tips === 'goal' ? 'selected' : ''}>🎯 Random goal</option><option value="best" ${d.opts.tips === 'best' ? 'selected' : ''}>🏆 Best-pick goal</option></select></label>
     <button class="btn small" id="go-extras">🎁 Gifts & shinies${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>
     <div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every chapter</button><button class="btn small ghost" data-fold-all="open">▾ Open every chapter</button></div>`;
   if (d.opts.order === 'catch') html += catchOrderHtml(areas);
@@ -1165,7 +1262,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 37 · best picks from all your Pokémon and a recommended team for each challenge, 13 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 39 · new best-pick goal mode, and goals move on by themselves when they become dupes; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them: 👀 wandering in the overworld (you can see them coming), ❗ hidden in the tall grass (random encounters), 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers and 🎁 gifts. Percentages are each spot’s encounter rates from the game’s own encounter tables, and in the Wild Area they change with the weather. Access and strong wanderers come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1174,6 +1271,8 @@ function renderEncounters(page) {
   wireItemLinks(page);
   wireFolds(page);
   page.querySelector('#order').addEventListener('change', (ev) => { d.opts.order = ev.target.value; save(); renderPage(); });
+  page.querySelector('#tips').addEventListener('change', (ev) => { d.opts.tips = ev.target.value; save(); renderPage(); if (ev.target.value) toast(ev.target.value === 'goal' ? '🎯 Every open area now has a random goal Pokémon' : ev.target.value === 'best' ? '🏆 Every open area’s goal is now its best pick' : '⭐ Fan favourites are starred'); });
+  page.querySelectorAll('[data-goal-roll]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const a = allAreas().find((x) => x.k === b.dataset.goalRoll); if (a) { areaGoal(a, true); renderPage(); } }));
   page.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => { const a = allAreas().find((x) => x.k === b.dataset.jump); if (a) openPicker(a); }));
   wireEncRows(page);
 }
@@ -1335,6 +1434,8 @@ function openPicker(area) {
   const fams = familiesCaught(area.k);
   const hasWx = !!(area.g && area.g.some((g) => g.wx));
   let wsel = hasWx && d.wx && d.wx[area.k] || 'all';
+  const goalOn = (d.opts.tips === 'goal' || d.opts.tips === 'best') && !area.custom;
+  let goal = goalOn ? areaGoal(area) : null;
   modal(`<h2>Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?</h2>
     <div class="toolbar">
       ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all"> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
@@ -1342,18 +1443,20 @@ function openPicker(area) {
       ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
     </div>
     ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="Weather"><button data-wx="all">🌦️ Any weather</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
-    <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the Wild Area map in your game). ' : ''}${area.g ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}</p>
+    <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the Wild Area map in your game). ' : ''}${area.g ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${d.opts.tips === 'community' ? ' ⭐ marks community favourites (hover or long-press for why).' : ''}</p>
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
+      if (goalOn) { goal = areaGoal(area); box.querySelector('#pk-goal').innerHTML = goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''; }
       const term = q.value.trim().toLowerCase();
       const match = (k) => !term || DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term;
       const limit = catchLimit();
       const card = (k, lv, locked, wxs, rate) => {
         const m = mon(k), dupe = rule('dupes') && fams.has(m.family), off = rule('mono') && !m.types.includes(d.monoType);
         const tooHigh = lv && lv > limit;
-        return `<button class="pk ${dupe || off || locked ? 'dim' : ''}" data-k="${k}" aria-current="${k === cur}">
-          ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}
+        const fav = d.opts.tips === 'community' && communityPick(k), isGoal = goal === k;
+        return `<button class="pk ${dupe || off || locked ? 'dim' : ''} ${fav ? 'fav' : ''} ${isGoal ? 'goal' : ''}" data-k="${k}" aria-current="${k === cur}" ${fav ? `title="${esc(fav)}"` : ''}>
+          ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}${isGoal ? '<span class="pk-badge">🎯 Goal</span>' : fav ? '<span class="pk-badge">⭐</span>' : ''}
           ${sprite(k, '', '')}<span class="pkn">${esc(m.name)}</span>${lv ? `<span class="pklv ${tooHigh ? 'bad' : ''}">Lv ${lv}${tooHigh ? ` · ${badgesFor(lv)} badges` : ''}</span>` : ''}<span class="tys">${m.types.map(tyPill).join('')}</span>${rate ? `<span class="pkr" title="Encounter rate">${rate}</span>` : ''}${wxs && wxs.length < WEATHERS.length ? `<span class="wxs" title="${wxs.map((w) => w[2]).join(', ')}">${wxs.map((w) => w[1]).join('')}</span>` : ''}</button>`;
       };
       if (!showAll && area.g) {
