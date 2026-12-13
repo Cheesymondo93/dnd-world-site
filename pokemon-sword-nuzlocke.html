@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="38 (wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
+<meta name="diary-version" content="39 (goals re-roll when they become dupes; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1179,8 +1179,12 @@ function goalChoices(a) {
 function areaGoal(a, reroll) {
   const d = D(); d.goals = d.goals || {};
   const e = encOf(a.k) || {};
-  if (!reroll && d.goals[a.k]) return d.goals[a.k];
-  if (e.status && !reroll) return null;
+  const g0 = d.goals[a.k];
+  // A goal that turned into a dupe (that family was caught somewhere else) is swapped for a new one, unless this area is already written up.
+  const dupeNow = g0 && !e.status && rule('dupes') && mon(g0) && familiesCaught(a.k).has(mon(g0).family);
+  if (!reroll && g0 && !dupeNow) return g0;
+  if (e.status && !reroll) return g0 || null;
+  if (dupeNow) reroll = false;
   const c = goalChoices(a).filter((k) => !reroll || k !== d.goals[a.k] || goalChoices(a).length === 1);
   if (!c.length) return null;
   d.goals[a.k] = c[Math.floor(Math.random() * c.length)]; save();
@@ -1251,7 +1255,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 38 · wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 39 · random goals re-roll by themselves if they become dupes; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them: 👀 wandering in the overworld (you can see them coming), ❗ hidden in the tall grass (random encounters), 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers and 🎁 gifts. Percentages are each spot’s encounter rates from the game’s own encounter tables, and in the Wild Area they change with the weather. Access and strong wanderers come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
