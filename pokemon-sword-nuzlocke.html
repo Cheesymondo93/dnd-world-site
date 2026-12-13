@@ -191,10 +191,6 @@ h2.ch small { display: block; font-family: var(--body); font-size: 1rem; color: 
 .tip.goal { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #fff4c7; border: 1px dashed #d9a400; }
 .tip.goal.met { background: #d9f2df; border-color: #3c9a5a; color: #2f6f43; }
 .tip .link-btn { font-size: .85rem; }
-.pk-rank { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: #fffaf0; border: 1px dashed #d9a400; }
-.pk-rank ol { margin: 4px 0 0; padding-left: 26px; columns: 3 160px; font-size: .92rem; }
-.pk-rank li.dupe { color: var(--ink-3); text-decoration: line-through; }
-.pk-rank li.dupe .tag { text-decoration: none; }
 .goal-why { display: block; font-size: .85rem; color: var(--ink-2); }
 .pk.fav { box-shadow: 0 0 0 2px #f0b429 inset; }
 .pk.goal { box-shadow: 0 0 0 3px #e0525b inset; background: #fff1f1; }
@@ -1204,11 +1200,6 @@ function goalWhy(k) {
 }
 const goalRank = (k) => (communityPick(k) ? 1000 : 0) + familyBest(k);
 const byRank = (x, y) => goalRank(y) - goalRank(x) || (DEX[x][5] - DEX[y][5]);
-/* The whole route ranked, top to bottom: community favourites first, then by fighting strength. Dupes go to the very bottom. */
-function routeRanking(a) {
-  const live = goalChoices(a).sort(byRank), dupes = goalChoices(a, true).filter((k) => !live.includes(k)).sort(byRank);
-  return { live, dupes };
-}
 /* d.goals[areaKey] = the goal. Random mode picks once and keeps it until you reroll; best-pick mode always takes the top of the
  * ranking. Either way, if the goal turns into a dupe before the area is written up, the next one takes its place. */
 function areaGoal(a, reroll) {
@@ -1229,8 +1220,7 @@ function tipHtml(a) {
   if (tips === 'off') return '';
   const g = areaGoal(a); if (!g) return '';
   const met = e.species && mon(e.species) && mon(e.species).family === mon(g).family, comm = tips === 'community';
-  const others = comm && !e.status ? routeRanking(a).live.filter((k) => k !== g).slice(0, 3) : [];
-  return `<div class="tip goal ${met ? 'met' : ''}">${comm ? '⭐' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : e.status ? `The goal was ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || comm ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}${comm && !met && !e.status ? `<span class="goal-why">Why: ${esc(goalWhy(g))}</span>` : ''}${others.length ? `<span class="goal-why">Next: ${others.map((k, i) => `#${i + 2} <b ${communityPick(k) ? `title="${esc(communityPick(k))}"` : ''}>${esc(mon(k).name)}</b>${communityPick(k) ? ' ⭐' : ''}`).join(', ')} · full ranking in the picker</span>` : ''}</div>`;
+    return `<div class="tip goal ${met ? 'met' : ''}">${comm ? '⭐' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : e.status ? `The goal was ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || comm ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}${comm && !met && !e.status ? `<span class="goal-why">Why: ${esc(goalWhy(g))}</span>` : ''}</div>`;
   return '';
 }
 function encRow(a) {
@@ -1466,13 +1456,9 @@ function openPicker(area) {
     </div>
     ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="Weather"><button data-wx="all">🌦️ Any weather</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
     <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the Wild Area map in your game). ' : ''}${area.g ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
-    <div id="pk-rank"></div>
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
-      const rk = tipMode() === 'community' && !area.custom ? routeRanking(area) : null, rankOf = rk ? new Map(rk.live.map((k, i) => [k, i + 1])) : new Map();
-      if (rk) box.querySelector('#pk-rank').innerHTML = rk.live.length + rk.dupes.length ? `<div class="pk-rank"><b>🏆 Ranking for ${esc(area.n)}</b> <span class="note">community favourites (⭐) first, then strongest. Dupes drop to the bottom.</span>
-        <ol>${rk.live.map((k) => `<li title="${esc(goalWhy(k))}">${esc(mon(k).name)}${communityPick(k) ? ' ⭐' : ''}</li>`).join('')}${rk.dupes.map((k) => `<li class="dupe">${esc(mon(k).name)} <span class="tag warn">dupe</span></li>`).join('')}</ol></div>` : '';
       if (goalOn) { goal = areaGoal(area); box.querySelector('#pk-goal').innerHTML = goal ? ` ${tipMode() === 'community' ? '⭐' : '🎯'} Your goal here is <b>${esc(mon(goal).name)}</b>.${tipMode() === 'community' ? ' ' + esc(goalWhy(goal)) : ''}` : ''; }
       const term = q.value.trim().toLowerCase();
       const match = (k) => !term || DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term;
@@ -1482,7 +1468,7 @@ function openPicker(area) {
         const tooHigh = lv && lv > limit;
         const fav = tipMode() === 'community' && !dupe && communityPick(k), isGoal = goal === k;
         return `<button class="pk ${dupe || off || locked ? 'dim' : ''} ${fav ? 'fav' : ''} ${isGoal ? 'goal' : ''}" data-k="${k}" aria-current="${k === cur}" ${fav ? `title="${esc(fav)}"` : ''}>
-          ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}${isGoal ? `<span class="pk-badge">${tipMode() === 'community' ? `⭐ #1 Goal` : '🎯 Goal'}</span>` : rankOf.has(k) ? `<span class="pk-badge">${fav ? '⭐ ' : ''}#${rankOf.get(k)}</span>` : fav ? '<span class="pk-badge">⭐</span>' : ''}
+          ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}${isGoal ? `<span class="pk-badge">${tipMode() === 'community' ? '⭐' : '🎯'} Goal</span>` : fav ? '<span class="pk-badge">⭐</span>' : ''}
           ${sprite(k, '', '')}<span class="pkn">${esc(m.name)}</span>${lv ? `<span class="pklv ${tooHigh ? 'bad' : ''}">Lv ${lv}${tooHigh ? ` · ${badgesFor(lv)} badges` : ''}</span>` : ''}<span class="tys">${m.types.map(tyPill).join('')}</span>${rate ? `<span class="pkr" title="Encounter rate">${rate}</span>` : ''}${wxs && wxs.length < WEATHERS.length ? `<span class="wxs" title="${wxs.map((w) => w[2]).join(', ')}">${wxs.map((w) => w[1]).join('')}</span>` : ''}</button>`;
       };
       if (!showAll && area.g) {
