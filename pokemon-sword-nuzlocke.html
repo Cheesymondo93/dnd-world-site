@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="39 (goals re-roll when they become dupes; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
+<meta name="diary-version" content="39 (goals are always achievable and re-roll when they stop being; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1165,30 +1165,45 @@ function communityPick(k) {
   const hit = Object.keys(COMMUNITY_PICKS).find((b) => mon(b) && mon(b).family === m.family);
   return hit ? COMMUNITY_PICKS[hit] : '';
 }
-/* Who you could still really meet here right now: not a dupe, under the catch limit. */
+/* Goals must be achievable: someone you can really meet here right now. Leaves out dupes, locked spots, anyone over the
+ * catch limit, rare spawns (under 5%) and, in the Wild Area, anyone who needs other weather than the one you picked
+ * (with no weather picked, only Pokémon that turn up in at least 3 kinds of weather). Returns [species, weight]: common ones are likelier. */
+const GOAL_MIN_RATE = 5;
 function goalChoices(a) {
-  const fams = familiesCaught(a.k), limit = catchLimit();
+  const d = D(), fams = familiesCaught(a.k), limit = catchLimit();
   const ok = (k) => mon(k) && !(rule('dupes') && fams.has(mon(k).family));
+  const wsel = d.wx && d.wx[a.k] || 'all', out = new Map();
+  const add = (k, w) => { if (ok(k)) out.set(k, Math.max(out.get(k) || 0, w)); };
   if (a.g) {
-    const list = a.g.filter((g) => !(g.gate && !gateOpen(g.gate)) && !(lvMin(g.lv) > limit && g.m !== 'gift')).flatMap((g) => g.k.map((k) => (Array.isArray(k) ? k[0] : k)));
-    const u = [...new Set(list)].filter(ok); if (u.length) return u;
+    a.g.forEach((g) => {
+      if ((g.gate && !gateOpen(g.gate)) || (lvMin(g.lv) > limit && g.m !== 'gift')) return;
+      const keys = (g.wx && wsel !== 'all' ? (g.wx[wsel] || []) : g.k).filter((k) => !(Array.isArray(k) && k[1] > limit && g.m !== 'gift')).map((k) => (Array.isArray(k) ? k[0] : k));
+      keys.forEach((k) => {
+        if (g.wx && wsel === 'all' && WEATHERS.filter(([c]) => (g.wx[c] || []).some((x) => (Array.isArray(x) ? x[0] : x) === k)).length < 3) return;
+        const rate = g.r ? g.r[k] : g.wr ? (wsel !== 'all' ? (g.wr[wsel] || {})[k] : Math.max(0, ...Object.values(g.wr).map((w) => w[k] || 0))) : null;
+        if (rate !== null && rate !== undefined && rate < GOAL_MIN_RATE) return;
+        add(k, rate || 10);
+      });
+    });
+    if (out.size) return [...out];
   }
-  return [...new Set(a.m || [])].filter(ok);
+  [...new Set(a.m || [])].forEach((k) => add(k, 10));
+  return [...out];
 }
-/* d.goals[areaKey] = species picked at random once, kept until you reroll it. */
+/* d.goals[areaKey] = species picked at random once, kept until you reroll it. If it stops being achievable (a dupe now,
+ * or not in today's weather) before the area is written up, a new one is picked by itself. */
 function areaGoal(a, reroll) {
   const d = D(); d.goals = d.goals || {};
-  const e = encOf(a.k) || {};
-  const g0 = d.goals[a.k];
-  // A goal that turned into a dupe (that family was caught somewhere else) is swapped for a new one, unless this area is already written up.
-  const dupeNow = g0 && !e.status && rule('dupes') && mon(g0) && familiesCaught(a.k).has(mon(g0).family);
-  if (!reroll && g0 && !dupeNow) return g0;
-  if (e.status && !reroll) return g0 || null;
-  if (dupeNow) reroll = false;
-  const c = goalChoices(a).filter((k) => !reroll || k !== d.goals[a.k] || goalChoices(a).length === 1);
-  if (!c.length) return null;
-  d.goals[a.k] = c[Math.floor(Math.random() * c.length)]; save();
-  return d.goals[a.k];
+  const e = encOf(a.k) || {}, g0 = d.goals[a.k];
+  if (e.status) return g0 || null;
+  const choices = goalChoices(a);
+  if (!reroll && g0 && choices.some(([k]) => k === g0)) return g0;
+  const c = choices.length > 1 && reroll ? choices.filter(([k]) => k !== g0) : choices;
+  if (!c.length) { if (g0) { delete d.goals[a.k]; save(); } return null; }
+  let r = Math.random() * c.reduce((t, [, w]) => t + w, 0), pick = c[0][0];
+  for (const [k, w] of c) { r -= w; if (r <= 0) { pick = k; break; } }
+  d.goals[a.k] = pick; save();
+  return pick;
 }
 function tipHtml(a) {
   if (a.custom) return '';
@@ -1199,7 +1214,7 @@ function tipHtml(a) {
     return `<div class="tip goal ${met ? 'met' : ''}">🎯 ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}</div>`;
   }
   if (tips === 'community' && !e.status) {
-    const seen = new Set(), list = goalChoices(a).filter((k) => communityPick(k) && !seen.has(mon(k).family) && seen.add(mon(k).family));
+    const seen = new Set(), list = goalChoices(a).map(([k]) => k).filter((k) => communityPick(k) && !seen.has(mon(k).family) && seen.add(mon(k).family));
     return list.length ? `<div class="tip fav">⭐ Fan favourites here: ${list.map((k) => `<b title="${esc(communityPick(k))}">${esc(mon(k).name)}</b>`).join(', ')}</div>` : '';
   }
   return '';
@@ -1255,7 +1270,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 39 · random goals re-roll by themselves if they become dupes; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 39 · random goals are always achievable (no dupes, rare spawns or wrong weather) and re-roll by themselves; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them: 👀 wandering in the overworld (you can see them coming), ❗ hidden in the tall grass (random encounters), 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers and 🎁 gifts. Percentages are each spot’s encounter rates from the game’s own encounter tables, and in the Wild Area they change with the weather. Access and strong wanderers come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1427,7 +1442,8 @@ function openPicker(area) {
   const fams = familiesCaught(area.k);
   const hasWx = !!(area.g && area.g.some((g) => g.wx));
   let wsel = hasWx && d.wx && d.wx[area.k] || 'all';
-  const goal = d.opts.tips === 'goal' && !area.custom ? areaGoal(area) : null;
+  const goalOn = d.opts.tips === 'goal' && !area.custom;
+  let goal = goalOn ? areaGoal(area) : null;
   modal(`<h2>Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?</h2>
     <div class="toolbar">
       ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all"> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
@@ -1435,10 +1451,11 @@ function openPicker(area) {
       ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
     </div>
     ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="Weather"><button data-wx="all">🌦️ Any weather</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
-    <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the Wild Area map in your game). ' : ''}${area.g ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}${d.opts.tips === 'community' ? ' ⭐ marks community favourites (hover or long-press for why).' : ''}</p>
+    <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the Wild Area map in your game). ' : ''}${area.g ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${d.opts.tips === 'community' ? ' ⭐ marks community favourites (hover or long-press for why).' : ''}</p>
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
+      if (goalOn) { goal = areaGoal(area); box.querySelector('#pk-goal').innerHTML = goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''; }
       const term = q.value.trim().toLowerCase();
       const match = (k) => !term || DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term;
       const limit = catchLimit();
