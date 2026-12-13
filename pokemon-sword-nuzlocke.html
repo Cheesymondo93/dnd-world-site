@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="36 (back-to-top button, overworld vs hidden encounters with rates), 13 Dec 2026">
+<meta name="diary-version" content="37 (best picks from all your Pokémon and a recommended team on Challenges), 13 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -319,6 +319,17 @@ select.line { cursor: pointer; }
 .mu-row { display: flex; gap: 10px; align-items: center; margin: 4px 0; } .mu-lab { font-family: var(--ui); font-weight: 800; min-width: 74px; font-size: .9rem; }
 .mu-row.good .mu-lab { color: var(--ok); } .mu-row.bad .mu-lab { color: var(--ink-3); }
 .mu-team { display: grid; gap: 6px; }
+.mu-rank { font-family: var(--ui); font-weight: 800; font-size: .8rem; color: var(--ink-3); position: absolute; left: 6px; top: 4px; }
+.mu-mon { position: relative; padding-left: 22px; } .mu-mon.off { opacity: .55; }
+.fold.rec { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, #fff); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+.rec-h { font-family: var(--hand); font-weight: 400; font-size: 1.5rem; margin: 0; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+.rec-mon { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding: 8px; border-radius: 10px; background: #fff; border: 1px solid var(--rule); }
+.rec-mon img { width: 52px; height: 52px; image-rendering: pixelated; }
+.rec-n { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; line-height: 1.2; }
+.rec-i { font-family: var(--ui); font-weight: 800; font-size: .72rem; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-grid; place-items: center; }
+.rec-why { margin: 4px 0 0; padding-left: 18px; font-size: .92rem; color: var(--ink-2); }
+.rec-tools { margin: 8px 0 0; }
 .mu-mon { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #fff; border: 2px solid var(--rule); }
 .mu-mon img { width: 48px; height: 48px; image-rendering: pixelated; } .mu-why { font-size: .92rem; color: var(--ink-2); }
 .mu-v { font-family: var(--ui); font-weight: 800; font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); white-space: nowrap; }
@@ -1154,7 +1165,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 36 · back-to-top button, overworld vs hidden encounters with rates, 13 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 37 · best picks from all your Pokémon and a recommended team for each challenge, 13 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them: 👀 wandering in the overworld (you can see them coming), ❗ hidden in the tall grass (random encounters), 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers and 🎁 gifts. Percentages are each spot’s encounter rates from the game’s own encounter tables, and in the Wild Area they change with the weather. Access and strong wanderers come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1594,14 +1605,20 @@ function renderChallenges(page) {
           <div class="ab">${m.a ? esc(titleCase(m.a)) : ''}${m.i ? ' · holds ' + esc(titleCase(m.i)) : ''}</div>
           <div class="mv">${m.m.map((mv) => { const x = MOVES[mv]; return x ? `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}" title="${esc(titleCase(x[1]))} · ${x[2] === 'p' ? 'Physical' : x[2] === 's' && x[3] ? 'Special' : x[3] ? 'Special' : 'Status'}${x[3] ? ' · ' + x[3] + ' power' : ''}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>` : ''; }).join('')}</div>
           ${m.note ? `<span class="if">${esc(m.note)}</span>` : ''}${ifStarter}<span class="mu-hint">⚔ Tap for matchups</span></div>`;
-      }).join('')}</div></article>`;
+      }).join('')}</div>${done ? '' : (() => { const rec = recommendTeam(b); return rec.picks.length ? recHtml(b, rec, foldOpen('rec:' + b.id, isNext)) : ''; })()}</article>`;
   });
   html += '<p class="source">Teams, levels and moves are from Pokémon Sword (Bea and Gordie are the Sword gym leaders; Shield has Allister and Melony). Move pills are coloured by type, with base power.</p>';
   page.innerHTML = html;
   page.querySelector('#rival-caps').addEventListener('change', (ev) => { d.opts.rivalCaps = ev.target.checked; save(); renderPage(); });
   page.querySelector('#dlc2').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
+  wireFolds(page);
   page.querySelectorAll('.battle').forEach((art) => {
     const id = art.dataset.b, b = BATTLES.find((x) => x.id === id);
+    art.querySelector('[data-use-rec]')?.addEventListener('click', () => {
+      const keep = new Set(recommendTeam(b).picks.map((x) => x.e.k));
+      livingMons().forEach((e) => { const want = keep.has(e.k) ? 'team' : 'box'; if (e.state !== want) setEnc(e.k, { state: want }); });
+      renderPage(); toast(`Party ready for ${b.who}!`);
+    });
     art.querySelector('[data-won]').addEventListener('change', (ev) => {
       if (ev.target.checked) { d.defeated[id] = Date.now(); save(); renderPage(); const st = document.querySelector(`.battle[data-b="${CSS.escape(id)}"] .stamp`); if (st) st.classList.add('pop'); if (b.badge || b.kind === 'champion') { confetti(); toast(b.kind === 'champion' ? 'You’re the Champion of Galar!' : `You earned the ${b.badge}!${rule('revive') ? ' +1 revive token' : ''}`); } }
       else { delete d.defeated[id]; save(); renderPage(); }
@@ -1626,26 +1643,109 @@ function openMatchup(b, om) {
   const abNote = ABILITY_DEF[ab] ? `<p class="note">Its ability <b>${esc(titleCase(ab))}</b> is counted: ${Object.entries(ABILITY_DEF[ab]).map(([t, v]) => `${titleCase(t)} moves ${v === 0 ? 'do nothing' : v < 1 ? 'do half' : 'do extra'}`).join(', ')}.</p>` : '';
   const moves = om.m.map((mv) => MOVES[mv]).filter(Boolean);
   const hits = moves.filter((x) => x[2] === 'p' || x[3] > 0);
-  const alive = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
-  const team = alive.some((e) => e.state === 'team') ? alive.filter((e) => e.state === 'team') : alive;
-  const rows = team.map((e) => {
-    const me = mon(e.species);
-    const atk = Math.max(...me.types.map((t) => typeEff(t, p.types, ab)));
-    const bestT = me.types.reduce((a, t) => (typeEff(t, p.types, ab) > typeEff(a, p.types, ab) ? t : a), me.types[0]);
-    const threats = hits.map((x) => ({ x, e: typeEff(x[1], me.types) })).sort((a, c) => c.e - a.e);
-    const top = threats[0], danger = top ? top.e : 1;
-    const v = atk >= 2 && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
-    return { v: v[0], html: `<div class="mu-mon ${v[0]}">${sprite(e.species, '', me.name, e.shiny)}<div><b>${esc(displayName(e))}</b> <span class="note">${esc(me.name)}</span> ${me.types.map(tyPill).join(' ')}
-      <div class="mu-why">${esc(titleCase(bestT))} moves from it do <b>${effTxt(atk)}</b>${top ? ` · ${esc(p.name)}’s ${esc(top.x[0])} does <b>${effTxt(danger)}</b> to it` : ''}</div></div><span class="mu-v">${v[1]}</span></div>` };
+  const capped = rule('hardCap') && b && (b.major || D().opts.rivalCaps);
+  const ranked = livingMons().map((e) => rateVs(e, om)).sort((a, c) => c.score - a.score);
+  const rows = ranked.map((r, i) => {
+    const e = r.e, me = mon(e.species), over = overCap(e, b);
+    return `<div class="mu-mon ${r.v[0]} ${over && capped ? 'off' : ''}"><span class="mu-rank">${i + 1}</span>${sprite(e.species, '', me.name, e.shiny)}<div><b>${esc(displayName(e))}</b> <span class="note">${e.nick ? esc(me.name) : ''}${e.nick && r.lv ? ' · ' : ''}${r.lv ? 'Lv ' + r.lv : ''}</span> ${me.types.map(tyPill).join(' ')}
+      <span class="tag ${e.state === 'team' ? 'good' : ''}">${e.state === 'team' ? 'In party' : 'In box'}</span>${over ? `<span class="tag warn">Over cap${capped ? ', sits out' : ''}</span>` : ''}
+      <div class="mu-why">${whyVs(r)}</div></div><span class="mu-v">${r.v[1]}</span></div>`;
   });
-  const order = { good: 0, even: 1, mid: 2, bad: 3 };
-  rows.sort((a, c) => order[a.v] - order[c.v]);
   modal(`<h2>${esc(p.name)} <span class="note" style="font-family:var(--body);font-size:1rem">${esc(b.who)}’s · Lv ${om.l}</span></h2>
     <div class="mu-top">${sprite(om.k, '', p.name)}<div>${p.types.map(tyPill).join(' ')}${ab ? `<div class="note">Ability: ${esc(titleCase(ab))}${om.i ? ' · holds ' + esc(titleCase(om.i)) : ''}</div>` : ''}</div></div>
     <h3 class="mu-h">Hit it with</h3>${row('×4', groups[4], 'good')}${row('×2', groups[2], 'good')}${groups[4].length + groups[2].length ? '' : '<p class="note">Nothing is super effective against it.</p>'}
     <h3 class="mu-h">Don’t bother with</h3>${row('½', groups[.5], 'bad')}${row('¼', groups[.25], 'bad')}${row('No effect', groups[0], 'bad')}${abNote}
     <h3 class="mu-h">Its moves</h3><div class="mv">${moves.map((x) => `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>`).join(' ')}</div>
-    <h3 class="mu-h">Your team against it</h3>${rows.length ? `<div class="mu-team">${rows.map((r) => r.html).join('')}</div><p class="note">Based on each Pokémon’s own types (its best same-type attack) and the moves this opponent really has.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
+    <h3 class="mu-h">All your Pokémon against it, best first</h3>${rows.length ? `<div class="mu-team">${rows.join('')}</div><p class="note">Everyone alive is ranked, party and box. The order uses each Pokémon’s best same-type attack, the moves this opponent really has, levels (add “Level now” on a Pokémon’s page) and base stats. No AI, just the type chart.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
+}
+
+/* ---------- Team advice (rule-based, no AI) ----------
+ * Everything here comes from the type chart, levels and base stat totals, so the same diary always gives the same answer.
+ * BST = base stat total per species (PokeAPI pokemon_stats.csv). */
+const BST={"bulbasaur":318,"ivysaur":405,"venusaur":525,"charmander":309,"charmeleon":405,"charizard":534,"squirtle":314,"wartortle":405,"blastoise":530,"caterpie":195,"metapod":205,"butterfree":395,"weedle":195,"kakuna":205,"beedrill":395,"pidgey":251,"pidgeotto":349,"pidgeot":479,"rattata":253,"raticate":413,"spearow":262,"fearow":442,"ekans":288,"arbok":448,"pikachu":320,"raichu":485,"sandshrew":300,"sandslash":450,"nidoran-f":275,"nidorina":365,"nidoqueen":505,"nidoran-m":273,"nidorino":365,"nidoking":505,"clefairy":323,"clefable":483,"vulpix":299,"ninetales":505,"jigglypuff":270,"wigglytuff":435,"zubat":245,"golbat":455,"oddish":320,"gloom":395,"vileplume":490,"paras":285,"parasect":405,"venonat":305,"venomoth":450,"diglett":265,"dugtrio":425,"meowth":290,"persian":440,"psyduck":320,"golduck":500,"mankey":305,"primeape":455,"growlithe":350,"arcanine":555,"poliwag":300,"poliwhirl":385,"poliwrath":510,"abra":310,"kadabra":400,"alakazam":500,"machop":305,"machoke":405,"machamp":505,"bellsprout":300,"weepinbell":390,"victreebel":490,"tentacool":335,"tentacruel":515,"geodude":300,"graveler":390,"golem":495,"ponyta":410,"rapidash":500,"slowpoke":315,"slowbro":490,"magnemite":325,"magneton":465,"farfetchd":377,"doduo":310,"dodrio":470,"seel":325,"dewgong":475,"grimer":325,"muk":500,"shellder":305,"cloyster":525,"gastly":310,"haunter":405,"gengar":500,"onix":385,"drowzee":328,"hypno":483,"krabby":325,"kingler":475,"voltorb":330,"electrode":490,"exeggcute":325,"exeggutor":530,"cubone":320,"marowak":425,"hitmonlee":455,"hitmonchan":455,"lickitung":385,"koffing":340,"weezing":490,"rhyhorn":345,"rhydon":485,"chansey":450,"tangela":435,"kangaskhan":490,"horsea":295,"seadra":440,"goldeen":320,"seaking":450,"staryu":340,"starmie":520,"mr-mime":460,"scyther":500,"jynx":455,"electabuzz":490,"magmar":495,"pinsir":500,"tauros":490,"magikarp":200,"gyarados":540,"lapras":535,"ditto":288,"eevee":325,"vaporeon":525,"jolteon":525,"flareon":525,"porygon":395,"omanyte":355,"omastar":495,"kabuto":355,"kabutops":495,"aerodactyl":515,"snorlax":540,"articuno":580,"zapdos":580,"moltres":580,"dratini":300,"dragonair":420,"dragonite":600,"mewtwo":680,"mew":600,"chikorita":318,"bayleef":405,"meganium":525,"cyndaquil":309,"quilava":405,"typhlosion":534,"totodile":314,"croconaw":405,"feraligatr":530,"sentret":215,"furret":415,"hoothoot":262,"noctowl":452,"ledyba":265,"ledian":390,"spinarak":250,"ariados":400,"crobat":535,"chinchou":330,"lanturn":460,"pichu":205,"cleffa":218,"igglybuff":210,"togepi":245,"togetic":405,"natu":320,"xatu":470,"mareep":280,"flaaffy":365,"ampharos":510,"bellossom":490,"marill":250,"azumarill":420,"sudowoodo":410,"politoed":500,"hoppip":250,"skiploom":340,"jumpluff":460,"aipom":360,"sunkern":180,"sunflora":425,"yanma":390,"wooper":210,"quagsire":430,"espeon":525,"umbreon":525,"murkrow":405,"slowking":490,"misdreavus":435,"unown":336,"wobbuffet":405,"girafarig":455,"pineco":290,"forretress":465,"dunsparce":415,"gligar":430,"steelix":510,"snubbull":300,"granbull":450,"qwilfish":440,"scizor":500,"shuckle":505,"heracross":500,"sneasel":430,"teddiursa":330,"ursaring":500,"slugma":250,"magcargo":430,"swinub":250,"piloswine":450,"corsola":410,"remoraid":300,"octillery":480,"delibird":330,"mantine":485,"skarmory":465,"houndour":330,"houndoom":500,"kingdra":540,"phanpy":330,"donphan":500,"porygon2":515,"stantler":465,"smeargle":250,"tyrogue":210,"hitmontop":455,"smoochum":305,"elekid":360,"magby":365,"miltank":490,"blissey":540,"raikou":580,"entei":580,"suicune":580,"larvitar":300,"pupitar":410,"tyranitar":600,"lugia":680,"ho-oh":680,"celebi":600,"treecko":310,"grovyle":405,"sceptile":530,"torchic":310,"combusken":405,"blaziken":530,"mudkip":310,"marshtomp":405,"swampert":535,"poochyena":220,"mightyena":420,"zigzagoon":240,"linoone":420,"wurmple":195,"silcoon":205,"beautifly":395,"cascoon":205,"dustox":385,"lotad":220,"lombre":340,"ludicolo":480,"seedot":220,"nuzleaf":340,"shiftry":480,"taillow":270,"swellow":455,"wingull":270,"pelipper":440,"ralts":198,"kirlia":278,"gardevoir":518,"surskit":269,"masquerain":454,"shroomish":295,"breloom":460,"slakoth":280,"vigoroth":440,"slaking":670,"nincada":266,"ninjask":456,"shedinja":236,"whismur":240,"loudred":360,"exploud":490,"makuhita":237,"hariyama":474,"azurill":190,"nosepass":375,"skitty":260,"delcatty":400,"sableye":380,"mawile":380,"aron":330,"lairon":430,"aggron":530,"meditite":280,"medicham":410,"electrike":295,"manectric":475,"plusle":405,"minun":405,"volbeat":430,"illumise":430,"roselia":400,"gulpin":302,"swalot":467,"carvanha":305,"sharpedo":460,"wailmer":400,"wailord":500,"numel":305,"camerupt":460,"torkoal":470,"spoink":330,"grumpig":470,"spinda":360,"trapinch":290,"vibrava":340,"flygon":520,"cacnea":335,"cacturne":475,"swablu":310,"altaria":490,"zangoose":458,"seviper":458,"lunatone":460,"solrock":460,"barboach":288,"whiscash":468,"corphish":308,"crawdaunt":468,"baltoy":300,"claydol":500,"lileep":355,"cradily":495,"anorith":355,"armaldo":495,"feebas":200,"milotic":540,"castform":420,"kecleon":440,"shuppet":295,"banette":455,"duskull":295,"dusclops":455,"tropius":460,"chimecho":455,"absol":465,"wynaut":260,"snorunt":300,"glalie":480,"spheal":290,"sealeo":410,"walrein":530,"clamperl":345,"huntail":485,"gorebyss":485,"relicanth":485,"luvdisc":330,"bagon":300,"shelgon":420,"salamence":600,"beldum":300,"metang":420,"metagross":600,"regirock":580,"regice":580,"registeel":580,"latias":600,"latios":600,"kyogre":670,"groudon":670,"rayquaza":680,"jirachi":600,"deoxys":600,"turtwig":318,"grotle":405,"torterra":525,"chimchar":309,"monferno":405,"infernape":534,"piplup":314,"prinplup":405,"empoleon":530,"starly":245,"staravia":340,"staraptor":485,"bidoof":250,"bibarel":410,"kricketot":194,"kricketune":384,"shinx":263,"luxio":363,"luxray":523,"budew":280,"roserade":515,"cranidos":350,"rampardos":495,"shieldon":350,"bastiodon":495,"burmy":224,"wormadam":424,"mothim":424,"combee":244,"vespiquen":474,"pachirisu":405,"buizel":330,"floatzel":495,"cherubi":275,"cherrim":450,"shellos":325,"gastrodon":475,"ambipom":482,"drifloon":348,"drifblim":498,"buneary":350,"lopunny":480,"mismagius":495,"honchkrow":505,"glameow":310,"purugly":452,"chingling":285,"stunky":329,"skuntank":479,"bronzor":300,"bronzong":500,"bonsly":290,"mime-jr":310,"happiny":220,"chatot":411,"spiritomb":485,"gible":300,"gabite":410,"garchomp":600,"munchlax":390,"riolu":285,"lucario":525,"hippopotas":330,"hippowdon":525,"skorupi":330,"drapion":500,"croagunk":300,"toxicroak":490,"carnivine":454,"finneon":330,"lumineon":460,"mantyke":345,"snover":334,"abomasnow":494,"weavile":510,"magnezone":535,"lickilicky":515,"rhyperior":535,"tangrowth":535,"electivire":540,"magmortar":540,"togekiss":545,"yanmega":515,"leafeon":525,"glaceon":525,"gliscor":510,"mamoswine":530,"porygon-z":535,"gallade":518,"probopass":525,"dusknoir":525,"froslass":480,"rotom":440,"uxie":580,"mesprit":580,"azelf":580,"dialga":680,"palkia":680,"heatran":600,"regigigas":670,"giratina":680,"cresselia":580,"phione":480,"manaphy":600,"darkrai":600,"shaymin":600,"arceus":720,"victini":600,"snivy":308,"servine":413,"serperior":528,"tepig":308,"pignite":418,"emboar":528,"oshawott":308,"dewott":413,"samurott":528,"patrat":255,"watchog":420,"lillipup":275,"herdier":370,"stoutland":500,"purrloin":281,"liepard":446,"pansage":316,"simisage":498,"pansear":316,"simisear":498,"panpour":316,"simipour":498,"munna":292,"musharna":487,"pidove":264,"tranquill":358,"unfezant":488,"blitzle":295,"zebstrika":497,"roggenrola":280,"boldore":390,"gigalith":515,"woobat":323,"swoobat":425,"drilbur":328,"excadrill":508,"audino":445,"timburr":305,"gurdurr":405,"conkeldurr":505,"tympole":294,"palpitoad":384,"seismitoad":509,"throh":465,"sawk":465,"sewaddle":310,"swadloon":380,"leavanny":500,"venipede":260,"whirlipede":360,"scolipede":485,"cottonee":280,"whimsicott":480,"petilil":280,"lilligant":480,"basculin":460,"sandile":292,"krokorok":351,"krookodile":519,"darumaka":315,"darmanitan":480,"maractus":461,"dwebble":325,"crustle":485,"scraggy":348,"scrafty":488,"sigilyph":490,"yamask":303,"cofagrigus":483,"tirtouga":355,"carracosta":495,"archen":401,"archeops":567,"trubbish":329,"garbodor":474,"zorua":330,"zoroark":510,"minccino":300,"cinccino":470,"gothita":290,"gothorita":390,"gothitelle":490,"solosis":290,"duosion":370,"reuniclus":490,"ducklett":305,"swanna":473,"vanillite":305,"vanillish":395,"vanilluxe":535,"deerling":335,"sawsbuck":475,"emolga":428,"karrablast":315,"escavalier":495,"foongus":294,"amoonguss":464,"frillish":335,"jellicent":480,"alomomola":470,"joltik":319,"galvantula":472,"ferroseed":305,"ferrothorn":489,"klink":300,"klang":440,"klinklang":520,"tynamo":275,"eelektrik":405,"eelektross":515,"elgyem":335,"beheeyem":485,"litwick":275,"lampent":370,"chandelure":520,"axew":320,"fraxure":410,"haxorus":540,"cubchoo":305,"beartic":505,"cryogonal":515,"shelmet":305,"accelgor":495,"stunfisk":471,"mienfoo":350,"mienshao":510,"druddigon":485,"golett":303,"golurk":483,"pawniard":340,"bisharp":490,"bouffalant":490,"rufflet":350,"braviary":510,"vullaby":370,"mandibuzz":510,"heatmor":484,"durant":484,"deino":300,"zweilous":420,"hydreigon":600,"larvesta":360,"volcarona":550,"cobalion":580,"terrakion":580,"virizion":580,"tornadus":580,"thundurus":580,"reshiram":680,"zekrom":680,"landorus":600,"kyurem":660,"keldeo":580,"meloetta":600,"genesect":600,"chespin":313,"quilladin":405,"chesnaught":530,"fennekin":307,"braixen":409,"delphox":534,"froakie":314,"frogadier":405,"greninja":530,"bunnelby":237,"diggersby":423,"fletchling":278,"fletchinder":382,"talonflame":499,"scatterbug":200,"spewpa":213,"vivillon":411,"litleo":369,"pyroar":507,"flabebe":303,"floette":371,"florges":552,"skiddo":350,"gogoat":531,"pancham":348,"pangoro":495,"furfrou":472,"espurr":355,"meowstic":466,"honedge":325,"doublade":448,"aegislash":500,"spritzee":341,"aromatisse":462,"swirlix":341,"slurpuff":480,"inkay":288,"malamar":482,"binacle":306,"barbaracle":500,"skrelp":320,"dragalge":494,"clauncher":330,"clawitzer":500,"helioptile":289,"heliolisk":481,"tyrunt":362,"tyrantrum":521,"amaura":362,"aurorus":521,"sylveon":525,"hawlucha":500,"dedenne":431,"carbink":500,"goomy":300,"sliggoo":452,"goodra":600,"klefki":470,"phantump":309,"trevenant":474,"pumpkaboo":335,"gourgeist":494,"bergmite":304,"avalugg":514,"noibat":245,"noivern":535,"xerneas":680,"yveltal":680,"zygarde":600,"diancie":600,"hoopa":600,"volcanion":600,"rowlet":320,"dartrix":420,"decidueye":530,"litten":320,"torracat":420,"incineroar":530,"popplio":320,"brionne":420,"primarina":530,"pikipek":265,"trumbeak":355,"toucannon":485,"yungoos":253,"gumshoos":418,"grubbin":300,"charjabug":400,"vikavolt":500,"crabrawler":338,"crabominable":478,"oricorio":476,"cutiefly":304,"ribombee":464,"rockruff":280,"lycanroc":487,"wishiwashi":175,"mareanie":305,"toxapex":495,"mudbray":385,"mudsdale":500,"dewpider":269,"araquanid":454,"fomantis":250,"lurantis":480,"morelull":285,"shiinotic":405,"salandit":320,"salazzle":480,"stufful":340,"bewear":500,"bounsweet":210,"steenee":290,"tsareena":510,"comfey":485,"oranguru":490,"passimian":490,"wimpod":230,"golisopod":530,"sandygast":320,"palossand":480,"pyukumuku":410,"type-null":534,"silvally":570,"minior":440,"komala":480,"turtonator":485,"togedemaru":435,"mimikyu":476,"bruxish":475,"drampa":485,"dhelmise":517,"jangmo-o":300,"hakamo-o":420,"kommo-o":600,"tapu-koko":570,"tapu-lele":570,"tapu-bulu":570,"tapu-fini":570,"cosmog":200,"cosmoem":400,"solgaleo":680,"lunala":680,"nihilego":570,"buzzwole":570,"pheromosa":570,"xurkitree":570,"celesteela":570,"kartana":570,"guzzlord":570,"necrozma":600,"magearna":600,"marshadow":600,"poipole":420,"naganadel":540,"stakataka":570,"blacephalon":570,"zeraora":600,"meltan":300,"melmetal":600,"grookey":310,"thwackey":420,"rillaboom":530,"scorbunny":310,"raboot":420,"cinderace":530,"sobble":310,"drizzile":420,"inteleon":530,"skwovet":275,"greedent":460,"rookidee":245,"corvisquire":365,"corviknight":495,"blipbug":180,"dottler":335,"orbeetle":505,"nickit":245,"thievul":455,"gossifleur":250,"eldegoss":460,"wooloo":270,"dubwool":490,"chewtle":284,"drednaw":485,"yamper":270,"boltund":490,"rolycoly":240,"carkol":410,"coalossal":510,"applin":260,"flapple":485,"appletun":485,"silicobra":315,"sandaconda":510,"cramorant":475,"arrokuda":280,"barraskewda":490,"toxel":242,"toxtricity":502,"sizzlipede":305,"centiskorch":525,"clobbopus":310,"grapploct":480,"sinistea":308,"polteageist":508,"hatenna":265,"hattrem":370,"hatterene":510,"impidimp":265,"morgrem":370,"grimmsnarl":510,"obstagoon":520,"perrserker":440,"cursola":510,"sirfetchd":507,"mr-rime":520,"runerigus":483,"milcery":270,"alcremie":495,"falinks":470,"pincurchin":435,"snom":185,"frosmoth":475,"stonjourner":470,"eiscue":470,"indeedee":475,"morpeko":436,"cufant":330,"copperajah":500,"dracozolt":505,"arctozolt":505,"dracovish":505,"arctovish":505,"duraludon":535,"dreepy":270,"drakloak":410,"dragapult":600,"zacian":660,"zamazenta":660,"eternatus":690,"kubfu":385,"urshifu":550,"zarude":600,"regieleki":580,"regidrago":580,"glastrier":580,"spectrier":580,"calyrex":500,"meowth-galar":290,"ponyta-galar":410,"rapidash-galar":500,"slowpoke-galar":315,"slowbro-galar":490,"farfetchd-galar":377,"weezing-galar":490,"mr-mime-galar":460,"articuno-galar":580,"zapdos-galar":580,"moltres-galar":580,"slowking-galar":490,"corsola-galar":410,"zigzagoon-galar":240,"linoone-galar":420,"darumaka-galar":315,"darmanitan-galar":480,"yamask-galar":303,"stunfisk-galar":471};
+const OFF_PTS = (x) => x >= 4 ? 3 : x >= 2 ? 2 : x === 0 ? -2 : x <= .25 ? -1.5 : x < 1 ? -1 : 0;
+const DEF_PTS = (x) => x >= 4 ? -3 : x >= 2 ? -2 : x === 0 ? 2 : x <= .25 ? 1.5 : x < 1 ? 1 : 0;
+const myLevel = (e) => parseInt(e.level, 10) || parseInt(e.metLevel, 10) || 0;
+const livingMons = () => caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
+const battleTop = (b) => Math.max(...battleMons(b).map((m) => m.l));
+/* Over the cap for this battle: only big battles (and rivals when they set caps) have one. */
+const overCap = (e, b) => (b.major || D().opts.rivalCaps) && myLevel(e) > battleTop(b);
+/* How one of your Pokémon does against one opponent Pokémon. */
+function rateVs(e, om) {
+  const me = mon(e.species), p = mon(om.k), ab = om.a || '';
+  const bestT = me.types.reduce((a, t) => (typeEff(t, p.types, ab) > typeEff(a, p.types, ab) ? t : a), me.types[0]);
+  const atk = typeEff(bestT, p.types, ab);
+  const all = om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0));
+  const hits = all.some((x) => x[3] > 0) ? all.filter((x) => x[3] > 0) : all; // moves like Endeavor (no set power) only count if it has nothing else
+  const threats = (hits.length ? hits.map((x) => ({ n: x[0], e: typeEff(x[1], me.types), pw: x[3] })) : p.types.map((t) => ({ n: titleCase(t) + ' moves', e: typeEff(t, me.types), pw: 0 }))).sort((a, c) => c.e - a.e || c.pw - a.pw);
+  const top = threats[0], danger = top.e, lv = myLevel(e);
+  const gap = lv ? Math.max(-3, Math.min(2, (lv - om.l) / 5)) : -.5;
+  const score = OFF_PTS(atk) + DEF_PTS(danger) + gap + ((BST[e.species] || 400) - 400) / 120;
+  const v = atk >= 2 && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
+  return { e, om, p, bestT, atk, top, danger, lv, score, v };
+}
+const whyVs = (r) => `${esc(titleCase(r.bestT))} moves from it do <b>${effTxt(r.atk)}</b> · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it`}`;
+/* Up to 6 of your living Pokémon for one battle. Picks one at a time, each time taking whoever adds most:
+ * having a strong answer to every opponent counts most, then all-round strength, and three or more
+ * Pokémon weak to the same attack type the opponents really use costs points. */
+function recommendTeam(b) {
+  const foes = battleMons(b);
+  let pool = livingMons();
+  if (rule('hardCap')) pool = pool.filter((e) => !overCap(e, b));
+  if (!pool.length || !foes.length) return { picks: [], foes };
+  const lo = Math.min(...foes.map((m) => m.l)), hi = Math.max(...foes.map((m) => m.l));
+  const w = foes.map((om, i) => 1 + (om.l - lo) / (hi - lo + 1) * .5 + (i === foes.length - 1 ? .3 : 0));
+  const ws = w.reduce((s, x) => s + x, 0);
+  const R = new Map(pool.map((e) => [e.k, foes.map((om) => rateVs(e, om))]));
+  const avg = new Map(pool.map((e) => [e.k, R.get(e.k).reduce((s, r, i) => s + r.score * w[i], 0) / ws]));
+  const atkTypes = [...new Set(foes.flatMap((om) => om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0)).map((x) => x[1])))];
+  const value = (set) => {
+    let v = 0;
+    foes.forEach((om, i) => { v += w[i] * Math.max(...set.map((e) => R.get(e.k)[i].score)); });
+    set.forEach((e) => { v += .35 * avg.get(e.k); });
+    atkTypes.forEach((t) => { const n = set.filter((e) => typeEff(t, mon(e.species).types) >= 2).length; if (n >= 3) v -= (n - 2) * 1.5; });
+    return v;
+  };
+  const picks = [];
+  while (picks.length < Math.min(6, pool.length)) {
+    let best = null, bv = -Infinity;
+    pool.forEach((e) => { if (picks.includes(e)) return; const v = value([...picks, e]); if (v > bv + 1e-9) { bv = v; best = e; } });
+    picks.push(best);
+  }
+  /* Reasons: which opponents each pick is the team's best answer to, and what to watch out for. */
+  const answer = foes.map((om, i) => picks.reduce((a, e) => (R.get(e.k)[i].score > R.get(a.k)[i].score ? e : a), picks[0]));
+  const out = picks.map((e) => {
+    const rs = R.get(e.k), lv = myLevel(e), why = [];
+    const ans = foes.map((om, i) => (answer[i] === e && rs[i].atk >= 1 && rs[i].score > 0 ? rs[i] : null)).filter(Boolean);
+    if (ans.length) {
+      const r = ans.sort((a, c) => c.score - a.score)[0];
+      why.push(`Best answer to ${ans.map((x) => esc(x.p.name)).join(', ')}${r.atk >= 2 ? `: ${esc(titleCase(r.bestT))} hits ${esc(r.p.name)} <b>${effTxt(r.atk)}</b>` : ''}${r.danger < 1 ? `${r.atk >= 2 ? ' and' : ':'} ${r.danger === 0 ? `is <b>immune</b> to its ${esc(r.top.n)}` : `takes <b>${effTxt(r.danger)}</b> from its ${esc(r.top.n)}`}` : ''}`);
+    } else {
+      const good = rs.filter((r) => r.atk >= 2).map((r) => esc(r.p.name));
+      const safe = rs.filter((r) => r.danger < 1).map((r) => esc(r.p.name));
+      why.push(good.length ? `Backup hitter: super effective on ${[...new Set(good)].join(', ')}` : safe.length ? `Safe switch: resists ${[...new Set(safe)].join(', ')}` : 'Strong all-rounder for the last slot');
+    }
+    const worst = rs.slice().sort((a, c) => c.danger - a.danger)[0];
+    if (worst.danger >= 2) why.push(`Careful: ${esc(worst.p.name)}’s ${esc(worst.top.n)} does <b>${effTxt(worst.danger)}</b>`);
+    if (!lv) why.push('Add its level on its page for a better guess');
+    else if (lv < hi - 3) why.push(`Lv ${lv}, their strongest is Lv ${hi}: worth some training`);
+    return { e, why, score: avg.get(e.k), over: overCap(e, b) };
+  });
+  const lead = answer[0] ? out.find((x) => x.e === answer[0]) : null;
+  if (lead) lead.lead = true;
+  return { picks: out, foes };
+}
+function recHtml(b, rec, open) {
+  const party = livingMons().filter((e) => e.state === 'team').map((e) => e.k).sort().join();
+  const same = rec.picks.map((x) => x.e.k).sort().join() === party;
+  const body = `<div class="rec-grid">${rec.picks.map((x, i) => { const m = mon(x.e.species), lv = myLevel(x.e); return `<div class="rec-mon">${sprite(x.e.species, '', m.name, x.e.shiny)}<div>
+      <div class="rec-n"><span class="rec-i">${i + 1}</span><b>${esc(displayName(x.e))}</b>${lv ? ` <span class="note">Lv ${lv}</span>` : ''} ${m.types.map(tyPill).join(' ')}
+        ${x.lead ? '<span class="tag good">Lead</span>' : ''}<span class="tag">${x.e.state === 'team' ? 'In party' : 'In box'}</span>${x.over ? '<span class="tag warn">Over cap</span>' : ''}</div>
+      <ul class="rec-why">${x.why.map((t) => `<li>${t}</li>`).join('')}</ul></div></div>`; }).join('')}</div>
+    <div class="toolbar rec-tools">${same ? '<span class="note">✓ This is your party right now.</span>' : `<button class="btn small" data-use-rec>Make this my party</button>`}</div>
+    <p class="note">Picked by fixed rules, no AI: type matchups against each of their Pokémon and the moves they really have, your levels and base stats, and not stacking weaknesses. ${rule('hardCap') ? 'Hard caps are on, so over-cap Pokémon are left out. ' : ''}Tap any of their Pokémon to see all of yours ranked against it.</p>`;
+  const sum = rec.picks.map((x) => esc(displayName(x.e))).join(', ');
+  return foldSec('rec:' + b.id, open, `<h3 class="rec-h">✿ Recommended team</h3>`, sum, body, 'rec');
 }
 
 /* ---------- Rules ---------- */
