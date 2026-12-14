@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pokémon Sword Nuzlocke Diary</title>
-<meta name="diary-version" content="40 (community pick is the default goal and skips dupes; best-pick goals explain themselves and rank by fighting strength, not base stat total; best-pick goal mode; goals move to the next Pokémon when they become dupes; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
+<meta name="diary-version" content="41 (journey background Pokémon picked from your own team, add-all option, no random extra Pokémon in prompts; community pick is the default goal and skips dupes; best-pick goals explain themselves and rank by fighting strength, not base stat total; best-pick goal mode; goals move to the next Pokémon when they become dupes; wild tips: community picks or a random goal per area; best picks and recommended teams on Challenges), 13 Dec 2026">
 <meta name="description" content="A cosy diary-style Nuzlocke tracker for Pokémon Sword: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,6 +191,7 @@ h2.ch small { display: block; font-family: var(--body); font-size: 1rem; color: 
 .tip.goal { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #fff4c7; border: 1px dashed #d9a400; }
 .tip.goal.met { background: #d9f2df; border-color: #3c9a5a; color: #2f6f43; }
 .tip .link-btn { font-size: .85rem; }
+.jm-bg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .goal-why { display: block; font-size: .85rem; color: var(--ink-2); }
 .pk.fav { box-shadow: 0 0 0 2px #f0b429 inset; }
 .pk.goal { box-shadow: 0 0 0 3px #e0525b inset; background: #fff1f1; }
@@ -1274,7 +1275,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 40 · the community pick is now the main goal (on by default) and moves on from dupes; best-pick goals now say why and rank by fighting strength; new best-pick goal mode, and goals move on by themselves when they become dupes; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
+  html += `<p class="source">Diary version 41 · journey background Pokémon are picked from your own Pokémon (or all of them), and prompts ask for no other Pokémon; the community pick is now the main goal (on by default) and moves on from dupes; best-pick goals now say why and rank by fighting strength; new best-pick goal mode, and goals move on by themselves when they become dupes; wild tips (community picks or a random goal per area), best picks and a recommended team for each challenge, 13 Dec 2026.</p>`;
   html += `<p class="source">Encounter lists are Pokémon Sword’s, split by how you meet them: 👀 wandering in the overworld (you can see them coming), ❗ hidden in the tall grass (random encounters), 🎣 Fishing Rod, 🌊 surfing, ⭐ strong wanderers and 🎁 gifts. Percentages are each spot’s encounter rates from the game’s own encounter tables, and in the Wild Area they change with the weather. Access and strong wanderers come from Serebii’s Pokéarth pages. Sprites load from the PokeAPI sprite collection.</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -2023,10 +2024,24 @@ function monWho(e, species) {
   return e.nick ? `${e.nick} (${base})` : mk ? `${an(sh + g + m.name)} (always drawn with ${mk})` : base;
 }
 function speciesAt(e, ts) { const h = e.history && e.history.length ? e.history : [e.species]; let i = 0; (e.evoAt || []).forEach((t, n) => { if (t <= ts) i = n + 1; }); return h[Math.min(i, h.length - 1)]; }
+/* Background Pokémon for a journey moment: j.bg[momentId] = list of your own Pokémon (encounter keys), or ['*all'] for
+ * everyone alive then. Older diaries stored one species name; that still works. */
+function bgList(id) { const v = (J().bg || {})[id]; return !v ? [] : Array.isArray(v) ? v : ['sp:' + v]; }
+function bgMons(m) {
+  const list = bgList(m.id), main = new Set((m.mons || []).map((x) => x.k));
+  if (list.includes('*all')) return aliveAt(m.at).filter((e) => !main.has(speciesAt(e, m.at)) && !(m.enc && e.k === m.enc)).map((e) => ({ e, k: speciesAt(e, m.at) }));
+  return list.map((v) => { if (v.startsWith('sp:')) return mon(v.slice(3)) ? { k: v.slice(3) } : null; const e = caughtList().find((x) => x.k === v); return e && mon(e.species) ? { e, k: speciesAt(e, m.at) } : null; }).filter(Boolean);
+}
+function bgFieldHtml(m) {
+  const list = bgList(m.id), all = list.includes('*all'), main = new Set((m.mons || []).map((x) => x.k)), mine = aliveAt(m.at).filter((e) => !(m.enc && e.k === m.enc) && !main.has(speciesAt(e, m.at)));
+  const label = (e) => `${e.nick ? e.nick + ' (' + mon(speciesAt(e, m.at)).name + ')' : mon(speciesAt(e, m.at)).name}`;
+  const sel = (cur, i) => `<select class="line" data-bg-i="${i}" style="width:auto"><option value="">${cur ? 'Remove' : 'Add a Pokémon…'}</option>${i === list.length ? '<option value="*all">✨ All my Pokémon</option>' : ''}${mine.filter((e) => e.k === cur || !list.includes(e.k)).map((e) => `<option value="${esc(e.k)}" ${e.k === cur ? 'selected' : ''}>${esc(label(e))}</option>`).join('')}${cur && cur.startsWith('sp:') ? `<option value="${esc(cur)}" selected>${esc((mon(cur.slice(3)) || {}).name || '?')}</option>` : ''}</select>`;
+  return `<div class="jm-who jm-bg"><span>Background Pokémon</span> ${all ? `<span class="tag good">✨ All my Pokémon</span> <button class="link-btn" data-bg-clear>change</button>` : list.map((v, i) => sel(v, i)).join(' ') + (mine.length > list.length ? ' ' + sel('', list.length) : '')}</div>`;
+}
 function promptEnd(p) {
   p = p.replace(/(^|[.!?] )a young/g, (x) => x.replace('a young', 'A young'));
   const st = ART_STYLES.find((s) => s.id === J().style) || ART_STYLES[0];
-  return `${p} ${st.p} Wide 16:9 landscape picture. Original artwork, no text, no logos.`;
+  return `${p} ${st.p} Wide 16:9 landscape picture. No other Pokémon appear anywhere in the picture besides the ones named. Original artwork, no text, no logos.`;
 }
 function aliveAt(ts) {
   return caughtList().filter((e) => (e.met || 0) <= ts && !(e.state === 'dead' && (e.diedAt || 0) < ts) && mon(e.species));
@@ -2103,9 +2118,9 @@ function journeyMoments() {
     prompt: promptEnd(`${o.t || 'A special moment'}${o.note ? ': ' + o.note : ''}. Featuring ${trainerWho()}${teamWords(o.at) ? ` and their Pokémon (${teamWords(o.at)})` : ''} in the Galar region from Pokémon Sword. A warm, candid moment.`) }));
   const st = (ART_STYLES.find((x) => x.id === j.style) || ART_STYLES[0]).p, bg = j.bg || {};
   out.forEach((m) => {
-    const bm = bg[m.id] && mon(bg[m.id]);
-    m.bgLine = bm ? `In the background, ${an(bm.name)} watches curiously. ` : '';
-    if (bm) { m.bg = bm.key; m.prompt = m.prompt.replace(st, m.bgLine + st); }
+    const who = bgMons(m).map((x) => (x.e ? monWho(x.e, speciesAt(x.e, m.at)) : an(mon(x.k).name)));
+    m.bgLine = who.length ? `In the background, ${who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1] + ' watch' : who[0] + ' watches'} curiously. ` : '';
+    if (who.length) { m.bg = bgMons(m)[0].k; m.prompt = m.prompt.replace(st, m.bgLine + st); }
     m.panels = comicPanels(m, st);
   });
   const order = ['start', 'town', 'met', 'evo', 'battle', 'death', 'rev', 'hof', 'own'];
@@ -2282,7 +2297,7 @@ function comicPanels(m, st) {
     own: [`The start of “${c.title}”${c.note ? ` (${c.note})` : ''}, featuring ${T}${team}`, `The heart of “${c.title}”${c.note ? `: ${c.note}` : ''}, featuring ${T}${team}`, `How “${c.title}” ended, featuring ${T}${team}`]
   }[m.kind] || [m.title, m.title, m.title];
   const names = (m.fw || m.scene || {}).n || PANEL_NAMES[m.kind] || PANEL_NAMES.own;
-  return P.map((x, i) => ({ n: names[i], p: `Comic book panel ${i + 1} of 3 (“${names[i]}”) in a three-panel strip set in the Galar region from Pokémon Sword: ${x}. ${m.bgLine || ''}Keep every character looking exactly the same in all three panels. ${st} Bold ink outlines and comic-book shading. Wide landscape panel. No speech bubbles, no text, no logos.` }));
+  return P.map((x, i) => ({ n: names[i], p: `Comic book panel ${i + 1} of 3 (“${names[i]}”) in a three-panel strip set in the Galar region from Pokémon Sword: ${x}. ${m.bgLine || ''}Keep every character looking exactly the same in all three panels. No other Pokémon appear anywhere in the picture besides the ones named. ${st} Bold ink outlines and comic-book shading. Wide landscape panel. No speech bubbles, no text, no logos.` }));
 }
 function deathMoment(e, id, at, cause, lv) {
   const m = mon(e.species);
@@ -2336,7 +2351,7 @@ function renderJourney(page) {
   });
   html += `</div><div class="toolbar" style="margin-top:14px"><button class="btn" id="j-add">＋ Add a moment</button></div>
     <input type="file" id="j-file" accept="image/*" hidden>
-    <datalist id="dex-names">${Object.values(DEX).map((x) => `<option value="${esc(x[0])}">`).join('')}</datalist>
+
     <p class="source">Battles, towns and the Hall of Fame join the timeline as you tick them off. Use ↑ and ↓ to fix the order if you filled things in later. Pictures stay on this device. The built-in music is composed live in your browser by this page, so it is original and free to use anywhere, including in videos you share.</p>`;
   page.innerHTML = html;
   const rerender = () => { const y = window.scrollY; renderPage(); window.scrollTo(0, y); };
@@ -2388,12 +2403,14 @@ function renderJourney(page) {
   page.querySelectorAll('.jm').forEach((card) => {
     const m = byId[card.dataset.id]; if (!m) return;
     card.querySelector('[data-act="comic"]').addEventListener('change', (ev) => { j.comic = j.comic || {}; if (ev.target.checked) j.comic[m.id] = 1; else delete j.comic[m.id]; save(); rerender(); });
-    card.querySelector('[data-act="bg"]').addEventListener('change', (ev) => {
-      const v = ev.target.value.trim().toLowerCase(), k = Object.keys(DEX).find((x) => DEX[x][0].toLowerCase() === v || x === v);
+    card.querySelectorAll('[data-bg-i]').forEach((sel) => sel.addEventListener('change', () => {
       j.bg = j.bg || {};
-      if (!v) delete j.bg[m.id]; else if (k) j.bg[m.id] = k; else { toast('I don’t know that Pokémon. Pick one from the list.'); return; }
+      let list = bgList(m.id).slice(); const i = +sel.dataset.bgI, v = sel.value;
+      if (v === '*all') list = ['*all']; else if (!v) list.splice(i, 1); else list[i] = v;
+      if (list.length) j.bg[m.id] = list; else delete j.bg[m.id];
       save(); rerender();
-    });
+    }));
+    card.querySelector('[data-bg-clear]')?.addEventListener('click', () => { j.bg = j.bg || {}; delete j.bg[m.id]; save(); rerender(); });
     card.querySelectorAll('.jc').forEach((pc) => {
       const i = pc.dataset.panel, key = `${D().id}:j:${m.id}:p${i}`, ph = pc.querySelector('.jc-ph'), rmb = pc.querySelector('[data-pact="rm"]');
       photoUrl(key).then((url) => { if (url) { ph.classList.add('has'); ph.innerHTML = `<img src="${url}" alt="Panel ${i}">`; rmb.hidden = false; } });
@@ -2464,7 +2481,7 @@ function journeyCard(m) {
       <div class="jm-title">${esc(m.title)}</div>
       ${m.sub ? `<div class="jm-sub">${esc(m.sub)}</div>` : ''}
       ${who}
-      <label class="jm-who">Background Pokémon <input class="line" data-act="bg" list="dex-names" value="${esc(m.bg ? mon(m.bg).name : '')}" placeholder="optional, e.g. Wooloo" style="width:12em"></label>
+      ${bgFieldHtml(m)}
       ${comicHtml}
       <input class="line jm-cap" data-act="cap" value="${esc(j.cap[m.id] || '')}" placeholder="Slideshow caption: ${esc(defaultCaption(m) || 'add a few words')}" maxlength="120" aria-label="Slideshow caption">
       <details class="jm-prompt"><summary>AI picture prompt</summary><p>${esc(m.prompt)}</p></details>
