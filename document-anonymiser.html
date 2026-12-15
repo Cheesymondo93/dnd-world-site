@@ -191,6 +191,7 @@ body:not(.mode-prec) #precedent{display:none}
 .pb-ok{color:var(--ok);font-weight:700}
 .pb-ask{font-size:12px;color:#b27700;font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .pb-purpose{margin:4px 0 0 34px}
+.pb-ctl{margin:4px 0 0 34px}
 .pb-body{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .pb-sus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .pb-chip{display:inline-flex;gap:5px;align-items:center;font-size:12px;border:1px solid rgba(217,154,0,.5);background:rgba(217,154,0,.1);border-radius:999px;padding:2px 4px 2px 9px}
@@ -212,6 +213,20 @@ body:not(.mode-prec) #precedent{display:none}
 .pb-t mark.suspect{color:inherit}
 .pb-side{margin-top:14px}
 .pb-side .report{max-height:360px}
+.pb-snip{margin:4px 0 2px 34px;font:13px/1.45 Georgia,"Times New Roman",serif;color:var(--muted);cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pb-snip:hover{color:var(--text)}
+.pb-snip .tag{font-size:11px;padding:0 3px}
+.pb-scen{display:flex;flex-direction:column;gap:6px}
+.pb-scen label{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.pb-scen input{width:100%;font-size:13px}
+.pb-row select.set{border-color:var(--ok)}
+.pb-viewbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.pb-docwrap{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:75vh;overflow:auto}
+.pb-page{padding:28px 36px}
+.pb-dp{margin:0 0 .55em}
+.pb-dp.h .pb-t{font-weight:700}
+.pb-dp.center .pb-t{text-align:center}
+.pb-dp.old{opacity:.65;border-left:2px solid var(--line2);padding-left:8px}
 .pb-learn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 </style>
 </head>
@@ -3428,7 +3443,7 @@ const PB_LEARN_KEY = 'precedentBuilder.learn.v1';
 const PB_MODE_KEY = 'precedentBuilder.mode.v1';
 const PB_DB = 'precedentBuilder', PB_STORE = 'items';
 
-const PB = { items: [], filter: 'all', queue: [], working: false, learn: null, names: new Map(), open: new Set(), newTypeFor: null, pop: null };
+const PB = { view: new Map(), items: [], filter: 'all', queue: [], working: false, learn: null, names: new Map(), open: new Set(), newTypeFor: null, pop: null };
 
 /* ---- Document types and the cues that point to them ---- */
 const PB_TYPES = [
@@ -4014,6 +4029,113 @@ function pbFormatNotes(item) {
   return n;
 }
 
+/* ---- Matter stage, what prompted the document, and how versions differ ---- */
+const PB_STAGES = [
+  { id: 'instruction', label: 'Taking instructions', types: ['clientcare'], cues: [/\bclient care\b|\bterms (?:and conditions )?of business\b|\bengagement letter\b/gi, /\bproof of (?:identity|address|funds)\b|money laundering|\bAML\b|source of (?:funds|wealth)|\bID checks?\b/gi, /\bthank you for instructing\b|\bnew instructions?\b|\bour quote\b|\bestimate of (?:our )?(?:fees|costs)\b/gi] },
+  { id: 'pre-contract', label: 'Pre-contract: papers, searches, enquiries', types: ['enquiries', 'replies'], cues: [/\bdraft contract\b|\bcontract (?:pack|papers|bundle)\b|\bTA6\b|\bTA10\b|\bTA7\b|property information form|fittings and contents form/gi, /\bsearch(?:es)? (?:ordered|results?|have been|are back)|\blocal (?:authority )?search\b|\bdrainage and water search\b/gi, /\b(?:additional|further|pre-?contract|preliminary) enquir(?:y|ies)\b|\brepl(?:y|ies) to (?:our|your) enquir/gi, /\bmanagement pack\b|\bLPE1\b|\bmemorandum of sale\b/gi] },
+  { id: 'report-signing', label: 'Report on title and signing', types: ['report'], cues: [/\breport on title\b|\bcertificate of title\b/gi, /\bsign (?:and return )?(?:the|your) (?:contract|transfer|mortgage deed)\b|\bsigned (?:contract|transfer)\b/gi, /\bmortgage offer\b|\b(?:your|the) deposit\b/gi] },
+  { id: 'exchange', label: 'Exchange of contracts', types: [], cues: [/\bexchang(?:e|ed|ing)\b/gi, /\bready to exchange\b|\bin a position to exchange\b|\bexchanged contracts\b|\bagree(?:d)? (?:a )?completion date\b/gi] },
+  { id: 'pre-completion', label: 'Between exchange and completion', types: ['completion'], cues: [/\bcompletion statement\b|\bredemption (?:statement|figure)\b|\bTA13\b|requisitions on title|\bapproved (?:the )?(?:draft )?transfer\b|\bcompletion monies\b|\bpre-?completion searches\b/gi] },
+  { id: 'completion', label: 'Completion day', types: [], cues: [/\bcompletion has (?:now )?taken place\b|\bwe (?:have )?(?:now )?completed\b|\bcompleted (?:today|this (?:morning|afternoon))\b|\brelease (?:of )?the keys\b|\bkeys (?:can|may) (?:now )?be released\b/gi] },
+  { id: 'post-completion', label: 'After completion: SDLT and registration', types: [], cues: [/\bSDLT return\b|\bland transaction return\b|\bAP1\b|\bregistration (?:has been |is )?(?:now )?complete(?:d)?\b|\btitle deeds\b|\bupdated (?:official copies|register)\b|\bdischarge of (?:the )?mortgage\b|\bDS1\b/gi] },
+  { id: 'estate', label: 'Probate and estate administration', types: [], cues: [/\bprobate\b|\bgrant of (?:probate|representation|letters of administration)\b|\bpersonal representatives?\b|\bestate accounts?\b|\bIHT\d{2,3}\b|\binheritance tax\b|\bthe deceased\b/gi] },
+  { id: 'will-drafting', label: 'Will or LPA drafting and signing', types: ['will'], cues: [/\bdraft will\b|\byour (?:new )?will\b|\bsigning (?:of )?(?:your|the) will\b|\blasting power of attorney\b|\bLPA\b/gi] },
+  { id: 'other', label: 'Other or not sure', types: [], cues: [] }
+];
+const pbStageLabel = (id) => (PB_STAGES.find((s) => s.id === id) || PB_STAGES[PB_STAGES.length - 1]).label;
+function pbStage(item) {
+  const full = item.paras.filter((p) => p.msg === 0 && !['disclaimer', 'signature'].includes(p.lab)).map((p) => p.t).join('\n');
+  let best = { id: 'other', score: 0, hits: [] };
+  for (const st of PB_STAGES) {
+    let score = 0;
+    const hits = [];
+    if (st.types.includes(item.type)) { score += 3; hits.push('type'); }
+    st.cues.forEach((re, i) => { re.lastIndex = 0; const m = full.match(re); if (m) { score += Math.min(3, m.length); hits.push(`${st.id}.${i + 1}×${m.length}`); } });
+    const cent = PB.learn.cent['stage:' + st.id];
+    if (cent && cent.n > 0 && item.vec) { const sim = pbCos(item.vec, cent.tf); if (sim > 0.15) { score += sim * 8; hits.push('learned-similarity ' + sim.toFixed(2)); } }
+    // on a tie the later stage wins: a document usually pushes the matter towards the next step
+    if (score > 0 && score >= best.score) best = { id: st.id, score: Math.round(score * 10) / 10, hits };
+  }
+  return best;
+}
+function pbLearnStage(item) {
+  const L = PB.learn;
+  if (!item.vec || item.stageLearnedAs === item.stage) return;
+  const move = (key, sign) => {
+    const c = L.cent[key] || (L.cent[key] = { n: 0, tf: {} });
+    c.n += sign;
+    for (const k in item.vec) { c.tf[k] = Math.round(((c.tf[k] || 0) + sign * item.vec[k]) * 1000) / 1000; if (c.tf[k] <= 0.0005) delete c.tf[k]; }
+    const keys = Object.keys(c.tf);
+    if (keys.length > 600) keys.sort((a, b) => c.tf[b] - c.tf[a]).slice(600).forEach((k) => delete c.tf[k]);
+    if (c.n <= 0) delete L.cent[key];
+  };
+  if (item.stageLearnedAs) move('stage:' + item.stageLearnedAs, -1);
+  move('stage:' + item.stage, 1);
+  item.stageLearnedAs = item.stage;
+  pbSaveLearn();
+}
+// What prompted the document, guessed from its labels. The person can write their own.
+function pbSituationAuto(item) {
+  const m0 = item.paras.filter((p) => p.msg === 0);
+  const c = {}, any = (l) => m0.some((p) => p.lab === l || (p.also || []).includes(l));
+  m0.forEach((p) => { c[p.lab] = (c[p.lab] || 0) + 1; });
+  if (any('chaser')) return 'Something we are waiting for is outstanding and holding the matter up';
+  if (c.reply && c.reply >= (c.enquiry || 0)) return 'The other side or client asked questions that need answering';
+  if (c.enquiry) return 'Information or documents are needed before the matter can move on';
+  if (item.type === 'report') return 'Title and searches have been checked and the client needs the findings and advice';
+  if (item.type === 'will') return 'Client instructions for a will';
+  if (item.type === 'completion') return 'Figures are needed for completion';
+  if (any('enclosure') && any('request')) return 'Documents need to be sent and acted on';
+  if (any('enclosure')) return 'Documents need to be sent';
+  if (any('warning') || any('advice')) return 'The reader needs advice on an issue';
+  if (m0.some((p) => p.lab === 'opening') || (item.fmt && item.fmt.thread > 1)) return 'Responding to a message';
+  return 'Keeping the reader updated';
+}
+const pbSituation = (it) => (it.situation && it.situation.trim()) || it.situationAuto || '';
+const pbScenarioKey = (it) => `${it.stage || 'other'}|${it.type}|${it.aud || ''}`;
+// How one document differs from the others in its group (same stage, type and recipient).
+function pbVariation(it, group) {
+  if (group.length < 2) return '';
+  const labsOf = (d) => new Set(d.paras.filter((p) => p.msg === 0 && !['email-header', 'reference', 'signature', 'disclaimer'].includes(p.lab)).map((p) => p.lab));
+  const mine = labsOf(it);
+  const others = group.filter((d) => d !== it);
+  const share = (l) => others.filter((d) => labsOf(d).has(l)).length / others.length;
+  const adds = [...mine].filter((l) => share(l) < 0.5);
+  const lacks = PB_LABEL_ORDER.filter((l) => !mine.has(l) && share(l) >= 0.5 && !['email-header', 'reference', 'signature', 'disclaimer'].includes(l));
+  const otherTopics = new Set(others.flatMap((d) => d.topics || []));
+  const topics = (it.topics || []).filter((t) => !otherTopics.has(t));
+  const bits = [];
+  if (adds.length) bits.push('adds ' + adds.map(pbLabelName).join(', ').toLowerCase());
+  if (lacks.length) bits.push('leaves out ' + lacks.map(pbLabelName).join(', ').toLowerCase());
+  if (topics.length) bits.push('also covers ' + topics.join(', '));
+  if (pbSituation(it) !== pbSituation(others[0])) bits.push(`different situation ("${pbSituation(it)}")`);
+  return bits.join('; ');
+}
+function pbPlaybook(items) {
+  const L = [];
+  const num = new Map(items.map((it, i) => [it, i + 1]));
+  for (const st of PB_STAGES) {
+    const inStage = items.filter((it) => (it.stage || 'other') === st.id);
+    if (!inStage.length) continue;
+    L.push(`### Stage: ${st.label}`, '');
+    const groups = new Map();
+    for (const it of inStage) { const k = pbScenarioKey(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+    for (const group of groups.values()) {
+      const g0 = group[0];
+      L.push(`#### ${pbTypeLabel(g0.type)}${g0.aud && g0.aud !== 'unknown' ? ' to ' + pbAudLabel(g0.aud).toLowerCase() : ''} (${plural(group.length, 'example')})`);
+      for (const it of group) {
+        const sit = pbSituation(it);
+        L.push(`- Document ${num.get(it)}. When: ${sit || 'not stated'}${it.situation ? '' : ' (automatic guess)'}. It does: ${it.purpose.toLowerCase()}. Parts: ${pbStructure(it)}.`);
+        if (it.reason) L.push(`  - Why it is written this way (from the person who added it): ${it.reason}`);
+        const v = pbVariation(it, group);
+        if (v) L.push(`  - Compared with the other examples here it ${v}.`);
+      }
+      L.push('');
+    }
+  }
+  return L.join('\n');
+}
+
 /* ---- Running the analysis on one item ---- */
 function pbAnalyse(item) {
   // first pass labels need a type; a provisional pass finds headers and sign-offs for the word profile
@@ -4032,6 +4154,10 @@ function pbAnalyse(item) {
   item.purpose = pbPurpose(item);
   item.topics = pbTopics(item);
   item.fmt = pbFormat(item);
+  const st = pbStage(item);
+  item.stageAuto = st.id; item.stageHits = st.hits;
+  if (!item.stageUser) item.stage = st.id;
+  item.situationAuto = pbSituationAuto(item);
 }
 
 /* ---- Storage: anonymised results only ---- */
@@ -4064,6 +4190,8 @@ async function pbLoadItems() {
     const db = await pbDb();
     const all = await new Promise((res, rej) => { const r = db.transaction(PB_STORE).objectStore(PB_STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
     PB.items = all.sort((a, b) => a.added - b.added);
+    // documents saved before stages existed
+    for (const it of PB.items) if (it.status === 'ready' && it.situationAuto === undefined) { try { pbAnalyse(it); pbStore(it); } catch (e) { /* keep as is */ } }
   } catch (e) { PB.items = []; }
 }
 
@@ -4310,17 +4438,24 @@ function pbMarkdown(items, opts) {
   L.push('1. For each document, explain the reasoning behind every paragraph: why it is there, what prompted it, what the writer wants the reader to do, and what legal or practical risk it deals with.');
   L.push('2. For each document type, write a reusable precedent: a template with [PLACEHOLDERS], the paragraphs in their usual order, optional paragraphs marked as optional, and a note on when to include each one.');
   L.push('3. Write drafting rules for each type: decision rules ("if the search shows X, ask Y"), standard wording to reuse, tone and formatting rules (including the capitalisation and punctuation habits listed below).');
-  L.push('4. List anything that seems inconsistent between documents of the same type, and any paragraph whose label looks wrong.');
-  L.push('5. Do not try to work out who the people, places or firms are.', '');
+  L.push('4. Using the scenario playbook, write decision rules in this form: "At [stage], when [situation], send [document] to [recipient]. It should say: [outline and key wording]. If instead [variation], say [different wording], because [reason]." Explain each difference between examples in the same group, using the reasons given where there are any and your own reading of the text where there are not.');
+  L.push('5. List anything that seems inconsistent between documents of the same type, and any paragraph whose label looks wrong.');
+  L.push('6. Do not try to work out who the people, places or firms are.', '');
   L.push('## Label key', '');
   const used = new Set(items.flatMap((it) => it.paras.map((p) => p.lab)));
   for (const k of PB_LABEL_ORDER) if (used.has(k)) L.push(`- **${PB_LABELS[k][0]}**: ${PB_LABELS[k][1]}`);
   L.push('', '## Rules found so far, by document type', '');
   L.push(pbRulesText(items));
+  L.push('## Scenario playbook: which document is sent when, to whom, and how versions differ', '');
+  L.push('Grouped by matter stage, then by document and recipient. "When" says what prompted the document. Where a reason is given it comes from the person who added the document.', '');
+  L.push(pbPlaybook(items));
   L.push('## Documents', '');
   items.forEach((it, i) => {
     L.push(`### Document ${i + 1}: ${pbTypeLabel(it.type)}${it.aud && it.aud !== 'unknown' ? ` to ${pbAudLabel(it.aud).toLowerCase().replace("other side's", "the other side's")}` : ''}`, '');
     L.push(`- Type: ${pbTypeLabel(it.type)}${it.typeUser ? ' (checked)' : it.unsure ? ' (automatic guess, unsure)' : ' (automatic)'}`);
+    L.push(`- Matter stage: ${pbStageLabel(it.stage)}${it.stageUser ? ' (checked)' : ' (automatic guess)'}`);
+    L.push(`- What prompted it: ${pbSituation(it)}${it.situation ? '' : ' (automatic guess)'}`);
+    if (it.reason) L.push(`- Why it is written this way: ${it.reason}`);
     L.push(`- Purpose (automatic guess): ${it.purpose}`);
     if (it.topics && it.topics.length) L.push(`- Topics: ${it.topics.join(', ')}`);
     L.push(`- Structure: ${pbStructure(it)}`);
@@ -4348,9 +4483,11 @@ function pbJson(items) {
     format: 'precedent-pack', version: PB_VERSION, created: new Date().toISOString(),
     note: 'Anonymised: placeholders like [NAME-1] replace personal details. Text is otherwise verbatim.',
     labels: Object.fromEntries(Object.entries(PB_LABELS).map(([k, v]) => [k, { name: v[0], meaning: v[1] }])),
+    playbook: pbPlaybook(items),
     rules: Object.fromEntries(pbTypesInUse(items).map((t) => [pbTypeLabel(t), pbTypeRules(t, items)])),
     documents: items.map((it, i) => ({
       n: i + 1, type: pbTypeLabel(it.type), typeChecked: !!it.typeUser, audience: it.aud ? pbAudLabel(it.aud) : null,
+      stage: pbStageLabel(it.stage), stageChecked: !!it.stageUser, situation: pbSituation(it), situationGiven: !!it.situation, reason: it.reason || null,
       purpose: it.purpose, topics: it.topics, structure: pbStructure(it), formatting: pbFormatNotes(it).map((n) => n.text),
       paragraphs: it.paras.map((p) => ({ label: pbLabelName(p.lab), checked: !!p.user, cue: p.why || null, also: (p.also || []).map(pbLabelName), message: p.msg, text: p.t }))
     }))
@@ -4383,6 +4520,7 @@ function pbReport() {
     L.push(`[${i + 1}] source=${it.src} profile=${it.profile} words=${it.fmt ? it.fmt.words : '?'} paras=${it.paras.length} removed=${it.removed || 0} possible-misses=${(it.suspects || []).length}`);
     const sc = (it.scores || []).slice(0, 3).map((s) => `${s.id} ${s.score}${s.hits.length ? ' [' + s.hits.join(', ') + ']' : ''}`).join(' ; ');
     L.push(`  type: auto=${it.typeAuto} chosen=${it.type}${it.typeUser ? ' (set by user)' : ''}${it.unsure ? ' UNSURE' : ''} | scores: ${sc}`);
+    L.push(`  stage: auto=${it.stageAuto} chosen=${it.stage}${it.stageUser ? ' (set by user)' : ''} | cues: ${(it.stageHits || []).join(', ') || 'none'} | situation ${it.situation ? 'written by user' : 'auto: ' + it.situationAuto}${it.reason ? ' | reason given' : ''}`);
     if (PB_CORRESPONDENCE.has(it.type)) L.push(`  audience: auto=${it.audAuto} chosen=${it.aud}${it.audUser ? ' (set by user)' : ''} | cues: ${(it.audHits || []).map((h) => shapeText(h)).join(', ') || 'none'}`);
     const c = {};
     it.paras.forEach((p) => { c[p.lab] = (c[p.lab] || 0) + 1; });
@@ -4456,35 +4594,50 @@ function pbItemHtml(it, n) {
     ? `<input type="text" class="pb-newtype" data-pb="newtype" placeholder="Name the new type" spellcheck="false"><button type="button" class="small primary" data-pb="newtype-ok">Add</button><button type="button" class="small" data-pb="newtype-x">Cancel</button>`
     : `<select data-pb="type" title="Document type">${pbTypeOptions(it.type)}</select>${conf}`;
   const aud = PB_CORRESPONDENCE.has(it.type) ? `<label class="small-text muted">to <select data-pb="aud" title="Who it is written to">${pbAudOptions(it.aud || 'unknown')}</select></label>` : '';
+  const stage = `<label class="small-text muted">stage <select data-pb="stage" title="Where the matter was when this was written${it.stageUser ? ' (set by you)' : ' (automatic guess)'}"${it.stageUser ? ' class="set"' : ''}>${PB_STAGES.map((s) => `<option value="${s.id}"${s.id === it.stage ? ' selected' : ''}>${escHtml(s.label)}</option>`).join('')}</select></label>`;
+  const view = PB.view.get(it.id) || 'doc';
   let body = '';
   if (open) {
     const susHtml = sus.length ? `<div class="pb-sus"><b class="small-text">Possible misses:</b> ${sus.map((s, i) => `<span class="pb-chip"><span>${escHtml(s.text)}</span> <span class="muted">${escHtml(s.why)}${s.count > 1 ? ' ×' + s.count : ''}</span>
         <button type="button" class="small" data-pb="sus-x" data-i="${i}" title="Replace it everywhere in this document">Remove</button><button type="button" class="small" data-pb="sus-ok" data-i="${i}" title="It is fine to leave">Fine</button></span>`).join('')}</div>` : '';
     const notes = pbFormatNotes(it).map((x) => `<li>${escHtml(x.text)}</li>`).join('');
+    const docView = `<div class="pb-docwrap"><div class="page pb-page">${it.paras.map((p, i) => `<div class="pb-dp${p.lab === 'heading' ? ' h' : ''}${p.msg ? ' old' : ''}${p.st && p.st.al === 'center' ? ' center' : ''}" data-pi="${i}" title="${escHtml(pbLabelName(p.lab))}"><div class="pb-t">${pbTextHtml(p.t, sus)}</div></div>`).join('')}</div></div>`;
     const paras = it.paras.map((p, i) => `<div class="pb-p${p.user ? ' user' : ''}${p.msg ? ' old' : ''}" data-pi="${i}">
         <div class="pb-lab"><select data-pb="lab">${pbLabOptions(p.lab)}</select><span class="pb-why">${p.user ? 'set by you' : escHtml(p.why || '')}${(p.also || []).length ? ' · also ' + escHtml(p.also.map(pbLabelName).join(', ').toLowerCase()) : ''}</span></div>
         <div class="pb-t">${pbTextHtml(p.t, sus)}</div></div>`).join('');
     body = `<div class="pb-body">${susHtml}
       <div class="pb-cols"><div><b class="small-text">Formatting found</b><ul class="pb-notes">${notes || '<li class="muted">Nothing notable</li>'}</ul></div>
-      <div><b class="small-text">Note for the AI (optional)</b><textarea data-pb="note" rows="2" placeholder="e.g. Reply to a buyer's solicitor about a missing FENSA certificate">${escHtml(it.note || '')}</textarea></div></div>
-      <div class="muted small-text pb-tip">Change a label if it is wrong: it remembers the first words and labels similar paragraphs the same way. Highlight any text to remove it.</div>
-      <div class="pb-paras">${paras}</div></div>`;
+      <div class="pb-scen">
+        <label><b class="small-text">When is this sent? What prompted it?</b><input type="text" data-pb="situation" value="${escHtml(it.situation || '')}" placeholder="Guess: ${escHtml(it.situationAuto || '')}" spellcheck="true"></label>
+        <label><b class="small-text">Why is it worded this way? (what would change it)</b><input type="text" data-pb="reason" value="${escHtml(it.reason || '')}" placeholder="e.g. Seller refused to pay for indemnity, so we advise the buyer of the risk instead" spellcheck="true"></label>
+        <label><b class="small-text">Any other note for the AI</b><input type="text" data-pb="note" value="${escHtml(it.note || '')}" placeholder="Optional" spellcheck="true"></label>
+      </div></div>
+      <div class="pb-viewbar"><div class="modesw"><button type="button" data-pb="view" data-v="doc" class="${view === 'doc' ? 'active' : ''}">Document</button><button type="button" data-pb="view" data-v="labels" class="${view === 'labels' ? 'active' : ''}">Paragraph labels</button></div>
+        <span class="muted small-text">${view === 'doc' ? 'The anonymised text as it will be exported. Highlight anything to remove it.' : 'Change a label if it is wrong: it remembers the first words and labels similar paragraphs the same way.'}</span></div>
+      ${view === 'doc' ? docView : `<div class="pb-paras">${paras}</div>`}</div>`;
   }
   return `<div class="pb-item${it.include ? '' : ' off'}${open ? ' open' : ''}" data-id="${it.id}">
     <div class="pb-row">
       <input type="checkbox" data-pb="inc" ${it.include ? 'checked' : ''} title="Include in the export">
       <span class="pb-n">#${n}</span>
       <span class="pb-name" title="${PB.names.has(it.id) ? 'Original file name: shown on this device only and never exported' : 'File name with details removed'}">${escHtml(name)}</span>
-      ${typeCtl} ${aud}
       <span class="muted small-text">${it.fmt.words} words · ${it.removed || 0} removed</span>
       ${sus.length ? `<span class="pb-warn small-text">${plural(sus.length, 'possible miss', 'possible misses')}</span>` : ''}
       <div class="grow"></div>
-      <button type="button" class="small${open ? ' primary' : ''}" data-pb="toggle">${open ? 'Close' : 'Review'}</button>
+      <button type="button" class="small${open ? ' primary' : ''}" data-pb="toggle">${open ? 'Close' : 'Preview'}</button>
       <button type="button" class="small danger" data-pb="del" title="Remove from the pack">✕</button>
     </div>
+    <div class="pb-row pb-ctl">${typeCtl} ${aud} ${stage}</div>
     <div class="pb-purpose small-text">${escHtml(it.purpose)}${it.topics.length ? ' · <span class="muted">' + escHtml(it.topics.join(', ')) + '</span>' : ''}</div>
+    ${open ? '' : `<div class="pb-snip" data-pb="toggle" title="Click to preview the whole document">${pbTextHtml(pbSnippet(it), [])}</div>`}
     ${body}
   </div>`;
+}
+// The first lines of the message itself (no headers, references or greeting), for the closed card.
+function pbSnippet(it) {
+  const body = it.paras.filter((p) => p.msg === 0 && !['email-header', 'reference', 'subject', 'salutation', 'disclaimer', 'signature', 'sign-off'].includes(p.lab));
+  const t = (body.length ? body : it.paras).slice(0, 3).map((p) => p.t.replace(/\s+/g, ' ').trim()).join(' ¶ ');
+  return t.length > 260 ? t.slice(0, 260).replace(/\s\S*$/, '') + ' …' : t;
 }
 function pbRender() {
   if (!document.body.classList.contains('mode-prec')) return;
@@ -4511,7 +4664,7 @@ function pbRenderSide() {
   clearTimeout(pbSideTimer);
   pbSideTimer = setTimeout(() => {
     const items = pbReadyItems(false);
-    $('pbRules').textContent = items.length ? pbRulesText(items) : 'Rules appear here as documents are added.';
+    $('pbRules').textContent = items.length ? pbRulesText(items) + '\n## Scenario playbook\n\n' + pbPlaybook(items) : 'Rules appear here as documents are added.';
     $('pbReport').textContent = pbReport();
     const L = PB.learn;
     $('pbLearnInfo').textContent = `Learned so far: ${plural(L.types.length, 'new type')}, ${plural(Object.values(L.cent).reduce((n, c) => n + c.n, 0), 'confirmed example')}, ${plural(L.cues.length, 'paragraph correction')}.`;
@@ -4694,12 +4847,15 @@ function pbInit() {
       p.lab = el.value; p.user = true; p.why = '';
       pbTeachLabel(it, p);
       pbRelabelAll(); pbRender();
-    } else if (what === 'note') { it.note = el.value.trim(); pbStore(it); }
+    } else if (what === 'note' || what === 'situation' || what === 'reason') { it[what] = el.value.trim(); pbStore(it); pbRenderSide(); }
+    else if (what === 'stage') { it.stage = el.value; it.stageUser = true; pbLearnStage(it); pbStore(it); for (const o of PB.items) if (o !== it && o.status === 'ready' && !o.stageUser) { pbAnalyse(o); pbStore(o); } pbRender(); toast(`Stage set. It will use this to place similar documents.`); }
   });
   list.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-pb]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA' || b.type === 'checkbox') return;
+    const b = ev.target.closest('[data-pb]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA' || b.tagName === 'INPUT') return;
+    if (b.classList.contains('pb-snip') && window.getSelection && !window.getSelection().isCollapsed) return;
     const card = b.closest('.pb-item'); const it = card && pbItemById(card.dataset.id); if (!it) return;
     const what = b.dataset.pb;
+    if (what === 'view') { PB.view.set(it.id, b.dataset.v); pbRender(); return; }
     if (what === 'toggle') { if (PB.open.has(it.id)) PB.open.delete(it.id); else PB.open.add(it.id); pbRender(); }
     else if (what === 'del') { PB.items = PB.items.filter((x) => x !== it); PB.queue = PB.queue.filter((q) => q.item !== it); pbUnstore([it.id]); pbRender(); }
     else if (what === 'confirm') { pbSetType(it, it.type); pbRender(); toast(`Thanks. It will use this ${pbTypeLabel(it.type).toLowerCase()} to recognise others.`); }
