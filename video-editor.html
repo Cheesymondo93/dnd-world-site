@@ -154,6 +154,112 @@
     header { overflow-x: auto; }
     header .brand { display: none; }
   }
+  /* ---------- Guided animation maker ---------- */
+  #guide, #gScrub { display: none; }
+  body.guided #main { grid-template-columns: 400px minmax(0, 1fr); }
+  body.guided #main > aside:not(#guide) { display: none; }
+  body.guided #guide { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+  body.guided #tlBox, body.guided #btnKf { display: none; }
+  body.guided #gScrub { display: block; flex: 1; min-width: 120px; max-width: 420px; }
+  body.guided #toast { bottom: 70px; }
+  #btnMode { background: linear-gradient(90deg, #7c3aed, #db2777); border-color: transparent; color: #fff; font-weight: 600; }
+  #gSteps { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+  #gSteps button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 11px; color: var(--muted); background: none; border-color: transparent; }
+  #gSteps button .n { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-weight: 700; }
+  #gSteps button.on { color: var(--text); background: #231d38; border-color: var(--accent); }
+  #gSteps button.on .n { background: var(--accent2); border-color: var(--accent2); }
+  #gSteps button.done .n { background: #065f46; border-color: var(--ok); }
+  #gBody { font-size: 14px; }
+  #gBody h3 { margin: 2px 0 6px; font-size: 17px; }
+  #gBody .gtip { color: #c8c8d8; margin: 0 0 10px; }
+  #gBody ol.gol { padding-left: 20px; margin: 0 0 10px; color: #c8c8d8; }
+  #gBody ol.gol li { margin-bottom: 4px; }
+  .gsec { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: var(--panel2); }
+  .gsec > b { display: block; margin-bottom: 6px; }
+  .gsec.selbox { border-color: var(--accent); }
+  .gnote { background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); border-radius: 8px; padding: 6px 8px; font-size: 13px; margin: 8px 0 4px; }
+  .gnote.out { background: rgba(244,114,182,.1); border-color: rgba(244,114,182,.35); }
+  .gempty { text-align: center; padding: 18px 8px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+  #gNav { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+  #gNav button { padding: 8px 14px; font-size: 14px; }
+  .gopts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gopts button { flex: 1; }
+  .gbig { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; }
+  .gbig small { color: var(--muted); font-size: 11px; }
+  .gbig.on, .gseg button.on { background: #3b2a66; border-color: var(--accent); }
+  .ratio { display: block; border: 2px solid var(--accent); border-radius: 3px; }
+  .ratio.r-p1080 { width: 18px; height: 32px; } .ratio.r-l1080 { width: 40px; height: 23px; } .ratio.r-s1080 { width: 28px; height: 28px; }
+  .swatches { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+  .sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .shelf-tabs { display: flex; gap: 4px; margin: 8px 0 6px; flex-wrap: wrap; }
+  .shelf-tabs button { font-size: 12px; padding: 4px 8px; }
+  .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .shelf-item { position: relative; aspect-ratio: 1; background: repeating-conic-gradient(#222 0 25%, #2b2b2b 0 50%) 0 0/12px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 4px; }
+  .shelf-item:hover { border-color: var(--accent); }
+  .shelf-item.on { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+  .shelf-item img, .shelf-item canvas { max-width: 82%; max-height: 64%; }
+  .shelf-item > span { position: absolute; bottom: 0; left: 0; right: 0; font-size: 10px; background: rgba(0,0,0,.65); padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .shelf-item .x { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,.7); border-radius: 5px; padding: 0 4px; font-size: 11px; display: none; }
+  .shelf-item:hover .x { display: block; }
+  .shelf-item.none { background: var(--panel2); font-size: 12px; color: var(--muted); }
+  .gpiece { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 5px; background: #12121c; cursor: pointer; }
+  .gpiece.on { border-color: var(--accent); background: #231d38; }
+  .gpiece canvas { width: 34px; height: 34px; background: repeating-conic-gradient(#222 0 25%, #2b2b2b 0 50%) 0 0/8px 8px; border-radius: 6px; flex: 0 0 34px; }
+  .gpiece .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gpiece input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+  .gchips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gchips button { display: flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3px; }
+  .gchips button canvas { width: 26px; height: 26px; border-radius: 5px; background: #0f0f18; }
+  .gchips button.on { background: #3b2a66; border-color: var(--accent); }
+  .gcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gcard { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; font-size: 11px; line-height: 1.2; white-space: normal; text-align: center; }
+  .gcard.on { background: #3b2a66; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .gseg { display: inline-flex; gap: 0; }
+  .gseg button { border-radius: 0; margin-left: -1px; padding: 4px 9px; }
+  .gseg button:first-child { border-radius: 7px 0 0 7px; } .gseg button:last-child { border-radius: 0 7px 7px 0; }
+  .gmove { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 5px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 5px; font-size: 12px; }
+  .gmove input[type=number] { width: 58px; }
+  .gtrack { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 5px; }
+  .gtrack.on { border-color: var(--ok); }
+  .gtrack .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gtrack .nm small { display: block; color: var(--muted); }
+  .gcheck { list-style: none; padding: 0; margin: 0 0 6px; }
+  .gcheck li { padding: 4px 0; }
+  .gbtn { width: 100%; padding: 10px; font-size: 15px; margin-bottom: 6px; }
+  .blk.ov.group { background: linear-gradient(180deg, #15803d, #0f5a2b); }
+  .blk.music { background: linear-gradient(180deg, #be185d, #831843); cursor: default; }
+  .demo { position: relative; display: block; width: 46px; height: 32px; margin: 0 auto 4px; background: #0f0f18; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+  .demo i { position: absolute; left: 18px; top: 11px; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; animation: 1.8s ease-out infinite both; }
+  .demo .gl { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #0f0f18; border-top: 1px dashed #38bdf8; z-index: 2; }
+  .demo .gl.top { top: 0; bottom: auto; border-top: 0; border-bottom: 1px dashed #38bdf8; }
+  .demo .pin { position: absolute; left: 4px; top: 24px; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; }
+  .demo.out i { animation-direction: reverse; background: #f472b6; }
+  .demo.out .pin { left: auto; right: 4px; top: 2px; background: #f472b6; }
+  .demo.out.k-point i { animation-name: a-pointout; animation-direction: normal; }
+  .demo.out .gl { border-color: #f472b6; }
+  .k-fade i { animation-name: a-fade; } .k-pop i { animation-name: a-pop; } .k-grow i { animation-name: a-grow; }
+  .k-spin i { animation-name: a-spin; } .k-drop i { animation-name: a-drop; } .k-offL i { animation-name: a-offL; }
+  .k-offR i { animation-name: a-offR; } .k-offT i { animation-name: a-offT; } .k-offB i { animation-name: a-offB; }
+  .k-rise i { animation-name: a-rise; } .k-lower i { animation-name: a-lower; } .k-point i { animation-name: a-point; }
+  @keyframes a-fade { 0% { opacity: 0; } 55%, 100% { opacity: 1; } }
+  @keyframes a-pop { 0% { transform: scale(0); } 40% { transform: scale(1.35); } 55%, 100% { transform: scale(1); } }
+  @keyframes a-grow { 0% { transform: scale(0); } 55%, 100% { transform: scale(1); } }
+  @keyframes a-spin { 0% { transform: rotate(-360deg) scale(0); } 55%, 100% { transform: none; } }
+  @keyframes a-drop { 0% { transform: translateY(-24px); } 30% { transform: none; } 40% { transform: translateY(-7px); } 50%, 100% { transform: none; } }
+  @keyframes a-offL { 0% { transform: translateX(-32px); } 55%, 100% { transform: none; } }
+  @keyframes a-offR { 0% { transform: translateX(32px); } 55%, 100% { transform: none; } }
+  @keyframes a-offT { 0% { transform: translateY(-24px); } 55%, 100% { transform: none; } }
+  @keyframes a-offB { 0% { transform: translateY(24px); } 55%, 100% { transform: none; } }
+  @keyframes a-rise { 0% { transform: translateY(14px); } 55%, 100% { transform: none; } }
+  @keyframes a-lower { 0% { transform: translateY(-14px); } 55%, 100% { transform: none; } }
+  @keyframes a-point { 0% { transform: translate(-12px, 12px); } 55%, 100% { transform: none; } }
+  @keyframes a-pointout { 0%, 45% { transform: none; } 100% { transform: translate(12px, -10px); } }
+  @media (max-width: 1000px) {
+    body.guided #main { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+    body.guided #guide { order: 2; max-height: none; }
+    body.guided #stage { min-height: 52vh; }
+  }
 </style>
 </head>
 <body>
@@ -163,6 +269,7 @@
     <span class="brand">CLIP FORGE</span>
     <input type="text" id="projName" title="Project name">
     <button id="btnProjects">Projects</button>
+    <button id="btnMode" title="Switch between the step-by-step animation maker and the full editor">✨ Guided maker</button>
     <span id="saveState"></span>
     <span class="spacer"></span>
     <button class="icon" id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
@@ -172,6 +279,11 @@
   </header>
 
   <div id="main">
+    <aside id="guide">
+      <div id="gSteps"></div>
+      <div class="pane" id="gBody"></div>
+      <div id="gNav"><button id="gBack">← Back</button><span class="spacer"></span><button class="primary" id="gNext">Next →</button></div>
+    </aside>
     <aside>
       <div class="tabs" id="leftTabs">
         <button data-tab="media" class="on">Video</button>
@@ -215,6 +327,7 @@
         <button class="primary icon" id="btnPlay" title="Play / pause (Space)" style="min-width:44px">▶</button>
         <button class="icon" id="btnNextF" title="Next frame (.)">|▶</button>
         <span id="timeDisp">00:00.00 / 00:00.00</span>
+        <input type="range" id="gScrub" min="0" max="1000" step="1" value="0" title="Drag to look through your animation">
         <span class="spacer"></span>
         <label>Grid</label>
         <select id="gridSel" title="Snap grid density">
@@ -262,6 +375,7 @@
     <h3>Projects</h3>
     <div class="row">
       <button class="primary" id="btnNewProj">+ New project</button>
+      <button id="btnNewAnim" title="Start a new animation in the step-by-step maker">✨ New animation</button>
       <button id="btnExportProj" title="Save a project file you can open on another computer">Download project file</button>
       <button id="btnImportProj">Open project file</button>
       <input type="file" id="fileProj" accept=".json,.cfproj,application/json" hidden>
@@ -412,12 +526,14 @@ const DB = {
   open() {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
-      const r = indexedDB.open('clip-forge', 1);
+      const r = indexedDB.open('clip-forge', 2);
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('pieces')) d.createObjectStore('pieces', { keyPath: 'id' });
       };
       r.onsuccess = () => { this.db = r.result; res(this.db); };
       r.onerror = () => rej(r.error);
@@ -478,6 +594,7 @@ function clipsTotal() { return P.clips.reduce((a, c) => a + clipLen(c), 0); }
 function duration() {
   let d = clipsTotal();
   for (const o of P.ovs) d = Math.max(d, o.end);
+  if (P.len != null) d = Math.max(d, P.len);
   return Math.max(d, 0.5);
 }
 function clipAt(t) {
@@ -550,14 +667,50 @@ function applyAnim(ov, t, st) {
     if (st.chars >= n) st.chars = Infinity;
   } else if (ai !== 'none' && since < dIn) {
     const u = clamp(since / dIn, 0, 1);
-    animApply(ai, u, st, true);
+    animApply(ai, u, st, true, ov);
   }
   if (ao !== 'none' && left < dOut) {
     const u = clamp(left / dOut, 0, 1);
-    animApply(ao, u, st, false);
+    animApply(ao, u, st, false, ov);
   }
 }
-function animApply(kind, u, st, isIn) {
+const STYLE_EASE = { smooth: 'out', bouncy: 'bounce', springy: 'back', steady: 'linear' };
+/* Half the width / height of an item's bounding box once it is sized and turned. */
+function halfExt(ov, st) {
+  const { w, h } = ovSize(ov);
+  const a = (st.r || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  return { hx: (w * c + h * s) / 2 * st.s, hy: (w * s + h * c) / 2 * st.s };
+}
+function animApply(kind, u, st, isIn, ov) {
+  const E = isIn ? EASES[STYLE_EASE[ov.inStyle] || 'out'] : EASES.out;
+  const f = 1 - E(u); // 1 = fully away, 0 = at home
+  if (kind === 'grow' || kind === 'shrink') { st.s *= EASES.out(u); return; }
+  if (kind === 'spin') { st.s *= EASES.out(u); st.r += (1 - EASES.out(u)) * (isIn ? -360 : 360); return; }
+  if (kind === 'drop') { st.y -= (1 - EASES.bounce(u)) * P.h * 0.35; st.o *= Math.min(1, u * 4); return; }
+  if (kind === 'offL' || kind === 'offR' || kind === 'offT' || kind === 'offB') {
+    const { hx, hy } = halfExt(ov, st);
+    if (kind === 'offL') st.x += (-hx - 4 - st.x) * f;
+    else if (kind === 'offR') st.x += (P.w + hx + 4 - st.x) * f;
+    else if (kind === 'offT') st.y += (-hy - 4 - st.y) * f;
+    else st.y += (P.h + hy + 4 - st.y) * f;
+    return;
+  }
+  if (kind === 'rise' || kind === 'sink' || kind === 'lower' || kind === 'lift') {
+    // A hidden line: the item is cut off on the far side of it, so it seems to come from behind.
+    const below = kind === 'rise' || kind === 'sink';
+    const { hy } = halfExt(ov, st);
+    const raw = isIn ? ov.inLine : ov.outLine;
+    const L = below ? Math.max(raw ?? -1e9, st.y + hy) : Math.min(raw ?? 1e9, st.y - hy);
+    const target = below ? L + hy + 2 : L - hy - 2;
+    st.y += (target - st.y) * f;
+    if (below) st.clipA = L; else st.clipB = L;
+    return;
+  }
+  if (kind === 'point') {
+    const pt = isIn ? ov.inFrom : ov.outTo;
+    if (pt) { st.x += (pt.x - st.x) * f; st.y += (pt.y - st.y) * f; }
+    return;
+  }
   if (kind === 'fade') st.o *= u;
   else if (kind === 'pop') { st.s *= isIn ? EASES.back(u) : EASES.out(u); st.o *= Math.min(1, u * 3); }
   else if (kind === 'up') { st.y += (1 - EASES.out(u)) * P.h * 0.08 * (isIn ? 1 : -1); st.o *= u; }
@@ -676,6 +829,13 @@ function renderFrame(g, t, W, H) {
   g.globalAlpha = 1;
   g.fillStyle = P.bg || '#000';
   g.fillRect(0, 0, W, H);
+  if (P.bgImage) {
+    const c = loadAssetImg(P.bgImage.assetId);
+    if (c.ok) {
+      const iw = c.img.naturalWidth, ih = c.img.naturalHeight, k = Math.max(W / iw, H / ih);
+      g.drawImage(c.img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+    }
+  }
   const sx = W / P.w, sy = H / P.h;
   const ca = clipAt(t);
   if (ca) drawClip(g, ca, W, H);
@@ -690,14 +850,35 @@ function renderFrame(g, t, W, H) {
 
 function drawOverlay(g, ov, st) {
   if (st.o <= 0.001) return;
-  const { w, h } = ovSize(ov);
   g.save();
+  if (st.clipA != null || st.clipB != null) {
+    const top = st.clipB ?? -1e5, bot = st.clipA ?? 1e5;
+    g.beginPath();
+    g.rect(-1e5, top, 2e5, Math.max(0, bot - top));
+    g.clip();
+  }
   g.globalAlpha = clamp(st.o, 0, 1);
   g.translate(st.x, st.y);
   if (st.r) g.rotate(st.r * Math.PI / 180);
   if (ov.flip) g.scale(-1, 1);
   g.scale(st.s, st.s);
-  if (ov.type === 'image') {
+  drawPieceBody(g, ov, st.chars);
+  g.restore();
+}
+/* Draws an item centred on 0,0 at size 1. Joined pieces draw each part in turn. */
+function drawPieceBody(g, ov, chars = Infinity) {
+  const { w, h } = ovSize(ov);
+  if (ov.type === 'group') {
+    for (const k of ov.kids || []) {
+      g.save();
+      g.translate(k.dx, k.dy);
+      if (k.r) g.rotate(k.r * Math.PI / 180);
+      if (k.flip) g.scale(-1, 1);
+      g.scale(k.s, k.s);
+      drawPieceBody(g, k, Infinity);
+      g.restore();
+    }
+  } else if (ov.type === 'image') {
     const c = loadAssetImg(ov.assetId);
     if (c.ok) {
       g.imageSmoothingEnabled = !ov.pixel;
@@ -709,9 +890,8 @@ function drawOverlay(g, ov, st) {
   } else if (ov.type === 'shape') {
     drawShapeOv(g, ov, w, h);
   } else if (ov.type === 'text') {
-    drawText(g, ov, st.chars);
+    drawText(g, ov, chars);
   }
-  g.restore();
 }
 
 function roundRect(g, x, y, w, h, r) {
@@ -952,13 +1132,14 @@ function drawUI(t) {
     g.font = `${14 * k}px Inter`;
     g.fillText('App buttons may cover the red areas', 10 * k, P.h * (portrait ? 0.8 : 0.88) + 16 * k);
   }
-  if (drag && drag.snapX != null) {
+  const sd = drag || gdrag;
+  if (sd && sd.snapX != null) {
     g.strokeStyle = '#fbbf24'; g.lineWidth = 2 * k;
-    g.beginPath(); g.moveTo(drag.snapX, 0); g.lineTo(drag.snapX, P.h); g.stroke();
+    g.beginPath(); g.moveTo(sd.snapX, 0); g.lineTo(sd.snapX, P.h); g.stroke();
   }
-  if (drag && drag.snapY != null) {
+  if (sd && sd.snapY != null) {
     g.strokeStyle = '#fbbf24'; g.lineWidth = 2 * k;
-    g.beginPath(); g.moveTo(0, drag.snapY); g.lineTo(P.w, drag.snapY); g.stroke();
+    g.beginPath(); g.moveTo(0, sd.snapY); g.lineTo(P.w, sd.snapY); g.stroke();
   }
   const ov = selOv();
   if (ov) {
@@ -1005,6 +1186,7 @@ function drawUI(t) {
       g.restore();
     }
   }
+  if (ui.guided) gDrawUI(g, k);
   g.restore();
 }
 
@@ -1029,6 +1211,8 @@ function snapshot() { return JSON.stringify(P); }
 function resetHistory() { undoStack = [snapshot()]; histIdx = 0; updUndo(); }
 function commit(opts = {}) {
   P.updated = Date.now();
+  for (const o of P.ovs) gmCheck(o);
+  applyLen();
   const s = snapshot();
   if (undoStack[histIdx] !== s) {
     undoStack = undoStack.slice(0, histIdx + 1);
@@ -1085,12 +1269,15 @@ function pauseAllVideos() { for (const m of mediaEls.values()) if (m.v && !m.v.p
 function play() {
   if (playing) return;
   if (T >= duration() - frameDur()) T = 0;
-  playing = true; activeClipId = null; wallBase = null;
+  playing = true; activeClipId = null; wallBase = null; ui.stopAt = null;
   $('#btnPlay').textContent = '❚❚';
+  stopTrackPreview();
+  musicSync(true);
 }
 function pause() {
   playing = false;
   pauseAllVideos();
+  musicStop();
   activeClipId = null;
   $('#btnPlay').textContent = '▶';
   T = snapFrame(T);
@@ -1101,7 +1288,7 @@ function pause() {
 function togglePlay() { playing ? pause() : play(); }
 function seek(t) {
   T = clamp(t, 0, duration());
-  if (playing) { activeClipId = null; wallBase = null; pauseAllVideos(); }
+  if (playing) { activeClipId = null; wallBase = null; pauseAllVideos(); musicSync(true); }
   else syncVideoToT();
   needDraw = true;
   updPlayhead();
@@ -1144,7 +1331,9 @@ function tick(now) {
       if (wallBase == null) wallBase = { t: T, now };
       T = wallBase.t + (now - wallBase.now) / 1000;
     }
-    if (T >= duration()) { T = duration(); pause(); }
+    if (ui.stopAt != null && T >= ui.stopAt) { T = ui.stopAt; ui.stopAt = null; pause(); }
+    else if (T >= duration()) { T = duration(); pause(); }
+    else musicSync(false);
     needDraw = true;
     updPlayhead();
   }
@@ -1378,15 +1567,17 @@ async function loadLibrary() {
 }
 
 function handleFiles(files) {
-  const vids = [], imgs = [], projs = [];
+  const vids = [], imgs = [], projs = [], tunes = [];
   for (const f of files) {
-    if (f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|m4v)$/i.test(f.name)) vids.push(f);
+    if (f.type.startsWith('audio/') || /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus)$/i.test(f.name)) tunes.push(f);
+    else if (f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|m4v)$/i.test(f.name)) vids.push(f);
     else if (f.type.startsWith('image/')) imgs.push(f);
     else if (/\.(json|cfproj)$/i.test(f.name)) projs.push(f);
   }
   (async () => {
     for (const v of vids) await importVideo(v);
-    if (imgs.length) { await importImages(imgs); switchTab('assets'); }
+    if (imgs.length) { await importImages(imgs); switchTab('assets'); renderGuide(); }
+    if (tunes.length) await gImportMusic(tunes);
     if (projs.length) await importProjectFile(projs[0]);
   })();
 }
@@ -1511,6 +1702,7 @@ function numField(label, val, attrs, key) {
   return `<div class="row"><label>${label}</label><input type="number" data-k="${key}" value="${val}" ${attrs}></div>`;
 }
 function renderInspector() {
+  if (ui.guided) return renderGuide();
   const el = $('#inspector');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.matches('input[type=text],textarea')) return;
   const ov = selOv(), c = selClip();
@@ -1524,6 +1716,7 @@ function renderProjectInspector(el) {
   <div class="insp-sec"><b>Project</b>
     <div class="row"><label>Frame</label><span>${P.w}×${P.h}</span></div>
     <div class="row"><label>Background</label><input type="color" data-k="bg" value="${P.bg}"></div>
+    ${P.len != null ? `<div class="row"><label>Length</label><input type="number" data-k="len" min="0.5" step="0.5" value="${P.len.toFixed(1)}"> s</div><p class="hint">Items set to stay "until the end" in the guided maker end here.</p>` : ''}
     <div class="row"><label>Grid margin</label><input type="range" data-k="margin" min="0" max="0.2" step="0.01" value="${P.grid.margin}"><span>${Math.round(P.grid.margin * 100)}%</span></div>
     <p class="hint">The margin keeps grid points away from the very edge so items on the outer lines are not cut off.</p>
   </div>
@@ -1538,6 +1731,8 @@ function renderProjectInspector(el) {
     <p class="hint"><kbd>Space</kbd> play · <kbd>,</kbd> <kbd>.</kbd> step a frame · <kbd>K</kbd> keyframe · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Alt</kbd>-drag skips snapping · <kbd>Ctrl</kbd>-drag moves the whole path</p>
   </div>`;
   el.querySelector('[data-k=bg]').oninput = (e) => { P.bg = e.target.value; inspCommit(); };
+  const lenIn = el.querySelector('[data-k=len]');
+  if (lenIn) lenIn.onchange = () => { P.len = Math.max(0.5, +lenIn.value || 0.5); commit(); };
   el.querySelector('[data-k=margin]').oninput = (e) => { P.grid.margin = +e.target.value; e.target.nextElementSibling.textContent = Math.round(P.grid.margin * 100) + '%'; inspCommit(); };
 }
 
@@ -1596,7 +1791,7 @@ function renderOvInspector(el, ov) {
   const st = ovState(ov, T, false);
   const editKf = ov.kfs.length <= 1 ? ov.kfs[0] : ov.kfs.find((f) => Math.abs(f.t - snapFrame(T)) < frameDur() / 2);
   const pct = (v, d) => (v / d * 100).toFixed(1);
-  const typeLabel = ov.type === 'image' ? 'Image' : ov.type === 'text' ? 'Text' : 'Shape';
+  const typeLabel = ov.type === 'image' ? 'Image' : ov.type === 'text' ? 'Text' : ov.type === 'group' ? 'Joined piece' : 'Shape';
   let html = `
   <div class="insp-sec"><b>${typeLabel}</b>
     <div class="row"><label>Name</label><input type="text" data-k="name" value="${esc(ov.name)}" style="flex:1"></div>
@@ -1628,7 +1823,7 @@ function renderOvInspector(el, ov) {
   </div>
   <div class="insp-sec"><b>Appear / disappear</b>
     <div class="row"><label>In</label><select data-k="animIn">${animOpts(ov.animIn, ov.type === 'text')}</select></div>
-    <div class="row"><label>Out</label><select data-k="animOut">${animOpts(ov.animOut, false)}</select></div>
+    <div class="row"><label>Out</label><select data-k="animOut">${animOpts(ov.animOut, false, true)}</select></div>
   </div>`;
   if (ov.type === 'text') {
     const s = ov.st;
@@ -1650,6 +1845,12 @@ function renderOvInspector(el, ov) {
       <div class="row"><label>Pixel size</label><input type="range" data-s="px" min="0" max="24" value="${s.px || 0}"><span>${s.px ? s.px + 'px' : 'smooth'}</span></div>
       <div class="row"><label>Width</label><input type="number" data-k="w" min="4" value="${ov.w}"><label style="min-width:0">Height</label><input type="number" data-k="h" min="4" value="${ov.h}"></div>
     </div>`;
+  } else if (ov.type === 'group') {
+    html += `<div class="insp-sec"><b>Joined piece</b>
+      <p class="hint">${(ov.kids || []).length} parts that move as one.</p>
+      <div class="row"><label class="row tight"><input type="checkbox" data-k="flip" ${ov.flip ? 'checked' : ''}> Mirror</label></div>
+      <div class="row"><button data-act="splitgrp">Split apart</button></div>
+    </div>`;
   } else {
     html += `<div class="insp-sec"><b>Image</b>
       <div class="row"><label class="row tight"><input type="checkbox" data-k="pixel" ${ov.pixel ? 'checked' : ''}> Keep pixels sharp (for sprites)</label></div>
@@ -1664,7 +1865,7 @@ function renderOvInspector(el, ov) {
     const k = inp.dataset.k;
     if (k === 'name' || k === 'text') { ov[k] = inp.value; if (k === 'text') layoutCache.delete(ov.id); }
     else if (k === 'start') ov.start = clamp(+inp.value || 0, 0, ov.end - 0.05);
-    else if (k === 'end') ov.end = Math.max(ov.start + 0.05, +inp.value || 0);
+    else if (k === 'end') { ov.end = Math.max(ov.start + 0.05, +inp.value || 0); ov.untilEnd = false; }
     else if (k === 'pixel' || k === 'flip') ov[k] = inp.checked;
     else if (k === 'animIn' || k === 'animOut') ov[k] = inp.value;
     else if (k === 'w' || k === 'h') {
@@ -1707,7 +1908,8 @@ function renderOvInspector(el, ov) {
     const a = b.dataset.act;
     const i = P.ovs.indexOf(ov);
     if (a === 'here') { const d = snapFrame(T) - ov.start; ov.start += d; ov.end += d; ov.kfs.forEach((f) => (f.t += d)); }
-    else if (a === 'endhere') { if (T > ov.start + 0.05) ov.end = snapFrame(T); else return toast('The playhead is before the start'); }
+    else if (a === 'endhere') { if (T > ov.start + 0.05) { ov.end = snapFrame(T); ov.untilEnd = false; } else return toast('The playhead is before the start'); }
+    else if (a === 'splitgrp') return gSplit(ov);
     else if (a === 'up' && i < P.ovs.length - 1) { P.ovs.splice(i, 1); P.ovs.splice(i + 1, 0, ov); }
     else if (a === 'down' && i > 0) { P.ovs.splice(i, 1); P.ovs.splice(i - 1, 0, ov); }
     else if (a === 'dup') return duplicateSelected();
@@ -1730,8 +1932,9 @@ function renderOvInspector(el, ov) {
     commit();
   }));
 }
-function animOpts(v, isText) {
+function animOpts(v, isText, isOut) {
   const o = { none: 'None', fade: 'Fade', pop: 'Pop', up: 'Slide up', left: 'Slide from right', right: 'Slide from left', blink: 'Blink' };
+  for (const a of (isOut ? EXITS : ENTRANCES)) if (!o[a.k]) o[a.k] = a.name;
   if (isText) o.type = 'Typewriter';
   return Object.entries(o).map(([k, n]) => `<option value="${k}" ${(v || 'none') === k ? 'selected' : ''}>${n}</option>`).join('');
 }
@@ -1911,10 +2114,15 @@ function renderTimeline() {
       <div class="eg l" data-edge="l"></div>${esc(c.name)} <span style="opacity:.7">${clipLen(c).toFixed(1)}s</span><div class="eg r" data-edge="r"></div></div>`;
   });
   html += `</div></div>`;
+  if (P.music) {
+    const ml = musicLen();
+    html += `<div class="tl-row"><div class="tl-label">🎵 <span class="ln" title="${esc(P.music.name)}">${esc(P.music.name)}</span></div><div class="tl-lane" data-lane="music" style="width:${width}px">
+      <div class="blk music" style="left:0;width:${Math.max(4, tlX(ml))}px">Music · change it in the guided maker's Music step</div></div></div>`;
+  }
   for (let i = P.ovs.length - 1; i >= 0; i--) {
     const o = P.ovs[i];
     const isSel = sel.kind === 'ov' && sel.id === o.id;
-    const icon = o.type === 'image' ? '🖼' : o.type === 'text' ? '𝐓' : '◆';
+    const icon = o.type === 'image' ? '🖼' : o.type === 'text' ? '𝐓' : o.type === 'group' ? '🧩' : '◆';
     html += `<div class="tl-row ${isSel ? 'sel' : ''}"><div class="tl-label" data-ovl="${o.id}"><span>${icon}</span><span class="ln" title="${esc(o.name)}">${esc(o.name)}</span>
       <button data-act="hide" title="Show / hide">${o.hidden ? '🙈' : '👁'}</button><button data-act="lock" title="Lock on preview">${o.locked ? '🔒' : '🔓'}</button></div>
       <div class="tl-lane" style="width:${width}px">
@@ -1936,6 +2144,8 @@ function renderTimeline() {
   updPlayhead();
 }
 function updPlayhead() {
+  const gs = $('#gScrub');
+  if (ui.guided && document.activeElement !== gs) gs.value = Math.round(T / duration() * 1000);
   const ph = $('#playhead');
   if (ph) {
     ph.style.left = (LABEL_W + tlX(T)) + 'px';
@@ -2038,7 +2248,7 @@ tlInner.addEventListener('pointermove', (e) => {
   } else if (tdrag.kind === 'ov') {
     const o = tdrag.o;
     if (tdrag.edge === 'l') o.start = clamp(snapTime(tdrag.s0 + dt, o), 0, o.end - 0.05);
-    else if (tdrag.edge === 'r') o.end = Math.max(o.start + 0.05, snapTime(tdrag.e0 + dt, o));
+    else if (tdrag.edge === 'r') { o.end = Math.max(o.start + 0.05, snapTime(tdrag.e0 + dt, o)); o.untilEnd = false; }
     else {
       let ns = snapTime(tdrag.s0 + dt, o);
       const ne = snapTime(tdrag.e0 + dt, o);
@@ -2094,7 +2304,13 @@ function changePreset(id) {
   const pr = PRESETS.find((p) => p.id === id);
   if (!pr || (pr.w === P.w && pr.h === P.h)) return;
   const sx = pr.w / P.w, sy = pr.h / P.h;
-  for (const o of P.ovs) o.kfs.forEach((f) => { f.x *= sx; f.y *= sy; });
+  for (const o of P.ovs) {
+    o.kfs.forEach((f) => { f.x *= sx; f.y *= sy; });
+    if (o.gm) { o.gm.x *= sx; o.gm.y *= sy; o.gm.moves.forEach((m) => { m.x *= sx; m.y *= sy; }); }
+    for (const pt of [o.inFrom, o.outTo]) if (pt) { pt.x *= sx; pt.y *= sy; }
+    if (o.inLine != null) o.inLine *= sy;
+    if (o.outLine != null) o.outLine *= sy;
+  }
   P.w = pr.w; P.h = pr.h;
   layoutStage();
   commit();
@@ -2115,6 +2331,7 @@ function loadProjectObj(p) {
   for (const m of mediaEls.values()) { if (m.v) { m.v.pause(); m.v.removeAttribute('src'); m.v.load(); } if (m.url) URL.revokeObjectURL(m.url); }
   mediaEls.clear(); layoutCache.clear(); shapeCache.clear();
   sel.kind = null; sel.kf = null;
+  musicStop(); ui.pick = null; ui.gTick.clear();
   T = 0;
   P.media.forEach((m) => getVideo(m.id));
   localStorage.setItem('clip-forge-last', P.id);
@@ -2179,13 +2396,20 @@ $('#btnNewProj').onclick = async () => {
 };
 $('#btnExportProj').onclick = async () => {
   await saveNow();
-  const used = [...new Set(P.ovs.filter((o) => o.type === 'image').map((o) => o.assetId))];
-  const assets = {};
+  const used = new Set();
+  const walk = (o) => { if (o.type === 'image' && o.assetId) used.add(o.assetId); (o.kids || []).forEach(walk); };
+  P.ovs.forEach(walk);
+  if (P.bgImage) used.add(P.bgImage.assetId);
+  const assets = {}, audio = {};
   for (const id of used) {
     const rec = await DB.get('assets', id);
     if (rec) assets[id] = { name: rec.name, w: rec.w, h: rec.h, dataUrl: await blobToDataUrl(rec.blob) };
   }
-  const out = { format: 'clip-forge-project', v: 1, project: P, assets };
+  if (P.music) {
+    const rec = await DB.get('audio', P.music.audioId);
+    if (rec) audio[rec.id] = { name: rec.name, dur: rec.dur, dataUrl: await blobToDataUrl(rec.blob) };
+  }
+  const out = { format: 'clip-forge-project', v: 1, project: P, assets, audio };
   downloadBlob(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(P.name) + '.cfproj.json');
   toast('Project file saved. Videos are not inside it; you will be asked to pick them again when opening it elsewhere.', 5000);
 };
@@ -2200,7 +2424,13 @@ async function importProjectFile(file) {
       const blob = await (await fetch(a.dataUrl)).blob();
       await DB.put('assets', { id, name: a.name, w: a.w, h: a.h, blob, added: Date.now() });
     }
+    for (const [id, a] of Object.entries(data.audio || {})) {
+      if (await DB.get('audio', id)) continue;
+      const blob = await (await fetch(a.dataUrl)).blob();
+      await DB.put('audio', { id, name: a.name, dur: a.dur, blob, added: Date.now() });
+    }
     await loadLibrary();
+    await loadTracks();
     const p = data.project;
     if (await DB.get('projects', p.id)) { p.id = uid(); p.name += ' (imported)'; }
     await saveNow();
@@ -2290,6 +2520,30 @@ async function mixAudio(dur) {
     src.start(starts[i], c.in, clipLen(c));
     any = true;
   }
+  if (P.music) {
+    const buf = await decodeTrack(P.music.audioId);
+    if (buf) {
+      const m = P.music, vol = m.vol ?? 0.8, fi = Math.min(m.fadeIn || 0, dur), fo = Math.min(m.fadeOut || 0, dur);
+      const g = oc.createGain();
+      g.connect(oc.destination);
+      g.gain.setValueAtTime(fi > 0 ? 0 : vol, 0);
+      if (fi > 0) g.gain.linearRampToValueAtTime(vol, fi);
+      if (fo > 0 && dur - fo > fi) { g.gain.setValueAtTime(vol, dur - fo); g.gain.linearRampToValueAtTime(0, dur); }
+      const from = m.from || 0;
+      let t = 0;
+      while (t < dur - 1e-3) {
+        const len = Math.min(buf.duration - from, dur - t);
+        if (len <= 0.01) break;
+        const src = oc.createBufferSource();
+        src.buffer = buf;
+        src.connect(g);
+        src.start(t, from, len);
+        t += len;
+        any = true;
+        if (!m.loop) break;
+      }
+    }
+  }
   if (!any) return null;
   return oc.startRendering();
 }
@@ -2321,7 +2575,7 @@ async function runExport() {
     if (!vc) throw new Error('No video encoder is available in this browser');
     const dur = duration();
     setExpStatus('Mixing audio…', 0);
-    const audioBuf = P.clips.length ? await mixAudio(dur) : null;
+    const audioBuf = (P.clips.length || P.music) ? await mixAudio(dur) : null;
     const ac = audioBuf ? await pickAudioCodec() : null;
 
     const muxer = new Mp4Muxer.Muxer({
@@ -2471,6 +2725,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if ($('.modal-bg.show')) { if (e.key === 'Escape' && !exportState.running) closeModals(); return; }
+  if (e.key === 'Escape' && ui.pick) { gCancelPick(); return; }
   const mod = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -2508,6 +2763,1069 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
 
+/* =====================================================================
+   GUIDED ANIMATION MAKER
+   A step-by-step way to build simple animations from your own drawings:
+   pick pieces from a shelf, choose how each one comes in, moves and
+   leaves, add music, then export. It writes to the same project data as
+   the full editor, so you can switch between the two at any time.
+   Extra project fields: len (video length), bgImage {assetId}, music
+   {audioId, name, dur, vol, from, fadeIn, fadeOut, loop}.
+   Extra item fields: gm {x, y, s, r, moves[{x, y, at, dur, e}]} (simple
+   moves, "at" is seconds after the item starts), untilEnd, inDur,
+   outDur, inStyle, inFrom/outTo {x, y}, inLine/outLine (y of the
+   hidden line). Joined pieces are items of type "group" with kids[].
+   ===================================================================== */
+ui.guided = false;
+ui.gStep = localStorage.getItem('clip-forge-gstep') || 'scene';
+ui.shelfTab = 'drawings';
+ui.gTick = new Set();
+ui.pick = null;
+ui.stopAt = null;
+let gdrag = null;
+let shelfPieces = [];   // joined pieces saved for reuse (IndexedDB "pieces")
+let tracks = [];        // imported music (IndexedDB "audio"), without blobs
+let gLastStep = null;
+
+const G_STEPS = [
+  { id: 'scene', label: 'Scene' },
+  { id: 'pieces', label: 'Pieces' },
+  { id: 'moves', label: 'Moves' },
+  { id: 'music', label: 'Music' },
+  { id: 'finish', label: 'Finish' }
+];
+const ENTRANCES = [
+  { k: 'none', name: 'Just appear' },
+  { k: 'fade', name: 'Fade in' },
+  { k: 'pop', name: 'Pop' },
+  { k: 'grow', name: 'Grow' },
+  { k: 'spin', name: 'Spin in' },
+  { k: 'drop', name: 'Drop and bounce' },
+  { k: 'offL', name: 'In from the left edge' },
+  { k: 'offR', name: 'In from the right edge' },
+  { k: 'offT', name: 'Down from the top' },
+  { k: 'offB', name: 'Up from the bottom' },
+  { k: 'rise', name: 'Rise up from a hidden line', line: true },
+  { k: 'lower', name: 'Drop down from a hidden line', line: true },
+  { k: 'point', name: 'Travel from a spot you pick', point: true }
+];
+const EXITS = [
+  { k: 'none', name: 'No exit' },
+  { k: 'fade', name: 'Fade out' },
+  { k: 'pop', name: 'Pop away' },
+  { k: 'shrink', name: 'Shrink away' },
+  { k: 'spin', name: 'Spin away' },
+  { k: 'offL', name: 'Off the left edge' },
+  { k: 'offR', name: 'Off the right edge' },
+  { k: 'offT', name: 'Up off the top' },
+  { k: 'offB', name: 'Down off the bottom' },
+  { k: 'sink', name: 'Sink behind a hidden line', line: true },
+  { k: 'lift', name: 'Rise behind a hidden line', line: true },
+  { k: 'point', name: 'Travel to a spot you pick', point: true }
+];
+const TRAVEL = new Set(['offL', 'offR', 'offT', 'offB', 'rise', 'lower', 'point']);
+const LINE_KINDS = new Set(['rise', 'lower', 'sink', 'lift']);
+const MOVE_EASES = [['smooth', 'Smooth'], ['bounce', 'Bouncy'], ['back', 'Springy'], ['linear', 'Steady']];
+const G_WORDS = [
+  { label: 'Title', preset: 4, text: 'Your title' },
+  { label: 'Speech bubble', preset: 2, text: 'Hello!' },
+  { label: 'Caption', preset: 1, text: 'Your words here' }
+];
+const G_SWATCHES = ['#000000', '#ffffff', '#87ceeb', '#1e3a8a', '#fde68a', '#fbcfe8', '#bbf7d0', '#2d1b4e', '#7c2d12'];
+const ANIM_KEYS = ['start', 'end', 'untilEnd', 'animIn', 'animOut', 'inDur', 'outDur', 'inStyle', 'inFrom', 'outTo', 'inLine', 'outLine'];
+const f1 = (v) => (+v).toFixed(1);
+const rot = (x, y, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return { x: x * c - y * s, y: x * s + y * c }; };
+
+/* ---------- simple moves -> keyframes ---------- */
+function gmKfs(ov) {
+  const g = ov.gm, o = g.o ?? 1;
+  const out = [{ t: ov.start, x: g.x, y: g.y, s: g.s, r: g.r, o, e: 'smooth' }];
+  let px = g.x, py = g.y, tEnd = ov.start;
+  for (const m of [...g.moves].sort((a, b) => a.at - b.at)) {
+    const t0 = Math.max(ov.start + m.at, tEnd);
+    if (t0 > out[out.length - 1].t + 1e-6) out.push({ t: t0, x: px, y: py, s: g.s, r: g.r, o, e: 'smooth' });
+    const t1 = t0 + Math.max(0.05, m.dur);
+    out.push({ t: t1, x: m.x, y: m.y, s: g.s, r: g.r, o, e: m.e || 'smooth' });
+    px = m.x; py = m.y; tEnd = t1;
+  }
+  return out;
+}
+function buildKfs(ov) { if (ov.gm) ov.kfs = gmKfs(ov); }
+/* If the full editor changed an item's keyframes, keep the simple moves in step or drop them. */
+function gmCheck(ov) {
+  if (!ov.gm) return;
+  const want = gmKfs(ov), have = ov.kfs;
+  if (have.length === 1 && want.length === 1) {
+    const k = have[0];
+    Object.assign(ov.gm, { x: k.x, y: k.y, s: k.s, r: k.r, o: k.o });
+    return;
+  }
+  const near = (a, b) => Math.abs(a - b) < 1e-3;
+  const same = have.length === want.length && have.every((k, i) => {
+    const w = want[i];
+    return near(k.t, w.t) && near(k.x, w.x) && near(k.y, w.y) && near(k.s, w.s) && near(k.r, w.r) && near(k.o, w.o) && (i === 0 || k.e === w.e);
+  });
+  if (!same) delete ov.gm;
+}
+function gNeed() {
+  let need = 0;
+  for (const o of P.ovs) {
+    if (o.untilEnd) {
+      let e = o.start + (o.animIn === 'none' ? 0 : (o.inDur ?? 0.25));
+      if (o.gm) for (const m of o.gm.moves) e = Math.max(e, o.start + m.at + m.dur);
+      need = Math.max(need, e + 1.5 + (o.animOut && o.animOut !== 'none' ? (o.outDur ?? 0.25) : 0));
+    } else need = Math.max(need, o.end);
+  }
+  return need;
+}
+function gGrow() {
+  if (P.len == null) P.len = Math.max(4, duration());
+  const n = Math.ceil(gNeed() * 10) / 10;
+  if (P.len < n) P.len = n;
+}
+function applyLen() {
+  if (P.len == null) return;
+  for (const o of P.ovs) if (o.untilEnd) o.end = Math.max(o.start + 0.1, P.len);
+}
+function story() {
+  return [...P.ovs].sort((a, b) => a.start - b.start || P.ovs.indexOf(a) - P.ovs.indexOf(b));
+}
+function settleTime(o) {
+  return Math.min(o.end - 0.01, o.start + (o.animIn === 'none' || !o.animIn ? 0 : (o.inDur ?? 0.25)) + 0.02);
+}
+function pieceHome(ov) {
+  if (ov.gm) return { x: ov.gm.x, y: ov.gm.y, s: ov.gm.s, r: ov.gm.r };
+  const k = ov.kfs[0] || defaultKf(0, P.w / 2, P.h / 2);
+  return { x: k.x, y: k.y, s: k.s, r: k.r };
+}
+/* Which stop of its path the item is at, at the playhead: 0 = where it arrives, 1 = after move 1… */
+function gStopAt(ov) {
+  if (!ov.gm) return 0;
+  return ov.gm.moves.filter((m) => ov.start + m.at <= T + 1e-6).length;
+}
+function gSetStart(o, s) {
+  s = Math.max(0, snapFrame(s));
+  const d = s - o.start;
+  if (!d) return;
+  const stay = o.end - o.start;
+  o.start = s;
+  if (o.gm) buildKfs(o); else o.kfs.forEach((f) => (f.t += d));
+  if (!o.untilEnd) o.end = s + stay;
+}
+function gLineY(ov, which) {
+  const isIn = which === 'in';
+  const kind = isIn ? ov.animIn : ov.animOut;
+  const t = isIn ? Math.min(ov.end, ov.start + (ov.inDur ?? 0.25)) : Math.max(ov.start, ov.end - (ov.outDur ?? 0.25));
+  const st = ovState(ov, t, false);
+  const { hy } = halfExt(ov, st);
+  const raw = isIn ? ov.inLine : ov.outLine;
+  const below = kind === 'rise' || kind === 'sink';
+  return below ? Math.max(raw ?? -1e9, st.y + hy) : Math.min(raw ?? 1e9, st.y - hy);
+}
+
+/* ---------- previews ---------- */
+function previewRange(a, b) {
+  if (playing) pause();
+  seek(Math.max(0, a));
+  play();
+  ui.stopAt = Math.min(b, duration());
+}
+function previewIn(ov) { previewRange(ov.start - 0.4, settleTime(ov) + 0.6); }
+function previewOut(ov) { previewRange(ov.end - (ov.outDur ?? 0.25) - 0.8, ov.end - 0.01); }
+
+/* ---------- adding pieces ---------- */
+function gAddOv(ov) {
+  ov.id = uid();
+  const list = story(), prev = list[list.length - 1];
+  ov.start = prev ? snapFrame(prev.start + (prev.animIn === 'none' ? 0.4 : (prev.inDur ?? 0.8)) + 0.2) : 0.2;
+  ov.animIn = ov.animIn || 'pop';
+  ov.animOut = 'none';
+  ov.inDur = 0.8; ov.outDur = 0.6; ov.inStyle = 'smooth';
+  ov.untilEnd = true;
+  ov.end = ov.start + 4;
+  const n = P.ovs.length % 5;
+  ov.gm = { x: P.w / 2 + (n - 2) * P.w * 0.06, y: P.h / 2 + (n - 2) * P.h * 0.03, s: 1, r: 0, moves: [] };
+  buildKfs(ov);
+  P.ovs.push(ov);
+  gGrow(); applyLen();
+  sel.kind = 'ov'; sel.id = ov.id; sel.kf = null;
+  seek(settleTime(ov));
+  commit();
+  hint('Drag it on the preview to where it should sit', 3500);
+}
+function gAddImage(asset) {
+  const target = Math.min(P.w, P.h) * (Math.max(asset.w, asset.h) <= 64 ? 0.22 : 0.4);
+  const k = target / Math.max(asset.w, asset.h);
+  gAddOv({ type: 'image', name: asset.name, assetId: asset.id, w: Math.round(asset.w * k), h: Math.round(asset.h * k), pixel: Math.max(asset.w, asset.h) <= 256 });
+}
+function gAddShape(shape) {
+  const d = SHAPES[shape], scale = Math.min(P.w, P.h) / 1080;
+  gAddOv({ type: 'shape', shape, name: d.label, w: Math.round(d.w * scale * 1.4), h: Math.round(d.h * scale * 1.4), st: { color: d.color, fill: d.fill, lw: Math.round(16 * scale), px: 0 } });
+}
+function gAddText(i) {
+  const wd = G_WORDS[i], preset = TEXT_PRESETS[wd.preset], scale = Math.min(P.w, P.h) / 1080;
+  const st = JSON.parse(JSON.stringify(preset.st));
+  st.size = Math.round(st.size * scale);
+  st.ow = Math.round((st.ow || 0) * scale);
+  st.pad = Math.round((st.pad ?? 18) * scale);
+  st.align = 'center'; st.lh = 1.25;
+  gAddOv({ type: 'text', name: wd.label, text: wd.text, st });
+}
+function freshKids(kids) {
+  return JSON.parse(JSON.stringify(kids)).map(function fix(k) { k.id = uid(); if (k.kids) k.kids.forEach(fix); return k; });
+}
+function gAddPiece(id) {
+  const pc = shelfPieces.find((x) => x.id === id);
+  if (pc) gAddOv({ type: 'group', name: pc.name, kids: freshKids(pc.kids), w: pc.w, h: pc.h, flip: !!pc.flip });
+}
+function gSwapImage(ov, asset) {
+  const big = Math.max(ov.w, ov.h), k = big / Math.max(asset.w, asset.h);
+  Object.assign(ov, { type: 'image', assetId: asset.id, name: asset.name, w: Math.round(asset.w * k), h: Math.round(asset.h * k), pixel: Math.max(asset.w, asset.h) <= 256 });
+  delete ov.shape; delete ov.st; delete ov.text; delete ov.kids;
+  commit();
+  toast('Swapped in ' + asset.name);
+}
+function gDuplicate(ov) {
+  const b = JSON.parse(JSON.stringify(ov));
+  b.id = uid();
+  b.name = ov.name + ' copy';
+  if (b.kids) b.kids = freshKids(b.kids);
+  const off = 50 * Math.min(P.w, P.h) / 1080;
+  if (b.gm) { b.gm.x += off; b.gm.y += off; b.gm.moves.forEach((m) => { m.x += off; m.y += off; }); buildKfs(b); }
+  else b.kfs.forEach((f) => { f.x += off; f.y += off; });
+  P.ovs.push(b);
+  select('ov', b.id);
+  commit();
+}
+
+/* ---------- joining pieces ---------- */
+function stripPiece(ov) {
+  const { type, name, assetId, shape, text, st, w, h, pixel, kids } = ov;
+  return JSON.parse(JSON.stringify({ type, name, assetId, shape, text, st, w, h, pixel, kids }));
+}
+/* The parts of an item, placed on the frame (a joined piece gives all its parts). */
+function partsOf(ov) {
+  const h = pieceHome(ov);
+  if (ov.type !== 'group') return [{ ...stripPiece(ov), id: uid(), x: h.x, y: h.y, s: h.s, r: h.r, flip: !!ov.flip }];
+  return ov.kids.map((k) => {
+    let dx = k.dx, r = k.r || 0, flip = !!k.flip;
+    if (ov.flip) { dx = -dx; r = -r; flip = !flip; }
+    const p = rot(dx * h.s, k.dy * h.s, h.r);
+    const out = { ...JSON.parse(JSON.stringify(k)), id: uid(), x: h.x + p.x, y: h.y + p.y, s: k.s * h.s, r: r + h.r, flip };
+    delete out.dx; delete out.dy;
+    return out;
+  });
+}
+function gJoin() {
+  const members = P.ovs.filter((o) => ui.gTick.has(o.id));
+  if (members.length < 2) return toast('Tick at least two pieces to join');
+  const kids = members.flatMap(partsOf);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const k of kids) {
+    const { w, h } = ovSize(k);
+    for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const p = rot(cx * w / 2 * k.s, cy * h / 2 * k.s, k.r);
+      x0 = Math.min(x0, k.x + p.x); x1 = Math.max(x1, k.x + p.x);
+      y0 = Math.min(y0, k.y + p.y); y1 = Math.max(y1, k.y + p.y);
+    }
+  }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  kids.forEach((k) => { k.dx = k.x - cx; k.dy = k.y - cy; delete k.x; delete k.y; });
+  const lead = story().find((o) => ui.gTick.has(o.id));
+  const grp = { id: uid(), type: 'group', name: 'Joined piece', kids, w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0), gm: { x: cx, y: cy, s: 1, r: 0, moves: [] } };
+  for (const key of ANIM_KEYS) if (lead[key] !== undefined) grp[key] = JSON.parse(JSON.stringify(lead[key]));
+  if (grp.untilEnd === undefined) grp.untilEnd = P.len != null;
+  buildKfs(grp);
+  const idx = Math.max(...members.map((m) => P.ovs.indexOf(m)));
+  P.ovs.splice(idx + 1, 0, grp);
+  P.ovs = P.ovs.filter((o) => !ui.gTick.has(o.id));
+  ui.gTick.clear();
+  sel.kind = 'ov'; sel.id = grp.id; sel.kf = null;
+  commit();
+  toast('Joined! They now move as one piece. Split them apart any time.', 4000);
+}
+function gSplit(ov) {
+  if (ov.type !== 'group') return;
+  const h = pieceHome(ov), idx = P.ovs.indexOf(ov);
+  const made = partsOf(ov).map((k) => {
+    const { x, y, s, r, flip, ...rest } = k;
+    const o = { ...rest, id: uid(), flip };
+    for (const key of ANIM_KEYS) if (ov[key] !== undefined) o[key] = JSON.parse(JSON.stringify(ov[key]));
+    o.gm = { x, y, s, r, moves: (ov.gm ? ov.gm.moves : []).map((m) => ({ ...m, x: m.x + (x - h.x), y: m.y + (y - h.y) })) };
+    buildKfs(o);
+    return o;
+  });
+  P.ovs.splice(idx, 1, ...made);
+  sel.kind = null;
+  commit();
+  toast('Split into ' + made.length + ' pieces');
+}
+async function gSavePiece(ov) {
+  const name = prompt('Name this piece so you can find it on the shelf', ov.name);
+  if (name == null) return;
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  drawThumb(c, ov);
+  await DB.put('pieces', { id: uid(), name: name || ov.name, kids: JSON.parse(JSON.stringify(ov.kids)), w: ov.w, h: ov.h, flip: !!ov.flip, thumb: c.toDataURL(), added: Date.now() });
+  ov.name = name || ov.name;
+  await loadShelfPieces();
+  ui.shelfTab = 'built';
+  commit();
+  toast('Saved to your shelf under "Built pieces". It is there for every project.', 4000);
+}
+async function loadShelfPieces() {
+  try { shelfPieces = (await DB.all('pieces')).sort((a, b) => b.added - a.added); } catch (e) { shelfPieces = []; }
+}
+function drawThumb(c, piece) {
+  const g = c.getContext('2d'), S = c.width;
+  g.clearRect(0, 0, S, S);
+  const { w, h } = ovSize(piece);
+  const k = (S - 6) / Math.max(w, h, 1);
+  g.save();
+  g.translate(S / 2, S / 2);
+  g.scale(k, k);
+  if (piece.flip) g.scale(-1, 1);
+  drawPieceBody(g, piece, Infinity);
+  g.restore();
+}
+
+/* ---------- music ---------- */
+const music = { id: null, el: null, url: null, ok: false };
+let trackPrev = null;
+async function loadTracks() {
+  try { tracks = (await DB.all('audio')).map(({ blob, ...r }) => r).sort((a, b) => b.added - a.added); } catch (e) { tracks = []; }
+}
+function musicLen() {
+  const m = P.music;
+  if (!m) return 0;
+  return m.loop ? duration() : Math.min(duration(), Math.max(0, (m.dur || 0) - (m.from || 0)));
+}
+function musicEnsure() {
+  const m = P.music;
+  if (!m) return null;
+  if (music.id !== m.audioId) {
+    if (music.el) music.el.pause();
+    if (music.url) URL.revokeObjectURL(music.url);
+    Object.assign(music, { id: m.audioId, el: null, url: null, ok: false });
+    const want = m.audioId;
+    DB.get('audio', want).then((rec) => {
+      if (!rec || music.id !== want) return;
+      music.url = URL.createObjectURL(rec.blob);
+      const el = new Audio(music.url);
+      el.preload = 'auto';
+      el.addEventListener('canplay', () => { music.ok = true; if (playing) musicSync(true); }, { once: true });
+      music.el = el;
+    }).catch(() => {});
+  }
+  return music.el;
+}
+function musicPos(t) {
+  const m = P.music, from = m.from || 0, len = m.dur || 0;
+  let pos = from + t;
+  if (len && pos >= len - 0.02) {
+    if (!m.loop || len - from < 0.2) return null;
+    pos = from + ((pos - from) % (len - from));
+  }
+  return pos;
+}
+function musicGain(t) {
+  const m = P.music, D = duration();
+  let g = m.vol ?? 0.8;
+  if (m.fadeIn && t < m.fadeIn) g *= t / m.fadeIn;
+  if (m.fadeOut && D - t < m.fadeOut) g *= Math.max(0, (D - t) / m.fadeOut);
+  return clamp(g, 0, 1);
+}
+function musicSync(force) {
+  if (!playing || !P || !P.music) { musicStop(); return; }
+  const el = musicEnsure();
+  if (!el || !music.ok) return;
+  const pos = musicPos(T);
+  if (pos == null) { if (!el.paused) el.pause(); return; }
+  el.volume = musicGain(T);
+  if (force || Math.abs(el.currentTime - pos) > 0.3) el.currentTime = pos;
+  if (el.paused) el.play().catch(() => {});
+}
+function musicStop() { if (music.el && !music.el.paused) music.el.pause(); }
+function stopTrackPreview() {
+  if (trackPrev) { trackPrev.a.pause(); URL.revokeObjectURL(trackPrev.url); trackPrev = null; if (ui.guided && ui.gStep === 'music') renderGuide(); }
+}
+async function toggleTrackPreview(id) {
+  const was = trackPrev && trackPrev.id;
+  stopTrackPreview();
+  if (was === id) return;
+  if (playing) pause();
+  const rec = await DB.get('audio', id);
+  if (!rec) return;
+  const url = URL.createObjectURL(rec.blob);
+  const a = new Audio(url);
+  a.volume = 0.8;
+  a.onended = stopTrackPreview;
+  trackPrev = { id, a, url };
+  a.play().catch(() => {});
+  renderGuide();
+}
+async function decodeTrack(id) {
+  const key = 'audio:' + id;
+  if (decodedAudio.has(key)) return decodedAudio.get(key);
+  let buf = null;
+  try {
+    const rec = await DB.get('audio', id);
+    if (rec) buf = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await rec.blob.arrayBuffer());
+  } catch (e) { buf = null; }
+  decodedAudio.set(key, buf);
+  return buf;
+}
+async function gImportMusic(files) {
+  let last = null;
+  for (const f of files) {
+    const dur = await new Promise((res) => {
+      const u = URL.createObjectURL(f);
+      const a = new Audio();
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => { res(isFinite(a.duration) ? a.duration : 0); URL.revokeObjectURL(u); };
+      a.onerror = () => { res(-1); URL.revokeObjectURL(u); };
+      a.src = u;
+    });
+    if (dur < 0) { toast('This browser could not play ' + f.name + '. Try an MP3 or WAV.', 5000); continue; }
+    const rec = { id: uid(), name: f.name.replace(/\.[^.]+$/, ''), blob: f, dur, added: Date.now() };
+    try { await DB.put('audio', rec); } catch (e) { toast('Could not store ' + f.name + ': ' + e.message); continue; }
+    last = rec;
+  }
+  await loadTracks();
+  if (last && !P.music) { gUseTrack(last.id); toast('Added "' + last.name + '" as the music for this animation'); }
+  else if (last) toast('Music added to your list');
+  if (ui.guided) { ui.gStep = 'music'; renderGuide(); }
+}
+function gUseTrack(id) {
+  const t = tracks.find((x) => x.id === id);
+  if (!t) return;
+  const old = P.music || {};
+  P.music = { audioId: t.id, name: t.name, dur: t.dur, vol: old.vol ?? 0.8, from: 0, fadeIn: old.fadeIn ?? 0.5, fadeOut: old.fadeOut ?? 1.5, loop: old.loop ?? true };
+  commit();
+}
+
+/* ---------- file pickers ---------- */
+function pickFiles(accept, multiple) {
+  return new Promise((res) => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = accept; inp.multiple = !!multiple;
+    inp.onchange = () => res([...inp.files]);
+    inp.click();
+  });
+}
+
+/* ---------- mode & steps ---------- */
+function setGuided(on) {
+  ui.guided = !!on;
+  document.body.classList.toggle('guided', ui.guided);
+  localStorage.setItem('clip-forge-mode', ui.guided ? 'guided' : 'full');
+  $('#btnMode').textContent = ui.guided ? '🛠 Full editor' : '✨ Guided maker';
+  ui.pick = null; gdrag = null;
+  requestAnimationFrame(() => { layoutStage(); if (ui.guided) renderTimeline(); else fitTimeline(); });
+  renderInspector();
+  updPlayhead();
+  needDraw = true;
+}
+function gGo(step) {
+  ui.gStep = step;
+  localStorage.setItem('clip-forge-gstep', step);
+  gCancelPick(true);
+  stopTrackPreview();
+  renderGuide();
+  needDraw = true;
+}
+function gCancelPick(quiet) {
+  if (!ui.pick) return;
+  ui.pick = null;
+  $('#editHint').style.display = 'none';
+  if (!quiet) renderGuide();
+  needDraw = true;
+}
+function gStartPick(ov, what, msg) {
+  ui.pick = { id: ov.id, what };
+  hint(msg + '  (Esc to cancel)', 600000);
+  renderGuide();
+}
+function gSelect(id) {
+  const o = P.ovs.find((x) => x.id === id);
+  if (!o) return;
+  select('ov', id);
+  const s = settleTime(o);
+  if (T < s - 0.03 || T >= o.end) seek(s);
+}
+function stepDone(id) {
+  if (id === 'pieces') return P.ovs.length > 0;
+  if (id === 'music') return !!P.music;
+  return false;
+}
+
+/* ---------- the panel ---------- */
+function renderGuide() {
+  if (!ui.guided || !P) return;
+  const body = $('#gBody');
+  const ae = document.activeElement;
+  if (ae && body.contains(ae) && ae.matches('input[type=text],textarea')) return;
+  const keep = gLastStep === ui.gStep ? body.scrollTop : 0;
+  gLastStep = ui.gStep;
+  $('#gSteps').innerHTML = G_STEPS.map((s, i) => `<button data-step="${s.id}" class="${ui.gStep === s.id ? 'on' : ''} ${stepDone(s.id) ? 'done' : ''}"><span class="n">${stepDone(s.id) ? '✓' : i + 1}</span>${s.label}</button>`).join('');
+  const fn = { scene: gScene, pieces: gPieces, moves: gMoves, music: gMusic, finish: gFinish }[ui.gStep] || gScene;
+  body.innerHTML = fn();
+  body.scrollTop = keep;
+  body.querySelectorAll('canvas[data-thumb]').forEach((c) => {
+    const [kind, id] = c.dataset.thumb.split(':');
+    let piece = null;
+    if (kind === 'ov') piece = P.ovs.find((o) => o.id === id);
+    else if (kind === 'shape') { const d = SHAPES[id]; piece = { type: 'shape', shape: id, id: 'thumb-' + id, w: d.w, h: d.h, st: { color: d.color, fill: d.fill, lw: 16, px: 0 } }; }
+    else if (kind === 'word') { const wd = G_WORDS[+id], st = { ...TEXT_PRESETS[wd.preset].st, align: 'center', lh: 1.25 }; piece = { type: 'text', id: 'thumb-word' + id, text: wd.text, st }; }
+    if (piece) drawThumb(c, piece);
+  });
+  const i = G_STEPS.findIndex((s) => s.id === ui.gStep);
+  $('#gBack').disabled = i <= 0;
+  $('#gNext').hidden = i >= G_STEPS.length - 1;
+  if (i < G_STEPS.length - 1) $('#gNext').textContent = 'Next: ' + G_STEPS[i + 1].label + ' →';
+}
+function thumbCanvas(key, size = 36) { return `<canvas data-thumb="${key}" width="${size * 2}" height="${size * 2}"></canvas>`; }
+
+function gScene() {
+  const shapes = [['p1080', 'Tall', '9:16 · phones'], ['l1080', 'Wide', '16:9 · YouTube'], ['s1080', 'Square', '1:1 · posts']];
+  const cur = PRESETS.find((x) => x.w === P.w && x.h === P.h);
+  return `<h3>Step 1 · Set the scene</h3>
+  <p class="gtip">Choose the shape of your video and what sits behind everything. You can come back and change these at any time.</p>
+  <div class="gsec"><b>Name</b><input type="text" data-gi="name" value="${esc(P.name)}" style="width:100%"></div>
+  <div class="gsec"><b>Shape of the video</b><div class="gopts">${shapes.map(([id, n, sub]) => `<button data-ga="preset" data-v="${id}" class="gbig ${cur && cur.w === PRESETS.find((p) => p.id === id).w && cur.h === PRESETS.find((p) => p.id === id).h ? 'on' : ''}"><span class="ratio r-${id}"></span>${n}<small>${sub}</small></button>`).join('')}</div></div>
+  <div class="gsec"><b>Background colour</b><div class="swatches">${G_SWATCHES.map((c) => `<button data-ga="bg" data-v="${c}" class="sw ${P.bg === c ? 'on' : ''}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" data-gi="bg" value="${P.bg}" title="Any colour"></div></div>
+  <div class="gsec"><b>Background picture <span class="hint">(optional)</span></b>
+    <p class="hint" style="margin-top:0">Use one of your drawings as scenery, like a sky, a field or a room. It fills the whole frame, behind everything.</p>
+    <div class="shelf">
+      <div class="shelf-item none ${!P.bgImage ? 'on' : ''}" data-ga="bgimg" data-v="">No picture</div>
+      ${library.map((a) => `<div class="shelf-item ${P.bgImage && P.bgImage.assetId === a.id ? 'on' : ''}" data-ga="bgimg" data-v="${a.id}" title="${esc(a.name)}"><img src="${imgCache.get(a.id)?.url || ''}" alt=""><span>${esc(a.name)}</span></div>`).join('')}
+    </div>
+    <button data-ga="importbg">+ Import a background picture</button>
+  </div>
+  <div class="gsec"><b>Start something new</b>
+    <div class="row"><button data-ga="newanim">✨ New animation</button></div>
+    <p class="hint">This one is saved. Find it again under Projects at the top.</p>
+  </div>`;
+}
+
+function gPieces() {
+  const tabs = [['drawings', `Your drawings (${library.length})`], ['built', `Built pieces (${shelfPieces.length})`], ['shapes', 'Placeholder shapes'], ['words', 'Words']];
+  let shelf = '';
+  if (ui.shelfTab === 'drawings') {
+    shelf = library.length
+      ? `<div class="shelf">${library.map((a) => `<div class="shelf-item" data-ga="addimg" data-v="${a.id}" title="${esc(a.name)}"><img src="${imgCache.get(a.id)?.url || ''}" alt=""><span>${esc(a.name)}</span></div>`).join('')}</div>`
+      : `<p class="gempty">No drawings yet. Press <b>Import drawings</b>, or use the <b>Placeholder shapes</b> for now and swap your drawings in later.</p>`;
+  } else if (ui.shelfTab === 'built') {
+    shelf = shelfPieces.length
+      ? `<div class="shelf">${shelfPieces.map((pc) => `<div class="shelf-item" data-ga="addpiece" data-v="${pc.id}" title="${esc(pc.name)}"><img src="${pc.thumb}" alt=""><span>${esc(pc.name)}</span><b class="x" data-ga="delpiece" data-v="${pc.id}" title="Remove from the shelf">✕</b></div>`).join('')}</div>`
+      : `<p class="gempty">Pieces you build by joining parts together and pressing <b>Save to shelf</b> appear here, ready for any animation.</p>`;
+  } else if (ui.shelfTab === 'shapes') {
+    shelf = `<div class="shelf">${Object.entries(SHAPES).map(([k, d]) => `<div class="shelf-item" data-ga="addshape" data-v="${k}">${thumbCanvas('shape:' + k, 30)}<span>${esc(d.label)}</span></div>`).join('')}</div>
+      <p class="hint">Stand-ins while your art is not ready. Select one later and press <b>Swap for a drawing</b>.</p>`;
+  } else {
+    shelf = `<div class="shelf">${G_WORDS.map((wd, i) => `<div class="shelf-item" data-ga="addtext" data-v="${i}">${thumbCanvas('word:' + i, 30)}<span>${esc(wd.label)}</span></div>`).join('')}</div>`;
+  }
+  const list = story();
+  const ticked = list.filter((o) => ui.gTick.has(o.id)).length;
+  const ov = selOv();
+  return `<h3>Step 2 · Add your pieces</h3>
+  <ol class="gol">
+    <li>Bring in your drawings. PNGs with a see-through background look best.</li>
+    <li>Tap anything on the shelf to drop it into your scene.</li>
+    <li>Drag it on the preview to where it should sit. Corner squares resize it, the round handle turns it.</li>
+  </ol>
+  <div class="row"><button class="primary" data-ga="import">+ Import drawings</button>${ui.swapFor ? '<span class="hint">Tap a drawing to swap it in · <a href="#" data-ga="swapcancel">cancel</a></span>' : ''}</div>
+  <div class="shelf-tabs">${tabs.map(([k, n]) => `<button data-ga="tab" data-v="${k}" class="${ui.shelfTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+  ${shelf}
+  <div class="gsec"><b>In your scene <span class="hint">· in the order they come in</span></b>
+    ${list.length ? list.map((o) => `<div class="gpiece ${ov === o ? 'on' : ''}" data-id="${o.id}"><input type="checkbox" data-gt="${o.id}" ${ui.gTick.has(o.id) ? 'checked' : ''} title="Tick to join with others">${thumbCanvas('ov:' + o.id, 34)}<span class="nm">${o.type === 'group' ? '🧩 ' : ''}${esc(o.name)}</span><span class="hint">${f1(o.start)}s</span></div>`).join('')
+      : '<p class="hint">Nothing yet. Tap something on the shelf above.</p>'}
+    ${list.length > 1 ? `<p class="hint">Tick two or more to join them into one piece that moves together, like a body, a hat and a face.</p>
+      <button data-ga="join" ${ticked < 2 ? 'disabled' : ''}>🔗 Join ${ticked >= 2 ? ticked + ' ' : ''}ticked into one piece</button>` : ''}
+  </div>
+  ${ov ? gPieceEdit(ov) : ''}`;
+}
+function gPieceEdit(ov) {
+  let h = `<div class="gsec selbox"><b>Selected: ${esc(ov.name)}</b>
+    <div class="row"><label>Name</label><input type="text" data-gi="pname" value="${esc(ov.name)}" style="flex:1"></div>`;
+  if (ov.type === 'text') {
+    h += `<textarea data-gi="ptext">${esc(ov.text)}</textarea>
+      <div class="row"><label>Colour</label><input type="color" data-gi="pcolor" value="${ov.st.color || '#ffffff'}"></div>`;
+  } else if (ov.type === 'shape') {
+    h += `<div class="row"><label>Colour</label><input type="color" data-gi="scolor" value="${(ov.st.color || '#ffffff').slice(0, 7)}"></div>`;
+  }
+  if (ov.gm) {
+    h += `<div class="row"><label>Size</label><input type="range" data-gi="psize" min="0.1" max="4" step="0.01" value="${ov.gm.s}"></div>
+      <div class="row"><label>Turn</label><input type="range" data-gi="pturn" min="-180" max="180" step="1" value="${ov.gm.r}"></div>`;
+  } else {
+    h += `<p class="hint">This piece has moves made in the full editor, so dragging it moves its whole path.</p>
+      <button data-ga="resetmoves">Make it a simple piece again</button>`;
+  }
+  h += `<div class="row">
+      <button data-ga="mirror">↔ Mirror</button>
+      <button data-ga="front" title="Put it in front of the others">⬆ To front</button>
+      <button data-ga="back" title="Put it behind the others">⬇ To back</button>
+    </div>
+    <div class="row">
+      ${ov.type !== 'group' && ov.type !== 'text' ? '<button data-ga="swap">🖼 Swap for a drawing</button>' : ''}
+      ${ov.type === 'group' ? '<button data-ga="split">✂ Split apart</button><button data-ga="savepiece">💾 Save to shelf</button>' : ''}
+      <button data-ga="dup">⧉ Copy</button>
+      <button data-ga="remove" class="danger">Remove</button>
+    </div>
+  </div>`;
+  return h;
+}
+
+function gCards(list, cur, out) {
+  return `<div class="gcards">${list.map((a) => {
+    const d = { shrink: 'grow', sink: 'rise', lift: 'lower' }[a.k] || a.k;
+    const extra = d === 'rise' ? '<b class="gl"></b>' : d === 'lower' ? '<b class="gl top"></b>' : d === 'point' ? '<b class="pin"></b>' : '';
+    return `<button class="gcard ${cur === a.k ? 'on' : ''}" data-ga="${out ? 'aout' : 'ain'}" data-v="${a.k}"><span class="demo k-${d} ${out ? 'out' : ''}"><i></i>${extra}</span>${a.name}</button>`;
+  }).join('')}</div>`;
+}
+function gSpeed(act, cur) {
+  const opts = [[0.4, 'Quick'], [0.8, 'Normal'], [1.5, 'Slow']];
+  return `<span class="gseg">${opts.map(([v, n]) => `<button data-ga="${act}" data-v="${v}" class="${Math.abs((cur ?? 0.25) - v) < 0.01 ? 'on' : ''}">${n}</button>`).join('')}</span>`;
+}
+function gMoves() {
+  const list = story(), ov = selOv();
+  let h = `<h3>Step 3 · Bring them to life</h3>
+  <p class="gtip">Pick a piece, then choose how it comes in, where it moves, and how it leaves. Each choice plays straight away on the preview.</p>
+  <div class="gchips">${list.map((o) => `<button data-ga="pick" data-v="${o.id}" class="${ov === o ? 'on' : ''}">${thumbCanvas('ov:' + o.id, 26)}${esc(o.name)}</button>`).join('') || '<p class="hint">Add some pieces in step 2 first.</p>'}</div>`;
+  if (!ov) return h + (list.length ? '<p class="gempty">👆 Tap a piece above, or tap it on the preview.</p>' : '');
+  const ai = ov.animIn || 'none', ao = ov.animOut || 'none';
+  const inDef = ENTRANCES.find((a) => a.k === ai), outDef = EXITS.find((a) => a.k === ao);
+  h += `<div class="gsec"><b>1. How does it come in?</b>${gCards(ENTRANCES, ai, false)}`;
+  if (inDef && inDef.line) h += `<p class="gnote">Drag the <b style="color:#38bdf8">blue dashed line</b> on the preview. The piece hides behind it, then comes into view, like something popping up from behind a hill.</p>`;
+  if (inDef && inDef.point) h += `<p class="gnote">It travels from the <b style="color:#38bdf8">blue pin</b>. Drag the pin, or <button data-ga="pickin">📍 tap the preview to choose the spot</button></p>`;
+  if (ai !== 'none' && ai !== 'type') {
+    h += `<div class="row"><label>Speed</label>${gSpeed('inspd', ov.inDur)}<input type="number" data-gi="indur" min="0.1" max="10" step="0.1" value="${f1(ov.inDur ?? 0.25)}"> s</div>`;
+    if (TRAVEL.has(ai)) h += `<div class="row"><label>Landing</label><span class="gseg">${[['smooth', 'Smooth'], ['bouncy', 'Bouncy'], ['springy', 'Springy'], ['steady', 'Steady']].map(([v, n]) => `<button data-ga="instyle" data-v="${v}" class="${(ov.inStyle || 'smooth') === v ? 'on' : ''}">${n}</button>`).join('')}</span></div>`;
+  }
+  h += `<div class="row"><label>Comes in at</label><input type="number" data-gi="start" min="0" step="0.1" value="${f1(ov.start)}"> s</div>
+    <div class="row"><button data-ga="after">Right after the one before</button><button data-ga="together">With the one before</button></div>
+    <div class="row"><button class="primary" data-ga="previn">▶ Watch it come in</button></div>
+  </div>`;
+  h += `<div class="gsec"><b>2. Move it around <span class="hint">(optional)</span></b>`;
+  if (!ov.gm) {
+    h += `<p class="hint">This piece has moves made in the full editor. Edit them there, or start again here.</p><button data-ga="resetmoves">Clear its moves</button>`;
+  } else {
+    h += ov.gm.moves.map((m, i) => `<div class="gmove" data-i="${i}"><b>Move ${i + 1}</b> at <input type="number" data-gm="at" min="0" step="0.1" value="${f1(ov.start + m.at)}"> s, takes <input type="number" data-gm="dur" min="0.1" step="0.1" value="${f1(m.dur)}"> s
+      <select data-gm="e">${MOVE_EASES.map(([v, n]) => `<option value="${v}" ${(m.e || 'smooth') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <button data-ga="mplay" data-v="${i}" title="Watch this move">▶</button><button data-ga="mshow" data-v="${i}" title="Jump to where it ends up, then drag it">Show</button><button class="icon danger" data-ga="mdel" data-v="${i}" title="Remove this move">✕</button></div>`).join('');
+    h += `<div class="row"><button class="primary" data-ga="addmove">+ Add a move</button><span class="hint">then tap where it should go</span></div>`;
+    if (ov.gm.moves.length) h += `<p class="hint">To change where a move ends, press Show and drag the piece.</p>`;
+  }
+  h += `</div>`;
+  h += `<div class="gsec"><b>3. How does it leave?</b>${gCards(EXITS, ao, true)}`;
+  if (outDef && outDef.line) h += `<p class="gnote out">Drag the <b style="color:#f472b6">pink dashed line</b> on the preview. The piece slips behind it and out of sight.</p>`;
+  if (outDef && outDef.point) h += `<p class="gnote out">It travels to the <b style="color:#f472b6">pink pin</b>. Drag the pin, or <button data-ga="pickout">📍 tap the preview to choose the spot</button></p>`;
+  const stay = ov.untilEnd ? 3 : ov.end - ov.start;
+  h += `<div class="row"><label class="row tight"><input type="radio" name="gwhen" data-ga="whenend" ${ov.untilEnd ? 'checked' : ''}> At the end of the video</label></div>
+    <div class="row"><label class="row tight"><input type="radio" name="gwhen" data-ga="whenafter" ${!ov.untilEnd ? 'checked' : ''}> After</label><input type="number" data-gi="stay" min="0.2" step="0.1" value="${f1(stay)}" ${ov.untilEnd ? 'disabled' : ''}> s on screen</div>`;
+  if (ao !== 'none') h += `<div class="row"><label>Speed</label>${gSpeed('outspd', ov.outDur)}</div>`;
+  h += `<div class="row"><button class="primary" data-ga="prevout">▶ Watch it leave</button></div></div>
+  <div class="gsec"><b>All pieces</b>
+    <div class="row"><button data-ga="lineup">⇢ Bring them in one after another</button></div>
+    <p class="hint">Spaces the entrances out evenly, in the order shown at the top.</p>
+  </div>`;
+  return h;
+}
+
+function gMusic() {
+  const m = P.music;
+  let h = `<h3>Step 4 · Add music</h3>
+  <p class="gtip">Bring in a music file and it plays under your animation, in the preview and in the finished video. Use music you are allowed to use, such as royalty-free or copyright-free tracks.</p>
+  <div class="row"><button class="primary" data-ga="importmusic">+ Import music</button><span class="hint">MP3, WAV, M4A or OGG. You can also drop files on the page.</span></div>
+  <div class="gsec"><b>Your music</b>`;
+  h += tracks.length ? tracks.map((t) => {
+    const on = m && m.audioId === t.id, prev = trackPrev && trackPrev.id === t.id;
+    return `<div class="gtrack ${on ? 'on' : ''}"><button class="icon" data-ga="tprev" data-v="${t.id}" title="Listen">${prev ? '■' : '▶'}</button>
+      <span class="nm">${esc(t.name)}<small>${fmtTime(t.dur)}</small></span>
+      <button data-ga="tuse" data-v="${t.id}" class="${on ? '' : 'primary'}" ${on ? 'disabled' : ''}>${on ? '✓ Using' : 'Use'}</button>
+      <button class="icon danger" data-ga="tdel" data-v="${t.id}" title="Remove from your music">✕</button></div>`;
+  }).join('') : '<p class="hint">No music yet. Your imported tracks are kept here for every project.</p>';
+  h += `</div>`;
+  if (m) {
+    const missing = !tracks.find((t) => t.id === m.audioId);
+    h += `<div class="gsec selbox"><b>🎵 ${esc(m.name)}</b>
+      ${missing ? '<p class="gnote out">This track is no longer in your music list, so the video will be silent. Import it again and press Use.</p>' : ''}
+      <div class="row"><label>Volume</label><input type="range" data-gi="mvol" min="0" max="1" step="0.05" value="${m.vol ?? 0.8}"></div>
+      <div class="row"><label>Start from</label><input type="number" data-gi="mfrom" min="0" step="0.5" value="${f1(m.from || 0)}"> s into the song</div>
+      <div class="row"><label class="row tight"><input type="checkbox" data-gi="mfi" ${m.fadeIn ? 'checked' : ''}> Fade in gently</label></div>
+      <div class="row"><label class="row tight"><input type="checkbox" data-gi="mfo" ${m.fadeOut ? 'checked' : ''}> Fade out at the end</label></div>
+      <div class="row"><label class="row tight"><input type="checkbox" data-gi="mloop" ${m.loop ? 'checked' : ''}> Repeat if the song is shorter than the video</label></div>
+      <div class="row"><button data-ga="mlen">Make the video as long as the song (${f1(Math.max(0.5, (m.dur || 0) - (m.from || 0)))}s)</button></div>
+      <div class="row"><button data-ga="watch">▶ Play with music</button><button data-ga="mnone">No music</button></div>
+    </div>`;
+  }
+  return h;
+}
+
+function gFinish() {
+  const n = P.ovs.length, plain = P.ovs.filter((o) => (o.animIn || 'none') === 'none').length;
+  const D = duration();
+  return `<h3>Step 5 · Finish</h3>
+  <ul class="gcheck">
+    <li>${n ? '✅' : '⚠️'} ${n ? n + ' piece' + (n > 1 ? 's' : '') + ' in your scene' : 'No pieces yet. Add some in step 2.'}</li>
+    ${n ? `<li>${plain ? 'ℹ️ ' + plain + ' piece' + (plain > 1 ? 's' : '') + ' just appear' + (plain > 1 ? '' : 's') + ' with no entrance. Fine if you meant it.' : '✅ Every piece has an entrance'}</li>` : ''}
+    <li>${P.music ? '✅ Music: ' + esc(P.music.name) : '➖ No music (optional, see step 4)'}</li>
+    <li>⏱ ${f1(D)} seconds long</li>
+  </ul>
+  <div class="gsec"><b>Video length</b>
+    <div class="row"><input type="number" data-gi="len" min="0.5" step="0.5" value="${f1(P.len ?? D)}"> seconds</div>
+    <div class="row"><button data-ga="fitlen">Fit to my pieces (${f1(Math.max(0.5, gNeed()))}s)</button>${P.music ? '<button data-ga="mlen">Match the music</button>' : ''}</div>
+    <p class="hint">Pieces set to leave "at the end of the video" leave when it ends.</p>
+  </div>
+  <button class="gbtn" data-ga="watch">▶ Watch it from the start</button>
+  <button class="gbtn primary" data-ga="export">🎬 Make my video (MP4)</button>
+  <p class="hint">The video is made on this computer and nothing is uploaded. Chrome or Edge on a computer works best.</p>
+  <div class="row"><button data-ga="full">🛠 Fine-tune in the full editor</button></div>`;
+}
+
+/* ---------- panel events ---------- */
+let gTimer = null;
+function gQuiet() { clearTimeout(gTimer); gTimer = setTimeout(() => commit({ quiet: true }), 350); needDraw = true; }
+$('#gSteps').addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) gGo(b.dataset.step); });
+$('#gBack').onclick = () => { const i = G_STEPS.findIndex((s) => s.id === ui.gStep); if (i > 0) gGo(G_STEPS[i - 1].id); };
+$('#gNext').onclick = () => { const i = G_STEPS.findIndex((s) => s.id === ui.gStep); if (i < G_STEPS.length - 1) gGo(G_STEPS[i + 1].id); };
+$('#btnMode').onclick = () => setGuided(!ui.guided);
+$('#gScrub').addEventListener('input', (e) => { if (playing) pause(); seek(+e.target.value / 1000 * duration()); });
+
+$('#gBody').addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-ga]');
+  if (!t) {
+    const row = e.target.closest('.gpiece');
+    if (row && !e.target.matches('input')) gSelect(row.dataset.id);
+    return;
+  }
+  if (t.tagName === 'A') e.preventDefault();
+  const a = t.dataset.ga, v = t.dataset.v, ov = selOv();
+  switch (a) {
+    /* scene */
+    case 'preset': changePreset(v); $('#presetSel').value = v; renderGuide(); return;
+    case 'bg': P.bg = v; commit(); return;
+    case 'bgimg': P.bgImage = v ? { assetId: v } : null; commit(); return;
+    case 'importbg': {
+      const files = await pickFiles('image/*', false);
+      const rec = files.length && await importImages(files);
+      if (rec) { P.bgImage = { assetId: rec.id }; commit(); }
+      return;
+    }
+    case 'newanim': return gNewAnim();
+    /* pieces */
+    case 'import': {
+      const files = await pickFiles('image/*', true);
+      if (files.length) { await importImages(files); ui.shelfTab = 'drawings'; renderGuide(); }
+      return;
+    }
+    case 'tab': ui.shelfTab = v; renderGuide(); return;
+    case 'addimg': {
+      const asset = library.find((x) => x.id === v);
+      if (!asset) return;
+      const target = ui.swapFor && P.ovs.find((o) => o.id === ui.swapFor);
+      ui.swapFor = null;
+      if (target) return gSwapImage(target, asset);
+      return gAddImage(asset);
+    }
+    case 'swapcancel': ui.swapFor = null; renderGuide(); return;
+    case 'addshape': return gAddShape(v);
+    case 'addtext': return gAddText(+v);
+    case 'addpiece': return gAddPiece(v);
+    case 'delpiece': {
+      e.stopPropagation();
+      const pc = shelfPieces.find((x) => x.id === v);
+      if (!pc || !confirm('Remove "' + pc.name + '" from the shelf? Animations that already use it keep it.')) return;
+      await DB.del('pieces', v); await loadShelfPieces(); renderGuide();
+      return;
+    }
+    case 'join': return gJoin();
+  }
+  if (ov) switch (a) {
+    case 'mirror': ov.flip = !ov.flip; commit(); return;
+    case 'front': P.ovs.splice(P.ovs.indexOf(ov), 1); P.ovs.push(ov); commit(); return;
+    case 'back': P.ovs.splice(P.ovs.indexOf(ov), 1); P.ovs.unshift(ov); commit(); return;
+    case 'dup': return gDuplicate(ov);
+    case 'remove': P.ovs = P.ovs.filter((o) => o !== ov); ui.gTick.delete(ov.id); sel.kind = null; commit(); return;
+    case 'split': return gSplit(ov);
+    case 'savepiece': return gSavePiece(ov);
+    case 'swap': ui.swapFor = ov.id; ui.shelfTab = 'drawings'; renderGuide(); toast(library.length ? 'Now tap one of your drawings on the shelf' : 'Import a drawing first, then tap it on the shelf', 4000); return;
+    case 'resetmoves': ov.gm = { ...pieceHome(ov), moves: [] }; buildKfs(ov); commit(); return;
+  }
+  switch (a) {
+    case 'pick': return gSelect(v);
+    case 'lineup': {
+      let at = 0.3;
+      for (const o of story()) { gSetStart(o, at); at += ((o.animIn || 'none') === 'none' ? 0.3 : (o.inDur ?? 0.25)) + 0.4; }
+      gGrow(); commit(); seek(0); play();
+      return;
+    }
+    /* music */
+    case 'importmusic': { const files = await pickFiles('audio/*,.mp3,.wav,.m4a,.ogg', true); if (files.length) await gImportMusic(files); return; }
+    case 'tprev': return toggleTrackPreview(v);
+    case 'tuse': stopTrackPreview(); gUseTrack(v); return;
+    case 'tdel': {
+      const tr = tracks.find((x) => x.id === v);
+      if (!tr || !confirm('Remove "' + tr.name + '" from your music? Animations that use it will be silent.')) return;
+      if (trackPrev && trackPrev.id === v) stopTrackPreview();
+      await DB.del('audio', v); await loadTracks();
+      if (P.music && P.music.audioId === v) P.music = null;
+      commit();
+      return;
+    }
+    case 'mnone': P.music = null; musicStop(); commit(); return;
+    case 'mlen': if (P.music) { P.len = Math.max(0.5, Math.round(((P.music.dur || 0) - (P.music.from || 0)) * 10) / 10); commit(); toast('The video is now ' + f1(P.len) + ' seconds long'); } return;
+    /* finish */
+    case 'fitlen': P.len = Math.max(0.5, Math.ceil(gNeed() * 10) / 10); commit(); return;
+    case 'watch': if (playing) pause(); seek(0); play(); return;
+    case 'export': $('#btnExport').click(); return;
+    case 'full': setGuided(false); return;
+  }
+  if (!ov) return;
+  switch (a) {
+    case 'ain': {
+      ov.animIn = v;
+      if (v === 'none') { commit(); return; }
+      if (v === 'rise' || v === 'lower') ov.inLine = null;
+      if (v === 'point' && !ov.inFrom) {
+        const hm = pieceHome(ov);
+        ov.inFrom = { x: clamp(hm.x - P.w * 0.3, P.w * 0.05, P.w * 0.95), y: clamp(hm.y + P.h * 0.2, P.h * 0.05, P.h * 0.95) };
+      }
+      if ((ov.inDur ?? 0.25) < 0.3) ov.inDur = 0.8;
+      gGrow(); commit();
+      if (v === 'point') return gStartPick(ov, 'inFrom', 'Tap the preview where it should start from');
+      previewIn(ov);
+      return;
+    }
+    case 'inspd': ov.inDur = +v; gGrow(); commit(); previewIn(ov); return;
+    case 'instyle': ov.inStyle = v; commit(); previewIn(ov); return;
+    case 'pickin': return gStartPick(ov, 'inFrom', 'Tap the preview where it should start from');
+    case 'pickout': return gStartPick(ov, 'outTo', 'Tap the preview where it should travel to');
+    case 'after':
+    case 'together': {
+      const list = story().filter((o) => o !== ov);
+      const prev = list.filter((o) => o.start <= ov.start + 1e-6).pop() || list[list.length - 1];
+      if (!prev) { gSetStart(ov, 0.2); }
+      else gSetStart(ov, a === 'together' ? prev.start : prev.start + ((prev.animIn || 'none') === 'none' ? 0.3 : (prev.inDur ?? 0.25)));
+      gGrow(); commit(); previewIn(ov);
+      return;
+    }
+    case 'previn': return previewIn(ov);
+    case 'addmove':
+      if (!ov.gm) return;
+      return gStartPick(ov, 'move', 'Tap the preview where it should move to');
+    case 'mplay': { const m = ov.gm && ov.gm.moves[+v]; if (m) previewRange(ov.start + m.at - 0.4, ov.start + m.at + m.dur + 0.4); return; }
+    case 'mshow': { const m = ov.gm && ov.gm.moves[+v]; if (m) { if (playing) pause(); seek(Math.min(ov.end - 0.01, ov.start + m.at + m.dur + 0.01)); hint('Drag the piece to change where this move ends', 3000); } return; }
+    case 'mdel': ov.gm.moves.splice(+v, 1); buildKfs(ov); commit(); return;
+    case 'aout': {
+      ov.animOut = v;
+      if (v === 'sink' || v === 'lift') ov.outLine = null;
+      if (v === 'point' && !ov.outTo) {
+        const st = ovState(ov, Math.max(ov.start, ov.end - (ov.outDur ?? 0.25)), false);
+        ov.outTo = { x: clamp(st.x + P.w * 0.3, P.w * 0.05, P.w * 0.95), y: clamp(st.y - P.h * 0.2, P.h * 0.05, P.h * 0.95) };
+      }
+      if ((ov.outDur ?? 0.25) < 0.3) ov.outDur = 0.6;
+      gGrow(); commit();
+      if (v === 'point') return gStartPick(ov, 'outTo', 'Tap the preview where it should travel to');
+      if (v !== 'none') previewOut(ov);
+      return;
+    }
+    case 'outspd': ov.outDur = +v; gGrow(); commit(); previewOut(ov); return;
+    case 'whenend': ov.untilEnd = true; gGrow(); commit(); return;
+    case 'whenafter': ov.untilEnd = false; ov.end = ov.start + Math.max(0.5, Math.min(3, (P.len ?? duration()) - ov.start)); commit(); return;
+    case 'prevout': return previewOut(ov);
+  }
+});
+
+$('#gBody').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.gt) { if (t.checked) ui.gTick.add(t.dataset.gt); else ui.gTick.delete(t.dataset.gt); renderGuide(); return; }
+  const ov = selOv();
+  if (t.dataset.gm && ov && ov.gm) {
+    const m = ov.gm.moves[+t.closest('.gmove').dataset.i];
+    if (!m) return;
+    if (t.dataset.gm === 'at') m.at = Math.max(0, (+t.value || 0) - ov.start);
+    else if (t.dataset.gm === 'dur') m.dur = Math.max(0.1, +t.value || 0.1);
+    else m.e = t.value;
+    buildKfs(ov); gGrow(); commit();
+    return;
+  }
+  if (t.dataset.gi === 'start' && ov) { gSetStart(ov, +t.value || 0); gGrow(); commit(); return; }
+  if (t.dataset.gi === 'len') { P.len = Math.max(0.5, +t.value || 0.5); commit(); return; }
+  if (t.dataset.gi === 'stay' && ov) { ov.untilEnd = false; ov.end = ov.start + Math.max(0.2, +t.value || 0.2); commit(); return; }
+  if (t.dataset.gi === 'indur' && ov) { ov.inDur = clamp(+t.value || 0.1, 0.1, 10); gGrow(); commit(); return; }
+});
+$('#gBody').addEventListener('input', (e) => {
+  const t = e.target, k = t.dataset.gi, ov = selOv();
+  if (!k) return;
+  if (k === 'name') { P.name = t.value; $('#projName').value = t.value; scheduleSave(); return; }
+  if (k === 'bg') { P.bg = t.value; gQuiet(); return; }
+  if (k === 'pname' && ov) { ov.name = t.value; gQuiet(); return; }
+  if (k === 'ptext' && ov) { ov.text = t.value; layoutCache.delete(ov.id); gQuiet(); return; }
+  if (k === 'pcolor' && ov) { ov.st.color = t.value; gQuiet(); return; }
+  if (k === 'scolor' && ov) { ov.st.color = t.value; if (ov.st.fill) ov.st.fill = ov.shape === 'highlight' ? t.value + '55' : t.value; gQuiet(); return; }
+  if (k === 'psize' && ov && ov.gm) { ov.gm.s = +t.value; buildKfs(ov); gQuiet(); return; }
+  if (k === 'pturn' && ov && ov.gm) { ov.gm.r = +t.value; buildKfs(ov); gQuiet(); return; }
+  const m = P.music;
+  if (!m) return;
+  if (k === 'mvol') { m.vol = +t.value; gQuiet(); }
+  else if (k === 'mfrom') { m.from = Math.max(0, +t.value || 0); gQuiet(); }
+  else if (k === 'mfi') { m.fadeIn = t.checked ? 0.5 : 0; gQuiet(); }
+  else if (k === 'mfo') { m.fadeOut = t.checked ? 1.5 : 0; gQuiet(); }
+  else if (k === 'mloop') { m.loop = t.checked; gQuiet(); }
+});
+
+async function gNewAnim() {
+  await saveNow();
+  const p = newProject('My animation');
+  p.w = P.w; p.h = P.h; p.grid = { ...P.grid };
+  p.len = 6;
+  loadProjectObj(p);
+  await saveNow();
+  closeModals();
+  if (!ui.guided) setGuided(true);
+  gGo('scene');
+  toast('New animation started');
+}
+$('#btnNewAnim').onclick = gNewAnim;
+
+/* ---------- the preview in guided mode ---------- */
+function gHandleAt(ov, p) {
+  if (ui.gStep !== 'moves') return null;
+  const th = 14 * p.k;
+  if (LINE_KINDS.has(ov.animIn) && Math.abs(p.y - gLineY(ov, 'in')) < th) return 'inLine';
+  if (LINE_KINDS.has(ov.animOut) && Math.abs(p.y - gLineY(ov, 'out')) < th) return 'outLine';
+  if (ov.animIn === 'point' && ov.inFrom && Math.hypot(p.x - ov.inFrom.x, p.y - ov.inFrom.y) < 22 * p.k) return 'inFrom';
+  if (ov.animOut === 'point' && ov.outTo && Math.hypot(p.x - ov.outTo.x, p.y - ov.outTo.y) < 22 * p.k) return 'outTo';
+  return null;
+}
+function gPickAt(p) {
+  const ov = P.ovs.find((o) => o.id === ui.pick.id), what = ui.pick.what;
+  ui.pick = null;
+  $('#editHint').style.display = 'none';
+  if (!ov) return renderGuide();
+  if (what === 'inFrom') { ov.inFrom = { x: p.x, y: p.y }; commit(); previewIn(ov); return; }
+  if (what === 'outTo') { ov.outTo = { x: p.x, y: p.y }; commit(); previewOut(ov); return; }
+  if (what === 'move' && ov.gm) {
+    const sn = snapXY(p.x, p.y, p.k, false);
+    const ms = ov.gm.moves, last = ms[ms.length - 1];
+    const at = Math.round(((last ? last.at + last.dur : (ov.animIn === 'none' ? 0 : (ov.inDur ?? 0.25))) + 0.5) * 10) / 10;
+    ms.push({ x: sn.x, y: sn.y, at, dur: 1, e: 'smooth' });
+    buildKfs(ov); gGrow(); commit();
+    previewRange(ov.start + at - 0.4, ov.start + at + 1.3);
+  }
+}
+const stageWrap = $('#stageWrap');
+stageWrap.addEventListener('pointerdown', (e) => {
+  if (!ui.guided || e.button !== 0 || e.target !== cv) return;
+  e.stopPropagation();
+  if (playing) pause();
+  const p = toCanvas(e);
+  if (ui.pick) return gPickAt(p);
+  const cur = selOv();
+  if (cur) {
+    const gh = gHandleAt(cur, p);
+    if (gh) { gdrag = { kind: gh, ov: cur, moved: false }; stageWrap.setPointerCapture(e.pointerId); return; }
+    const hh = cur.gm && hitHandle(cur, p);
+    if (hh) { gdrag = { kind: hh, ov: cur, p0: p, st: ovState(cur, T, false), moved: false }; stageWrap.setPointerCapture(e.pointerId); return; }
+  }
+  const ov = hitOv(p);
+  if (!ov) { if (sel.kind) select(null, null); return; }
+  if (sel.id !== ov.id) select('ov', ov.id);
+  gdrag = { kind: 'move', ov, p0: p, st: ovState(ov, T, false), stop: gStopAt(ov), kfs0: ov.gm ? null : JSON.parse(JSON.stringify(ov.kfs)), moved: false };
+  stageWrap.setPointerCapture(e.pointerId);
+}, true);
+stageWrap.addEventListener('pointermove', (e) => {
+  if (!ui.guided) return;
+  const p = toCanvas(e);
+  if (!gdrag) {
+    const cur = selOv();
+    const gh = !ui.pick && cur && gHandleAt(cur, p);
+    const hh = !ui.pick && cur && cur.gm && hitHandle(cur, p);
+    cv.style.cursor = ui.pick ? 'crosshair' : gh === 'inLine' || gh === 'outLine' ? 'ns-resize' : gh ? 'grab' : hh === 'rotate' ? 'grab' : hh === 'scale' ? 'nwse-resize' : hitOv(p) ? 'move' : 'default';
+    return;
+  }
+  const ov = gdrag.ov;
+  gdrag.moved = true;
+  if (gdrag.kind === 'inLine') ov.inLine = p.y;
+  else if (gdrag.kind === 'outLine') ov.outLine = p.y;
+  else if (gdrag.kind === 'inFrom') ov.inFrom = { x: p.x, y: p.y };
+  else if (gdrag.kind === 'outTo') ov.outTo = { x: p.x, y: p.y };
+  else if (gdrag.kind === 'scale') {
+    const st = gdrag.st, d0 = Math.hypot(gdrag.p0.x - st.x, gdrag.p0.y - st.y), d1 = Math.hypot(p.x - st.x, p.y - st.y);
+    ov.gm.s = clamp(st.s * d1 / Math.max(1, d0), 0.05, 20);
+    buildKfs(ov);
+    hint('Size ' + ov.gm.s.toFixed(2) + '×');
+  } else if (gdrag.kind === 'rotate') {
+    const st = gdrag.st;
+    let ang = Math.atan2(p.y - st.y, p.x - st.x) * 180 / Math.PI + 90;
+    if (ang > 180) ang -= 360;
+    if (!e.altKey) { const r = Math.round(ang / 15) * 15; if (Math.abs(r - ang) < 4 || e.shiftKey) ang = r; }
+    ov.gm.r = ang;
+    buildKfs(ov);
+    hint('Turned ' + Math.round(ang) + '°');
+  } else {
+    const st = gdrag.st;
+    const sn = snapXY(st.x + (p.x - gdrag.p0.x), st.y + (p.y - gdrag.p0.y), p.k, e.altKey);
+    gdrag.snapX = sn.sx; gdrag.snapY = sn.sy;
+    if (ov.gm) {
+      const target = gdrag.stop === 0 ? ov.gm : ov.gm.moves[gdrag.stop - 1];
+      target.x = sn.x; target.y = sn.y;
+      buildKfs(ov);
+      hint(gdrag.stop === 0 ? 'Where it sits after coming in' : 'Where move ' + gdrag.stop + ' ends');
+    } else {
+      const dx = sn.x - st.x, dy = sn.y - st.y;
+      ov.kfs.forEach((f, i) => { f.x = gdrag.kfs0[i].x + dx; f.y = gdrag.kfs0[i].y + dy; });
+    }
+  }
+  needDraw = true;
+});
+function gEndDrag() {
+  if (!gdrag) return;
+  const moved = gdrag.moved;
+  gdrag = null;
+  if (moved) commit();
+  needDraw = true;
+}
+stageWrap.addEventListener('pointerup', gEndDrag);
+stageWrap.addEventListener('pointercancel', gEndDrag);
+
+/* Lines and pins for the selected piece, drawn over the preview (never exported). */
+function gDrawUI(g, k) {
+  const ov = selOv();
+  if (!ov || ui.gStep !== 'moves' || T < 0) return;
+  const label = (txt, x, y, col) => {
+    g.font = `600 ${13 * k}px Inter, sans-serif`;
+    const w = g.measureText(txt).width + 12 * k;
+    g.fillStyle = 'rgba(0,0,0,.75)';
+    g.fillRect(x, y, w, 20 * k);
+    g.fillStyle = col;
+    g.fillText(txt, x + 6 * k, y + 14 * k);
+  };
+  for (const which of ['in', 'out']) {
+    const kind = which === 'in' ? ov.animIn : ov.animOut;
+    const col = which === 'in' ? '#38bdf8' : '#f472b6';
+    if (LINE_KINDS.has(kind)) {
+      const L = gLineY(ov, which), below = kind === 'rise' || kind === 'sink';
+      g.fillStyle = hexA(col, 0.12);
+      if (below) g.fillRect(0, L, P.w, P.h - L); else g.fillRect(0, 0, P.w, L);
+      g.strokeStyle = col; g.lineWidth = 3 * k; g.setLineDash([14 * k, 9 * k]);
+      g.beginPath(); g.moveTo(0, L); g.lineTo(P.w, L); g.stroke(); g.setLineDash([]);
+      label(which === 'in' ? 'Hidden line: it comes out from behind here · drag me' : 'Hidden line: it slips behind here · drag me', 10 * k, below ? L + 6 * k : L - 26 * k, col);
+    }
+    if (kind === 'point') {
+      const pt = which === 'in' ? ov.inFrom : ov.outTo;
+      if (!pt) continue;
+      const st = which === 'in' ? ovState(ov, settleTime(ov), false) : ovState(ov, Math.max(ov.start, ov.end - (ov.outDur ?? 0.25)), false);
+      g.strokeStyle = col; g.lineWidth = 2 * k; g.setLineDash([8 * k, 6 * k]);
+      g.beginPath(); g.moveTo(pt.x, pt.y); g.lineTo(st.x, st.y); g.stroke(); g.setLineDash([]);
+      g.fillStyle = col; g.strokeStyle = '#000';
+      g.beginPath(); g.arc(pt.x, pt.y, 11 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+      label(which === 'in' ? 'Starts here · drag me' : 'Ends up here · drag me', pt.x + 14 * k, pt.y - 10 * k, col);
+    }
+  }
+}
+
 /* ---------------- Start-up ---------------- */
 (async function init() {
   ui.snap = localStorage.getItem('clip-forge-snap') !== '0';
@@ -2517,6 +3835,8 @@ window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
     await DB.open();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     await loadLibrary();
+    await loadTracks();
+    await loadShelfPieces();
     const last = localStorage.getItem('clip-forge-last');
     let ok = last ? await openProject(last) : false;
     if (!ok) {
@@ -2529,7 +3849,8 @@ window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
     toast('Browser storage is unavailable (private window?). You can edit, but nothing will be kept.', 6000);
     loadProjectObj(newProject());
   }
-  document.fonts.ready.then(() => { layoutCache.clear(); needDraw = true; renderShapeButtons(); });
+  setGuided(/[?&]guided\b/.test(location.search) || localStorage.getItem('clip-forge-mode') === 'guided');
+  document.fonts.ready.then(() => { layoutCache.clear(); needDraw = true; renderShapeButtons(); renderGuide(); });
   requestAnimationFrame(tick);
 })();
 </script>
