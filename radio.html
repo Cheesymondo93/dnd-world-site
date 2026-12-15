@@ -286,7 +286,7 @@ ol.steps { padding-left: 20px; line-height: 1.7; font-size: 14px; }
       <p class="note" id="edSongsInfo"></p>
     </div>
     <div data-pane="script" class="hidden">
-      <p class="note">The talk between songs. Each part is a list of lines <code>["castKey", "words"]</code>. In the words you can use <code>{title}</code> <code>{artist}</code> (next song), <code>{prevTitle}</code> <code>{prevArtist}</code>, <code>{time}</code>, <code>{greeting}</code>, <code>{day}</code>, <code>{station}</code>, <code>{freq}</code>, <code>{rumour}</code>, <code>{bell}</code> and any cast key such as <code>{dj}</code>. <b>intros</b> lead into every song, <b>callers</b> and <b>ads</b> come up every few songs, <b>idents</b> are short station jingles.</p>
+      <p class="note">The talk between songs. Each part is a list of lines <code>["castKey", "words"]</code>. In the words you can use <code>{title}</code> <code>{artist}</code> (next song), <code>{prevTitle}</code> <code>{prevArtist}</code>, <code>{time}</code>, <code>{greeting}</code>, <code>{day}</code>, <code>{station}</code>, <code>{freq}</code>, <code>{rumour}</code>, <code>{bell}</code>, <code>{level}</code> and <code>{total}</code> (which song this is, out of how many) and any cast key such as <code>{dj}</code>. <b>intros</b> lead into every song, <b>callers</b> and <b>ads</b> come up every few songs, <b>idents</b> are short station jingles.</p>
       <textarea id="edScript" style="min-height:320px"></textarea>
       <p class="note" id="edScriptErr"></p>
     </div>
@@ -302,6 +302,57 @@ ol.steps { padding-left: 20px; line-height: 1.7; font-size: 14px; }
 // STATIONS (all original characters and stations)
 // ============================================================================
 const DEFAULT_STATIONS = [
+  {
+    id: 'slow-focus', name: 'Slow Focus', freq: '92.0', color: '#7fc8a9',
+    tagline: 'Calm music for getting a bit of stuff done. No grand calling required.',
+    cast: {
+      dj: { name: 'Juniper Low', role: 'Host', browser: { pitch: 1.05, rate: 0.85, pick: 1 }, openai: { voice: 'sage', style: 'A soft-spoken, unhurried late-night host. Warm, dry and gently funny. Never preachy, never hustle-culture.' } },
+      caller1: { name: 'Marnie', role: 'Caller', browser: { pitch: 1.25, rate: 0.95, pick: 2 }, openai: { voice: 'coral', style: 'A relaxed woman calling in with a tiny, slightly ridiculous win. Pleased with herself.' } },
+      caller2: { name: 'Theo', role: 'Caller', browser: { pitch: 0.85, rate: 0.9, pick: 0 }, openai: { voice: 'ballad', style: 'A sleepy, kind man who has been procrastinating and is at peace with it.' } },
+      ad: { name: 'Soft Announcer', role: 'Reminders', browser: { pitch: 1.0, rate: 0.85, pick: 3 }, openai: { voice: 'shimmer', style: 'A whispery, soothing announcer, like a meditation app that is in on the joke.' } }
+    },
+    songs: ['Nujabes - Aruarian Dance', 'Tycho - Awake', 'Bonobo - Kerala', 'Ólafur Arnalds - saman', 'Emancipator - Lionheart', 'Nils Frahm - Says', 'Khruangbin - August 10', 'Boards of Canada - Dayvan Cowboy', 'Jinsang - Affection', 'Brian Eno - An Ending (Ascent)', 'Bibio - lovers\' carvings', 'Tom Misch - Watch Me Dance'],
+    rumours: ['someone finished a jigsaw and then immediately started a different one', 'the kettle in the office has been on for eleven minutes and nobody minds', 'a person somewhere just tidied one drawer and called it a day, rightly'],
+    script: {
+      idents: [
+        [['ad', '{station}, {freq}. You don\'t have to love it. You just have to do a little bit of it.']],
+        [['ad', 'Slow Focus. Your calling can wait. Your tea can\'t.']],
+        [['dj', 'You\'re on {station}. Nobody here has a five-year plan.']],
+        [['ad', 'Slow Focus. Doing a variety of stuff you kinda like, since forever.']]
+      ],
+      intros: [
+        [['dj', '{greeting}. It\'s {time}. Here\'s your reminder that you don\'t need one big all-consuming purpose. You just need the next small thing. Here\'s {artist}.']],
+        [['dj', 'That was {prevTitle}. Quick check: shoulders down, jaw unclenched, water nearby. Good. Twenty minutes on one thing, then you\'re allowed to wander. {title}.']],
+        [['dj', 'If the task in front of you feels huge, do the smallest, most boring first step. Open the file. Write one bad sentence. {artist} will keep you company.']],
+        [['dj', 'You don\'t have to be passionate about this. You just have to be slightly interested for about four minutes at a time. That\'s how most things get done. {title}.']],
+        [['dj', 'Life is mostly a variety of stuff you kinda like, until it isn\'t, and that\'s fine. Do a bit of this one now. Here\'s {title} by {artist}.']],
+        [['dj', 'It\'s {day}. Whatever you got done today counts, including the bits that weren\'t on the list. Here\'s {artist}.']],
+        [['dj', 'I heard {rumour}. Honestly? Inspirational. Let\'s all aim that high. {title}.']],
+        [['dj', 'Progress, not perfection. Done is better than shiny. And snacks are a valid strategy. {artist}, {title}.']]
+      ],
+      callers: [
+        [['dj', 'We\'ve got Marnie on the line. Hi Marnie.'],
+         ['caller1', 'Hi Juniper. I just wanted to say I answered an email I\'ve been avoiding since October.'],
+         ['dj', 'Marnie. That\'s huge. How do you feel?'],
+         ['caller1', 'It was two lines long. I feel ridiculous and also amazing.'],
+         ['dj', 'That\'s the whole secret, everyone. Small and ridiculous. This one\'s for Marnie. {title}.']],
+        [['dj', 'Theo\'s calling in. How\'s it going, Theo?'],
+         ['caller2', 'I was meant to write a report, but I reorganised my bookshelf by colour instead.'],
+         ['dj', 'And how does the bookshelf look?'],
+         ['caller2', 'Incredible. And now I think I can do one page of the report.'],
+         ['dj', 'One page is plenty. Here\'s {artist} for the bookshelf and the page.']],
+        [['dj', 'Marnie, back again!'],
+         ['caller1', 'I did another email. I\'m on a streak.'],
+         ['dj', 'Pace yourself. Two emails in one day is how legends burn out. Here\'s {title}.']]
+      ],
+      ads: [
+        [['ad', 'This break is brought to you by water. Water: it\'s just water. Have some. You\'ll feel slightly better, and that counts.']],
+        [['ad', 'Reminder. Stand up. Look at something far away for twenty seconds. A tree, a cloud, a neighbour\'s cat. Okay. Back to it.']],
+        [['ad', 'Feeling like everyone else has it figured out? They don\'t. They have nicer fonts. Slow Focus: we don\'t have it figured out either.']],
+        [['ad', 'It\'s been a while. Have you eaten something that wasn\'t coffee? Go on. We\'ll wait.']]
+      ]
+    }
+  },
   {
     id: 'neon-static', name: 'Neon Static', freq: '88.1', color: '#ff5ca8',
     tagline: 'Synthwave and eighties gold for the long drive home.',
@@ -437,6 +488,99 @@ const DEFAULT_STATIONS = [
     }
   },
   {
+    id: 'surge', name: 'Surge', freq: '101.9', color: '#ffb020',
+    tagline: 'Starts lively and only goes up. Built for workouts and runs.',
+    cast: {
+      dj: { name: 'Coach Rhea Volt', role: 'Host', browser: { pitch: 1.15, rate: 1.15, pick: 1 }, openai: { voice: 'nova', style: 'An upbeat fitness coach on the radio. Each segment she gets louder and more excited, but stays kind.' } },
+      cohost: { name: 'Benny Bass', role: 'Hype man', browser: { pitch: 0.8, rate: 1.2, pick: 0 }, openai: { voice: 'ash', style: 'A booming, delighted hype man who shouts single words.' } },
+      ad: { name: 'Announcer', role: 'Adverts', browser: { pitch: 1.1, rate: 1.25, pick: 2 }, openai: { voice: 'echo', style: 'A fast, punchy sports advert announcer.' } }
+    },
+    songs: ['Fatboy Slim - Right Here, Right Now', 'Daft Punk - Harder, Better, Faster, Stronger', 'The Chemical Brothers - Go', 'Avicii - Levels', 'Basement Jaxx - Where\'s Your Head At', 'Pendulum - Watercolour', 'The Prodigy - Breathe', 'Chase & Status - Blind Faith', 'Sub Focus - Endorphins', 'Pendulum - Propane Nightmares', 'The Prodigy - Invaders Must Die', 'Rudimental - Feel the Love'],
+    rumours: ['someone at the park just overtook a cyclist on foot', 'the gym kettlebells have been rearranged by height and everyone is furious', 'Benny did a single press-up this morning and has not stopped talking about it'],
+    script: {
+      idents: [
+        [['ad', 'Surge! {freq}! Every song faster than the last!']],
+        [['cohost', 'SURGE!'], ['dj', 'That\'s it. That\'s the ident.']]
+      ],
+      intros: [
+        [['dj', '{greeting}, it\'s {time} and this is {station}. Energy level {level} of {total}. We start easy, we finish flying. {artist}!']],
+        [['dj', 'That was {prevTitle}. Level {level}. Shake your arms out, drop your shoulders, and pick it up a notch.'], ['cohost', 'NOTCH!'], ['dj', '{title}!']],
+        [['dj', 'Level {level} of {total}. Whatever you\'re doing, do it a tiny bit faster than you want to. {artist}, take us up!']],
+        [['cohost', 'Rhea, what level are we on?'], ['dj', 'Level {level}, Benny!'], ['cohost', 'IS THAT HIGH?'], ['dj', 'It\'s higher than the last one! {title}!']],
+        [['dj', 'Breathe in. Breathe out. Now forget breathing calmly, it\'s level {level}! {artist}!']],
+        [['dj', 'Word on the street: {rumour}. That could be you next. Level {level}. Go!']],
+        [['dj', 'If you\'re running, this is the bit where you stop negotiating with yourself. Level {level}. {title}!'], ['cohost', 'NO NEGOTIATIONS!']]
+      ],
+      callers: [
+        [['dj', 'Benny\'s got a message from a listener.'],
+         ['cohost', 'It says: I was going to stop at the lamppost, but then this station played something faster.'],
+         ['dj', 'And did they stop?'],
+         ['cohost', 'They are now in a different postcode!'],
+         ['dj', 'Legendary. Level {level}, for them. {title}!']],
+        [['cohost', 'Rhea! Rhea! Somebody wants to know what happens at the top level.'],
+         ['dj', 'At the top level, Benny, we start again, slightly sweatier.'],
+         ['cohost', 'BEAUTIFUL.'],
+         ['dj', 'Here\'s {artist}.']]
+      ],
+      ads: [
+        [['ad', 'Sprint Sauce! It\'s hot sauce, but you put it in your trainers! Sprint Sauce. You will run.']],
+        [['ad', 'Tired of resting? Try Never-Nap, the pillow made entirely of alarm clocks. Never-Nap.']],
+        [['ad', 'This break is sponsored by your legs. Your legs: they\'re doing great. Thank your legs.']]
+      ]
+    }
+  },
+  {
+    id: 'hellwave', name: 'Hellwave', freq: '66.6', color: '#ff3b1f',
+    tagline: 'Wall-to-wall demon-slaying metal and one man who cannot calm down about the Doom Slayer.',
+    cast: {
+      dj: { name: 'Rex Ruckus', role: 'Host, probably unwell', browser: { pitch: 0.75, rate: 1.25, pick: 0 }, openai: { voice: 'ash', style: 'An unhinged superfan radio host broadcasting from a garage. Screaming, cackling, out of breath, totally sincere.' } },
+      caller1: { name: 'Imp Gary', role: 'Caller, a nervous imp', browser: { pitch: 1.6, rate: 1.3, pick: 2 }, openai: { voice: 'verse', style: 'A small, terrified demon calling a radio show, whispering and jumpy.' } },
+      caller2: { name: 'Big Moira', role: 'Caller, a very large demon', browser: { pitch: 0.5, rate: 0.85, pick: 1 }, openai: { voice: 'onyx', style: 'A huge, deep-voiced demon, trying to sound tough but clearly scared.' } },
+      ad: { name: 'Announcer', role: 'Adverts', browser: { pitch: 0.9, rate: 1.2, pick: 3 }, openai: { voice: 'echo', style: 'A gravelly monster-truck rally advert voice.' } }
+    },
+    songs: ['Mick Gordon - Rip & Tear', 'Mick Gordon - BFG Division', 'Mick Gordon - At Doom\'s Gate', 'Mick Gordon - Flesh & Metal', 'Mick Gordon - The Only Thing They Fear Is You', 'Mick Gordon - Meathook', 'Mick Gordon - Cultist Base', 'Mick Gordon - Super Gore Nest', 'Mick Gordon - Hellwalker', 'Mick Gordon - BFG 10000'],
+    rumours: ['a whole moon base went dark again and you know exactly whose fault that is', 'the demons have started leaving the lights on at night', 'someone saw a single green helmet in the distance and an entire legion handed in its notice'],
+    script: {
+      idents: [
+        [['ad', 'Hellwave. {freq}. The only station demons are too scared to tune into.']],
+        [['dj', 'YOU ARE LISTENING TO {station}! I am {dj}! I have not slept since twenty sixteen!']],
+        [['ad', 'Hellwave. Turn it up until something in the walls starts screaming.']]
+      ],
+      intros: [
+        [['dj', '{greeting}, mortals! It\'s {time}, and somewhere out there the Doom Slayer is having a better day than every demon alive. Here\'s {title}!']],
+        [['dj', 'That was {prevTitle}, and I need everyone to understand that the Doom Slayer does not walk into a room. The room apologises for being in the way. {title}!']],
+        [['dj', 'Do you know what demons tell their kids at bedtime? Nothing! They can\'t sleep either! Not with HIM out there! Here\'s {artist}!']],
+        [['dj', 'Breaking news! {rumour}! I am not crying, you are crying! Here\'s {title}!']],
+        [['dj', 'It\'s {day}. You know what the Doom Slayer does on {day}? Same as every other day. Demons. Lots of them. Fewer by lunch. {title}!']],
+        [['dj', 'People ask me, Rex, is he scared of anything? And I say: name ONE thing. Go on. I\'ll wait. Exactly. {artist}!']],
+        [['dj', 'That guitar! That chainsaw energy! If you\'re lifting something heavy right now, lift it like it owes him money! {title}!']],
+        [['dj', 'Hell has a waiting list now. For leaving. Nobody wants to be there when HE shows up. {title} by {artist}!']]
+      ],
+      callers: [
+        [['dj', 'We\'ve got a caller! You\'re on Hellwave!'],
+         ['caller1', 'Hi Rex, it\'s Gary. I\'m an imp. Is he... is he near me?'],
+         ['dj', 'Gary, he is near EVERYONE, Gary.'],
+         ['caller1', 'I\'m going to go hide in a vent.'],
+         ['dj', 'Vents don\'t help, Gary! Nothing helps! Here\'s {title}!']],
+        [['dj', 'Line two! Speak, beast!'],
+         ['caller2', 'Rex. Big Moira here. I\'m nine feet tall and made of fire.'],
+         ['dj', 'Impressive! Are you going to fight him?'],
+         ['caller2', 'No. I\'m moving to a quieter dimension. I just wanted to request {title} before I go.'],
+         ['dj', 'Wise choice, Moira! Wise choice!']],
+        [['dj', 'Gary! Gary\'s back! You made it!'],
+         ['caller1', 'I saw the green helmet, Rex. Just the helmet. Over a hill.'],
+         ['dj', 'And?'],
+         ['caller1', 'And I ran so fast I came out the other side of hell. I live in a nice cottage now.'],
+         ['dj', 'GARY, that is the most beautiful story ever told. {artist}!']]
+      ],
+      ads: [
+        [['ad', 'Demons! Is your portal looking tired? Brimstone and Daughters Portal Repair. Warning: we are not responsible for who comes through it.']],
+        [['ad', 'Hellfire Hot Wings! So hot, even demons sweat. Not as much as when HE shows up, but close.']],
+        [['ad', 'Thinking of invading a planet? Have you checked if he\'s there? Call Invasion Insurance before you open that gate.']]
+      ]
+    }
+  },
+  {
     id: 'sending-stone', name: 'The Sending Stone', freq: '7.77', color: '#8fa8ff', dnd: true,
     tagline: 'News, music and nonsense from across the realm, carried by enchanted stones.',
     cast: {
@@ -502,7 +646,7 @@ const BULLETIN_TEMPLATES = [
 const STORE_KEY = 'airwaves-radio-v1';
 const TOKEN_KEY = 'airwaves-radio-spotify-v1';
 const DEFAULT_SETTINGS = {
-  stationId: 'neon-static', clientId: '', deviceId: '', engine: 'browser', openaiKey: '', openaiModel: 'gpt-4o-mini-tts',
+  stationId: 'slow-focus', clientId: '', deviceId: '', engine: 'browser', openaiKey: '', openaiModel: 'gpt-4o-mini-tts',
   elevenKey: '', elevenModel: 'eleven_flash_v2_5', tuneMode: 'join', previewSec: 12, talkVolume: 1,
   voices: {}, stations: {}, customStations: [], deleted: [], trackCache: {}, dm: { place: 'the bandit camp', threat: 'goblins', npc: 'Sir Doran', reward: '50 gold' }, bulletinLog: []
 };
@@ -556,7 +700,7 @@ function setStatus(msg, err) { $('status').textContent = msg || ''; $('status').
 function initials(n) { return (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
 
 const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-function spokenContext(st, song, prev, at) {
+function spokenContext(st, song, prev, at, songIndex) {
   const d = at || new Date(); const h = d.getHours();
   const greeting = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const ctx = {
@@ -565,7 +709,8 @@ function spokenContext(st, song, prev, at) {
     time: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), greeting,
     day: d.toLocaleDateString([], { weekday: 'long' }), station: st.name, freq: st.freq,
     bell: `the ${ORD[(h % 12) || 12]} bell of the ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'night'}`,
-    rumour: pickRumour(st)
+    rumour: pickRumour(st),
+    level: String((songIndex ?? 0) + 1), total: String(st.songs.length)
   };
   for (const [k, c] of Object.entries(st.cast)) ctx[k] = c.name;
   return ctx;
@@ -919,7 +1064,7 @@ function resolvedOrGuess(e) { return songInfo(e); }
 async function playTalk(st, prog, item, cycle, tok, prepared) {
   run.phase = 'talk'; run.skip = false;
   const { song, prev } = songContextFor(st, item.songIndex);
-  const lines = prepared || talkLines(st, item, cycle).map(l => ({ ...l, text: fill(l.text, spokenContext(st, song, prev)) }));
+  const lines = prepared || talkLines(st, item, cycle).map(l => ({ ...l, text: fill(l.text, spokenContext(st, song, prev, null, item.songIndex)) }));
   showSong(null);
   renderNext(st, prog, prog.items.indexOf(item), cycle);
   const kinds = new Set(lines.map(l => l.kind));
@@ -1350,6 +1495,7 @@ if ('mediaSession' in navigator) {
 // START
 // ============================================================================
 (async function start() {
+  if (!S.focusDefaultSet) { S.focusDefaultSet = true; if (!run.active) S.stationId = 'slow-focus'; save(); }
   if (!allStations().some(s => s.id === S.stationId)) S.stationId = allStations()[0].id;
   if (new URLSearchParams(location.search).get('dm') === '1') $('dmDock').classList.remove('hidden');
   updateSpotifyDot();
