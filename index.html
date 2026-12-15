@@ -675,6 +675,15 @@
         icon: 'dumbbell',
         theme: 'lime',
         category: 'games'
+      },
+      {
+        id: 'grave-ambitions',
+        title: 'Grave Ambitions',
+        subtitle: 'Lich Idle Game',
+        href: './grave-ambitions.html',
+        icon: 'skull',
+        theme: 'bone',
+        category: 'dnd'
       }
     ];
 
@@ -777,7 +786,8 @@
       wrench: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
       palette: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
       folder: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
-      dumbbell: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>`
+      dumbbell: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>`,
+      skull: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></svg>`
     };
 
     // High-contrast glowing glass themes for floating pills
@@ -836,6 +846,11 @@
         accent: '163, 230, 53',
         badge: 'bg-lime-500/25 text-lime-300 border-lime-400/40',
         pill: 'hover:bg-lime-950/90 hover:border-lime-300 hover:shadow-[0_20px_50px_rgba(163,230,53,0.65)]'
+      },
+      bone: {
+        accent: '221, 213, 197',
+        badge: 'bg-stone-400/20 text-stone-200 border-stone-300/40',
+        pill: 'hover:bg-stone-900/90 hover:border-stone-200 hover:shadow-[0_20px_50px_rgba(221,213,197,0.55)]'
       }
     };
 
@@ -1611,6 +1626,7 @@
                 <option value="checklist" ${app.icon === 'checklist' ? 'selected' : ''}>Icon: Checklist</option>
                 <option value="cube" ${app.icon === 'cube' ? 'selected' : ''}>Icon: Cube</option>
                 <option value="dumbbell" ${app.icon === 'dumbbell' ? 'selected' : ''}>Icon: Dumbbell</option>
+                <option value="skull" ${app.icon === 'skull' ? 'selected' : ''}>Icon: Skull</option>
               </select>
               <select
                 data-field="theme"
@@ -1626,6 +1642,7 @@
                 <option value="teal" ${app.theme === 'teal' ? 'selected' : ''}>Glow: Teal</option>
                 <option value="orange" ${app.theme === 'orange' ? 'selected' : ''}>Glow: Orange</option>
                 <option value="lime" ${app.theme === 'lime' ? 'selected' : ''}>Glow: Lime</option>
+                <option value="bone" ${app.theme === 'bone' ? 'selected' : ''}>Glow: Bone</option>
               </select>
             </div>
           </div>
