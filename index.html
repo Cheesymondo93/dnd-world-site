@@ -198,8 +198,85 @@
       to { --press: 1; }
     }
 
+    /* Nodes fade in when the ring changes between categories and apps */
+    .orbit-node { animation: orbitNodeIn 0.45s ease both; }
+    @keyframes orbitNodeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* How many apps a category holds */
+    .orbit-count {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: rgb(var(--accent));
+      color: #0b0b0f;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .orbit-node.is-active .orbit-count { opacity: 0; }
+
+    /* Centre hub */
+    .orbit-hub {
+      --accent: 255, 255, 255;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 9999px;
+      text-align: center;
+      color: #fff;
+      background: transparent;
+      border: 1.5px solid transparent;
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    .orbit-hub:disabled { cursor: default; pointer-events: none; opacity: 0.85; }
+    .orbit-hub .orbit-hub-text { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+    .orbit-hub.is-open {
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(var(--accent), 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(var(--accent), 0.12);
+      padding: 14px 22px 12px;
+      border-radius: 28px;
+    }
+    .orbit-hub.is-open:hover,
+    .orbit-hub.is-open:focus-visible {
+      border-color: rgb(var(--accent));
+      box-shadow: 0 18px 46px rgba(var(--accent), 0.45), 0 0 0 4px rgba(var(--accent), 0.2);
+    }
+    .orbit-hub-icon:empty { display: none; }
+    .orbit-hub-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border-width: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .orbit-hub.is-open .orbit-hub-sub::before { content: '\2190\00a0'; }
+    .orbit-hub.is-open .orbit-hub-sub { color: rgb(var(--accent)); font-weight: 600; }
+
     @media (prefers-reduced-motion: reduce) {
       .orbit-label, .orbit-pill, .orbit-icon { transition-duration: 0.01s !important; }
+      .orbit-node { animation: none; }
     }
 
     /* Custom Scrollbar for Drawer */
@@ -245,7 +322,16 @@
       <!-- Subtle Outer Orbital Ring Path -->
       <div class="orbit-ring rounded-full border border-dashed border-white/20 pointer-events-none"></div>
 
-      <!-- Orbiting App Nodes Container (built by JS from settings.apps) -->
+      <!-- Centre hub: names the open category and leads back to all of them -->
+      <button id="orbitHub" type="button" class="orbit-hub pointer-events-auto" disabled>
+        <span id="orbitHubIcon" class="orbit-hub-icon" aria-hidden="true"></span>
+        <span class="orbit-hub-text">
+          <span id="orbitHubTitle" class="block font-display font-bold text-white text-sm sm:text-base tracking-tight">Cheesymondo</span>
+          <span id="orbitHubSub" class="orbit-hub-sub block text-[11px] sm:text-xs text-zinc-300">Pick a category</span>
+        </span>
+      </button>
+
+      <!-- Orbiting App Nodes Container (built by JS from the current category) -->
       <div id="orbitNodesLayer" class="absolute inset-0 pointer-events-none">
       </div>
     </div>
@@ -497,7 +583,8 @@
         subtitle: 'Spaced Repetition',
         href: './memory-revision.html',
         icon: 'brain',
-        theme: 'indigo'
+        theme: 'indigo',
+        category: 'study'
       },
       {
         id: 'pdf-editor',
@@ -505,7 +592,8 @@
         subtitle: 'Document Studio',
         href: './pdf-editor.html',
         icon: 'pdf',
-        theme: 'rose'
+        theme: 'rose',
+        category: 'tools'
       },
       {
         id: 'mineidle',
@@ -513,7 +601,8 @@
         subtitle: 'Minecraft Idle Game',
         href: './mineidle_minecraft_incremental_browser_game.html',
         icon: 'game',
-        theme: 'emerald'
+        theme: 'emerald',
+        category: 'games'
       },
       {
         id: 'recall-rogue',
@@ -521,7 +610,8 @@
         subtitle: 'Revision Card Game',
         href: './recall-rogue.html',
         icon: 'sparkles',
-        theme: 'amber'
+        theme: 'amber',
+        category: 'study'
       },
       {
         id: 'anonymiser',
@@ -529,7 +619,8 @@
         subtitle: 'Offline Document Redaction',
         href: './document-anonymiser.html',
         icon: 'shield',
-        theme: 'cyan'
+        theme: 'cyan',
+        category: 'tools'
       },
       {
         id: 'world-map',
@@ -537,7 +628,8 @@
         subtitle: 'D&D Travel Planner',
         href: './world-map.html',
         icon: 'map',
-        theme: 'red'
+        theme: 'red',
+        category: 'dnd'
       },
       {
         id: 'video-editor',
@@ -545,7 +637,8 @@
         subtitle: 'Video Editor',
         href: './video-editor.html',
         icon: 'film',
-        theme: 'violet'
+        theme: 'violet',
+        category: 'create'
       },
       {
         id: 'game-guides',
@@ -553,7 +646,8 @@
         subtitle: 'Interactive Checklists',
         href: './game-guides.html',
         icon: 'checklist',
-        theme: 'teal'
+        theme: 'teal',
+        category: 'games'
       },
       {
         id: 'print-forge',
@@ -561,7 +655,8 @@
         subtitle: 'Image to Multicolour 3D Print',
         href: './print-forge.html',
         icon: 'cube',
-        theme: 'orange'
+        theme: 'orange',
+        category: 'create'
       },
       {
         id: 'radio',
@@ -569,7 +664,8 @@
         subtitle: 'Fictional Radio Stations',
         href: './radio.html',
         icon: 'radio',
-        theme: 'fuchsia'
+        theme: 'fuchsia',
+        category: 'create'
       },
       {
         id: 'iron-deck',
@@ -577,7 +673,8 @@
         subtitle: 'Workout Card Game',
         href: './iron-deck.html',
         icon: 'dumbbell',
-        theme: 'lime'
+        theme: 'lime',
+        category: 'games'
       },
       {
         id: 'grave-ambitions',
@@ -589,6 +686,24 @@
         category: 'dnd'
       }
     ];
+
+    /**
+     * ============================================================================
+     * HOME PAGE CATEGORIES
+     * The ring shows these first; picking one spins its apps out onto the ring.
+     * Every app needs a `category` that matches one of these ids. An app with
+     * none (or an unknown one) lands in "More", which only shows when it has apps.
+     * ============================================================================
+     */
+    const CATEGORIES = [
+      { id: 'games', title: 'Games', subtitle: 'Play something', icon: 'game', theme: 'emerald' },
+      { id: 'study', title: 'Study', subtitle: 'Revise and remember', icon: 'brain', theme: 'indigo' },
+      { id: 'dnd', title: 'D&D', subtitle: 'Worlds and adventures', icon: 'd20', theme: 'red' },
+      { id: 'create', title: 'Create', subtitle: 'Video, print and radio', icon: 'palette', theme: 'fuchsia' },
+      { id: 'tools', title: 'Tools', subtitle: 'Documents and utilities', icon: 'wrench', theme: 'cyan' },
+      { id: 'other', title: 'More', subtitle: 'Everything else', icon: 'folder', theme: 'amber' }
+    ];
+    const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
 
     /**
      * ============================================================================
@@ -667,6 +782,10 @@
       checklist: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`,
       cube: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
       radio: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`,
+      d20: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 20.66 7v10L12 22l-8.66-5V7z"/><path d="M12 7.5 16.5 15h-9z"/><path d="M12 2v5.5"/><path d="m3.34 17 4.16-2"/><path d="m20.66 17-4.16-2"/><path d="M7.5 15 12 22l4.5-7"/></svg>`,
+      wrench: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+      palette: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
+      folder: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
       dumbbell: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>`,
       skull: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></svg>`
     };
@@ -760,6 +879,9 @@
     let activeSource = null;        // 'mouse' | 'focus' | 'touch'
     let holdTimer = null;
     let holdStart = null;
+    let currentCategory = null;     // null = showing the categories
+    let ringScale = 1;              // eases from small to 1 when the ring changes
+    let refocusCategory = null;
 
     let vistaQueue = [];
     let currentVistaIndex = 0;
@@ -804,6 +926,35 @@
       } catch (err) {
         console.warn('Could not load saved settings:', err);
       }
+      fillAppCategories(settings.apps);
+    }
+
+    // Layouts saved before categories existed have no `category` on each app:
+    // take it from the matching default app, else put the app under "More".
+    function fillAppCategories(apps) {
+      apps.forEach((app) => {
+        if (CATEGORY_IDS.includes(app.category)) return;
+        const match = DEFAULT_APPS.find((d) => d.id === app.id || d.href === app.href);
+        app.category = match ? match.category : 'other';
+      });
+    }
+
+    function getCategory(id) {
+      return CATEGORIES.find((c) => c.id === id) || null;
+    }
+
+    function appsInCategory(id) {
+      return settings.apps.filter((app) => app.category === id);
+    }
+
+    // What the ring shows right now: the categories, or the apps of one.
+    function getOrbitItems() {
+      if (currentCategory) {
+        return appsInCategory(currentCategory).map((app) => ({ ...app, kind: 'app' }));
+      }
+      return CATEGORIES
+        .map((cat) => ({ ...cat, kind: 'category', count: appsInCategory(cat.id).length }))
+        .filter((cat) => cat.count > 0);
     }
 
     function persistSettings() {
@@ -869,8 +1020,9 @@
     function positionOrbitNodes() {
       orbitNodeElements.forEach((nodeEl, index) => {
         const theta = nodeAngles[index];
-        const x = Math.cos(theta) * orbitRadius;
-        const y = Math.sin(theta) * orbitRadius;
+        const r = orbitRadius * ringScale;
+        const x = Math.cos(theta) * r;
+        const y = Math.sin(theta) * r;
         nodeEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       });
     }
@@ -886,6 +1038,8 @@
       if (count === 0) return;
       const step = TAU / count;
       const follow = Math.min(1, dt * 2.2);
+      ringScale += (1 - ringScale) * Math.min(1, dt * 6);
+      if (ringScale > 0.999) ringScale = 1;
 
       const omegaTarget = isOrbitManuallyPaused ? 0 : BASE_ORBIT_SPEED * Number(settings.orbitSpeed || 0);
       orbitOmega += (omegaTarget - orbitOmega) * Math.min(1, dt * 3);
@@ -965,6 +1119,91 @@
       window.location.href = href;
     }
 
+    // ============================================================================
+    // CATEGORIES: the hash (#games etc.) says which one is open, so the phone's
+    // back button and coming back from an app both land in the right place.
+    // ============================================================================
+    function showCategory(id, fromAngle) {
+      const next = id && getCategory(id) && appsInCategory(id).length > 0 ? id : null;
+      if (next === currentCategory && orbitNodeElements.length) return;
+      currentCategory = next;
+      // Spin the new ring out from the middle, starting where the tapped icon was.
+      if (typeof fromAngle === 'number') orbitBase = wrapTau(fromAngle);
+      ringScale = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.12;
+      buildOrbitNodes();
+      if (refocusCategory && !currentCategory) {
+        const idx = getOrbitItems().findIndex((c) => c.id === refocusCategory);
+        const el = orbitNodeElements[idx];
+        if (el) el.querySelector('a').focus({ preventScroll: true });
+      }
+      refocusCategory = null;
+    }
+
+    function enterCategory(id, fromAngle) {
+      if (!getCategory(id)) return;
+      if (currentCategory) {
+        history.replaceState({ category: id }, '', `#${id}`);
+      } else {
+        history.pushState({ category: id }, '', `#${id}`);
+      }
+      showCategory(id, fromAngle);
+      const first = orbitNodeElements[0];
+      if (first && document.activeElement && document.activeElement.closest &&
+          document.activeElement.closest('.orbit-node, #orbitHub')) {
+        first.querySelector('a').focus({ preventScroll: true });
+      }
+    }
+
+    function leaveCategory() {
+      if (!currentCategory) return;
+      // Keyboard users go back to the category they came out of.
+      refocusCategory = document.activeElement === document.getElementById('orbitHub') ? currentCategory : null;
+      if (history.state && history.state.category) {
+        history.back(); // popstate does the rest
+      } else {
+        history.replaceState(null, '', location.pathname + location.search);
+        showCategory(null);
+      }
+    }
+
+    function categoryFromHash() {
+      const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+      return getCategory(id) ? id : null;
+    }
+
+    window.addEventListener('popstate', () => {
+      showCategory(categoryFromHash());
+    });
+
+    function updateHub() {
+      const hub = document.getElementById('orbitHub');
+      if (!hub) return;
+      const cat = currentCategory ? getCategory(currentCategory) : null;
+      const iconEl = document.getElementById('orbitHubIcon');
+      const titleEl = document.getElementById('orbitHubTitle');
+      const subEl = document.getElementById('orbitHubSub');
+      if (cat) {
+        const theme = THEMES[cat.theme] || THEMES.indigo;
+        hub.style.setProperty('--accent', theme.accent);
+        hub.classList.add('is-open');
+        hub.disabled = false;
+        hub.setAttribute('aria-label', `Back to all categories (now showing ${cat.title})`);
+        iconEl.className = `orbit-hub-icon ${theme.badge}`;
+        iconEl.innerHTML = ICONS[cat.icon] || ICONS.sparkles;
+        titleEl.textContent = cat.title;
+        subEl.textContent = 'Back';
+      } else {
+        hub.style.removeProperty('--accent');
+        hub.classList.remove('is-open');
+        hub.disabled = true;
+        hub.removeAttribute('aria-label');
+        iconEl.className = 'orbit-hub-icon';
+        iconEl.innerHTML = '';
+        titleEl.textContent = 'Cheesymondo';
+        subEl.textContent = 'Pick a category';
+      }
+    }
+
     function buildOrbitNodes() {
       const container = document.getElementById('orbitNodesLayer');
       if (!container) return;
@@ -975,17 +1214,21 @@
       activeSource = null;
       updateOrbitRadius();
 
-      const count = settings.apps.length;
+      const items = getOrbitItems();
+      const count = items.length;
       const step = TAU / Math.max(1, count);
-      nodeAngles = settings.apps.map((_, i) => wrapTau(orbitBase + i * step));
-      nodeVels = settings.apps.map(() => orbitOmega);
+      nodeAngles = items.map((_, i) => wrapTau(orbitBase + i * step));
+      nodeVels = items.map(() => orbitOmega);
+      updateHub();
 
-      settings.apps.forEach((app, index) => {
+      items.forEach((app, index) => {
         const theme = THEMES[app.theme] || THEMES.indigo;
         const iconSvg = ICONS[app.icon] || ICONS.sparkles;
+        const isCategory = app.kind === 'category';
 
         const wrapper = document.createElement('div');
-        wrapper.className = 'orbit-node pointer-events-auto';
+        wrapper.className = `orbit-node pointer-events-auto${isCategory ? ' is-category' : ''}`;
+        wrapper.style.animationDelay = `${Math.min(index * 40, 320)}ms`;
         wrapper.style.setProperty('--accent', theme.accent);
         wrapper.style.setProperty('--hold-ms', `${HOLD_TO_OPEN_MS}ms`);
 
@@ -994,10 +1237,17 @@
         ring.setAttribute('aria-hidden', 'true');
 
         const link = document.createElement('a');
-        link.href = app.href || '#';
+        link.href = isCategory ? `#${app.id}` : (app.href || '#');
         link.className = 'orbit-pill';
         link.draggable = false;
-        link.setAttribute('aria-label', app.subtitle ? `${app.title}: ${app.subtitle}` : app.title);
+        if (isCategory) {
+          link.setAttribute('aria-label', `${app.title}: ${app.count} ${app.count === 1 ? 'app' : 'apps'}`);
+        } else {
+          link.setAttribute('aria-label', app.subtitle ? `${app.title}: ${app.subtitle}` : app.title);
+        }
+        const subtitle = isCategory
+          ? `${app.count} ${app.count === 1 ? 'app' : 'apps'} · ${app.subtitle}`
+          : app.subtitle;
 
         link.innerHTML = `
           <span class="orbit-icon ${theme.badge}">
@@ -1005,10 +1255,45 @@
           </span>
           <span class="orbit-label" aria-hidden="true">
             <span class="block font-display text-sm sm:text-base font-bold tracking-tight text-white">${escapeHtml(app.title)}</span>
-            ${app.subtitle ? `<span class="block text-[11px] sm:text-xs text-zinc-300">${escapeHtml(app.subtitle)}</span>` : ''}
-            <span class="orbit-hint">Tap again or hold to open</span>
+            ${subtitle ? `<span class="block text-[11px] sm:text-xs text-zinc-300">${escapeHtml(subtitle)}</span>` : ''}
+            ${isCategory ? '' : '<span class="orbit-hint">Tap again or hold to open</span>'}
           </span>
         `;
+
+        if (isCategory) {
+          // A category opens straight away on click, tap or Enter: going in is
+          // harmless and the hub in the middle names it and leads back out.
+          const badge = document.createElement('span');
+          badge.className = 'orbit-count';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.textContent = String(app.count);
+
+          wrapper.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') setActiveNode(index, 'mouse');
+          });
+          wrapper.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse' && activeIndex === index && activeSource === 'mouse') {
+              clearActiveNode();
+            }
+          });
+          wrapper.addEventListener('focusin', () => {
+            if (activeIndex !== index) setActiveNode(index, 'focus');
+          });
+          wrapper.addEventListener('focusout', () => {
+            if (activeIndex === index && activeSource === 'focus') clearActiveNode();
+          });
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            enterCategory(app.id, nodeAngles[index]);
+          });
+          wrapper.addEventListener('contextmenu', (e) => e.preventDefault());
+
+          wrapper.appendChild(link);
+          wrapper.appendChild(badge);
+          container.appendChild(wrapper);
+          orbitNodeElements.push(wrapper);
+          return;
+        }
 
         // Mouse: hover shows the name, click opens as normal.
         wrapper.addEventListener('pointerenter', (e) => {
@@ -1308,6 +1593,14 @@
                 class="px-2.5 py-1.5 rounded-lg text-xs bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-indigo-400"
               />
             </div>
+            <select
+              data-field="category"
+              data-idx="${idx}"
+              aria-label="Category"
+              class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-900 border border-white/15 text-white focus:outline-none focus:border-indigo-400"
+            >
+              ${CATEGORIES.map((c) => `<option value="${c.id}" ${app.category === c.id ? 'selected' : ''}>Category: ${escapeHtml(c.title)}</option>`).join('')}
+            </select>
             <input
               type="text"
               data-field="href"
@@ -1387,7 +1680,10 @@
     function initAppOrbit() {
       loadSettings();
       applyFitMode();
+      currentCategory = categoryFromHash();
+      if (currentCategory && appsInCategory(currentCategory).length === 0) currentCategory = null;
       buildOrbitNodes();
+      document.getElementById('orbitHub').addEventListener('click', leaveCategory);
       buildVistaQueue();
       updateVistaStatusUi();
       showVistaAtIndex(0);
@@ -1424,8 +1720,14 @@
           e.preventDefault();
           isOrbitManuallyPaused = !isOrbitManuallyPaused;
         } else if (e.code === 'Escape') {
-          closeDrawer();
-          clearActiveNode();
+          const drawerOpen = !document.getElementById('settingsDrawer').classList.contains('translate-x-full');
+          if (drawerOpen) {
+            closeDrawer();
+          } else if (currentCategory) {
+            leaveCategory();
+          } else {
+            clearActiveNode();
+          }
         }
       });
 
@@ -1488,7 +1790,8 @@
           subtitle: 'Single HTML Tool',
           href: './new-app.html',
           icon: 'sparkles',
-          theme: nextTheme
+          theme: nextTheme,
+          category: currentCategory || 'other'
         });
         renderDrawerApps();
       });
@@ -1503,6 +1806,11 @@
           title: app.title.trim() || 'Untitled App',
           href: app.href.trim() || '#'
         }));
+        fillAppCategories(settings.apps);
+        if (currentCategory && appsInCategory(currentCategory).length === 0) {
+          currentCategory = null;
+          history.replaceState(null, '', location.pathname + location.search);
+        }
 
         persistSettings();
         buildOrbitNodes();
@@ -1529,6 +1837,8 @@
         };
         isVistaLocked = false;
         applyFitMode();
+        currentCategory = null;
+        history.replaceState(null, '', location.pathname + location.search);
         buildOrbitNodes();
         buildVistaQueue();
         updateVistaStatusUi();
