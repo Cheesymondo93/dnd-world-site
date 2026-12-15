@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airwaves · Fictional Radio</title>
+<meta name="theme-color" content="#0b0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d14; --panel: #141826; --panel2: #1b2032; --line: #2a3048; --text: #e8ebf5; --muted: #8b93ad;
+  --accent: 255, 92, 168; --sans: 'Inter', system-ui, sans-serif; --mono: 'Share Tech Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; background:
+  radial-gradient(900px 500px at 15% -10%, rgba(var(--accent), .18), transparent 60%),
+  radial-gradient(700px 500px at 100% 0%, rgba(var(--accent), .08), transparent 60%), var(--bg);
+  transition: background .6s; padding-bottom: env(safe-area-inset-bottom); }
+a { color: rgb(var(--accent)); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.logo .mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(var(--accent), .18); border: 1px solid rgba(var(--accent), .5); box-shadow: 0 0 24px rgba(var(--accent), .35); }
+.logo b { font-size: 20px; letter-spacing: .5px; }
+.logo small { display: block; color: var(--muted); font-size: 12px; }
+.clock { font-family: var(--mono); font-size: 22px; color: rgb(var(--accent)); text-shadow: 0 0 12px rgba(var(--accent), .6); margin-left: auto; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: rgba(var(--accent), .7); }
+.btn.primary { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: #10121a; font-weight: 700; }
+.btn.small { padding: 5px 9px; font-size: 13px; }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .45; cursor: default; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; }
+.dot.ok { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+.dot.warn { background: #f5b942; }
+
+/* Dial */
+.dial { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 10px; overflow-x: auto; padding: 14px 2px 8px; scroll-snap-type: x mandatory; }
+.station { scroll-snap-align: start; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; }
+.station .freq { font-family: var(--mono); font-size: 26px; line-height: 1; }
+.station .name { font-weight: 700; margin-top: 4px; }
+.station .tag { color: var(--muted); font-size: 12px; min-height: 30px; }
+.station .now { font-size: 12px; margin-top: 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.station .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.station.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 10px 30px -10px var(--c); }
+.station.on::after { content: 'ON AIR'; position: absolute; right: 10px; top: 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #10121a; background: var(--c); padding: 2px 6px; border-radius: 6px; }
+
+/* Deck */
+.deck { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 6px; }
+@media (max-width: 820px) { .deck { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
+.onair-name { font-size: 26px; font-weight: 700; margin: 0; }
+.onair-freq { font-family: var(--mono); color: rgb(var(--accent)); font-size: 16px; }
+.seg-kind { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 3px 8px; border-radius: 6px; background: rgba(var(--accent), .18); color: rgb(var(--accent)); margin-top: 12px; text-transform: uppercase; }
+.speaker { margin-top: 12px; display: flex; gap: 12px; align-items: flex-start; min-height: 96px; }
+.avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; background: rgba(var(--accent), .2); border: 2px solid rgba(var(--accent), .6); }
+.avatar.talking { animation: pulse 0.8s ease-in-out infinite alternate; }
+@keyframes pulse { to { box-shadow: 0 0 0 8px rgba(var(--accent), .12), 0 0 26px rgba(var(--accent), .6); } }
+.who { font-weight: 700; }
+.who small { color: var(--muted); font-weight: 400; }
+.caption { font-size: 17px; line-height: 1.45; margin-top: 3px; }
+.song { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--panel2); }
+.song img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #222; }
+.song .t { font-weight: 700; }
+.song .a { color: var(--muted); font-size: 14px; }
+.progress { height: 6px; border-radius: 3px; background: #262c40; overflow: hidden; margin-top: 12px; }
+.progress > i { display: block; height: 100%; width: 0; background: rgb(var(--accent)); transition: width .5s linear; }
+.controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+.status.err { color: #ff8080; }
+.next-list { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.next-list li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.next-list li:last-child { border-bottom: 0; }
+.next-list time { font-family: var(--mono); color: rgb(var(--accent)); min-width: 48px; }
+.next-list .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.eq i { width: 3px; background: rgb(var(--accent)); animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: .2s } .eq i:nth-child(3) { animation-delay: .4s } .eq i:nth-child(4) { animation-delay: .1s }
+@keyframes eq { 0%,100% { height: 3px } 50% { height: 14px } }
+.paused .eq i { animation-play-state: paused; }
+
+/* Panels */
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 0; width: min(760px, 96vw); max-height: 92vh; }
+dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.dlg-head h2 { margin: 0; font-size: 18px; flex: 1; }
+.dlg-body { padding: 16px; }
+.field { display: grid; gap: 4px; margin-bottom: 12px; }
+.field label, .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+input[type=text], input[type=password], input[type=number], select, textarea { background: #0f1220; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; width: 100%; }
+textarea { min-height: 90px; resize: vertical; font-family: var(--mono); font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 120px; }
+.note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.note code, .copy { font-family: var(--mono); background: #0f1220; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; color: var(--text); word-break: break-all; }
+ol.steps { padding-left: 20px; line-height: 1.7; font-size: 14px; }
+.cast { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--panel2); }
+.cast .hd { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.cast .hd b { flex: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.chip { border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; padding: 5px 10px; font-size: 13px; }
+.chip:hover { border-color: rgb(var(--accent)); }
+.log { font-size: 13px; color: var(--muted); max-height: 160px; overflow: auto; }
+.log div { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.tabs button.on { background: rgba(var(--accent), .2); border-color: rgb(var(--accent)); }
+.hidden { display: none !important; }
+.dm-dock { margin-top: 14px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222842; border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: 92vw; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="./index.html" title="Back to the home page">
+      <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span>
+      <span><b>Airwaves</b><small>Fictional radio, 24 hours a day</small></span>
+    </a>
+    <div class="clock" id="clock">--:--</div>
+    <div class="toolbar">
+      <button class="btn" id="btnSpotify"><span class="dot" id="spDot"></span> Spotify</button>
+      <button class="btn" id="btnVoices">🎙️ Voices</button>
+      <button class="btn" id="btnEdit">✏️ Edit station</button>
+      <button class="btn" id="btnDM">🐉 D&amp;D desk</button>
+      <button class="btn" id="btnNew">＋ New station</button>
+    </div>
+  </header>
+
+  <div class="dial" id="dial"></div>
+
+  <div class="deck">
+    <section class="card" id="nowCard">
+      <div class="onair-freq" id="naFreq"></div>
+      <h2 class="onair-name" id="naName">Pick a station</h2>
+      <div class="note" id="naTag"></div>
+      <div id="segKind" class="seg-kind hidden"></div>
+      <div class="speaker" id="speakerBox">
+        <div class="avatar" id="avatar">♪</div>
+        <div style="flex:1">
+          <div class="who" id="who">Off air</div>
+          <div class="caption" id="caption">Press <b>Tune in</b> to join the broadcast where it is right now. Each station runs on the clock, so it is always somewhere in its schedule.</div>
+        </div>
+      </div>
+      <div class="song hidden" id="songBox">
+        <img id="songArt" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="t" id="songTitle"></div>
+          <div class="a" id="songArtist"></div>
+        </div>
+        <span class="eq" id="eq"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="progress"><i id="prog"></i></div>
+      <div class="controls">
+        <button class="btn primary" id="btnTune">▶ Tune in</button>
+        <button class="btn" id="btnSkip" disabled>⏭ Skip</button>
+        <label class="row" style="flex:0 0 auto;gap:6px;font-size:13px;color:var(--muted)">Talk volume
+          <input type="range" id="talkVol" min="0" max="1" step="0.05" style="width:100px"></label>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+      <h3>Coming up</h3>
+      <ul class="next-list" id="nextList"></ul>
+      <p class="note" style="margin-top:12px">Times are worked out from the clock. Tuning in joins at the current point; how a song in progress is handled is set under Voices &rarr; Tuning in.</p>
+    </section>
+  </div>
+
+  <section class="card dm-dock hidden" id="dmDock"></section>
+</div>
+
+<!-- Spotify dialog -->
+<dialog id="dlgSpotify">
+  <div class="dlg-head"><h2>Connect Spotify</h2><button class="btn small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p class="note">The radio speaks the DJ and caller clips on this page, then tells <b>your own Spotify</b> (the app on your phone, computer or speaker) which song to play. When the song ends it pauses Spotify and goes back to the presenters. It needs Spotify Premium and a free Spotify developer app, which takes about two minutes:</p>
+    <ol class="steps">
+      <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify developer dashboard</a> and press <b>Create app</b>.</li>
+      <li>Any name and description. Tick <b>Web API</b>.</li>
+      <li>Under <b>Redirect URIs</b> add exactly: <span class="copy" id="redirUri"></span> <button class="btn small" id="copyRedir">Copy</button></li>
+      <li>Save, open the app's <b>Settings</b> and copy the <b>Client ID</b> into the box below. No secret is needed.</li>
+    </ol>
+    <div class="field"><label for="clientId">Client ID</label><input type="text" id="clientId" placeholder="e.g. 3f9a…" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn primary" id="btnConnect">Connect to Spotify</button>
+      <button class="btn" id="btnDisconnect">Disconnect</button>
+    </div>
+    <div class="note" id="spInfo"></div>
+    <div id="deviceBox" class="hidden" style="margin-top:14px">
+      <div class="lbl">Play songs on</div>
+      <div class="row" style="margin-top:6px">
+        <select id="deviceSel"></select>
+        <button class="btn" id="btnDevices" style="flex:0 0 auto">↻ Refresh</button>
+      </div>
+      <p class="note">Open Spotify on your phone or computer first so it shows up here. On Android, keep this page open with the screen on: the presenters speak from this page.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- Voices dialog -->
+<dialog id="dlgVoices">
+  <div class="dlg-head"><h2>Voices &amp; tuning</h2><button class="btn small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <div class="field">
+      <label>Voice service</label>
+      <select id="engineSel">
+        <option value="browser">Browser voices (free, built in, robotic)</option>
+        <option value="openai">OpenAI text to speech (your API key, acted voices)</option>
+        <option value="elevenlabs">ElevenLabs (your API key, most natural)</option>
+      </select>
+    </div>
+    <div id="keyOpenai" class="hidden">
+      <div class="row">
+        <div class="field"><label>OpenAI API key</label><input type="password" id="openaiKey" autocomplete="off"></div>
+        <div class="field" style="flex:0 0 200px"><label>Model</label><input type="text" id="openaiModel"></div>
+      </div>
+    </div>
+    <div id="keyEleven" class="hidden">
+      <div class="row">
+        <div class="field"><label>ElevenLabs API key</label><input type="password" id="elevenKey" autocomplete="off"></div>
+        <div class="field" style="flex:0 0 200px"><label>Model</label><input type="text" id="elevenModel"></div>
+      </div>
+    </div>
+    <p class="note" id="engineNote"></p>
+    <div class="lbl" style="margin:8px 0">Cast of <span id="castStation"></span></div>
+    <div id="castList"></div>
+    <div class="field" style="margin-top:14px">
+      <label>Tuning in while a song is playing</label>
+      <select id="tuneMode">
+        <option value="join">Join the song at the point it has reached</option>
+        <option value="wait">Stay silent until it ends, then the next speech</option>
+        <option value="skip">Skip straight to the next speech</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Without Spotify, pretend each song lasts (seconds)</label>
+      <input type="number" id="previewSec" min="3" max="600">
+      <span class="note">Lets you hear the presenters before Spotify is connected.</span>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnClearCache">Delete saved voice clips</button>
+      <span class="note" id="cacheInfo"></span>
+    </div>
+  </div>
+</dialog>
+
+<!-- Station editor -->
+<dialog id="dlgEdit">
+  <div class="dlg-head"><h2>Edit <span id="edTitle"></span></h2><button class="btn small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <div class="tabs" id="edTabs">
+      <button data-tab="basics" class="on">Station</button>
+      <button data-tab="songs">Songs</button>
+      <button data-tab="script">Script</button>
+    </div>
+    <div data-pane="basics">
+      <div class="row">
+        <div class="field"><label>Name</label><input type="text" id="edName"></div>
+        <div class="field" style="flex:0 0 120px"><label>Frequency</label><input type="text" id="edFreq"></div>
+        <div class="field" style="flex:0 0 90px"><label>Colour</label><input type="color" id="edColor" style="height:38px;width:100%;background:none;border:0"></div>
+      </div>
+      <div class="field"><label>Tagline</label><input type="text" id="edTag"></div>
+      <div class="lbl">Cast names</div>
+      <div id="edCast" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="edReset">Reset to original</button>
+        <button class="btn" id="edDelete">Delete station</button>
+      </div>
+    </div>
+    <div data-pane="songs" class="hidden">
+      <p class="note">One song per line, in play order. Paste a Spotify track link (Share &rarr; Copy song link), or write <code>Artist - Title</code> and the page finds it on Spotify. A presenter introduces every song.</p>
+      <textarea id="edSongs" style="min-height:220px"></textarea>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="edPlaylist" placeholder="Or paste one of your own Spotify playlist links">
+        <button class="btn" id="edImport" style="flex:0 0 auto">Import playlist</button>
+      </div>
+      <p class="note" id="edSongsInfo"></p>
+    </div>
+    <div data-pane="script" class="hidden">
+      <p class="note">The talk between songs. Each part is a list of lines <code>["castKey", "words"]</code>. In the words you can use <code>{title}</code> <code>{artist}</code> (next song), <code>{prevTitle}</code> <code>{prevArtist}</code>, <code>{time}</code>, <code>{greeting}</code>, <code>{day}</code>, <code>{station}</code>, <code>{freq}</code>, <code>{rumour}</code>, <code>{bell}</code> and any cast key such as <code>{dj}</code>. <b>intros</b> lead into every song, <b>callers</b> and <b>ads</b> come up every few songs, <b>idents</b> are short station jingles.</p>
+      <textarea id="edScript" style="min-height:320px"></textarea>
+      <p class="note" id="edScriptErr"></p>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="edSave">Save station</button></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+// ============================================================================
+// STATIONS (all original characters and stations)
+// ============================================================================
+const DEFAULT_STATIONS = [
+  {
+    id: 'neon-static', name: 'Neon Static', freq: '88.1', color: '#ff5ca8',
+    tagline: 'Synthwave and eighties gold for the long drive home.',
+    cast: {
+      dj: { name: 'Vince Halogen', role: 'Host', browser: { pitch: 0.8, rate: 0.95, pick: 0 }, openai: { voice: 'onyx', style: 'A smooth, late-night radio host. Velvety, unhurried, a little too pleased with himself.' } },
+      caller1: { name: 'Darlene', role: 'Caller', browser: { pitch: 1.35, rate: 1.1, pick: 1 }, openai: { voice: 'coral', style: 'A chatty woman calling from a 24-hour laundromat. Tired but delighted to be on the radio.' } },
+      caller2: { name: 'Gary', role: 'Caller', browser: { pitch: 0.95, rate: 1.2, pick: 2 }, openai: { voice: 'ash', style: 'A jittery man with a conspiracy theory, talking fast and slightly too close to the phone.' } },
+      ad: { name: 'Announcer', role: 'Adverts', browser: { pitch: 1.1, rate: 1.15, pick: 3 }, openai: { voice: 'echo', style: 'An over-excited TV advert announcer.' } }
+    },
+    songs: ['a-ha - Take On Me', 'The Midnight - Sunset', 'Tears for Fears - Everybody Wants to Rule the World', 'Kavinsky - Nightcall', 'Daryl Hall & John Oates - I Can\'t Go for That (No Can Do)', 'FM-84 - Running in the Night', 'Kate Bush - Running Up That Hill (A Deal with God)', 'Timecop1983 - On the Run', 'The Human League - Don\'t You Want Me', 'Gunship - Tech Noir'],
+    rumours: ['the mayor has been seen jogging in a full tuxedo again', 'somebody painted the water tower bright pink overnight', 'the all-night diner on Ninth has a new flavour of pie and nobody can say what it is'],
+    script: {
+      idents: [
+        [['ad', '{station}, {freq}. The night is young and so are the synthesisers.']],
+        [['dj', 'You are locked on {freq}, {station}. I am {dj}, and the city is ours till sunrise.']],
+        [['ad', 'Neon. Static. Eighty eight point one. Stay shiny.']]
+      ],
+      intros: [
+        [['dj', '{greeting}, night owls. It is {time} and that was {prevArtist} with {prevTitle}. Keep both hands on the wheel, here is {artist}, {title}.']],
+        [['dj', 'Mmm. {prevTitle}. They don\'t make them like that any more, mostly because of the legal trouble. Now, {title} by {artist}.']],
+        [['dj', 'The streetlights are humming, the rain is thinking about it, and I have got {artist} queued up just for you. This is {title}.']],
+        [['dj', 'Word on the boulevard is that {rumour}. I make no comment. I just play the hits. {title}, {artist}.']],
+        [['dj', 'It is {time} on {day}. If you are still awake, you are family now. Here is {artist}.']],
+        [['dj', 'That was {prevArtist}. Somewhere out there someone just turned that up a little louder, and I respect them. Coming up, {title}.']]
+      ],
+      callers: [
+        [['dj', 'We have got a caller on the line. Darlene, you are on {station}.'],
+         ['caller1', 'Vince! Oh my gosh. I\'m at the laundromat on Fifth and somebody has been drying one single sock for forty minutes.'],
+         ['dj', 'One sock, Darlene?'],
+         ['caller1', 'One sock. Forty minutes. I can\'t look away. Can you play {title} for whoever owns it?'],
+         ['dj', 'For the sock, and the brave soul who loves it. Here is {artist}.']],
+        [['dj', 'Line two, you are live on {freq}.'],
+         ['caller2', 'Vince, it\'s Gary. Listen. The pigeons. They all face the same way. Every night. Who is telling them which way?'],
+         ['dj', 'Gary, I think it is the wind.'],
+         ['caller2', 'That is exactly what the wind would want you to think.'],
+         ['dj', 'Thank you, Gary. Everybody, check on your local pigeons. Meanwhile, {artist}, {title}.']],
+        [['dj', 'Darlene again! Back so soon?'],
+         ['caller1', 'The sock is gone, Vince. Somebody took it. I didn\'t see who. I feel like I lost a friend.'],
+         ['dj', 'Darlene, that is the most beautiful thing anyone has said on this station. This one goes out to the sock. {title}.']]
+      ],
+      ads: [
+        [['ad', 'Tired of the sun? Too far away? Too hot? Try Glo-Tan! The sun, but in a cupboard! Glo-Tan. Side effects include glowing.']],
+        [['ad', 'Mattress Mountain! Where every mattress is on top of another mattress! Climb to the top and sleep where the air is thin! Mattress Mountain, off junction nine.']],
+        [['ad', 'Have you tried Quiet Cola? It is cola, but it doesn\'t fizz, so nobody knows you are drinking it. Quiet Cola. Shh.']]
+      ]
+    }
+  },
+  {
+    id: 'dust-daisies', name: 'Dust & Daisies', freq: '104.5', color: '#e0a458',
+    tagline: 'Old country, swing and front-porch gossip from Cobbler\'s Creek.',
+    cast: {
+      dj: { name: 'Mama June Calloway', role: 'Host', browser: { pitch: 1.05, rate: 0.9, pick: 1 }, openai: { voice: 'sage', style: 'A warm, folksy older woman with a soft southern drawl, hosting radio from her porch.' } },
+      caller1: { name: 'Earl', role: 'Caller', browser: { pitch: 0.7, rate: 0.85, pick: 0 }, openai: { voice: 'ballad', style: 'A slow, gravelly old farmer, puzzled and earnest.' } },
+      caller2: { name: 'Lulabelle', role: 'Caller', browser: { pitch: 1.4, rate: 1.15, pick: 2 }, openai: { voice: 'shimmer', style: 'A bubbly young woman, gossiping breathlessly.' } },
+      ad: { name: 'Announcer', role: 'Adverts', browser: { pitch: 0.95, rate: 1.05, pick: 3 }, openai: { voice: 'verse', style: 'An old-time radio advert man, bright and hokey.' } }
+    },
+    songs: ['Patsy Cline - Walkin\' After Midnight', 'Hank Williams - Hey, Good Lookin\'', 'Johnny Cash - Ring of Fire', 'Glenn Miller - In The Mood', 'Willie Nelson - On the Road Again', 'Dolly Parton - Jolene', 'Bob Wills - San Antonio Rose', 'Peggy Lee - Fever', 'The Carter Family - Keep On the Sunny Side', 'Loretta Lynn - Coal Miner\'s Daughter'],
+    rumours: ['the Pruitt boy proposed at the feed store and got a yes and a discount', 'there is a pie contest Saturday and Ma Hendricks has been practising since June', 'the creek is running backwards again, and nobody is surprised'],
+    script: {
+      idents: [
+        [['ad', 'Dust and Daisies, {freq}. Sweet tea for your ears.']],
+        [['dj', 'You\'re listening to {station}, honey. Pull up a rocking chair.']]
+      ],
+      intros: [
+        [['dj', '{greeting}, Cobbler\'s Creek. It is {time}, the kettle is on, and that was {prevTitle}. Now here is {artist}.']],
+        [['dj', 'Now I heard that {rumour}. I\'m not one to gossip, so I\'ll only tell everybody. Here\'s {title}.']],
+        [['dj', 'That one always makes me think of my third husband. Or was it my fourth. Never mind, here is {artist} with {title}.']],
+        [['dj', 'If your boots are dusty and your heart is full, this one\'s for you. {title}.']],
+        [['dj', 'It\'s {day}, which means the mail is late and the pie is early. {artist}, take it away.']]
+      ],
+      callers: [
+        [['dj', 'We got Earl on the line. How are you doing, Earl?'],
+         ['caller1', 'Well, June, I have lost my goat.'],
+         ['dj', 'Oh no. Which goat?'],
+         ['caller1', 'Reverend. He was last seen eating a bicycle out by the church.'],
+         ['dj', 'Folks, if you see a goat named Reverend, keep him away from your bicycles. Here\'s {title} for Earl.']],
+        [['dj', 'Lulabelle, darling, you\'re on the air.'],
+         ['caller2', 'June! Did you hear? Somebody left a whole cake on the bench by the post office, and nobody knows whose it is!'],
+         ['dj', 'And is the cake still there, Lulabelle?'],
+         ['caller2', 'Well. Not all of it.'],
+         ['dj', 'Mm-hm. This one\'s for the mystery cake. {artist}.']],
+        [['dj', 'Earl again! Any news?'],
+         ['caller1', 'Found Reverend, June. He was on the roof.'],
+         ['dj', 'How did a goat get on the roof?'],
+         ['caller1', 'I have decided not to ask. Could you play {title}?'],
+         ['dj', 'For Earl and Reverend. Reunited.']]
+      ],
+      ads: [
+        [['ad', 'Hargrove\'s Feed and Seed! Seeds for your field, feed for your critters, and now, for some reason, dentistry! Hargrove\'s. Open wide.']],
+        [['ad', 'Feeling poorly? Try Doc Pettigrew\'s Tonic! Made from roots, berries, and things we found. Doc Pettigrew\'s. It\'s probably fine.']]
+      ]
+    }
+  },
+  {
+    id: 'riot-fm', name: 'RIOT FM', freq: '97.3', color: '#4ad66d',
+    tagline: 'Rock, indie and two hosts who should not be allowed near a microphone.',
+    cast: {
+      dj: { name: 'Tommy Blast', role: 'Host', browser: { pitch: 1.0, rate: 1.2, pick: 0 }, openai: { voice: 'ash', style: 'A loud, over-caffeinated morning radio host. Shouty and fun.' } },
+      cohost: { name: 'Priya Static', role: 'Co-host', browser: { pitch: 1.3, rate: 1.1, pick: 1 }, openai: { voice: 'nova', style: 'A dry, sarcastic co-host who is the only sensible one in the room.' } },
+      caller1: { name: 'Big Dave', role: 'Caller', browser: { pitch: 0.75, rate: 1.0, pick: 2 }, openai: { voice: 'onyx', style: 'A booming, cheerful gym bro calling from his car.' } },
+      ad: { name: 'Announcer', role: 'Adverts', browser: { pitch: 1.2, rate: 1.25, pick: 3 }, openai: { voice: 'echo', style: 'A hyper energy drink advert voice.' } }
+    },
+    songs: ['Arctic Monkeys - Do I Wanna Know?', 'The Killers - Mr. Brightside', 'Foo Fighters - Everlong', 'Blur - Song 2', 'Wolf Alice - Don\'t Delete the Kisses', 'The White Stripes - Seven Nation Army', 'Royal Blood - Figure It Out', 'Paramore - Misery Business', 'Kasabian - Fire', 'Queens of the Stone Age - No One Knows'],
+    rumours: ['someone has stolen the giant inflatable gorilla from the car dealership', 'the station van has been towed. Again', 'Tommy has lost a bet and must eat cereal with orange juice live on air'],
+    script: {
+      idents: [
+        [['ad', 'RIOT! F! M! Ninety seven point three! Turn it up or turn it off!']],
+        [['cohost', 'This is {station}. We are sorry about Tommy.']]
+      ],
+      intros: [
+        [['dj', '{greeting}! It is {time} and you are listening to RIOT FM!'], ['cohost', 'Please stop shouting the time, Tommy.'], ['dj', 'NEVER! Here is {artist}!']],
+        [['cohost', 'That was {prevArtist}. Up next, {title}.'], ['dj', 'Priya, that intro had no energy.'], ['cohost', 'It had exactly enough energy.']],
+        [['dj', 'Breaking news, people. I am hearing that {rumour}.'], ['cohost', 'You made that up.'], ['dj', 'I did not! Anyway. {title}!']],
+        [['dj', 'If you are on a run right now, pick up the pace, this one\'s fast. {artist}!']],
+        [['cohost', 'It\'s {day}. Tommy has had four coffees.'], ['dj', 'FIVE!'], ['cohost', 'Five coffees. Here\'s {title} by {artist}, before he explodes.']]
+      ],
+      callers: [
+        [['dj', 'We have Big Dave on the line! Dave, what\'s up?'],
+         ['caller1', 'TOMMY! PRIYA! I\'m on the motorway and I just saw a man walking a tortoise on a lead!'],
+         ['cohost', 'On the motorway, Dave?'],
+         ['caller1', 'The hard shoulder! They were making great time, honestly!'],
+         ['dj', 'Respect to the tortoise. Dave, what are we playing?'],
+         ['caller1', '{title}! For the tortoise!']],
+        [['cohost', 'Caller, you are live.'],
+         ['caller1', 'It\'s Dave again, I just want to say Tommy owes me a fiver.'],
+         ['dj', 'I do not!'],
+         ['cohost', 'He does. I was there. Here\'s {artist} while Tommy finds his wallet.']]
+      ],
+      ads: [
+        [['ad', 'HYPERFUEL energy gum! Chew it! Feel it! Hear colours! HYPERFUEL. Not for children, adults, or horses.']],
+        [['ad', 'Tired of buying jeans? Rent-a-Jeans! New jeans every Tuesday! Somebody else\'s jeans! Rent-a-Jeans.']]
+      ]
+    }
+  },
+  {
+    id: 'sending-stone', name: 'The Sending Stone', freq: '7.77', color: '#8fa8ff', dnd: true,
+    tagline: 'News, music and nonsense from across the realm, carried by enchanted stones.',
+    cast: {
+      dj: { name: 'Bramwell Fennick', role: 'Town crier', browser: { pitch: 0.9, rate: 0.95, pick: 0 }, openai: { voice: 'fable', style: 'A theatrical, pompous town crier broadcasting through a magic stone. Grand and slightly flustered.' } },
+      news: { name: 'Sister Oriel', role: 'News reader', browser: { pitch: 1.15, rate: 0.95, pick: 1 }, openai: { voice: 'sage', style: 'A calm, serious temple news reader delivering urgent bulletins.' } },
+      caller1: { name: 'Farmer Hobb', role: 'Caller', browser: { pitch: 0.75, rate: 0.9, pick: 2 }, openai: { voice: 'ballad', style: 'A worried halfling farmer with a thick country accent.' } },
+      caller2: { name: 'Pip the Bard', role: 'Caller', browser: { pitch: 1.4, rate: 1.15, pick: 3 }, openai: { voice: 'verse', style: 'An overly dramatic young bard who sings half his words.' } },
+      ad: { name: 'Herald', role: 'Adverts', browser: { pitch: 1.05, rate: 1.1, pick: 1 }, openai: { voice: 'echo', style: 'A booming market-square herald.' } }
+    },
+    songs: ['Loreena McKennitt - The Mummers\' Dance', 'Wardruna - Helvegen', 'The Dubliners - Whiskey in the Jar', 'Faun - Federkleid', 'Clannad - Theme from Harry\'s Game', 'Enya - Boadicea', 'Heilung - Krigsgaldr', 'The Pogues - Dirty Old Town', 'Loreena McKennitt - The Bonny Swans', 'Danheim - Kala'],
+    rumours: ['the old mill is haunted again, and this time the ghost is charging rent', 'a dragon was seen over the Greywater hills, or possibly a very large goose', 'the Duke has banned laughing on Thursdays'],
+    script: {
+      idents: [
+        [['ad', 'The Sending Stone! Hold it to your ear, traveller, and hear the realm!']],
+        [['dj', 'You are attuned to {station}. Please do not swallow the stone.']]
+      ],
+      intros: [
+        [['dj', 'Hear ye! It is {bell}, and that was {prevTitle}. Next, the minstrels known as {artist} perform {title}!']],
+        [['dj', 'Travellers report that {rumour}. The Sending Stone cannot confirm this. Here is {title}.']],
+        [['dj', 'To all adventurers on the road this {day}: check your boots, count your coins, and listen to {artist}.']],
+        [['dj', '{greeting}, good folk of the realm! A song for the weary, the brave, and those who are only pretending to be brave. {title}!']],
+        [['dj', 'That was {prevArtist}. A reminder that the bridge at Mossford is still out, on account of the troll. Here is {title}.']]
+      ],
+      callers: [
+        [['dj', 'We have a voice in the stone! Speak, traveller!'],
+         ['caller1', 'Bramwell, it\'s Hobb from Millbrook. My turnips are cursed.'],
+         ['dj', 'Cursed how, Hobb?'],
+         ['caller1', 'They whisper. At night. Mostly about tax.'],
+         ['dj', 'If any wizard in the realm can help Hobb with his turnips, find him in Millbrook. Here is {title}.']],
+        [['dj', 'Another voice! Go ahead.'],
+         ['caller2', 'Bramwell! Pip the bard here! I need a word that rhymes with orange, for my ballad of Sir Doran.'],
+         ['dj', 'There is no such word, Pip.'],
+         ['caller2', 'Then my ballad is ruined!'],
+         ['dj', 'Play the lute louder and nobody will notice. {artist}, for Pip.']],
+        [['dj', 'The stone glows! Who calls?'],
+         ['caller1', 'Hobb again. The turnips have stopped whispering.'],
+         ['dj', 'Wonderful news!'],
+         ['caller1', 'Now they are singing. I preferred the whispering.'],
+         ['dj', 'Courage, Hobb. Here is {title}.']]
+      ],
+      ads: [
+        [['ad', 'Grimwald\'s Potions! Now thirty percent less explody! Grimwald\'s. Drink responsibly, and from a safe distance.']],
+        [['ad', 'Lost a limb to a mimic? Talk to Thorne and Daughters, Solicitors. No chest, no fee.']],
+        [['ad', 'The Rusty Flagon tavern. Our ale is wet and our stools are mostly level. The Rusty Flagon.']]
+      ]
+    }
+  }
+];
+
+const BULLETIN_TEMPLATES = [
+  { label: 'Camp overrun', text: 'We interrupt this broadcast with urgent news. {place} has been overrun by {threat}. Travellers are advised to avoid the area. And to the strangers who rode out to help: thank you, strangers.' },
+  { label: 'Wanted', text: 'A bulletin from the town watch. {npc} is wanted for crimes against the realm. A reward of {reward} is offered for their capture. Approach with caution.' },
+  { label: 'Thank you, strangers', text: 'Some good news, for once. The people of {place} send their thanks to a band of strangers who saved them from {threat}. A round of drinks awaits you at any tavern in town.' },
+  { label: 'Missing person', text: 'Have you seen {npc}? They were last seen near {place}. Their family is offering {reward} for any word of them.' },
+  { label: 'Omen', text: 'Stargazers report a strange omen over {place}. The sky turned the colour of old blood and {threat} was heard howling. Stay indoors after dark.' },
+  { label: 'Festival', text: 'Join us in {place} this week for the harvest festival! Food, music, and a pie contest. {npc} will judge. Please do not bring {threat}.' },
+  { label: 'Road closed', text: 'Travel warning. The road through {place} is closed until further notice due to {threat}. Detour via the old forest path, if you dare.' }
+];
+
+// ============================================================================
+// STORAGE
+// ============================================================================
+const STORE_KEY = 'airwaves-radio-v1';
+const TOKEN_KEY = 'airwaves-radio-spotify-v1';
+const DEFAULT_SETTINGS = {
+  stationId: 'neon-static', clientId: '', deviceId: '', engine: 'browser', openaiKey: '', openaiModel: 'gpt-4o-mini-tts',
+  elevenKey: '', elevenModel: 'eleven_flash_v2_5', tuneMode: 'join', previewSec: 12, talkVolume: 1,
+  voices: {}, stations: {}, customStations: [], deleted: [], trackCache: {}, dm: { place: 'the bandit camp', threat: 'goblins', npc: 'Sir Doran', reward: '50 gold' }, bulletinLog: []
+};
+let S = load();
+function load() {
+  try { return Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); }
+  catch { return JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); }
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('Could not save settings: ' + e.message); } }
+
+function allStations() {
+  const base = DEFAULT_STATIONS.filter(s => !S.deleted.includes(s.id)).map(s => S.stations[s.id] ? Object.assign(clone(s), S.stations[s.id]) : clone(s));
+  return base.concat(S.customStations.map(clone));
+}
+function station(id) { return allStations().find(s => s.id === id) || allStations()[0]; }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+// IndexedDB voice clip cache
+const idb = (() => {
+  let dbp;
+  function db() {
+    if (!dbp) dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('airwaves-radio-audio', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('clips');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('clips', mode); const st = t.objectStore('clips'); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); }
+  return {
+    get: k => tx('readonly', s => s.get(k)),
+    put: (k, v) => tx('readwrite', s => s.put(v, k)),
+    clear: () => tx('readwrite', s => s.clear()),
+    count: () => tx('readonly', s => s.count())
+  };
+})();
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+let toastTimer;
+function toast(msg, ms = 4000) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms); }
+function hexToRgb(h) { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h || ''); return m ? `${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}` : '255, 92, 168'; }
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function fmtClock(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+function fmtDur(ms) { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function setStatus(msg, err) { $('status').textContent = msg || ''; $('status').classList.toggle('err', !!err); }
+function initials(n) { return (n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+function spokenContext(st, song, prev, at) {
+  const d = at || new Date(); const h = d.getHours();
+  const greeting = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const ctx = {
+    title: song?.name || 'this next one', artist: song?.artist || 'a band you are going to love',
+    prevTitle: prev?.name || 'that last song', prevArtist: prev?.artist || 'the last lot',
+    time: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), greeting,
+    day: d.toLocaleDateString([], { weekday: 'long' }), station: st.name, freq: st.freq,
+    bell: `the ${ORD[(h % 12) || 12]} bell of the ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'night'}`,
+    rumour: pickRumour(st)
+  };
+  for (const [k, c] of Object.entries(st.cast)) ctx[k] = c.name;
+  return ctx;
+}
+function pickRumour(st) { const r = st.rumours || []; return r.length ? r[Math.floor(Math.random() * r.length)] : 'nothing interesting has happened, which is suspicious'; }
+function fill(text, ctx) { return text.replace(/\{(\w+)\}/g, (m, k) => ctx[k] ?? m); }
+
+// ============================================================================
+// SONGS AND SPOTIFY TRACK LOOKUP
+// ============================================================================
+function songKey(entry) { return String(entry).trim(); }
+function parseTrackId(s) {
+  const m = /(?:spotify:track:|open\.spotify\.com\/(?:intl-\w+\/)?track\/)([A-Za-z0-9]{22})/.exec(s);
+  return m ? m[1] : null;
+}
+function songInfo(entry) {
+  const key = songKey(entry); const c = S.trackCache[key];
+  if (c) return c;
+  if (parseTrackId(key)) return { name: 'Spotify track', artist: '', durMs: 210000, guess: true };
+  const [artist, ...rest] = key.split(' - ');
+  return rest.length ? { name: rest.join(' - '), artist, durMs: 210000, guess: true } : { name: key, artist: '', durMs: 210000, guess: true };
+}
+
+// ============================================================================
+// SCHEDULE: every station runs on the clock
+// ============================================================================
+const ANCHOR = Date.UTC(2026, 0, 1);
+function estTalkMs(lines) {
+  return lines.reduce((t, [, text]) => t + 700 + text.split(/\s+/).length * 400, 800);
+}
+function buildProgram(st) {
+  const items = []; const n = st.songs.length; const sc = st.script;
+  let ci = 0, ai = 0;
+  for (let i = 0; i < n; i++) {
+    const parts = [];
+    if (i % 5 === 0 && sc.idents?.length) parts.push({ kind: 'ident', pool: 'idents', idx: (i / 5) | 0 });
+    if (i % 3 === 2 && sc.callers?.length) parts.push({ kind: 'caller', pool: 'callers', idx: ci++ });
+    else if (i % 4 === 3 && sc.ads?.length) parts.push({ kind: 'ad', pool: 'ads', idx: ai++ });
+    if (!(parts.length && parts[parts.length - 1].kind === 'caller')) parts.push({ kind: 'intro', pool: 'intros', idx: i });
+    const lines = parts.flatMap(p => { const pool = sc[p.pool] || []; return pool.length ? pool[p.idx % pool.length] : []; });
+    items.push({ type: 'talk', parts, songIndex: i, durMs: estTalkMs(lines) });
+    items.push({ type: 'song', songIndex: i, durMs: songInfo(st.songs[i]).durMs });
+  }
+  const total = items.reduce((t, it) => t + it.durMs, 0);
+  return { items, total };
+}
+function locate(st, now = Date.now()) {
+  const prog = buildProgram(st);
+  if (!prog.items.length) return { prog, index: 0, offset: 0, cycle: 0 };
+  const shifted = now - ANCHOR + (hash(st.id) % prog.total);
+  const cycle = Math.floor(shifted / prog.total);
+  let t = shifted - cycle * prog.total;
+  for (let i = 0; i < prog.items.length; i++) {
+    if (t < prog.items[i].durMs) return { prog, index: i, offset: t, cycle };
+    t -= prog.items[i].durMs;
+  }
+  return { prog, index: 0, offset: 0, cycle };
+}
+// Resolve the talk lines for a program slot. The cycle rotates the pools so loops do not repeat word for word.
+function talkLines(st, item, cycle) {
+  const sc = st.script; const out = [];
+  for (const p of item.parts) {
+    const pool = sc[p.pool] || []; if (!pool.length) continue;
+    const k = (p.idx + cycle * (p.kind === 'intro' ? 3 : 1)) % pool.length;
+    out.push(...pool[k].map(([who, text]) => ({ who, text, kind: p.kind })));
+  }
+  return out;
+}
+
+// ============================================================================
+// SPOTIFY AUTH (PKCE, no secret) AND PLAYER CONTROL
+// ============================================================================
+const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
+function redirectUri() { return location.origin + location.pathname; }
+function tokens() { try { return JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); } catch { return null; } }
+function setTokens(t) { if (t) localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); else localStorage.removeItem(TOKEN_KEY); updateSpotifyDot(); }
+function b64url(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function startLogin() {
+  const clientId = $('clientId').value.trim();
+  if (!clientId) { toast('Paste your Client ID first.'); return; }
+  S.clientId = clientId; save();
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
+  sessionStorage.setItem('airwaves-pkce', JSON.stringify({ verifier, state }));
+  const p = new URLSearchParams({ response_type: 'code', client_id: clientId, scope: SCOPES, redirect_uri: redirectUri(), code_challenge_method: 'S256', code_challenge: challenge, state });
+  location.href = 'https://accounts.spotify.com/authorize?' + p;
+}
+async function finishLogin() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return;
+  history.replaceState(null, '', redirectUri());
+  if (q.get('error')) { toast('Spotify said: ' + q.get('error')); return; }
+  const saved = JSON.parse(sessionStorage.getItem('airwaves-pkce') || 'null');
+  if (!saved || saved.state !== q.get('state')) { toast('Spotify login did not match. Try connecting again.'); return; }
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri(), client_id: S.clientId, code_verifier: saved.verifier });
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  const j = await r.json();
+  if (!r.ok) { toast('Spotify login failed: ' + (j.error_description || j.error)); return; }
+  setTokens({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000 - 60000 });
+  toast('Spotify connected. Open Spotify on your phone or computer, then press Tune in.');
+}
+let refreshing = null;
+async function accessToken() {
+  const t = tokens(); if (!t) return null;
+  if (Date.now() < t.exp) return t.access;
+  if (!refreshing) refreshing = (async () => {
+    const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: S.clientId }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { setTokens(null); toast('Spotify sign-in expired. Connect again.'); return null; }
+    setTokens({ access: j.access_token, refresh: j.refresh_token || t.refresh, exp: Date.now() + j.expires_in * 1000 - 60000 });
+    return j.access_token;
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+async function sp(method, path, body) {
+  const tok = await accessToken(); if (!tok) throw new Error('Spotify is not connected');
+  const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429) { await sleep((+r.headers.get('Retry-After') || 2) * 1000); return sp(method, path, body); }
+  if (r.status === 204 || r.status === 202) return null;
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch { }
+  if (!r.ok) { const e = new Error(j?.error?.message || ('Spotify error ' + r.status)); e.status = r.status; e.reason = j?.error?.reason; throw e; }
+  return j;
+}
+function connected() { return !!tokens(); }
+function devQuery() { return S.deviceId ? '?device_id=' + encodeURIComponent(S.deviceId) : ''; }
+
+async function resolveSong(entry) {
+  const key = songKey(entry);
+  if (S.trackCache[key] && !S.trackCache[key].guess) return S.trackCache[key];
+  let t;
+  const id = parseTrackId(key);
+  if (id) t = await sp('GET', '/tracks/' + id);
+  else {
+    const [artist, ...rest] = key.split(' - ');
+    const q = rest.length ? `track:${rest.join(' - ')} artist:${artist}` : key;
+    let j = await sp('GET', '/search?type=track&limit=1&q=' + encodeURIComponent(q));
+    t = j?.tracks?.items?.[0];
+    if (!t) { j = await sp('GET', '/search?type=track&limit=1&q=' + encodeURIComponent(key.replace(' - ', ' '))); t = j?.tracks?.items?.[0]; }
+  }
+  if (!t) return null;
+  const info = { uri: t.uri, name: t.name, artist: (t.artists || []).map(a => a.name).join(', '), durMs: t.duration_ms, art: t.album?.images?.slice(-2)[0]?.url || t.album?.images?.[0]?.url || '' };
+  S.trackCache[key] = info; save();
+  return info;
+}
+async function resolveStation(st) {
+  if (!connected()) return;
+  let n = 0;
+  for (const e of st.songs) {
+    const c = S.trackCache[songKey(e)];
+    if (c && !c.guess) continue;
+    try { await resolveSong(e); n++; } catch (err) { console.warn('lookup failed', e, err); }
+  }
+  if (n) renderAll();
+}
+async function listDevices() {
+  const j = await sp('GET', '/me/player/devices');
+  return j?.devices || [];
+}
+async function spotifyPlay(uri, positionMs) {
+  try { await sp('PUT', '/me/player/play' + devQuery(), { uris: [uri], position_ms: Math.max(0, Math.round(positionMs || 0)) }); }
+  catch (e) {
+    if (e.status === 404) {
+      // No active device: try any open device.
+      const devs = await listDevices();
+      const d = devs.find(x => x.id === S.deviceId) || devs.find(x => x.is_active) || devs[0];
+      if (!d) throw new Error('No Spotify device is open. Open the Spotify app on your phone or computer, then press Tune in again.');
+      S.deviceId = d.id; save();
+      await sp('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), { uris: [uri], position_ms: Math.max(0, Math.round(positionMs || 0)) });
+    } else throw e;
+  }
+  sp('PUT', '/me/player/repeat?state=off' + (S.deviceId ? '&device_id=' + encodeURIComponent(S.deviceId) : '')).catch(() => { });
+}
+async function spotifyPause() { try { await sp('PUT', '/me/player/pause' + devQuery()); } catch (e) { /* already paused */ } }
+async function spotifyResume() { try { await sp('PUT', '/me/player/play' + devQuery()); } catch (e) { console.warn(e); } }
+async function spotifyState() { try { return await sp('GET', '/me/player'); } catch (e) { return { error: e }; } }
+
+// ============================================================================
+// VOICES
+// ============================================================================
+let browserVoices = [];
+function loadBrowserVoices() { if (!('speechSynthesis' in window)) return; browserVoices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!browserVoices.length) browserVoices = speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { loadBrowserVoices(); speechSynthesis.onvoiceschanged = () => { loadBrowserVoices(); if ($('dlgVoices').open) renderVoices(); }; }
+
+function castVoice(st, key) {
+  const base = st.cast[key] || st.cast.dj || Object.values(st.cast)[0];
+  const ov = S.voices[st.id]?.[key] || {};
+  return {
+    name: base.name, role: base.role,
+    browser: Object.assign({}, base.browser, ov.browser),
+    openai: Object.assign({ voice: 'alloy', style: '' }, base.openai, ov.openai),
+    eleven: Object.assign({ voiceId: '' }, base.eleven, ov.eleven)
+  };
+}
+function pickBrowserVoice(cv) {
+  if (!browserVoices.length) loadBrowserVoices();
+  if (cv.browser.voiceName) { const v = browserVoices.find(x => x.name === cv.browser.voiceName); if (v) return v; }
+  return browserVoices.length ? browserVoices[(cv.browser.pick || 0) % browserVoices.length] : null;
+}
+
+const talkAudio = new Audio();
+let cancelSpeech = () => { };
+function speakBrowser(text, cv) {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) { resolve(); return; }
+    const sentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+    let i = 0, done = false;
+    const finish = () => { if (done) return; done = true; resolve(); };
+    cancelSpeech = () => { speechSynthesis.cancel(); finish(); };
+    const next = () => {
+      if (done) return;
+      if (i >= sentences.length) { finish(); return; }
+      const u = new SpeechSynthesisUtterance(sentences[i++].trim());
+      const v = pickBrowserVoice(cv); if (v) { u.voice = v; u.lang = v.lang; }
+      u.pitch = cv.browser.pitch ?? 1; u.rate = cv.browser.rate ?? 1; u.volume = S.talkVolume;
+      const guard = setTimeout(next, 4000 + u.text.length * 120);
+      u.onend = u.onerror = () => { clearTimeout(guard); next(); };
+      speechSynthesis.speak(u);
+    };
+    speechSynthesis.cancel();
+    setTimeout(next, 60);
+  });
+}
+async function fetchClip(text, cv) {
+  const eng = S.engine;
+  const id = eng === 'openai' ? `openai|${S.openaiModel}|${cv.openai.voice}|${cv.openai.style}|${text}` : `eleven|${S.elevenModel}|${cv.eleven.voiceId}|${text}`;
+  const key = String(hash(id)) + ':' + id.length;
+  try { const hit = await idb.get(key); if (hit) return hit; } catch { }
+  let r;
+  if (eng === 'openai') {
+    if (!S.openaiKey) throw new Error('Add your OpenAI API key under Voices.');
+    const body = { model: S.openaiModel || 'gpt-4o-mini-tts', voice: cv.openai.voice || 'alloy', input: text, response_format: 'mp3' };
+    if (cv.openai.style && /gpt-4o/.test(body.model)) body.instructions = cv.openai.style;
+    r = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { Authorization: 'Bearer ' + S.openaiKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } else {
+    if (!S.elevenKey) throw new Error('Add your ElevenLabs API key under Voices.');
+    if (!cv.eleven.voiceId) throw new Error(`Give ${cv.name} an ElevenLabs voice ID under Voices.`);
+    r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(cv.eleven.voiceId)}?output_format=mp3_44100_128`, { method: 'POST', headers: { 'xi-api-key': S.elevenKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ text, model_id: S.elevenModel || 'eleven_flash_v2_5' }) });
+  }
+  if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = j.error?.message || j.detail?.message || JSON.stringify(j.detail || j); } catch { } throw new Error('Voice service: ' + m); }
+  const blob = await r.blob();
+  idb.put(key, blob).catch(() => { });
+  return blob;
+}
+function playBlob(blob) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(blob); let done = false;
+    const finish = () => { if (done) return; done = true; URL.revokeObjectURL(url); resolve(); };
+    cancelSpeech = () => { talkAudio.pause(); finish(); };
+    talkAudio.src = url; talkAudio.volume = S.talkVolume;
+    talkAudio.onended = finish; talkAudio.onerror = finish;
+    talkAudio.play().catch(finish);
+  });
+}
+async function say(text, cv) {
+  if (S.engine === 'browser') return speakBrowser(text, cv);
+  try { return await playBlob(await fetchClip(text, cv)); }
+  catch (e) { setStatus(e.message + ' Using the browser voice instead.', true); return speakBrowser(text, cv); }
+}
+function prefetchLines(st, lines) {
+  if (S.engine === 'browser') return;
+  for (const l of lines) fetchClip(l.text, castVoice(st, l.who)).catch(() => { });
+}
+
+// Jingles made with Web Audio, so there is nothing to download
+let actx;
+function audioCtx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function sting(kind) {
+  const ctx = audioCtx(); const t0 = ctx.currentTime + 0.02;
+  const notes = kind === 'news' ? [[880, 0, .18], [880, .22, .18], [1174.7, .44, .5]] : kind === 'ad' ? [[523.3, 0, .12], [659.3, .12, .12], [784, .24, .12], [1046.5, .36, .3]] : [[392, 0, .2], [587.3, .16, .2], [784, .32, .45]];
+  for (const [f, at, len] of notes) {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = kind === 'news' ? 'square' : 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(0.12 * S.talkVolume, t0 + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+    o.connect(g).connect(ctx.destination); o.start(t0 + at); o.stop(t0 + at + len + 0.05);
+  }
+  return sleep((Math.max(...notes.map(n => n[1] + n[2])) + 0.15) * 1000);
+}
+
+// ============================================================================
+// THE BROADCAST ENGINE
+// ============================================================================
+const run = { token: 0, active: false, stationId: null, skip: false, breakIn: [], afterSong: [], phase: 'off', song: null };
+let wakeLock = null;
+
+async function tuneIn(id) {
+  stop(true);
+  audioCtx();
+  const st = station(id);
+  S.stationId = st.id; save();
+  const tok = ++run.token;
+  Object.assign(run, { active: true, stationId: st.id, skip: false, phase: 'tuning' });
+  applyTheme(st); renderAll(); updateButtons();
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { }
+  setStatus(connected() ? 'Finding this station\'s songs on Spotify…' : 'Spotify is not connected, so songs are skipped after ' + S.previewSec + ' seconds. Connect it with the Spotify button.');
+  if (connected()) { await resolveStation(st); if (tok !== run.token) return; setStatus(''); }
+  const loc = locate(st);
+  if (!loc.prog.items.length) { setStatus('This station has no songs yet. Add some with Edit station.', true); stop(); return; }
+  let { index, offset, cycle } = loc;
+  const item = loc.prog.items[index];
+  if (item.type === 'song') {
+    if (S.tuneMode === 'skip' || (S.tuneMode === 'join' && item.durMs - offset < 8000)) { index++; offset = 0; }
+    else if (S.tuneMode === 'wait') {
+      showWaiting(st, item, item.durMs - offset);
+      const ok = await waitMs(item.durMs - offset, tok); if (!ok) return;
+      index++; offset = 0;
+    }
+  } else offset = 0;
+  loop(st, loc.prog, index, offset, cycle, tok);
+}
+function stop(silent) {
+  run.token++; run.active = false; run.phase = 'off'; run.song = null;
+  cancelSpeech(); talkAudio.pause();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (!silent && connected()) spotifyPause();
+  if (wakeLock) { wakeLock.release().catch(() => { }); wakeLock = null; }
+  if (!silent) { showOffAir(); setStatus(''); }
+  updateButtons(); renderDial();
+}
+async function waitMs(ms, tok) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (tok !== run.token) return false; if (run.skip) { run.skip = false; return true; } await sleep(Math.min(250, end - Date.now())); }
+  return tok === run.token;
+}
+
+async function loop(st, prog, index, offset, cycle, tok) {
+  const n = prog.items.length;
+  while (tok === run.token) {
+    if (index >= n) { index = 0; cycle++; }
+    const item = prog.items[index];
+    if (item.type === 'talk') {
+      await playBulletins(st, run.afterSong.splice(0), tok);
+      if (tok !== run.token) return;
+      await playTalk(st, prog, item, cycle, tok);
+      await playBulletins(st, run.breakIn.splice(0), tok);
+    } else {
+      await playSong(st, item, offset, tok);
+    }
+    offset = 0; index++;
+    renderNext(st, prog, index, cycle);
+  }
+}
+
+function songContextFor(st, songIndex) {
+  const n = st.songs.length;
+  const song = st.songs[songIndex % n]; const prev = st.songs[(songIndex - 1 + n) % n];
+  return { song: resolvedOrGuess(song), prev: resolvedOrGuess(prev) };
+}
+function resolvedOrGuess(e) { return songInfo(e); }
+
+async function playTalk(st, prog, item, cycle, tok, prepared) {
+  run.phase = 'talk'; run.skip = false;
+  const { song, prev } = songContextFor(st, item.songIndex);
+  const lines = prepared || talkLines(st, item, cycle).map(l => ({ ...l, text: fill(l.text, spokenContext(st, song, prev)) }));
+  showSong(null);
+  renderNext(st, prog, prog.items.indexOf(item), cycle);
+  const kinds = new Set(lines.map(l => l.kind));
+  setKind(kinds.has('caller') ? 'Caller on the line' : kinds.has('ad') ? 'Adverts' : 'Presenter');
+  prefetchLines(st, lines);
+  const t0 = Date.now(); const est = estTalkMs(lines.map(l => [l.who, l.text]));
+  progTimer(() => Math.min(1, (Date.now() - t0) / est));
+  let lastKind = null;
+  for (const l of lines) {
+    if (tok !== run.token || run.skip) break;
+    const cv = castVoice(st, l.who);
+    showSpeaker(cv, l.text, true);
+    if (l.kind !== lastKind && (l.kind === 'ident' || l.kind === 'ad')) await sting(l.kind === 'ad' ? 'ad' : 'ident');
+    lastKind = l.kind;
+    mediaSession(st, cv.name + ' on air');
+    await say(l.text, cv);
+    await sleep(l.who === lines[lines.indexOf(l) + 1]?.who ? 150 : 350);
+  }
+  run.skip = false;
+  progTimer(null);
+}
+
+async function playSong(st, item, offset, tok) {
+  run.phase = 'song'; run.skip = false;
+  const entry = st.songs[item.songIndex];
+  let info = songInfo(entry);
+  if (connected()) { try { info = (await resolveSong(entry)) || info; } catch (e) { console.warn(e); } }
+  if (tok !== run.token) return;
+  run.song = info; showSong(info);
+  setKind('Now playing');
+  const songNote = () => showSpeaker({ name: castVoice(st, 'dj').name, role: 'listening along' }, connected() ? 'Playing on your Spotify.' : `Spotify isn't connected, so this is a ${S.previewSec} second stand-in.`, false, '♪');
+  songNote();
+  mediaSession(st, `${info.name} · ${info.artist}`, info.art);
+  // Get the next talk ready while the song plays, so it starts straight away.
+  if (!connected() || !info.uri) {
+    if (connected() && !info.uri) setStatus(`Could not find "${songKey(entry)}" on Spotify, so it is skipped. Fix it in Edit station.`, true);
+    const ms = connected() ? 1500 : S.previewSec * 1000;
+    const t0 = Date.now(); progTimer(() => (Date.now() - t0) / ms);
+    await waitMs(ms, tok); progTimer(null); return;
+  }
+  try { await spotifyPlay(info.uri, offset); setStatus(''); }
+  catch (e) { setStatus(e.message, true); await waitMs(S.previewSec * 1000, tok); return; }
+  const dur = info.durMs; let lastProg = offset; let lastAt = Date.now(); let startedAt = Date.now(); let pausedNoted = false;
+  progTimer(() => (lastProg + (run.userPaused ? 0 : Date.now() - lastAt)) / dur);
+  while (tok === run.token) {
+    if (run.skip) { run.skip = false; break; }
+    if (run.breakIn.length) {
+      const b = run.breakIn.splice(0);
+      await spotifyPause();
+      await playBulletins(st, b, tok);
+      if (tok !== run.token) return;
+      showSong(info); setKind('Now playing'); songNote();
+      await spotifyResume(); lastAt = Date.now();
+    }
+    const remaining = dur - (lastProg + Date.now() - lastAt);
+    await sleep(remaining > 6000 ? 2500 : 400);
+    if (tok !== run.token || run.skip) continue;
+    const s = await spotifyState();
+    if (s?.error) continue;
+    if (!s || !s.item) { if (Date.now() - startedAt > 5000) break; else continue; }
+    if (s.item.uri !== info.uri) { if (Date.now() - startedAt > 4000) break; else continue; }
+    lastProg = s.progress_ms; lastAt = Date.now();
+    if (!s.is_playing) {
+      if (s.progress_ms === 0 || s.progress_ms >= dur - 2500) break;
+      if (!pausedNoted) { setStatus('Paused in Spotify. Press play there and the radio carries on.'); pausedNoted = true; }
+      run.userPaused = true; $('nowCard').classList.add('paused');
+      continue;
+    }
+    if (pausedNoted) { setStatus(''); pausedNoted = false; }
+    run.userPaused = false; $('nowCard').classList.remove('paused');
+    if (s.progress_ms >= dur - 1200) break;
+  }
+  run.userPaused = false; $('nowCard').classList.remove('paused');
+  progTimer(null);
+  if (tok === run.token) await spotifyPause();
+}
+
+async function playBulletins(st, list, tok) {
+  for (const b of list) {
+    if (tok !== run.token) return;
+    const prevPhase = run.phase; run.phase = 'news';
+    const reader = st.cast.news ? 'news' : 'dj';
+    const cv = castVoice(st, reader);
+    setKind('News bulletin'); showSong(null);
+    await sting('news');
+    showSpeaker(cv, b, true);
+    await say(b, cv);
+    await sleep(300);
+    S.bulletinLog.unshift({ at: Date.now(), station: st.name, text: b }); S.bulletinLog = S.bulletinLog.slice(0, 30); save(); renderDM();
+    run.phase = prevPhase;
+  }
+}
+
+// ============================================================================
+// UI
+// ============================================================================
+function applyTheme(st) { document.documentElement.style.setProperty('--accent', hexToRgb(st.color)); }
+let progFn = null;
+function progTimer(fn) { progFn = fn; if (!fn) $('prog').style.width = '0%'; }
+setInterval(() => {
+  $('clock').textContent = fmtClock(new Date());
+  if (progFn) $('prog').style.width = (Math.max(0, Math.min(1, progFn())) * 100).toFixed(1) + '%';
+}, 500);
+setInterval(() => { if (!run.active) { renderDial(); renderNext(station(S.stationId)); } }, 15000);
+
+function setKind(k) { const el = $('segKind'); el.textContent = k; el.classList.toggle('hidden', !k); }
+function showSpeaker(cv, text, talking, glyph) {
+  $('avatar').textContent = glyph || initials(cv.name);
+  $('avatar').classList.toggle('talking', !!talking);
+  $('who').innerHTML = `${esc(cv.name)} <small>${esc(cv.role || '')}</small>`;
+  $('caption').textContent = text;
+}
+function showSong(info) {
+  $('songBox').classList.toggle('hidden', !info);
+  if (!info) return;
+  $('songTitle').textContent = info.name; $('songArtist').textContent = info.artist || '';
+  $('songArt').src = info.art || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#222"/><text x="5" y="7" font-size="6" text-anchor="middle" fill="#888">♪</text></svg>');
+}
+function showWaiting(st, item, ms) {
+  const info = songInfo(st.songs[item.songIndex]);
+  setKind('Joining after this song'); showSong(info);
+  showSpeaker({ name: 'Tuned in', role: st.name }, `${info.name} is playing on air right now. The presenters are back in ${fmtDur(ms)}.`, false, '…');
+  const t0 = Date.now(); progTimer(() => (Date.now() - t0) / ms);
+}
+function showOffAir() {
+  const st = station(S.stationId);
+  setKind(''); showSong(null); progTimer(null);
+  showSpeaker({ name: 'Off air', role: '' }, `Press Tune in to join ${st.name} where it is right now.`, false, '♪');
+}
+function updateButtons() {
+  $('btnTune').textContent = run.active ? '■ Stop' : '▶ Tune in';
+  $('btnSkip').disabled = !run.active;
+}
+function mediaSession(st, title, art) {
+  if (!('mediaSession' in navigator)) return;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title, artist: `${st.name} ${st.freq}`, album: 'Airwaves', artwork: art ? [{ src: art, sizes: '300x300' }] : [] }); } catch { }
+}
+
+function renderDial() {
+  const sts = allStations();
+  $('dial').innerHTML = sts.map(st => {
+    const loc = locate(st); const it = loc.prog.items[loc.index];
+    let now = 'No songs yet';
+    if (it) { if (it.type === 'song') { const i = songInfo(st.songs[it.songIndex]); now = `♪ ${i.name}${i.artist ? ' · ' + i.artist : ''}`; } else now = `🎙 ${st.cast.dj?.name || 'Presenter'} on air`; }
+    const on = run.active && run.stationId === st.id;
+    return `<button class="station ${on ? 'on' : ''} ${st.id === S.stationId ? 'sel' : ''}" data-id="${esc(st.id)}" style="--c:${esc(st.color)}">
+      <span class="bar" style="background:${esc(st.color)}"></span>
+      <div class="freq" style="color:${esc(st.color)}">${esc(st.freq)}</div>
+      <div class="name">${esc(st.name)}</div><div class="tag">${esc(st.tagline)}</div>
+      <div class="now">${esc(now)}</div></button>`;
+  }).join('');
+}
+function renderHeader() {
+  const st = station(S.stationId);
+  $('naFreq').textContent = st.freq + ' FM'; $('naName').textContent = st.name; $('naTag').textContent = st.tagline;
+  applyTheme(st);
+  $('btnDM').classList.toggle('primary', !$('dmDock').classList.contains('hidden'));
+}
+function renderNext(st, prog, fromIndex, cycle) {
+  st = st || station(S.stationId);
+  let loc = null;
+  if (!prog) { loc = locate(st); prog = loc.prog; fromIndex = loc.index; cycle = loc.cycle; }
+  const n = prog.items.length; if (!n) { $('nextList').innerHTML = '<li>No songs yet.</li>'; return; }
+  let t = Date.now() - (loc ? loc.offset : 0);
+  const rows = [];
+  for (let k = 0; k < 9; k++) {
+    const it = prog.items[(fromIndex + k) % n];
+    const time = fmtClock(new Date(t));
+    if (it.type === 'song') { const i = songInfo(st.songs[it.songIndex]); rows.push(`<li><time>${time}</time><div><div>${esc(i.name)}</div><div class="k">${esc(i.artist || 'Song')} · ${fmtDur(i.durMs)}</div></div></li>`); }
+    else {
+      const kinds = it.parts.map(p => p.kind);
+      const label = kinds.includes('caller') ? 'Caller on the line' : kinds.includes('ad') ? 'Adverts and chat' : kinds.includes('ident') ? 'Station ident and chat' : 'Presenter';
+      rows.push(`<li><time>${time}</time><div><div>${esc(label)}</div><div class="k">${esc(st.cast.dj?.name || '')}</div></div></li>`);
+    }
+    t += it.durMs;
+  }
+  $('nextList').innerHTML = rows.join('');
+}
+function renderAll() { renderDial(); renderHeader(); if (!run.active) { renderNext(); } }
+
+function updateSpotifyDot() { $('spDot').className = 'dot ' + (connected() ? 'ok' : ''); }
+
+// ---------------- Spotify dialog ----------------
+async function openSpotify() {
+  $('redirUri').textContent = redirectUri();
+  $('clientId').value = S.clientId;
+  $('spInfo').textContent = connected() ? 'Connected.' : 'Not connected.';
+  $('deviceBox').classList.toggle('hidden', !connected());
+  $('dlgSpotify').showModal();
+  if (connected()) refreshDevices();
+}
+async function refreshDevices() {
+  try {
+    const devs = await listDevices();
+    const sel = $('deviceSel');
+    sel.innerHTML = '<option value="">Whichever Spotify is active</option>' + devs.map(d => `<option value="${esc(d.id)}" ${d.id === S.deviceId ? 'selected' : ''}>${esc(d.name)} (${esc(d.type)})${d.is_active ? ' · active' : ''}</option>`).join('');
+    $('spInfo').textContent = devs.length ? `Connected. ${devs.length} Spotify device${devs.length > 1 ? 's' : ''} open.` : 'Connected, but no Spotify app is open. Open Spotify on your phone or computer and press Refresh.';
+  } catch (e) { $('spInfo').textContent = e.message; }
+}
+
+// ---------------- Voices dialog ----------------
+const OPENAI_VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse'];
+function renderVoices() {
+  const st = station(S.stationId);
+  $('engineSel').value = S.engine; $('openaiKey').value = S.openaiKey; $('openaiModel').value = S.openaiModel;
+  $('elevenKey').value = S.elevenKey; $('elevenModel').value = S.elevenModel; $('tuneMode').value = S.tuneMode; $('previewSec').value = S.previewSec;
+  $('keyOpenai').classList.toggle('hidden', S.engine !== 'openai'); $('keyEleven').classList.toggle('hidden', S.engine !== 'elevenlabs');
+  $('engineNote').innerHTML = {
+    browser: 'Free and works offline, using the voices your device already has. They sound robotic, and Android has fewer of them. Change pitch and speed to tell the cast apart.',
+    openai: 'Each line is made once with your key and saved on this device, so repeats cost nothing. Roughly 1.5p a minute of speech. The style box tells the voice how to act. Your key stays in this browser only.',
+    elevenlabs: 'The most natural voices. Paste a voice ID for each cast member from your ElevenLabs Voice Library. The free plan gives about ten minutes of speech a month. Clips are saved on this device, and your key stays in this browser only.'
+  }[S.engine];
+  $('castStation').textContent = st.name;
+  $('castList').innerHTML = Object.keys(st.cast).map(key => {
+    const cv = castVoice(st, key);
+    let fields = '';
+    if (S.engine === 'browser') fields = `<div class="row">
+      <select data-k="${key}" data-f="browser.voiceName"><option value="">Automatic</option>${browserVoices.map(v => `<option ${v.name === cv.browser.voiceName ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
+      <label class="note">Pitch <input type="range" min="0.3" max="2" step="0.05" value="${cv.browser.pitch ?? 1}" data-k="${key}" data-f="browser.pitch" data-num></label>
+      <label class="note">Speed <input type="range" min="0.6" max="1.6" step="0.05" value="${cv.browser.rate ?? 1}" data-k="${key}" data-f="browser.rate" data-num></label></div>`;
+    else if (S.engine === 'openai') fields = `<div class="row"><select data-k="${key}" data-f="openai.voice" style="flex:0 0 120px">${OPENAI_VOICES.map(v => `<option ${v === cv.openai.voice ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <input type="text" data-k="${key}" data-f="openai.style" value="${esc(cv.openai.style)}" placeholder="How should they sound?"></div>`;
+    else fields = `<input type="text" data-k="${key}" data-f="eleven.voiceId" value="${esc(cv.eleven.voiceId)}" placeholder="ElevenLabs voice ID">`;
+    return `<div class="cast"><div class="hd"><b>${esc(cv.name)}</b><span class="note">${esc(cv.role || key)}</span><button class="btn small" data-test="${key}">▶ Test</button></div>${fields}</div>`;
+  }).join('');
+}
+function setVoiceField(key, path, value) {
+  const st = station(S.stationId);
+  const [grp, f] = path.split('.');
+  S.voices[st.id] = S.voices[st.id] || {}; S.voices[st.id][key] = S.voices[st.id][key] || {};
+  S.voices[st.id][key][grp] = Object.assign({}, S.voices[st.id][key][grp], { [f]: value });
+  save();
+}
+
+// ---------------- Station editor ----------------
+let editId = null;
+function openEditor(id) {
+  const st = station(id); editId = st.id;
+  $('edTitle').textContent = st.name; $('edName').value = st.name; $('edFreq').value = st.freq; $('edColor').value = st.color; $('edTag').value = st.tagline;
+  $('edCast').innerHTML = Object.entries(st.cast).map(([k, c]) => `<div class="row" style="margin-bottom:6px"><span class="note" style="flex:0 0 80px">{${esc(k)}}</span><input type="text" data-cast="${esc(k)}" value="${esc(c.name)}"><input type="text" data-role="${esc(k)}" value="${esc(c.role || '')}" placeholder="Role"></div>`).join('');
+  $('edSongs').value = st.songs.join('\n');
+  $('edScript').value = JSON.stringify({ rumours: st.rumours || [], ...st.script }, null, 1).replace(/\[\n\s+"(\w+)",\n\s+/g, '["$1", ').replace(/"\n\s+\]/g, '"]');
+  $('edScriptErr').textContent = ''; $('edSongsInfo').textContent = '';
+  $('edDelete').classList.toggle('hidden', allStations().length < 2);
+  $('edReset').classList.toggle('hidden', !DEFAULT_STATIONS.some(s => s.id === st.id));
+  switchTab('basics');
+  $('dlgEdit').showModal();
+}
+function switchTab(t) {
+  document.querySelectorAll('#edTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('#dlgEdit [data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+}
+function saveEditor() {
+  const st = station(editId);
+  let script;
+  try { script = JSON.parse($('edScript').value); } catch (e) { switchTab('script'); $('edScriptErr').textContent = 'The script is not valid JSON: ' + e.message; return; }
+  const rumours = script.rumours || []; delete script.rumours;
+  for (const pool of ['intros', 'callers', 'ads', 'idents']) {
+    if (script[pool] && !Array.isArray(script[pool])) { switchTab('script'); $('edScriptErr').textContent = `"${pool}" must be a list.`; return; }
+  }
+  if (!script.intros?.length) { switchTab('script'); $('edScriptErr').textContent = 'Add at least one intro.'; return; }
+  const cast = clone(st.cast);
+  document.querySelectorAll('#edCast [data-cast]').forEach(i => { cast[i.dataset.cast].name = i.value.trim() || cast[i.dataset.cast].name; });
+  document.querySelectorAll('#edCast [data-role]').forEach(i => { cast[i.dataset.role].role = i.value.trim(); });
+  for (const pool of Object.values(script)) for (const seg of pool) for (const line of seg) if (!cast[line[0]]) cast[line[0]] = { name: line[0], role: 'Guest', browser: { pitch: 1, rate: 1, pick: Object.keys(cast).length }, openai: { voice: 'alloy', style: '' } };
+  const data = {
+    name: $('edName').value.trim() || st.name, freq: $('edFreq').value.trim() || st.freq, color: $('edColor').value, tagline: $('edTag').value.trim(),
+    songs: $('edSongs').value.split('\n').map(s => s.trim()).filter(Boolean), cast, script, rumours
+  };
+  const ci = S.customStations.findIndex(s => s.id === editId);
+  if (ci >= 0) Object.assign(S.customStations[ci], data); else S.stations[editId] = data;
+  save(); $('dlgEdit').close(); toast('Station saved.');
+  const wasOn = run.active && run.stationId === editId;
+  renderAll();
+  if (wasOn) tuneIn(editId);
+}
+async function importPlaylist() {
+  const m = /playlist[/:]([A-Za-z0-9]{22})/.exec($('edPlaylist').value);
+  if (!m) { $('edSongsInfo').textContent = 'That does not look like a Spotify playlist link.'; return; }
+  if (!connected()) { $('edSongsInfo').textContent = 'Connect Spotify first (Spotify button at the top).'; return; }
+  $('edSongsInfo').textContent = 'Reading playlist…';
+  const out = [];
+  try {
+    let path = `/playlists/${m[1]}/items?limit=50`;
+    while (path) {
+      let j;
+      try { j = await sp('GET', path); }
+      catch (e) { if (e.status === 404 && path.includes('/items')) { path = path.replace('/items', '/tracks'); j = await sp('GET', path); } else throw e; }
+      for (const row of j.items || []) {
+        const t = row.item || row.track; if (!t || t.type !== 'track' || !t.uri) continue;
+        const key = `https://open.spotify.com/track/${t.id}`;
+        S.trackCache[key] = { uri: t.uri, name: t.name, artist: (t.artists || []).map(a => a.name).join(', '), durMs: t.duration_ms, art: t.album?.images?.slice(-2)[0]?.url || '' };
+        out.push(key);
+      }
+      path = j.next ? j.next.replace('https://api.spotify.com/v1', '') : null;
+      if (out.length > 300) break;
+    }
+  } catch (e) { $('edSongsInfo').textContent = 'Could not read that playlist: ' + e.message + ' (Spotify only lets apps read playlists you own.)'; return; }
+  save();
+  $('edSongs').value = out.join('\n');
+  $('edSongsInfo').textContent = `Imported ${out.length} songs. Press Save station to keep them.`;
+}
+function newStation() {
+  const src = station(S.stationId);
+  const id = 'custom-' + Date.now().toString(36);
+  const st = Object.assign(clone(src), { id, name: src.name + ' (copy)', freq: (90 + Math.random() * 18).toFixed(1) });
+  delete st.dnd;
+  S.customStations.push(st); S.stationId = id; save();
+  renderAll(); openEditor(id);
+}
+
+// ---------------- D&D desk ----------------
+let dmText = '';
+function renderDM() {
+  const d = S.dm; const st = station(S.stationId);
+  $('dmDock').innerHTML = `
+    <h3>🐉 D&amp;D desk · break into ${esc(st.name)}</h3>
+    <p class="note" style="margin-top:0">Fill in the blanks, pick a bulletin, tweak the words, then send it. <b>Break in now</b> pauses the song, reads the bulletin and carries on. <b>After this song</b> waits for the next gap.</p>
+    <div class="row">
+      <div class="field"><label>Place</label><input type="text" data-dm="place" value="${esc(d.place)}"></div>
+      <div class="field"><label>Threat</label><input type="text" data-dm="threat" value="${esc(d.threat)}"></div>
+      <div class="field"><label>Person</label><input type="text" data-dm="npc" value="${esc(d.npc)}"></div>
+      <div class="field"><label>Reward</label><input type="text" data-dm="reward" value="${esc(d.reward)}"></div>
+    </div>
+    <div class="chips">${BULLETIN_TEMPLATES.map((t, i) => `<button class="chip" data-tpl="${i}">${esc(t.label)}</button>`).join('')}</div>
+    <textarea id="dmText" placeholder="Type a bulletin, or pick one above.">${esc(dmText)}</textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="dmNow">📢 Break in now</button>
+      <button class="btn" id="dmAfter">After this song</button>
+    </div>
+    <div class="field" style="margin-top:14px"><label>Rumours the presenters drop into their chat (one per line)</label>
+      <textarea id="dmRumours" style="min-height:70px">${esc((st.rumours || []).join('\n'))}</textarea>
+      <button class="btn small" id="dmSaveRumours" style="justify-self:start">Save rumours</button></div>
+    <div class="lbl">Aired</div>
+    <div class="log">${S.bulletinLog.length ? S.bulletinLog.map(b => `<div><b>${fmtClock(new Date(b.at))}</b> · ${esc(b.station)} · ${esc(b.text)}</div>`).join('') : '<div>Nothing yet.</div>'}</div>`;
+}
+function sendBulletin(now) {
+  const text = ($('dmText').value || '').trim();
+  if (!text) { toast('Write a bulletin first.'); return; }
+  if (!run.active) { toast('Tune in first, then send the bulletin.'); return; }
+  if (now) { run.breakIn.push(text); toast(run.phase === 'song' ? 'Breaking in…' : 'Goes out as soon as the presenter finishes this line of talk.'); }
+  else { run.afterSong.push(text); toast('Queued for after this song.'); }
+  dmText = ''; $('dmText').value = '';
+}
+
+// ============================================================================
+// EVENTS
+// ============================================================================
+$('dial').addEventListener('click', e => {
+  const b = e.target.closest('.station'); if (!b) return;
+  const id = b.dataset.id;
+  if (run.active) { if (run.stationId !== id) tuneIn(id); }
+  else { S.stationId = id; save(); renderAll(); showOffAir(); if ($('dmDock').classList.contains('hidden') === false) renderDM(); }
+});
+$('btnTune').onclick = () => {
+  if (run.active) { stop(); return; }
+  // Some phones only allow speech that starts from a tap, so unlock it here.
+  if ('speechSynthesis' in window) { try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch { } }
+  tuneIn(S.stationId);
+};
+$('btnSkip').onclick = () => { run.skip = true; cancelSpeech(); };
+$('talkVol').value = S.talkVolume;
+$('talkVol').oninput = e => { S.talkVolume = +e.target.value; talkAudio.volume = S.talkVolume; save(); };
+$('btnSpotify').onclick = openSpotify;
+$('btnVoices').onclick = () => { renderVoices(); $('dlgVoices').showModal(); };
+$('btnEdit').onclick = () => openEditor(S.stationId);
+$('btnNew').onclick = newStation;
+$('btnDM').onclick = () => { const d = $('dmDock'); d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) { renderDM(); d.scrollIntoView({ behavior: 'smooth' }); } renderHeader(); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+$('btnConnect').onclick = startLogin;
+$('btnDisconnect').onclick = () => { setTokens(null); $('spInfo').textContent = 'Disconnected.'; $('deviceBox').classList.add('hidden'); };
+$('copyRedir').onclick = () => navigator.clipboard?.writeText(redirectUri()).then(() => toast('Copied.'));
+$('btnDevices').onclick = refreshDevices;
+$('deviceSel').onchange = e => { S.deviceId = e.target.value; save(); if (S.deviceId) sp('PUT', '/me/player', { device_ids: [S.deviceId], play: false }).catch(() => { }); };
+
+$('engineSel').onchange = e => { S.engine = e.target.value; save(); renderVoices(); };
+for (const [id, k] of [['openaiKey', 'openaiKey'], ['openaiModel', 'openaiModel'], ['elevenKey', 'elevenKey'], ['elevenModel', 'elevenModel']]) $(id).onchange = e => { S[k] = e.target.value.trim(); save(); };
+$('tuneMode').onchange = e => { S.tuneMode = e.target.value; save(); };
+$('previewSec').onchange = e => { S.previewSec = Math.max(3, Math.min(600, +e.target.value || 12)); save(); };
+$('castList').addEventListener('change', e => { const el = e.target; if (!el.dataset.k) return; setVoiceField(el.dataset.k, el.dataset.f, el.dataset.num !== undefined ? +el.value : el.value); });
+$('castList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-test]'); if (!b) return;
+  const st = station(S.stationId); const cv = castVoice(st, b.dataset.test);
+  b.disabled = true;
+  await say(`Hello! I'm ${cv.name}, and you're listening to ${st.name}.`, cv);
+  b.disabled = false;
+});
+$('btnClearCache').onclick = async () => { await idb.clear(); $('cacheInfo').textContent = 'Deleted.'; };
+$('dlgVoices').addEventListener('toggle', async () => { if ($('dlgVoices').open) { try { $('cacheInfo').textContent = `${await idb.count()} clips saved on this device.`; } catch { } } });
+
+$('edTabs').onclick = e => { const b = e.target.closest('button'); if (b) switchTab(b.dataset.tab); };
+$('edSave').onclick = saveEditor;
+$('edImport').onclick = importPlaylist;
+$('edReset').onclick = () => { if (!confirm('Put this station back to how it started? Your songs and script changes for it are lost.')) return; delete S.stations[editId]; delete S.voices[editId]; save(); $('dlgEdit').close(); renderAll(); };
+$('edDelete').onclick = () => {
+  if (!confirm('Delete this station?')) return;
+  const ci = S.customStations.findIndex(s => s.id === editId);
+  if (ci >= 0) S.customStations.splice(ci, 1); else S.deleted.push(editId);
+  if (run.stationId === editId) stop();
+  S.stationId = allStations()[0].id; save(); $('dlgEdit').close(); renderAll(); showOffAir();
+};
+
+$('dmDock').addEventListener('input', e => {
+  if (e.target.dataset.dm) { S.dm[e.target.dataset.dm] = e.target.value; save(); }
+  if (e.target.id === 'dmText') dmText = e.target.value;
+});
+$('dmDock').addEventListener('click', e => {
+  const t = e.target.closest('[data-tpl]');
+  if (t) { dmText = fill(BULLETIN_TEMPLATES[+t.dataset.tpl].text, S.dm).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase()); $('dmText').value = dmText; return; }
+  if (e.target.id === 'dmNow') sendBulletin(true);
+  if (e.target.id === 'dmAfter') sendBulletin(false);
+  if (e.target.id === 'dmSaveRumours') {
+    const st = station(S.stationId); const rumours = $('dmRumours').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const ci = S.customStations.findIndex(s => s.id === st.id);
+    if (ci >= 0) S.customStations[ci].rumours = rumours; else { S.stations[st.id] = Object.assign(S.stations[st.id] || {}, { rumours }); }
+    save(); toast('Rumours saved.');
+  }
+});
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && run.active && !wakeLock && 'wakeLock' in navigator) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch { } }
+});
+if ('mediaSession' in navigator) {
+  try { navigator.mediaSession.setActionHandler('nexttrack', () => { run.skip = true; cancelSpeech(); }); navigator.mediaSession.setActionHandler('pause', () => stop()); } catch { }
+}
+
+// ============================================================================
+// START
+// ============================================================================
+(async function start() {
+  if (!allStations().some(s => s.id === S.stationId)) S.stationId = allStations()[0].id;
+  if (new URLSearchParams(location.search).get('dm') === '1') $('dmDock').classList.remove('hidden');
+  updateSpotifyDot();
+  renderAll(); showOffAir(); updateButtons();
+  if (!$('dmDock').classList.contains('hidden')) renderDM();
+  try { await finishLogin(); } catch (e) { toast('Spotify login failed: ' + e.message); }
+  if (connected()) resolveStation(station(S.stationId));
+})();
+</script>
+</body>
+</html>
