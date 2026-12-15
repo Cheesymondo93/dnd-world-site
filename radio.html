@@ -581,6 +581,386 @@ const DEFAULT_STATIONS = [
     }
   },
   {
+    id: 'title-wave', name: 'Title Wave', freq: '15.0', color: '#5aa9ff', talkOnly: true,
+    tagline: 'Talk radio for your conveyancing course. Explainers, quick quizzes and recaps, around the clock.',
+    cast: {
+      dj: { name: 'Professor Pru Ledger', role: 'Tutor', browser: { pitch: 1.05, rate: 0.95, pick: 1 }, openai: { voice: 'sage', style: 'A warm, clear, encouraging law tutor. Explains slowly and checks understanding. Lightly funny.' } },
+      cohost: { name: 'Kit', role: 'Trainee', browser: { pitch: 0.95, rate: 1.05, pick: 0 }, openai: { voice: 'ash', style: 'An eager, slightly chaotic trainee conveyancer who asks the questions a student would ask.' } },
+      ad: { name: 'Quiz Bell', role: 'Quiz master', browser: { pitch: 1.2, rate: 1.0, pick: 2 }, openai: { voice: 'coral', style: 'A bright game-show quiz host, short and punchy.' } }
+    },
+    songs: [],
+    rumours: [],
+    script: {
+      idents: [
+        [['ad', 'Title Wave, fifteen point oh. Fifteen, like the minimum age of a good root of title.']],
+        [['ad', 'You\'re listening to Title Wave. Buyer beware, listener be aware.']],
+        [['cohost', 'This is Title Wave. I\'m Kit, and I am definitely going to pass.'], ['dj', 'You are, Kit.']]
+      ],
+      intros: [],
+      callers: [],
+      ads: [],
+      lessons: [
+        { title: 'Chapter 1 · The big picture', lines: [
+          ['dj', '{greeting}, and welcome to Title Wave. It\'s {time}. Let\'s walk through a whole house sale from start to finish, then we\'ll zoom in.'],
+          ['cohost', 'The whole thing? In one go?'],
+          ['dj', 'In one go. There are five big stages. One, take instructions and build the contract package. Two, the buyer investigates: searches, enquiries and title. Three, exchange of contracts, when it becomes binding. Four, completion, when the money moves and the buyer gets the keys. Five, post-completion: tax, registration and tidying up.'],
+          ['cohost', 'Instructions, investigation, exchange, completion, after-care.'],
+          ['dj', 'Perfect. And most residential work follows the Law Society Conveyancing Protocol. It isn\'t compulsory, but it\'s preferred practice, both sides have to agree to use it, and firms in the Conveyancing Quality Scheme must use it. One catch: it isn\'t used for new builds.'],
+          ['cohost', 'What actually changes under the Protocol?'],
+          ['dj', 'The seller\'s side front-loads the information. The buyer\'s conveyancer gets the draft contract, evidence of title, a Property Information Form and a Fittings and Contents Form right at the start. Without the Protocol, the buyer has to drag that information out with enquiries before contract.']
+        ] },
+        { title: 'Chapter 1 · Taking instructions', lines: [
+          ['cohost', 'A new client rings up wanting to sell. What do I do first?'],
+          ['dj', 'Before any real work: identity and due diligence. Money laundering rules cover conveyancing, and lenders insist on it too. If a client is about to fly abroad, that check becomes urgent, because you can\'t act until it\'s done.'],
+          ['cohost', 'Then the client care letter?'],
+          ['dj', 'Yes. In writing, you tell them the terms you\'re accepting the work on and give a complete, accurate estimate of fees and disbursements, and when they might change. Add who is handling the matter and how to complain. If the job stalls and costs move, you update the estimate promptly.'],
+          ['cohost', 'And if the client is elderly or seems vulnerable?'],
+          ['dj', 'Satisfy yourself they\'re acting freely, with no pressure or undue influence, that they have the mental capacity for the deal, and that nothing smells of fraud.'],
+          ['dj', 'Quick memory hook for the six overriding principles of the CLC Code. Integrity. High standards. Client\'s best interests. Duty to the court. Openness with regulators and ombudsmen. Equal access to service.'],
+          ['cohost', 'I.H.C.C.O.E. Sounds like a sneeze.'],
+          ['dj', 'Then you\'ll never forget it.']
+        ] },
+        { title: 'Chapter 1 · The seller\'s early jobs', lines: [
+          ['dj', 'Acting for the seller, your first big question is: does my client actually own this and can they sell it?'],
+          ['cohost', 'So I look at the deeds?'],
+          ['dj', 'If the land is registered, you get official copies of the register and title plan from Land Registry on form OC1, and copies of any documents mentioned on the register with OC2. If it\'s unregistered, you need the actual title deeds, from the client, or from their lender if there\'s a mortgage.'],
+          ['cohost', 'Then the forms for the seller to fill in.'],
+          ['dj', 'The Property Information Form covers things like occupiers, building work, boundaries, disputes and outgoings, with planning papers and guarantees attached. The Fittings and Contents Form says what stays and what goes.'],
+          ['cohost', 'And the seller can just guess if they don\'t know?'],
+          ['dj', 'No! Tell them to answer accurately and honestly, say "don\'t know" when they don\'t, and tell you if anything changes later. Wrong or incomplete answers can be misrepresentation, which can mean paying compensation, or the buyer refusing to complete. There\'s a case where hiding a neighbour dispute cost a seller tens of thousands.'],
+          ['dj', 'One more early job: ask the lender for a redemption figure, so you can tell the client roughly what they\'ll walk away with. Sale price, minus every mortgage, minus the estate agent if the client authorises you to pay them, minus your fees and disbursements.']
+        ] },
+        { title: 'Chapter 1 · The buyer\'s early jobs', lines: [
+          ['cohost', 'Flip it. I\'m acting for the buyer.'],
+          ['dj', 'Client care letter to your client, a note to the estate agents confirming you act, and a letter to the seller\'s conveyancer asking for the draft contract. Then searches, so your client knows as much as possible before they\'re bound.'],
+          ['cohost', 'Why keep such detailed notes of every phone call?'],
+          ['dj', 'Because your attendance notes are your evidence if there\'s ever a complaint or a negligence claim. If you didn\'t write it down, you didn\'t advise it.'],
+          ['dj', 'Before completion, the buyer needs a clear financial statement showing every penny: price, deposit, mortgage, fees, tax, and what they still need to send you. You need cleared funds in time, at exchange and at completion.'],
+          ['cohost', 'And if there\'s a mortgage, I act for the bank too?'],
+          ['dj', 'Usually, yes. Then you must follow the UK Finance Lenders\' Handbook: part one has the general rules, part two each lender\'s own instructions. And tell your clients what the mortgage asks of them: pay every month, keep the place repaired and insured, and don\'t let it out without consent, or the lender can repossess.']
+        ] },
+        { title: 'Quiz · Chapter 1', lines: [
+          ['ad', 'Quiz time! First question. What two things must go in writing to a client before or when you accept instructions?'],
+          ['pause', '6'],
+          ['dj', 'The terms you\'re accepting the instructions on, and a complete, accurate estimate of fees and disbursements.'],
+          ['ad', 'Question two. Which Land Registry form gets you official copies of a registered title?'],
+          ['pause', '5'],
+          ['dj', 'OC1. And OC2 gets copies of documents mentioned on the register.'],
+          ['ad', 'Question three. What\'s the main practical difference between Protocol and non-Protocol?'],
+          ['pause', '6'],
+          ['dj', 'Under the Protocol, the seller\'s side sends far more up front: contract, title, Property Information Form, Fittings and Contents Form, maybe a draft transfer. Without it, the buyer raises enquiries before contract to get that information.']
+        ] },
+        { title: 'Chapter 2 · Buyer beware and surveys', lines: [
+          ['dj', 'Chapter two. Two Latin words to tattoo on your brain: caveat emptor. Let the buyer beware.'],
+          ['cohost', 'Meaning the seller doesn\'t have to tell me the roof is falling in?'],
+          ['dj', 'Broadly, yes. A seller has no general duty to disclose physical defects. So the buyer protects themselves with a proper survey, and you make every sensible search and enquiry.'],
+          ['cohost', 'Doesn\'t the bank survey the house anyway?'],
+          ['dj', 'That\'s the classic myth. The lender\'s valuation is for the lender, and it is not a survey. Your client should consider their own. The RICS offers three levels. Level one is a light visual check with traffic-light ratings and no valuation. Level two goes further, and can come with a valuation. Level three is the deep one, for older, bigger, unusual or run-down homes, or before major works.'],
+          ['cohost', 'Which should I recommend?'],
+          ['dj', 'Explain the options accurately, but never give your own opinion on structure, value or what a survey report means. That\'s the surveyor\'s job, not yours. And timing matters: the survey must come back before exchange, because after exchange your client is locked in.']
+        ] },
+        { title: 'Chapter 2 · The local search', lines: [
+          ['cohost', 'Local search. Is that me googling the street?'],
+          ['dj', 'Ha. No. It\'s two parts. The local land charges search, on form LLC1, and enquiries of the local authority, on CON29. You can add optional enquiries on CON29O, like common land.'],
+          ['cohost', 'What turns up?'],
+          ['dj', 'Land charges are things that bind the land, like money owed for road works, planning conditions and tree preservation orders. The enquiries show planning and building regulation history, whether the road is adopted and maintained by the council, traffic schemes nearby and conservation areas.'],
+          ['cohost', 'And if a charge isn\'t on the search?'],
+          ['dj', 'The buyer is still bound by it. But if they searched before exchange and the search missed it, they can claim compensation under the Local Land Charges Act 1975.'],
+          ['cohost', 'How fresh does it need to be?'],
+          ['dj', 'No hard legal limit, but in practice, and under the Lenders\' Handbook, no more than six months old at completion. Six months. Think: half a year, half a chance it\'s out of date.']
+        ] },
+        { title: 'Chapter 2 · The other searches', lines: [
+          ['dj', 'Beyond the local search, every purchase normally gets a drainage and water search on CON29DW. Is the house connected to the public sewer and mains water? Are there public sewers near or under it?'],
+          ['cohost', 'And the rest depend on where it is?'],
+          ['dj', 'Exactly. Location decides. In old mining areas, a coal mining search on CON29M. Most people add an environmental search too, for flood risk and contaminated land. And there are others for particular areas and types of property.'],
+          ['cohost', 'And enquiries of the seller?'],
+          ['dj', 'Under the Protocol, most of that comes from the Property Information Form. Your job is to read every reply properly, chase anything vague, and report it all clearly to your client. A survey and a stack of searches are useless if nobody reads them.']
+        ] },
+        { title: 'Quiz · Chapter 2', lines: [
+          ['ad', 'Quiz! What does caveat emptor mean, and why should you care?'],
+          ['pause', '6'],
+          ['dj', 'Let the buyer beware. The seller needn\'t reveal physical defects, so you protect the buyer with surveys, searches and enquiries.'],
+          ['ad', 'Which two forms make up the standard local search?'],
+          ['pause', '5'],
+          ['dj', 'LLC1 for the local land charges search, and CON29 for enquiries of the local authority.'],
+          ['ad', 'Should the conveyancer tell the client the survey looks fine?'],
+          ['pause', '4'],
+          ['dj', 'No. Never comment on structure, value or what a survey says. That\'s for the surveyor.']
+        ] },
+        { title: 'Chapter 3 · What makes a valid contract', lines: [
+          ['dj', 'Chapter three, the contract. One section of one Act does a lot of work here: section 2 of the Law of Property (Miscellaneous Provisions) Act 1989.'],
+          ['cohost', 'And it says?'],
+          ['dj', 'A contract for the sale of land must be in writing, contain all the agreed terms, and be signed by or for both parties. Miss any of those and the contract can\'t be enforced.'],
+          ['cohost', 'Can the terms be in another document?'],
+          ['dj', 'Yes, if the signed contract clearly incorporates that other document. That\'s why the Fittings and Contents Form is attached to both parts. And if the deal is later varied, the variation must meet section 2 as well.'],
+          ['cohost', 'Two parts?'],
+          ['dj', 'Normally two identical copies, the seller signs one, the buyer signs the other, and they\'re swapped on exchange. That satisfies section 2.'],
+          ['dj', 'Before 1989, a written note of the deal could be enough, sometimes produced years later. Now the courts take a strict line and can\'t rescue a contract that falls short. Write it all down, get it all signed.']
+        ] },
+        { title: 'Chapter 3 · Filling in the contract', lines: [
+          ['cohost', 'Talk me through the front page.'],
+          ['dj', 'Leave the date and completion date blank until exchange. Seller\'s names exactly as on the register, or on the grant of probate if they\'re selling as a personal representative. The property described precisely, freehold or leasehold, with its class of title. The title number, or for unregistered land, the root of title, which must be at least fifteen years old.'],
+          ['cohost', 'Then the money bits.'],
+          ['dj', 'Purchase price. Deposit, normally ten percent. Any separate price for contents. The balance. And the contract rate: the interest rate for late completion, often four percent over a named bank\'s base rate.'],
+          ['cohost', 'And title guarantee?'],
+          ['dj', 'Full or limited. It decides which promises about the title are implied into the transfer. Full when the seller owns it outright. Limited when they\'re a trustee or personal representative who doesn\'t really know the property. None at all for something like a gift.'],
+          ['dj', 'On the back are the special conditions: is it sold with vacant possession or subject to a tenancy, and which adult occupiers are signing to give up any rights.']
+        ] },
+        { title: 'Chapter 3 · Open contract and the Standard Conditions', lines: [
+          ['cohost', 'What are open contract rules?'],
+          ['dj', 'Rules from case law and statute that fill the gaps when a contract says nothing on a point. Example: no completion date? The law says completion within a reasonable time.'],
+          ['cohost', 'Which is vague.'],
+          ['dj', 'Very. So everyone uses the Standard Conditions of Sale, fifth edition, 2018 revision. They give certainty, set deadlines and balance seller against buyer. Special conditions on the back can vary them to fit the deal, but they should stay fair. Loading every contract with one-sided extras goes against the spirit of the Protocol.']
+        ] },
+        { title: 'Quiz · Chapter 3', lines: [
+          ['ad', 'Three things section 2 of the 1989 Act needs?'],
+          ['pause', '5'],
+          ['dj', 'In writing. All the agreed terms. Signed by or for both parties.'],
+          ['ad', 'What happens if you don\'t comply?'],
+          ['pause', '4'],
+          ['dj', 'The contract can\'t be enforced.'],
+          ['ad', 'When would a seller give limited title guarantee?'],
+          ['pause', '5'],
+          ['dj', 'When they\'re a trustee or personal representative rather than the owner who has lived with the property.']
+        ] },
+        { title: 'Chapter 4 · How contracts are exchanged', lines: [
+          ['dj', 'Chapter four. Exchange: the moment the deal becomes binding.'],
+          ['cohost', 'Do we literally swap bits of paper?'],
+          ['dj', 'You can. There are three ways. In person, if the offices are close. By post or DX, where exchange happens when the second part is posted. Or, almost always now, by telephone, where the conveyancers agree on the phone that contracts are exchanged.'],
+          ['cohost', 'Is the phone thing actually allowed?'],
+          ['dj', 'Yes. Domb v Isoz, 1980, says that once you have your client\'s authority to exchange, you can exchange by any method you think appropriate, including the phone. So get that authority clearly, in writing or through your terms of engagement.'],
+          ['dj', 'Phone exchanges follow the Law Society Formulae, which carry professional undertakings. Formula A: one conveyancer holds both signed parts. Formula B: each holds their own client\'s part. Formula C: for chains.'],
+          ['cohost', 'A for All, B for Both, C for Chain.'],
+          ['dj', 'Lovely. And afterwards, both sides make a written memo of exactly what happened: time, formula, completion date, deposit, and any agreed changes.']
+        ] },
+        { title: 'Chapter 4 · Chains and synchronising', lines: [
+          ['cohost', 'My client is selling and buying at the same time. What could go wrong?'],
+          ['dj', 'Exchange the purchase first and the sale falls through: they own two houses. Exchange the sale first and the purchase collapses: they own none. So you synchronise and exchange both at the same moment.'],
+          ['cohost', 'How, on the phone?'],
+          ['dj', 'Check everyone is ready. Ring your buyer\'s conveyancer and ask them to release their client\'s signed part to you until an agreed time that day. That\'s part one of Formula C. Then exchange your client\'s purchase, usually on Formula B. Then ring back within the time and complete the exchange on the sale.']
+        ] },
+        { title: 'Chapter 4 · What exchange means', lines: [
+          ['cohost', 'Once we\'ve exchanged, who owns the house?'],
+          ['dj', 'Legal title stays with the seller until completion. But the buyer becomes the beneficial owner on exchange, and both sides can enforce the contract, by specific performance or damages.'],
+          ['cohost', 'So if it burns down the day after exchange?'],
+          ['dj', 'Under the Standard Conditions, the risk passes to the buyer on exchange, and the seller doesn\'t have to keep insuring. So you tell the buyer to insure from exchange. In real life the seller usually keeps their own cover too, because their mortgage requires it, and the conditions deal with the double insurance.'],
+          ['dj', 'Last point: think about protecting the buyer\'s contract by registering a notice or land charge, especially if completion is a long way off.']
+        ] },
+        { title: 'Quiz · Chapter 4', lines: [
+          ['ad', 'Each conveyancer holds their own client\'s signed part. Which Formula?'],
+          ['pause', '4'],
+          ['dj', 'Formula B.'],
+          ['ad', 'Which case lets you exchange by phone?'],
+          ['pause', '4'],
+          ['dj', 'Domb v Isoz, 1980.'],
+          ['ad', 'When should the buyer insure the property?'],
+          ['pause', '4'],
+          ['dj', 'From exchange of contracts.']
+        ] },
+        { title: 'Chapter 5 · Proving title', lines: [
+          ['dj', 'Chapter five, deducing and investigating title. Deducing is the seller proving they own it. Investigating is the buyer checking that proof.'],
+          ['cohost', 'Registered land first.'],
+          ['dj', 'Easy: official copies of the register, the title plan, and copies of any documents the register refers to. Absolute title is the gold standard, guaranteed by Land Registry. Possessory title is weaker, often after lost deeds or squatting, and lenders can be wary of it.'],
+          ['cohost', 'And unregistered?'],
+          ['dj', 'You build a paper trail, as an epitome of title, which is a list of the deeds with copies, the modern way, or an old-style abstract. It starts from a good root of title.'],
+          ['cohost', 'What makes a root good?'],
+          ['dj', 'Four things. At least fifteen years old. Deals with the whole legal and beneficial interest. Describes the property properly. Casts no doubt on the title. A conveyance on sale is the best kind. Then you list every document since, in an unbroken chain to your client, including old mortgages, and under the Protocol, land charges search results.'],
+          ['cohost', 'Fifteen. Like the station.'],
+          ['dj', 'Like the station.']
+        ] },
+        { title: 'Chapter 5 · Requisitions', lines: [
+          ['cohost', 'What does the buyer check?'],
+          ['dj', 'That the root is a good one. That the chain is unbroken, with evidence for every gap, like a death or a change of name. That old mortgages were paid off. That every deed was properly signed and stamped. And that there are enough easements, like rights of way, drainage and services, for the home to work.'],
+          ['cohost', 'And if something\'s wrong?'],
+          ['dj', 'You raise requisitions on title, which are formal questions to the seller. Two traps. First, the Standard Conditions stop you raising requisitions after exchange on title you were shown before exchange, so ask everything first. Second, you generally can\'t question documents older than the root, unless a later deed relies on them, like old covenants or a power of attorney.'],
+          ['cohost', 'And if something new turns up after exchange?'],
+          ['dj', 'Then you get six working days to raise it.']
+        ] },
+        { title: 'Quiz · Chapter 5', lines: [
+          ['ad', 'Name the four marks of a good root of title.'],
+          ['pause', '7'],
+          ['dj', 'At least fifteen years old. Deals with the whole legal and beneficial interest. Describes the property properly. Casts no doubt on the title.'],
+          ['ad', 'Which register entries live on the register of title?'],
+          ['pause', '5'],
+          ['dj', 'Notices, restrictions, and older cautions and inhibitions from before October 2003.'],
+          ['ad', 'How long after exchange to raise a requisition on a newly revealed problem?'],
+          ['pause', '4'],
+          ['dj', 'Six working days.']
+        ] },
+        { title: 'Chapter 6 · Getting ready to complete', lines: [
+          ['dj', 'Chapter six, pre-completion. Exchanged? Now get ready.'],
+          ['cohost', 'The transfer deed first?'],
+          ['dj', 'Yes. TR1 transfers a whole registered title, TP1 transfers part. TR2 and TP2 are for lenders selling as mortgagee after the borrower defaults. Under the Standard Conditions, the buyer sends the draft transfer at least twelve working days before completion. Once it\'s agreed, the final engrossment is signed. If the buyers need to sign, for a joint ownership declaration say, they sign first.'],
+          ['cohost', 'What\'s TA13?'],
+          ['dj', 'The Completion Information and Undertakings form: the practical questions for completion day, and the seller\'s promise to pay off their mortgage.'],
+          ['dj', 'Then the buyer\'s pre-completion searches. For registered land, OS1 for the whole title or OS2 for part, which also give you a thirty working day priority period. For unregistered land, K15 against the names of the estate owners. If your client has a mortgage, a K16 bankruptcy search against them. If the seller is a company, a company search.'],
+          ['cohost', 'Why do it so late?'],
+          ['dj', 'Close to completion so the priority period covers you, but early enough to sort out anything the search turns up.']
+        ] },
+        { title: 'Chapter 6 · Money and the lender', lines: [
+          ['cohost', 'How do I actually get the mortgage money?'],
+          ['dj', 'Send the lender a certificate of title a few days before completion. It confirms you\'ve followed their instructions and the title is good and marketable, and it asks for the funds.'],
+          ['cohost', 'And for the seller?'],
+          ['dj', 'Get an exact redemption statement up to the completion date, and check it with your client. Never promise to pay off a mortgage unless you\'re sure the money will be there.'],
+          ['cohost', 'What if the search shows a home rights notice from the seller\'s spouse?'],
+          ['dj', 'Get the seller\'s side to remove it, and get the spouse to sign a release and agree to leave. Until that\'s done, the seller is in breach, because the property has an encumbrance the contract didn\'t mention. And have your buyer check the house is empty just before completion.']
+        ] },
+        { title: 'Chapter 7 · Completion day', lines: [
+          ['dj', 'Chapter seven, completion. Money goes one way, the deed goes the other, keys get handed over.'],
+          ['cohost', 'What must the seller give?'],
+          ['dj', 'Vacant possession: no people and no furniture, except contents that were sold. A house left full of furniture is not vacant possession. The seller also hands over the signed transfer, the undertaking to pay off the mortgage, planning papers and guarantees, the original lease if it\'s leasehold, and for unregistered land, the original deeds or a marked epitome.'],
+          ['cohost', 'Who checks the copies match the originals?'],
+          ['dj', 'That\'s verification. The buyer checks the copies against the originals. Under the Protocol, the seller\'s conveyancer does it on the buyer\'s behalf.'],
+          ['cohost', 'And about the mortgage undertaking?'],
+          ['dj', 'It\'s a professional promise, in the Law Society\'s approved wording, to pay off the seller\'s mortgage and send proof. Break it, and you\'re in serious trouble with your regulator.']
+        ] },
+        { title: 'Chapter 7 · Deeds and delivery', lines: [
+          ['cohost', 'What makes a deed a deed?'],
+          ['dj', 'It must say clearly on its face that it\'s a deed, be signed, be witnessed, and be delivered. Delivered means showing you intend to be bound. In conveyancing that happens at completion, when the seller gets the money.'],
+          ['cohost', 'So a signed transfer sitting in my drawer the week before?'],
+          ['dj', 'Not delivered yet. It\'s held in escrow, effectively on the condition that the money arrives. Once completion happens it is delivered, and it can\'t be taken back.'],
+          ['dj', 'And if your client is buying and selling, synchronise again: get the sale money and the mortgage money in, then send the purchase money up the chain the same day.']
+        ] },
+        { title: 'Quiz · Chapters 6 and 7', lines: [
+          ['ad', 'How many working days before completion does the buyer send the draft transfer?'],
+          ['pause', '4'],
+          ['dj', 'At least twelve.'],
+          ['ad', 'How long is the priority period from an OS1 search?'],
+          ['pause', '4'],
+          ['dj', 'Thirty working days.'],
+          ['ad', 'Four things a valid deed needs?'],
+          ['pause', '6'],
+          ['dj', 'It says it\'s a deed. It\'s signed. It\'s witnessed. It\'s delivered.']
+        ] },
+        { title: 'Chapter 8 · After completion: the seller', lines: [
+          ['dj', 'Chapter eight, post-completion. Seller\'s side first.'],
+          ['cohost', 'Party time?'],
+          ['dj', 'Not yet. Ring the buyer\'s side to confirm completion and tell the agents to release the keys. Send the redemption money to the lender straight away. For registered land you\'ll get a DS1, or the lender discharges it electronically. For unregistered land, the lender writes a receipt on the old mortgage deed.'],
+          ['cohost', 'And then pass it on?'],
+          ['dj', 'Send it to the buyer\'s conveyancer as soon as it arrives, and ask for a written release from your undertaking. Then account to your client: send the net proceeds with your bill and a completion statement.'],
+          ['cohost', 'How long do I keep the file?'],
+          ['dj', 'A sale file: at least six years, checked before archiving and reviewed again before it\'s destroyed.']
+        ] },
+        { title: 'Chapter 8 · After completion: the buyer', lines: [
+          ['cohost', 'And the buyer\'s side?'],
+          ['dj', 'Date the mortgage deed. Within fourteen days of completion, send the land transaction return and any stamp duty land tax to HMRC. In Wales it\'s land transaction tax with a thirty day deadline. Late filing means a penalty.'],
+          ['cohost', 'Then Land Registry.'],
+          ['dj', 'Apply to register on form AP1 within the OS1 priority period. Miss that and someone else\'s entry could take priority over your client and their lender. For unregistered land, first registration must be applied for within two months of completion.'],
+          ['dj', 'When the title information document comes back, check it, send your client a copy, and deal with any deeds as the lender instructs. For a flat, serve notice of the transfer and the mortgage on the landlord if the lease asks for it.'],
+          ['cohost', 'File retention?'],
+          ['dj', 'A purchase file: fifteen years. Six for a sale, fifteen for a purchase. Buyers live with the title longer.']
+        ] },
+        { title: 'Quiz · Chapter 8', lines: [
+          ['ad', 'Deadline for the stamp duty land tax return in England?'],
+          ['pause', '4'],
+          ['dj', 'Fourteen days from completion.'],
+          ['ad', 'Which form applies to register the purchase?'],
+          ['pause', '4'],
+          ['dj', 'AP1, within the priority period of the pre-completion search.'],
+          ['ad', 'How long do you keep sale and purchase files?'],
+          ['pause', '5'],
+          ['dj', 'Six years for a sale, fifteen years for a purchase.']
+        ] },
+        { title: 'Chapter 9 · Mortgages', lines: [
+          ['dj', 'Chapter nine covers several topics. Mortgages first. The borrower is the mortgagor and the lender is the mortgagee.'],
+          ['cohost', 'I always mix those up.'],
+          ['dj', 'Think: the "or" gives the mortgage to the "ee", like a giver and a receiver. The borrower gives the security.'],
+          ['dj', 'A repayment mortgage pays off capital and interest, so it\'s all gone by the end of the term. An endowment mortgage is interest only, with a separate policy that will hopefully, but not certainly, clear the capital. A pension mortgage is similar, using a pension.'],
+          ['cohost', 'What can the lender do if payments stop?'],
+          ['dj', 'Once the legal redemption date in the deed has passed, a power of sale arises. It can be used if interest is two months in arrears, or capital has been called in and three months have passed unpaid, or another term is broken, like letting the house without consent.'],
+          ['cohost', 'And if my firm isn\'t on the lender\'s panel?'],
+          ['dj', 'The lender instructs its own conveyancer, and your client pays extra. Tell them, with an estimate, as soon as you know.']
+        ] },
+        { title: 'Chapter 9 · Joint ownership', lines: [
+          ['cohost', 'Two people buying together. What do I ask them?'],
+          ['dj', 'How they want to hold it in equity. Joint tenants own the whole thing together, and survivorship applies: if one dies, the other automatically owns it all, whatever the will says. Tenants in common own separate shares, equal or not, and each share passes under the owner\'s will or the intestacy rules.'],
+          ['cohost', 'When would I suggest tenants in common?'],
+          ['dj', 'If they\'re putting in different amounts, or one has children from a previous relationship to provide for. But it\'s their choice, made after your advice. Record it in the TR1 or a declaration of trust, and tell them to make wills. If nothing is declared, the courts presume joint tenancy for a couple\'s family home. And failing to advise on this is negligence.']
+        ] },
+        { title: 'Chapter 9 · Powers of attorney', lines: [
+          ['cohost', 'My seller is going abroad. Can someone sign for them?'],
+          ['dj', 'Yes, with a power of attorney. A general power under section 10 of the 1971 Act can cover everything, or be limited to just this sale. If the property is co-owned, it works if the donor has a beneficial interest, and the attorney confirms that within three months. Or use a trustee power under section 25 of the Trustee Act, which lasts twelve months. Never make the co-owner the attorney too: you need two trustees to give a valid receipt and overreach.'],
+          ['cohost', 'And if the owner loses mental capacity?'],
+          ['dj', 'Ordinary powers end. An enduring power made before October 2007 survives but must be registered with the Office of the Public Guardian. A lasting power can\'t be used until it\'s registered. With neither, someone applies to the Court of Protection for a deputy.'],
+          ['cohost', 'What does the buyer check?'],
+          ['dj', 'A certified copy of the power: properly made, covering this deal, and still in force. A buyer is protected if they didn\'t know it had been revoked, which is presumed within twelve months of the power being granted. After that, a statutory declaration.']
+        ] },
+        { title: 'Chapter 9 · Leases', lines: [
+          ['dj', 'Leases. Buying an existing lease is called an assignment, and it runs much like a freehold sale. Granting a new lease is different: the draft gets passed back and forth until it\'s agreed, then there\'s an original and a counterpart. If it\'s for more than seven years, it\'s registered, and it needs the prescribed clauses at the front.'],
+          ['cohost', 'What\'s usually in a lease?'],
+          ['dj', 'The tenant promises to pay rent and charges, repair, maybe only inside a flat, not to alter without consent, and to use it only as a private home. The landlord always gives quiet enjoyment, meaning they won\'t interfere with the tenant\'s use. It\'s implied if it isn\'t written.'],
+          ['cohost', 'And if the landlord must consent to the sale?'],
+          ['dj', 'The seller applies, pays, and uses all reasonable efforts. The buyer provides references. If consent hasn\'t come three working days before completion, or comes with an unreasonable condition, either side can rescind. If the lease itself is defective, you need a deed of variation, or sometimes defective lease insurance.']
+        ] },
+        { title: 'Chapter 9 · New builds, indemnity insurance, commonhold', lines: [
+          ['dj', 'Last bits of chapter nine. Homes under ten years old usually come with a new build warranty, typically NHBC, covering structural defects for ten years. Later buyers get the benefit for whatever is left.'],
+          ['cohost', 'Indemnity insurance?'],
+          ['dj', 'A practical fix for title problems that can\'t be cured, like restrictive covenants mentioned on the register when nobody has the original deed. A one-off policy protects the buyer and lender if someone ever enforces them.'],
+          ['cohost', 'And commonhold?'],
+          ['dj', 'Freehold ownership of a flat, from the 2002 Act. Each owner holds the freehold of their unit, and a commonhold association owned by the unit holders runs the common parts. Unlike a lease, it doesn\'t lose value as the years run down, and the documents are standard.']
+        ] },
+        { title: 'Quiz · Chapter 9', lines: [
+          ['ad', 'Who is the mortgagee?'],
+          ['pause', '4'],
+          ['dj', 'The lender.'],
+          ['ad', 'Joint tenants or tenants in common: which has survivorship?'],
+          ['pause', '4'],
+          ['dj', 'Joint tenants.'],
+          ['ad', 'Which covenant does a landlord always give?'],
+          ['pause', '4'],
+          ['dj', 'Quiet enjoyment.'],
+          ['ad', 'How long does NHBC cover last?'],
+          ['pause', '4'],
+          ['dj', 'Ten years.']
+        ] },
+        { title: 'Chapter 10 · When completion is late', lines: [
+          ['dj', 'Chapter ten, remedies. Things go wrong. Someone doesn\'t complete on the day.'],
+          ['cohost', 'Can my client walk away straight away?'],
+          ['dj', 'No. Time isn\'t of the essence for completion, as Raineri v Miles confirms. The late party is in breach and owes compensation, but the contract carries on.'],
+          ['cohost', 'So what do I do?'],
+          ['dj', 'If your client is ready, able and willing, serve a notice to complete as soon as the completion date has passed. Under the Standard Conditions, the other side then has ten working days, and time becomes of the essence for both sides. A buyer who paid less than ten percent must top the deposit up straight away. You can\'t withdraw the notice once it\'s served.'],
+          ['cohost', 'And compensation?'],
+          ['dj', 'Interest at the contract rate on the price, less any deposit paid, for the period of delay, paid by whoever was more in default. Any damages claimed are reduced by that compensation.']
+        ] },
+        { title: 'Chapter 10 · The remedies', lines: [
+          ['cohost', 'And if they still don\'t complete after the notice?'],
+          ['dj', 'If the buyer defaults, the seller can rescind, keep the deposit, resell, and claim damages for any further loss. The court does have a discretion to order the deposit returned, under section 49(2) of the Law of Property Act, but it\'s used sparingly.'],
+          ['cohost', 'Specific performance?'],
+          ['dj', 'A court order to go through with it. It\'s an equitable remedy, so it isn\'t given if damages would be enough, or where there\'s been a mistake or fraud, or where it would cause exceptional hardship.'],
+          ['dj', 'Rescission unwinds the whole contract, for fraud, a fundamental mistake or misrepresentation, but only if both sides can be put back where they started, which rarely works after a house sale. Rectification lets the court correct a written document that doesn\'t match what was actually agreed, but only on convincing proof.'],
+          ['cohost', 'And who actually sues?'],
+          ['dj', 'Not licensed conveyancers. They aren\'t authorised for litigation, so with the client\'s consent they pass the file to solicitors. Your best remedy is avoiding the dispute in the first place.']
+        ] },
+        { title: 'Quiz · Chapter 10', lines: [
+          ['ad', 'How long does a notice to complete give under the Standard Conditions?'],
+          ['pause', '4'],
+          ['dj', 'Ten working days, not counting the day it\'s served.'],
+          ['ad', 'Which case says time is not normally of the essence for completion?'],
+          ['pause', '4'],
+          ['dj', 'Raineri v Miles.'],
+          ['ad', 'Which remedy corrects a document that doesn\'t reflect the agreement?'],
+          ['pause', '4'],
+          ['dj', 'Rectification.']
+        ] },
+        { title: 'Chapter 11 · Form bingo', lines: [
+          ['dj', 'Chapter eleven is a list of forms, so let\'s play form bingo. I say the form, Kit says what it does.'],
+          ['dj', 'PIF.'], ['cohost', 'Property Information Form. The seller\'s answers about the house.'],
+          ['dj', 'TA13.'], ['cohost', 'Completion information and undertakings.'],
+          ['dj', 'LLC1 and CON29.'], ['cohost', 'The local search: land charges, then enquiries of the council.'],
+          ['dj', 'CON29DW.'], ['cohost', 'Drainage and water.'],
+          ['dj', 'CON29M.'], ['cohost', 'Coal mining.'],
+          ['dj', 'OC1 and OC2.'], ['cohost', 'Official copies of the register, and copies of documents it mentions.'],
+          ['dj', 'OS1 and OS2.'], ['cohost', 'Pre-completion searches of whole or part, with a thirty working day priority.'],
+          ['dj', 'K15 and K16.'], ['cohost', 'Land charges search, and bankruptcy-only search.'],
+          ['dj', 'TR1 and TP1.'], ['cohost', 'Transfer of whole, transfer of part.'],
+          ['dj', 'DS1.'], ['cohost', 'Proof that the seller\'s registered mortgage is discharged.'],
+          ['dj', 'AP1 and FR1.'], ['cohost', 'Application to register a dealing, and first registration.'],
+          ['dj', 'Full house! See you on the next loop, where we start again from the top.']
+        ] }
+      ]
+    }
+  },
+  {
     id: 'sending-stone', name: 'The Sending Stone', freq: '7.77', color: '#8fa8ff', dnd: true,
     tagline: 'News, music and nonsense from across the realm, carried by enchanted stones.',
     cast: {
@@ -739,10 +1119,20 @@ function songInfo(entry) {
 // ============================================================================
 const ANCHOR = Date.UTC(2026, 0, 1);
 function estTalkMs(lines) {
-  return lines.reduce((t, [, text]) => t + 700 + text.split(/\s+/).length * 400, 800);
+  return lines.reduce((t, [who, text]) => t + (who === 'pause' ? (+text || 4) * 1000 : 700 + text.split(/\s+/).length * 400), 800);
 }
 function buildProgram(st) {
   const items = []; const n = st.songs.length; const sc = st.script;
+  if (st.talkOnly) {
+    (sc.lessons || []).forEach((lesson, i) => {
+      const parts = [];
+      if (i % 4 === 0 && sc.idents?.length) parts.push({ kind: 'ident', pool: 'idents', idx: (i / 4) | 0 });
+      parts.push({ kind: 'lesson', pool: 'lessons', idx: i, title: lesson.title });
+      const lines = parts.flatMap(p => p.kind === 'lesson' ? lesson.lines : sc.idents[p.idx % sc.idents.length]);
+      items.push({ type: 'talk', parts, songIndex: 0, durMs: estTalkMs(lines), title: lesson.title });
+    });
+    return { items, total: items.reduce((t, it) => t + it.durMs, 0) };
+  }
   let ci = 0, ai = 0;
   for (let i = 0; i < n; i++) {
     const parts = [];
@@ -774,6 +1164,7 @@ function talkLines(st, item, cycle) {
   const sc = st.script; const out = [];
   for (const p of item.parts) {
     const pool = sc[p.pool] || []; if (!pool.length) continue;
+    if (p.kind === 'lesson') { out.push(...(pool[p.idx % pool.length].lines || []).map(([who, text]) => ({ who, text, kind: 'lesson' }))); continue; }
     const k = (p.idx + cycle * (p.kind === 'intro' ? 3 : 1)) % pool.length;
     out.push(...pool[k].map(([who, text]) => ({ who, text, kind: p.kind })));
   }
@@ -972,7 +1363,7 @@ async function say(text, cv) {
 }
 function prefetchLines(st, lines) {
   if (S.engine === 'browser') return;
-  for (const l of lines) fetchClip(l.text, castVoice(st, l.who)).catch(() => { });
+  for (const l of lines) if (l.who !== 'pause') fetchClip(l.text, castVoice(st, l.who)).catch(() => { });
 }
 
 // Jingles made with Web Audio, so there is nothing to download
@@ -1005,8 +1396,9 @@ async function tuneIn(id) {
   Object.assign(run, { active: true, stationId: st.id, skip: false, phase: 'tuning' });
   applyTheme(st); renderAll(); updateButtons();
   try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { }
-  setStatus(connected() ? 'Finding this station\'s songs on Spotify…' : 'Spotify is not connected, so songs are skipped after ' + S.previewSec + ' seconds. Connect it with the Spotify button.');
-  if (connected()) { await resolveStation(st); if (tok !== run.token) return; setStatus(''); }
+  if (st.talkOnly) setStatus('');
+  else setStatus(connected() ? 'Finding this station\'s songs on Spotify…' : 'Spotify is not connected, so songs are skipped after ' + S.previewSec + ' seconds. Connect it with the Spotify button.');
+  if (connected() && !st.talkOnly) { await resolveStation(st); if (tok !== run.token) return; setStatus(''); }
   const loc = locate(st);
   if (!loc.prog.items.length) { setStatus('This station has no songs yet. Add some with Edit station.', true); stop(); return; }
   let { index, offset, cycle } = loc;
@@ -1056,6 +1448,7 @@ async function loop(st, prog, index, offset, cycle, tok) {
 
 function songContextFor(st, songIndex) {
   const n = st.songs.length;
+  if (!n) return { song: null, prev: null };
   const song = st.songs[songIndex % n]; const prev = st.songs[(songIndex - 1 + n) % n];
   return { song: resolvedOrGuess(song), prev: resolvedOrGuess(prev) };
 }
@@ -1068,13 +1461,18 @@ async function playTalk(st, prog, item, cycle, tok, prepared) {
   showSong(null);
   renderNext(st, prog, prog.items.indexOf(item), cycle);
   const kinds = new Set(lines.map(l => l.kind));
-  setKind(kinds.has('caller') ? 'Caller on the line' : kinds.has('ad') ? 'Adverts' : 'Presenter');
+  setKind(item.title || (kinds.has('caller') ? 'Caller on the line' : kinds.has('ad') ? 'Adverts' : 'Presenter'));
   prefetchLines(st, lines);
   const t0 = Date.now(); const est = estTalkMs(lines.map(l => [l.who, l.text]));
   progTimer(() => Math.min(1, (Date.now() - t0) / est));
   let lastKind = null;
   for (const l of lines) {
     if (tok !== run.token || run.skip) break;
+    if (l.who === 'pause') {
+      const secs = +l.text || 4;
+      showSpeaker({ name: 'Your turn', role: 'think of the answer' }, `Answer it out loud or in your head… (${secs} seconds)`, false, '?');
+      await waitMs(secs * 1000, tok); run.skip = false; continue;
+    }
     const cv = castVoice(st, l.who);
     showSpeaker(cv, l.text, true);
     if (l.kind !== lastKind && (l.kind === 'ident' || l.kind === 'ad')) await sting(l.kind === 'ad' ? 'ad' : 'ident');
@@ -1208,7 +1606,7 @@ function renderDial() {
   $('dial').innerHTML = sts.map(st => {
     const loc = locate(st); const it = loc.prog.items[loc.index];
     let now = 'No songs yet';
-    if (it) { if (it.type === 'song') { const i = songInfo(st.songs[it.songIndex]); now = `♪ ${i.name}${i.artist ? ' · ' + i.artist : ''}`; } else now = `🎙 ${st.cast.dj?.name || 'Presenter'} on air`; }
+    if (it) { if (it.title) now = `🎓 ${it.title}`; else if (it.type === 'song') { const i = songInfo(st.songs[it.songIndex]); now = `♪ ${i.name}${i.artist ? ' · ' + i.artist : ''}`; } else now = `🎙 ${st.cast.dj?.name || 'Presenter'} on air`; }
     const on = run.active && run.stationId === st.id;
     return `<button class="station ${on ? 'on' : ''} ${st.id === S.stationId ? 'sel' : ''}" data-id="${esc(st.id)}" style="--c:${esc(st.color)}">
       <span class="bar" style="background:${esc(st.color)}"></span>
@@ -1236,7 +1634,7 @@ function renderNext(st, prog, fromIndex, cycle) {
     if (it.type === 'song') { const i = songInfo(st.songs[it.songIndex]); rows.push(`<li><time>${time}</time><div><div>${esc(i.name)}</div><div class="k">${esc(i.artist || 'Song')} · ${fmtDur(i.durMs)}</div></div></li>`); }
     else {
       const kinds = it.parts.map(p => p.kind);
-      const label = kinds.includes('caller') ? 'Caller on the line' : kinds.includes('ad') ? 'Adverts and chat' : kinds.includes('ident') ? 'Station ident and chat' : 'Presenter';
+      const label = it.title ? it.title : kinds.includes('caller') ? 'Caller on the line' : kinds.includes('ad') ? 'Adverts and chat' : kinds.includes('ident') ? 'Station ident and chat' : 'Presenter';
       rows.push(`<li><time>${time}</time><div><div>${esc(label)}</div><div class="k">${esc(st.cast.dj?.name || '')}</div></div></li>`);
     }
     t += it.durMs;
@@ -1322,14 +1720,14 @@ function saveEditor() {
   let script;
   try { script = JSON.parse($('edScript').value); } catch (e) { switchTab('script'); $('edScriptErr').textContent = 'The script is not valid JSON: ' + e.message; return; }
   const rumours = script.rumours || []; delete script.rumours;
-  for (const pool of ['intros', 'callers', 'ads', 'idents']) {
+  for (const pool of ['intros', 'callers', 'ads', 'idents', 'lessons']) {
     if (script[pool] && !Array.isArray(script[pool])) { switchTab('script'); $('edScriptErr').textContent = `"${pool}" must be a list.`; return; }
   }
-  if (!script.intros?.length) { switchTab('script'); $('edScriptErr').textContent = 'Add at least one intro.'; return; }
+  if (st.talkOnly ? !script.lessons?.length : !script.intros?.length) { switchTab('script'); $('edScriptErr').textContent = st.talkOnly ? 'Add at least one lesson.' : 'Add at least one intro.'; return; }
   const cast = clone(st.cast);
   document.querySelectorAll('#edCast [data-cast]').forEach(i => { cast[i.dataset.cast].name = i.value.trim() || cast[i.dataset.cast].name; });
   document.querySelectorAll('#edCast [data-role]').forEach(i => { cast[i.dataset.role].role = i.value.trim(); });
-  for (const pool of Object.values(script)) for (const seg of pool) for (const line of seg) if (!cast[line[0]]) cast[line[0]] = { name: line[0], role: 'Guest', browser: { pitch: 1, rate: 1, pick: Object.keys(cast).length }, openai: { voice: 'alloy', style: '' } };
+  for (const pool of Object.values(script)) for (const seg of pool) for (const line of (Array.isArray(seg) ? seg : seg.lines || [])) if (line[0] !== 'pause' && !cast[line[0]]) cast[line[0]] = { name: line[0], role: 'Guest', browser: { pitch: 1, rate: 1, pick: Object.keys(cast).length }, openai: { voice: 'alloy', style: '' } };
   const data = {
     name: $('edName').value.trim() || st.name, freq: $('edFreq').value.trim() || st.freq, color: $('edColor').value, tagline: $('edTag').value.trim(),
     songs: $('edSongs').value.split('\n').map(s => s.trim()).filter(Boolean), cast, script, rumours
