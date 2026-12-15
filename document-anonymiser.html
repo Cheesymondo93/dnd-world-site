@@ -152,14 +152,79 @@ details.help{margin-top:8px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .busy{position:fixed;inset:0;background:rgba(10,12,16,.35);display:flex;align-items:center;justify-content:center;z-index:90;color:#fff;font-weight:600}
+
+/* Mode switch */
+.modesw{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.modesw button{border:none;border-radius:0;padding:5px 11px;font-size:13px}
+.modesw button.active{background:var(--accent);color:#fff;font-weight:600}
+.modesw button.active:hover{color:#fff}
+body.mode-prec .anon-only,body.mode-prec #landing,body.mode-prec #workspace{display:none !important}
+body:not(.mode-prec) #precedent{display:none}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+@media (max-width:640px){.mode-cards{grid-template-columns:1fr}}
+.mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;white-space:normal;padding:16px 18px;border-radius:12px;border:2px solid var(--line2);background:var(--panel)}
+.mode-card b{font-size:16px}
+.mode-card span{color:var(--muted);font-size:13px}
+.mode-card.active{border-color:var(--accent);background:var(--accent-weak)}
+
+/* Precedent builder */
+#precedent{max-width:1180px;margin:0 auto}
+#precedent h1{font-size:24px;margin:8px 0 6px;letter-spacing:-.02em}
+#precedent p.lead{margin:0 0 14px;color:var(--muted)}
+.pb-drop{padding:30px 20px}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.pb-bar select{max-width:240px}
+.pb-warn{color:#b27700;font-weight:600}
+@media (prefers-color-scheme: dark){.pb-warn{color:#f0b429}}
+.pb-paste{padding:10px 12px;margin-bottom:12px;gap:8px}
+.pb-paste textarea{width:100%;min-height:160px;resize:vertical;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pb-empty{padding:24px;text-align:center;background:var(--panel);border:1px dashed var(--line2);border-radius:10px}
+.pb-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-bottom:8px;padding:8px 12px}
+.pb-item.off{opacity:.55}
+.pb-item.err{border-left:4px solid var(--danger)}
+.pb-item.wait{opacity:.8}
+.pb-item.open{border-color:var(--accent)}
+.pb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pb-row select{font-size:13px;padding:3px 6px;max-width:200px}
+.pb-n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:24px}
+.pb-name{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-ok{color:var(--ok);font-weight:700}
+.pb-ask{font-size:12px;color:#b27700;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.pb-purpose{margin:4px 0 0 34px}
+.pb-body{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.pb-sus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.pb-chip{display:inline-flex;gap:5px;align-items:center;font-size:12px;border:1px solid rgba(217,154,0,.5);background:rgba(217,154,0,.1);border-radius:999px;padding:2px 4px 2px 9px}
+.pb-chip>span:first-child{font-family:Georgia,serif;font-size:13px}
+.pb-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+@media (max-width:760px){.pb-cols{grid-template-columns:1fr}}
+.pb-cols textarea{width:100%;resize:vertical;font-size:13px}
+.pb-notes{margin:4px 0 0;padding-left:18px;font-size:12.5px}
+.pb-tip{margin:4px 0 8px}
+.pb-paras{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-height:70vh;overflow:auto}
+.pb-p{display:grid;grid-template-columns:210px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pb-p:last-child{border-bottom:none}
+.pb-p.old{opacity:.7}
+.pb-p.user .pb-lab select{border-color:var(--ok)}
+@media (max-width:760px){.pb-p{grid-template-columns:1fr}}
+.pb-lab select{width:100%;font-size:12px;padding:3px 4px}
+.pb-why{display:block;font-size:11px;color:var(--muted);margin-top:2px;word-break:break-word}
+.pb-t{font:14px/1.55 Georgia,"Times New Roman",serif;white-space:pre-wrap;word-wrap:break-word;color:var(--pagetext)}
+.pb-t mark.suspect{color:inherit}
+.pb-side{margin-top:14px}
+.pb-side .report{max-height:360px}
+.pb-learn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <a class="btn-home" href="./index.html" title="Back to the home page">&larr; Home</a>
   <div class="brand">Document Anonymiser <span class="badge" title="A security policy on this page blocks every network request. Files are read and rewritten inside your browser.">Offline &middot; nothing leaves this device</span></div>
+  <div class="modesw" role="tablist" aria-label="Tool">
+    <button type="button" data-mode="anon" class="active">Anonymise one</button>
+    <button type="button" data-mode="prec">Precedent builder</button>
+  </div>
   <div class="grow"></div>
-  <label class="ctl">Profile
+  <label class="ctl anon-only">Profile
     <select id="profileSel" title="Which set of detection rules to run">
       <option value="auto">Auto-detect</option>
       <option value="general">General document</option>
@@ -173,9 +238,9 @@ details.help{margin-top:8px;font-size:13px}
       <option value="plain">Plain: [NAME]</option>
     </select>
   </label>
-  <button id="openBtn" type="button">Open file&hellip;</button>
-  <input type="text" id="saveAs" class="save-as" placeholder="Save as&hellip; (optional)" spellcheck="false" title="Paste a file name (for example one Gemini suggests). .docx or .txt is added for you." disabled>
-  <div class="dl-wrap">
+  <button id="openBtn" type="button" class="anon-only">Open file&hellip;</button>
+  <input type="text" id="saveAs" class="save-as anon-only" placeholder="Save as&hellip; (optional)" spellcheck="false" title="Paste a file name (for example one Gemini suggests). .docx or .txt is added for you." disabled>
+  <div class="dl-wrap anon-only">
     <button id="downloadBtn" class="primary" type="button" disabled>Download &#9662;</button>
     <div id="dlMenu" class="dl-menu hidden">
       <button type="button" id="dlDocx">Anonymised Word document (.docx)</button>
@@ -183,16 +248,20 @@ details.help{margin-top:8px;font-size:13px}
       <button type="button" id="copyTxt">Copy anonymised text</button>
     </div>
   </div>
-  <input type="file" id="fileInput" class="hidden" accept=".docx,.pdf,.txt,.text,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain">
+  <input type="file" id="fileInput" class="hidden" accept=".docx,.pdf,.txt,.text,.md,.msg,.eml,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain">
 </header>
 
 <main>
   <section id="landing" class="landing">
+    <div class="mode-cards">
+      <button type="button" class="mode-card active" data-mode="anon"><b>Anonymise one document</b><span>Check every change, then download a clean copy.</span></button>
+      <button type="button" class="mode-card" data-mode="prec"><b>Build precedents from many</b><span>Drop document after document. Each is anonymised automatically, sorted by type and broken into labelled parts, then exported as one file for an AI.</span></button>
+    </div>
     <h1>Anonymise a document on this device</h1>
     <p class="lead">Open a Word document, PDF or text file. Names, addresses, title numbers, company details, dates, prices and other identifiers are found automatically. You review them, fix anything missed by highlighting it, and download a clean copy.</p>
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
       <strong>Drop a file here, or click to choose one</strong>
-      <p>.docx keeps its formatting &middot; .pdf and .txt are anonymised as text</p>
+      <p>.docx keeps its formatting &middot; .pdf, .txt and Outlook .msg / .eml emails are anonymised as text</p>
     </div>
     <div class="samples">
       <span class="muted small-text">Or try a made-up example:</span>
@@ -297,9 +366,74 @@ details.help{margin-top:8px;font-size:13px}
       </div>
     </div>
   </section>
+
+  <section id="precedent">
+    <div class="mode-cards">
+      <button type="button" class="mode-card" data-mode="anon"><b>Anonymise one document</b><span>Check every change, then download a clean copy.</span></button>
+      <button type="button" class="mode-card active" data-mode="prec"><b>Build precedents from many</b><span>You are here.</span></button>
+    </div>
+    <h1>Precedent builder</h1>
+    <p class="lead">Drop emails, letters, enquiries, reports on title, wills and more, one after another. Each is anonymised with the same rules as the single-document tool, sorted by type, split into labelled parts and checked for formatting habits. Then export the lot as one file for an AI to explain the reasoning and write precedents.</p>
+    <div id="pbDrop" class="drop pb-drop" tabindex="0" role="button" aria-label="Choose files">
+      <strong>Drop files here, as many as you like, or click to choose</strong>
+      <p>.docx &middot; .pdf &middot; .txt &middot; Outlook .msg &middot; .eml &middot; or press Ctrl+V to paste an email you copied</p>
+    </div>
+    <input type="file" id="pbFileInput" class="hidden" multiple accept=".docx,.pdf,.txt,.text,.md,.msg,.eml,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain,message/rfc822">
+    <div class="pb-bar">
+      <button type="button" id="pbPasteBtn">Paste text&hellip;</button>
+      <button type="button" id="pbSamplesBtn">Add made-up examples</button>
+      <span id="pbStatus" class="muted small-text"></span>
+      <div class="grow"></div>
+      <select id="pbFilter" title="Show only some documents"></select>
+      <label class="small-text muted" title="Untick to export only the summaries and rules"><input type="checkbox" id="pbFullText" checked> Full text</label>
+      <div class="dl-wrap">
+        <button type="button" id="pbExportBtn" class="primary" disabled>Export pack &#9662;</button>
+        <div id="pbExportMenu" class="dl-menu hidden">
+          <button type="button" id="pbExMd">Precedent pack for an AI (.md)</button>
+          <button type="button" id="pbExJson">Precedent pack as data (.json)</button>
+          <button type="button" id="pbExCopy">Copy the pack</button>
+        </div>
+      </div>
+    </div>
+    <div id="pbPasteBox" class="panel pb-paste hidden">
+      <textarea id="pbPasteText" placeholder="Paste an email or any text here. It is anonymised as soon as you add it." spellcheck="false"></textarea>
+      <div class="pb-bar" style="margin:0"><button type="button" class="primary" id="pbPasteAdd">Add</button><button type="button" id="pbPasteCancel">Cancel</button></div>
+    </div>
+    <div id="pbList"></div>
+    <div class="lower pb-side">
+      <div class="panel">
+        <div class="panel-h"><h2>Rules found so far</h2><span class="muted small-text">by document type, from the ticked documents</span><div class="grow"></div><button type="button" class="small" id="pbCopyRules">Copy</button></div>
+        <div class="panel-b"><pre class="report" id="pbRules"></pre></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>Tuning report (no personal data)</h2><div class="grow"></div><button type="button" class="small primary" id="pbCopyReport">Copy report</button></div>
+        <div class="panel-b">
+          <div class="muted small-text" style="margin-bottom:6px">Paste this back to Claude to improve how types and paragraphs are recognised.</div>
+          <pre class="report" id="pbReport"></pre>
+          <div class="muted small-text" id="pbLearnInfo"></div>
+          <div class="pb-learn">
+            <button type="button" class="small" id="pbLearnSave" title="Download what it has learned, to use on another computer">Back up learning</button>
+            <button type="button" class="small" id="pbLearnLoad">Restore learning&hellip;</button>
+            <button type="button" class="small danger" id="pbLearnForget">Forget it all</button>
+            <button type="button" class="small danger" id="pbClear">Remove all documents</button>
+            <input type="file" id="pbLearnFile" class="hidden" accept=".json,application/json">
+          </div>
+        </div>
+      </div>
+    </div>
+    <details class="help">
+      <summary>How it works and what is kept</summary>
+      <p><b>Anonymising.</b> Every document goes through the same detection as the single-document tool, with every suggestion accepted. Anything that still looks like a name, code or number is listed as a possible miss on its card: remove it or mark it fine. Highlight any text in a card to remove it from that document or from all of them.</p>
+      <p><b>Type.</b> Each document is scored against cues for emails, letters, enquiries, replies, reports on title, wills, title registers, contracts and deeds, completion statements, attendance notes, client care letters and statutory declarations. When it is not sure it says so; pick the right type (or make a new one) and it remembers the wording of that document to recognise similar ones.</p>
+      <p><b>Paragraph labels.</b> Each paragraph is labelled by what it does (enquiry, reply, advice, warning, gift, appointment and so on), with the words that gave it away. Change a wrong label and it learns from the first few words.</p>
+      <p><b>Formatting.</b> Capitals, punctuation, numbering, defined terms, date and money styles are counted, so a will's missing punctuation and capitalised names are written into the rules rather than "corrected".</p>
+      <p><b>What is kept.</b> Only the anonymised text and your choices are saved, in this browser, so you can add more over several days. The original files are never stored. Original file names are shown only until the page is closed. Nothing is sent anywhere.</p>
+    </details>
+  </section>
 </main>
 
 <div id="pop" class="pop hidden"></div>
+<div id="pbPop" class="pop hidden"></div>
 <div id="toast" class="toast"></div>
 <div id="busy" class="busy hidden">Working&hellip;</div>
 <script>
@@ -1661,7 +1795,18 @@ function paraStyleInfo(p) {
     const jc = Array.from(pPr.childNodes).find((c) => c.nodeType === 1 && c.localName === 'jc');
     if (jc) align = jc.getAttributeNS(W, 'val') || jc.getAttribute('w:val') || '';
   }
-  return { style, align };
+  const numbered = !!(pPr && Array.from(pPr.childNodes).some((c) => c.nodeType === 1 && c.localName === 'numPr'));
+  return { style, align, numbered };
+}
+// Whether every run of text in a paragraph has a run property switched on (b = bold, caps = All Caps).
+function paraRunsHave(p, prop) {
+  const runs = elsNS(p, W, 'r').filter((r) => r.getElementsByTagNameNS(W, 't').length);
+  if (!runs.length) return false;
+  return runs.every((r) => {
+    const rPr = Array.from(r.childNodes).find((c) => c.nodeType === 1 && c.localName === 'rPr');
+    const el = rPr && Array.from(rPr.childNodes).find((c) => c.nodeType === 1 && c.localName === prop);
+    return !!el && !/^(?:0|false|off)$/i.test(el.getAttributeNS(W, 'val') || el.getAttribute('w:val') || '');
+  });
 }
 
 const PART_ORDER = [
@@ -1704,7 +1849,7 @@ async function readDocx(file) {
       const info = paraStyleInfo(p);
       doc.paras.push({
         pi: doc.paras.length, part: part.path, partKind: part.kind, partLabel: part.label, idx, text,
-        style: info.style, align: info.align, inTable: hasAncestor(p, W, 'tc'),
+        style: info.style, align: info.align, numbered: info.numbered, bold: paraRunsHave(p, 'b'), caps: paraRunsHave(p, 'caps'), inTable: hasAncestor(p, W, 'tc'),
         visible: !part.hidden && !hasAncestor(p, MC, 'Fallback')
       });
     });
@@ -1809,6 +1954,204 @@ async function readPdf(file) {
   doc.pdfPages = pdf.numPages;
   doc.pdfEmpty = chars < 20;
   return doc;
+}
+
+/* ---- Email readers: Outlook .msg and .eml (used by both tools) ---- */
+function binaryString(buf) {
+  const u = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return s;
+}
+function bytesFromBinary(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; }
+function decodeBytes(bytes, cs) {
+  try { return new TextDecoder((cs || 'utf-8').toLowerCase()).decode(bytes); } catch (e) { return new TextDecoder('utf-8').decode(bytes); }
+}
+function decodeQP(s) { return s.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))); }
+function decodeMimeWords(s) {
+  return s.replace(/(\?=)\s+(=\?)/g, '$1$2').replace(/=\?([^?]+)\?([BQ])\?([^?]*)\?=/gi, (m, cs, enc, txt) => {
+    let bin = '';
+    try { bin = enc.toUpperCase() === 'B' ? atob(txt) : decodeQP(txt.replace(/_/g, ' ')); } catch (e) { return m; }
+    return decodeBytes(bytesFromBinary(bin), cs);
+  });
+}
+function mimeSplit(raw) {
+  const m = /\r?\n\r?\n/.exec(raw);
+  const head = m ? raw.slice(0, m.index) : raw;
+  const body = m ? raw.slice(m.index + m[0].length) : '';
+  const h = {};
+  head.replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/).forEach((l) => {
+    const x = /^([\w-]+):\s*(.*)$/.exec(l);
+    if (x) { const k = x[1].toLowerCase(); if (!(k in h)) h[k] = x[2]; }
+  });
+  return { h, body };
+}
+function mimeText(part, depth = 0) {
+  const ct = part.h['content-type'] || 'text/plain';
+  const res = { plain: '', html: '' };
+  if (depth > 8) return res;
+  const b = /boundary="?([^";]+)"?/i.exec(ct);
+  if (/^multipart\//i.test(ct) && b) {
+    for (const seg of part.body.split('--' + b[1]).slice(1)) {
+      if (/^--/.test(seg)) break;
+      const sub = mimeText(mimeSplit(seg.replace(/^\r?\n/, '')), depth + 1);
+      if (!res.plain && sub.plain) res.plain = sub.plain;
+      if (!res.html && sub.html) res.html = sub.html;
+    }
+    return res;
+  }
+  if (/attachment/i.test(part.h['content-disposition'] || '')) return res;
+  const cte = (part.h['content-transfer-encoding'] || '').toLowerCase().trim();
+  let bin = part.body;
+  if (cte === 'base64') { try { bin = atob(bin.replace(/[^A-Za-z0-9+/=]/g, '')); } catch (e) { /* keep raw */ } }
+  else if (cte === 'quoted-printable') bin = decodeQP(bin);
+  const txt = decodeBytes(bytesFromBinary(bin), (/charset="?([^";\s]+)"?/i.exec(ct) || [])[1]);
+  if (/^text\/html/i.test(ct)) res.html = txt; else if (/^text\//i.test(ct)) res.plain = txt;
+  return res;
+}
+function htmlToText(html) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,head,title').forEach((n) => n.remove());
+  d.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
+  d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4,h5,h6,table,blockquote').forEach((n) => n.append('\n'));
+  d.querySelectorAll('td,th').forEach((n) => n.append('\t'));
+  return (d.body ? d.body.textContent : '').replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+}
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Same layout Outlook uses: "Tuesday, 8 December 2026 14:12"
+function outlookDate(d) {
+  if (!d || isNaN(d)) return '';
+  const p2 = (n) => String(n).padStart(2, '0');
+  return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+function emailDoc(name, m, kind) {
+  const lines = [];
+  if (m.from) lines.push('From: ' + m.from);
+  if (m.date) lines.push('Sent: ' + m.date);
+  if (m.to) lines.push('To: ' + m.to);
+  if (m.cc) lines.push('Cc: ' + m.cc);
+  if (m.subject) lines.push('Subject: ' + m.subject);
+  lines.push('');
+  const body = (m.body || '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n');
+  lines.push(...body.split('\n'));
+  const doc = textDoc(name, lines, kind);
+  doc.attachments = m.attachments || 0;
+  return doc;
+}
+async function readEml(file) {
+  const part = mimeSplit(binaryString(await file.arrayBuffer()));
+  const hv = (k) => part.h[k] ? decodeMimeWords(decodeBytes(bytesFromBinary(part.h[k]), 'utf-8')).trim() : '';
+  const t = mimeText(part);
+  const d = part.h.date ? new Date(part.h.date) : null;
+  return emailDoc(file.name, {
+    from: hv('from'), to: hv('to'), cc: hv('cc'), subject: hv('subject'),
+    date: d && !isNaN(d) ? outlookDate(d) : hv('date'),
+    body: t.plain || (t.html ? htmlToText(t.html) : '')
+  }, 'eml');
+}
+
+// Minimal reader for Microsoft compound files (the format of Outlook .msg).
+function readCfb(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  if (u8.length < 512 || dv.getUint32(0, true) !== 0xE011CFD0 || dv.getUint32(4, true) !== 0xE11AB1A1) throw new Error('This .msg file could not be read. Try saving the email again from Outlook.');
+  const END = 0xFFFFFFFA;
+  const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true);
+  const nFat = dv.getUint32(44, true), dirStart = dv.getUint32(48, true), cutoff = dv.getUint32(56, true);
+  const miniFatStart = dv.getUint32(60, true), nMiniFat = dv.getUint32(64, true);
+  let dif = dv.getUint32(68, true);
+  const off = (s) => (s + 1) * ss;
+  const fatSecs = [];
+  for (let i = 0; i < 109 && fatSecs.length < nFat; i++) { const v = dv.getUint32(76 + i * 4, true); if (v < END) fatSecs.push(v); }
+  for (let g = 0; dif < END && fatSecs.length < nFat && g < 100000; g++) {
+    const o = off(dif), per = ss / 4 - 1;
+    if (o + ss > u8.length) break;
+    for (let i = 0; i < per && fatSecs.length < nFat; i++) { const v = dv.getUint32(o + i * 4, true); if (v < END) fatSecs.push(v); }
+    dif = dv.getUint32(o + per * 4, true);
+  }
+  const per = ss / 4;
+  const fat = new Uint32Array(fatSecs.length * per);
+  fatSecs.forEach((s, k) => { const o = off(s); if (o + ss <= u8.length) for (let i = 0; i < per; i++) fat[k * per + i] = dv.getUint32(o + i * 4, true); });
+  const readChain = (start, size) => {
+    const secs = [];
+    for (let s = start, g = 0; s < END && s < fat.length && g < 1e6; g++) { secs.push(s); s = fat[s]; }
+    const out = new Uint8Array(secs.length * ss);
+    secs.forEach((s, i) => { const o = off(s); if (o < u8.length) out.set(u8.subarray(o, Math.min(o + ss, u8.length)), i * ss); });
+    return size != null ? out.subarray(0, Math.min(size, out.length)) : out;
+  };
+  const dirBytes = readChain(dirStart);
+  const entries = [];
+  for (let o = 0; o + 128 <= dirBytes.length; o += 128) {
+    const d = new DataView(dirBytes.buffer, dirBytes.byteOffset + o, 128);
+    const nl = Math.min(64, d.getUint16(64, true));
+    let name = '';
+    for (let i = 0; i < nl / 2 - 1; i++) name += String.fromCharCode(d.getUint16(i * 2, true));
+    entries.push({ name, type: dirBytes[o + 66], left: d.getUint32(68, true), right: d.getUint32(72, true), child: d.getUint32(76, true), start: d.getUint32(116, true), size: d.getUint32(120, true) });
+  }
+  if (!entries.length) throw new Error('This .msg file is empty.');
+  const root = entries[0];
+  const mini = readChain(root.start, root.size);
+  let miniFat = new Uint32Array(0);
+  if (nMiniFat) {
+    const b = readChain(miniFatStart);
+    const d = new DataView(b.buffer, b.byteOffset, b.length);
+    miniFat = new Uint32Array(b.length / 4);
+    for (let i = 0; i < miniFat.length; i++) miniFat[i] = d.getUint32(i * 4, true);
+  }
+  const readStream = (e) => {
+    if (e.size >= cutoff) return readChain(e.start, e.size);
+    const out = new Uint8Array(e.size);
+    for (let s = e.start, p = 0, g = 0; s < END && p < e.size && g < 1e6; g++) {
+      const n = Math.min(mss, e.size - p);
+      out.set(mini.subarray(s * mss, s * mss + n), p);
+      p += n; s = miniFat[s];
+    }
+    return out;
+  };
+  const files = new Map(), storages = new Set(), seen = new Set();
+  const walk = (idx, prefix) => {
+    if (idx >= entries.length || seen.has(idx)) return;
+    seen.add(idx);
+    const e = entries[idx];
+    walk(e.left, prefix); walk(e.right, prefix);
+    const path = prefix + e.name;
+    if (e.type === 2) files.set(path, e);
+    else if (e.type === 1) { storages.add(path); walk(e.child, path + '/'); }
+  };
+  walk(root.child, '');
+  return { files, storages, read: (path) => (files.has(path) ? readStream(files.get(path)) : null) };
+}
+async function readMsg(file) {
+  const cfb = readCfb(await file.arrayBuffer());
+  const str = (id) => {
+    let b = cfb.read('__substg1.0_' + id + '001F');
+    if (b) return new TextDecoder('utf-16le').decode(b).replace(/\0+$/, '');
+    b = cfb.read('__substg1.0_' + id + '001E');
+    if (b) return decodeBytes(b, 'windows-1252').replace(/\0+$/, '');
+    return '';
+  };
+  let body = str('1000');
+  if (!body.trim()) {
+    const h = cfb.read('__substg1.0_10130102');
+    if (h) body = htmlToText(decodeBytes(h, (/charset=["']?([\w-]+)/i.exec(decodeBytes(h.subarray(0, 2000), 'latin1')) || [])[1]));
+  }
+  let date = null;
+  const pr = cfb.read('__properties_version1.0');
+  if (pr) {
+    const d = new DataView(pr.buffer, pr.byteOffset, pr.length);
+    for (let o = 32; o + 16 <= pr.length; o += 16) {
+      const tag = d.getUint32(o, true);
+      if (tag !== 0x00390040 && tag !== 0x0E060040) continue;
+      const ms = (d.getUint32(o + 12, true) * 4294967296 + d.getUint32(o + 8, true)) / 10000 - 11644473600000;
+      if (ms > 0) date = new Date(ms);
+      if (tag === 0x00390040) break;
+    }
+  }
+  const senderName = str('0C1A'), senderMail = [str('5D01'), str('0C1F'), str('0065')].find((x) => /@/.test(x)) || '';
+  const from = senderName && senderMail && !senderName.includes('@') ? `${senderName} <${senderMail}>` : senderName || senderMail;
+  const attachments = [...cfb.storages].filter((p) => /^__attach_version1\.0_/.test(p)).length;
+  if (!body.trim() && cfb.read('__substg1.0_10090102')) throw new Error('This email only has rich-text (RTF) content, which cannot be read here. Open it in Outlook, choose File > Save As > Text Only, and drop that file instead.');
+  return emailDoc(file.name, { from, to: str('0E04'), cc: str('0E03'), subject: str('0037'), date: outlookDate(date), body, attachments }, 'msg');
 }
 
 /* ---- Applying the rules ---- */
@@ -2390,9 +2733,11 @@ async function handleFile(file) {
     let doc;
     if (ext === 'docx') doc = await readDocx(file);
     else if (ext === 'pdf') doc = await readPdf(file);
+    else if (ext === 'msg') doc = await readMsg(file);
+    else if (ext === 'eml') doc = await readEml(file);
     else if (['txt', 'text', 'md'].includes(ext) || (file.type || '').startsWith('text/')) doc = await readTxt(file);
     else if (ext === 'doc') throw new Error('Old .doc files cannot be read here. Open it in Word and use Save As > Word Document (.docx) first.');
-    else throw new Error('Please choose a .docx, .pdf or .txt file.');
+    else throw new Error('Please choose a .docx, .pdf, .txt, .msg or .eml file.');
     openDoc(doc);
   } catch (err) {
     console.error(err);
@@ -2966,7 +3311,11 @@ function init() {
   for (const el of [$('drop'), document.body]) {
     el.addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
     el.addEventListener('dragleave', () => $('drop').classList.remove('over'));
-    el.addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('over'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    el.addEventListener('drop', (e) => {
+      e.preventDefault(); $('drop').classList.remove('over');
+      if (document.body.classList.contains('mode-prec')) { e.stopPropagation(); pbAddFiles(e.dataTransfer.files); return; }
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
   }
   document.querySelectorAll('[data-sample]').forEach((b) => b.onclick = () => {
     const s = SAMPLES[b.dataset.sample];
@@ -3056,6 +3405,1359 @@ function init() {
 window.addEventListener('DOMContentLoaded', init);
 window.__anon = { S, detectAll, buildEntities, tokenize, scanName, textDoc, openDoc, computeRender, anonymisedText, buildDocxOutput, readDocx };
 
+</script>
+<script>
+'use strict';
+/* =============================================================================
+   PRECEDENT BUILDER
+   Drop many documents. Each one is anonymised with the same rules as the
+   single-document tool, sorted into a document type, split into paragraphs
+   that are labelled by what they do, and checked for formatting habits. The
+   whole set exports as one file for an AI to turn into precedents.
+
+   Nothing here uses the network. Anonymised results are kept in this browser
+   (IndexedDB) so a pack can be built up over several sessions; the original
+   files are never stored.
+
+   Ids that appear in the precedent tuning report:
+     type cues ....... PB_TYPES[].cues[].id  (e.g. email.headers, rep.client)
+     paragraph labels  PB_LABELS keys        (e.g. enquiry, reply, gift)
+   ============================================================================= */
+const PB_VERSION = '1.0';
+const PB_LEARN_KEY = 'precedentBuilder.learn.v1';
+const PB_MODE_KEY = 'precedentBuilder.mode.v1';
+const PB_DB = 'precedentBuilder', PB_STORE = 'items';
+
+const PB = { items: [], filter: 'all', queue: [], working: false, learn: null, names: new Map(), open: new Set(), newTypeFor: null, pop: null };
+
+/* ---- Document types and the cues that point to them ---- */
+const PB_TYPES = [
+  { id: 'email', label: 'Email', cues: [
+    { id: 'email.file', src: ['eml', 'msg'], w: 10 },
+    { id: 'email.headers', re: /^(?:from|sent|to|cc|subject)\s*:/gim, w: 1.5, max: 6 },
+    { id: 'email.signoff', re: /^(?:kind regards|best regards|many thanks|regards|thanks|best wishes|cheers)[,.!]?\s*$/gim, w: 2, max: 1 },
+    { id: 'email.greeting-hi', re: /^(?:hi|hello|good (?:morning|afternoon))\b/gim, w: 2, max: 1 },
+    { id: 'email.thread', re: /-----\s*original message|^on .{5,120} wrote:\s*$/gim, w: 3, max: 1 },
+    { id: 'email.disclaimer', re: /intended recipient|this e-?mail (?:and any|is confidential|may contain)/gi, w: 2, max: 1 }
+  ] },
+  { id: 'letter', label: 'Letter', cues: [
+    { id: 'letter.refs', re: /^(?:our|your) ref(?:erence)?\b/gim, w: 2, max: 2 },
+    { id: 'letter.yours', re: /\byours (?:faithfully|sincerely|truly)\b/gi, w: 4, max: 1 },
+    { id: 'letter.dear', re: /^dear (?:sirs?|madam|sir or madam|mr|mrs|ms|miss|dr|\[)/gim, w: 1.5, max: 1 },
+    { id: 'letter.delivery', re: /^by (?:email|post|dx|hand)(?: only)?\b|\bDX\s*\d+|private (?:and|&) confidential/gim, w: 1, max: 2 }
+  ] },
+  { id: 'enquiries', label: 'Enquiries raised', cues: [
+    { id: 'enq.title', re: /\b(?:additional|further|pre-?contract|preliminary|following|these|our) enquir(?:y|ies)\b|\brequisitions? on title\b/gi, w: 2.5, max: 2 },
+    { id: 'enq.please', re: /^\s*(?:\(?\w{1,4}[.)]\s*)?(?:please (?:confirm|provide|supply|advise|let us (?:know|have)|clarify|explain)|can you|could you|would you)\b/gim, w: 1, max: 6 },
+    { id: 'enq.question', re: /\?\s*$/gm, w: 0.6, max: 8 }
+  ] },
+  { id: 'replies', label: 'Replies to enquiries', cues: [
+    { id: 'rep.title', re: /\brepl(?:y|ies) to (?:your |the )?(?:additional |further |pre-?contract |preliminary )?(?:enquir(?:y|ies)|requisitions)|in (?:reply|response) to your (?:enquir|requisition)/gi, w: 4, max: 1 },
+    { id: 'rep.label', re: /^\s*(?:\(?\w{1,4}[.)]\s*)?(?:reply|answer|response|a)\s*[:\-–]/gim, w: 1.5, max: 5 },
+    { id: 'rep.client', re: /\bour clients? (?:confirms?|advises?|has confirmed|have confirmed|is not aware|are not aware|states?|instructs?)|\bwe are (?:instructed|advised) (?:that|by our client)/gi, w: 1.5, max: 4 },
+    { id: 'rep.your-enq', re: /\byour (?:additional |further )?(?:enquir(?:y|ies)|requisitions?)\b/gi, w: 1, max: 2 }
+  ] },
+  { id: 'report', label: 'Report on title', cues: [
+    { id: 'rot.title', re: /\breport on title\b|\bcertificate of title\b|\btitle report\b|\breport on (?:the )?(?:property|lease)\b/gi, w: 6, max: 1 },
+    { id: 'rot.headings', re: /^(?:\d+[.)]?\s*)?(?:the property|tenure|title|searches|local (?:authority )?search|drainage(?: and water)?(?: search)?|environmental(?: search)?|mortgage|rights and covenants|covenants|planning|boundaries|sdlt|stamp duty land tax|the lease|service charges?|ground rent|completion|fixtures and fittings|insurance|next steps)\s*:?\s*$/gim, w: 1, max: 6 },
+    { id: 'rot.investigated', re: /\bwe have (?:now )?(?:investigated|reviewed|examined|checked|carried out)\b/gi, w: 1.5, max: 2 }
+  ] },
+  { id: 'will', label: 'Will or codicil', cues: [
+    { id: 'will.profile', profile: 'will', w: 8 },
+    { id: 'will.operative', re: /\bI (?:GIVE|APPOINT|DECLARE|DIRECT|REVOKE|DEVISE|BEQUEATH)\b/g, w: 1, max: 4 },
+    { id: 'will.codicil', re: /\bcodicil\b/gi, w: 2, max: 1 }
+  ] },
+  { id: 'register', label: 'Title register', cues: [
+    { id: 'reg.profile', profile: 'register', w: 6 },
+    { id: 'reg.parts', re: /\b[ABC]:\s*(?:Property|Proprietorship|Charges) Register\b/gi, w: 2, max: 3 }
+  ] },
+  { id: 'deed', label: 'Contract, transfer, lease or deed', cues: [
+    { id: 'deed.made', re: /\bthis (?:agreement|deed|lease|transfer|contract|licence|assignment|deed of variation) is (?:made|dated)\b|\bexecuted (?:as a deed|by)\b/gi, w: 3, max: 2 },
+    { id: 'deed.forms', re: /\bTR1\b|\bTP1\b|\bTransfer of (?:whole|part)\b|Standard Conditions of Sale|Standard Commercial Property Conditions|\bContract rate\b|\bCompletion date\b/gi, w: 2, max: 3 },
+    { id: 'deed.defs', re: /\bin this (?:agreement|deed|lease|transfer|contract)\b|\bshall mean\b|["”] means\b/gi, w: 0.7, max: 3 },
+    { id: 'deed.parties', re: /\bthe (?:Seller|Buyer|Landlord|Tenant|Transferor|Transferee|Borrower|Guarantor)\b/g, w: 0.3, max: 5 }
+  ] },
+  { id: 'completion', label: 'Completion or financial statement', cues: [
+    { id: 'comp.title', re: /\b(?:completion|financial|redemption|sale|purchase) statement\b|\bstatement of account\b/gi, w: 5, max: 1 },
+    { id: 'comp.lines', re: /^[^\n]{0,60}(?:£|\[PRICE[^\]]*\])\s?[\d,]*(?:\.\d{2})?\s*$/gim, w: 0.5, max: 8 },
+    { id: 'comp.terms', re: /\bbalance (?:due|required|payable)\b|\btotal (?:due|required)\b|^(?:less|add)\s*:|\bdisbursements\b/gim, w: 1, max: 3 }
+  ] },
+  { id: 'attendance', label: 'Attendance or file note', cues: [
+    { id: 'att.title', re: /\b(?:attendance|file|telephone) note\b|\battending\b|\bengaged\s*:|\btime (?:spent|engaged)\b|\bunits?\s*:/gi, w: 3, max: 2 },
+    { id: 'att.call', re: /\b(?:telephone call|call) (?:to|from|with)\b|\bspoke (?:to|with)\b|\bdiscussed\b/gi, w: 0.8, max: 3 }
+  ] },
+  { id: 'clientcare', label: 'Client care or terms of business', cues: [
+    { id: 'cc.terms', re: /\bclient care\b|\bterms (?:and conditions )?of business\b|\bengagement letter\b|\bestimate of (?:our )?(?:fees|costs)\b|\bcomplaints procedure\b|\bLegal Ombudsman\b/gi, w: 2.5, max: 3 }
+  ] },
+  { id: 'statdec', label: 'Statutory declaration', cues: [
+    { id: 'sd.declare', re: /\bsolemnly and sincerely declare\b|\bStatutory Declarations Act\b|\bstatutory declaration\b/gi, w: 5, max: 1 }
+  ] },
+  { id: 'other', label: 'Something else', cues: [] }
+];
+const PB_CORRESPONDENCE = new Set(['email', 'letter', 'enquiries', 'replies', 'clientcare']);
+const PB_DEEDLIKE = new Set(['will', 'deed', 'statdec']);
+
+const PB_AUDIENCES = [
+  { id: 'other-side', label: "Other side's solicitor", cues: [/\byour clients?['’]?s?\b/gi, /\bour clients?['’]?s?\b/gi, /\bwe act (?:for|on behalf of)\b/gi, /\byour (?:additional |further )?(?:enquir|requisition)/gi, /^dear sirs\b/gim] },
+  { id: 'client', label: 'Client', cues: [/\byour (?:purchase|sale|mortgage|remortgage|property|home|instructions|account|matter|identity|will|estate|move)\b/gi, /\byou will need to\b/gi, /\bwe act for you\b|\bacting for you\b/gi, /\bif you have any (?:questions|queries)\b/gi, /\bplease (?:sign|return)\b/gi] },
+  { id: 'agent', label: 'Estate agent', cues: [/\bmemorandum of sale\b/gi, /\bsales? progress(?:ion|or)?\b/gi, /\bthe agents?\b/gi, /\bviewings?\b/gi] },
+  { id: 'lender', label: 'Lender or broker', cues: [/\bmortgage offer\b/gi, /\bcertificate of title\b/gi, /\bUK Finance\b|\bLenders['’]? Handbook\b/gi, /\bbroker\b/gi] },
+  { id: 'authority', label: 'Land Registry, HMRC or council', cues: [/\brequisitions? (?:raised|from)\b/gi, /\bapplication (?:number|reference)\b/gi, /\bHMRC\b/g, /\bthe council\b/gi] },
+  { id: 'internal', label: 'Colleague (internal)', cues: [/\bfile note\b/gi, /\bcan you (?:please )?(?:check|chase|deal with|pick up)\b/gi, /\bFYI\b/g] },
+  { id: 'unknown', label: 'Not sure', cues: [] }
+];
+
+/* ---- Paragraph labels: what each part of a document is doing ---- */
+const PB_LABELS = {
+  'email-header': ['Email header', 'Who wrote to whom and when; shows where this message sits in the thread.'],
+  'reference': ['References and addresses', 'Identifies the matter, the parties and the date so the reader can file it.'],
+  'subject': ['Subject line', 'Names the property or matter the document is about.'],
+  'heading': ['Heading', 'Signposts a topic so the reader can find it.'],
+  'salutation': ['Greeting', 'Shows who it is addressed to and sets the tone.'],
+  'opening': ['Opening', 'Ties the document to what came before, so the reader knows what it answers.'],
+  'enquiry': ['Enquiry or question', 'Asks for information the writer needs before they can safely go on. Say what risk or gap prompted it.'],
+  'reply': ['Reply or answer', 'Answers an enquiry. Note whether it answers fully, qualifies the answer, or puts the point back to the other side.'],
+  'request': ['Request for action', 'Asks the reader to do or send something, often with a deadline.'],
+  'chaser': ['Chaser', 'Follows up something outstanding and says what is holding the matter up.'],
+  'enclosure': ['Enclosure or attachment', 'Points to documents sent with it.'],
+  'advice': ['Advice', "Gives the writer's professional view and what the reader should do."],
+  'warning': ['Warning or risk', 'Flags a risk, a limit of responsibility or a consequence. Protects the reader and the firm.'],
+  'finding': ['Finding', 'Reports what a document, search or register shows.'],
+  'next-steps': ['Next steps', 'Says what happens next and who does it.'],
+  'information': ['Information', 'States facts the reader needs.'],
+  'figure': ['Figure or money line', 'An amount in a statement or account.'],
+  'recital': ['Opening words', 'Identifies who makes the document and revokes earlier ones or sets out the background.'],
+  'appointment': ['Appointment', 'Appoints executors, trustees, guardians or attorneys.'],
+  'gift': ['Gift', 'Gives property or money to a beneficiary.'],
+  'power': ['Declaration, direction or power', 'States wishes, directs the executors, or gives the trustees powers.'],
+  'definition': ['Definition', 'Fixes what a capitalised term means.'],
+  'clause': ['Clause', 'An operative provision of a deed, will or contract.'],
+  'execution': ['Signing and witnessing', 'The signing and attestation that make the document valid.'],
+  'register-entry': ['Register entry', 'A numbered entry on the register of title.'],
+  'closing': ['Closing courtesy', 'Polite close that invites a reply or questions.'],
+  'sign-off': ['Sign-off', 'Closes the message.'],
+  'signature': ['Signature block', 'Who sent it and how to reach them.'],
+  'disclaimer': ['Disclaimer or fraud warning', 'Standard footer: confidentiality, regulation or a bank-details fraud warning.']
+};
+const PB_LABEL_ORDER = Object.keys(PB_LABELS);
+
+const PB_RX = {
+  emailHdr: /^(?:from|sent|to|cc|bcc|subject|date|importance|attachments?)\s*:/i,
+  origMsg: /^-{2,}\s*(?:original message|forwarded message)|^on\s.{4,120}\swrote:\s*$/i,
+  disclaimer: /intended (?:solely )?for the (?:use of the )?(?:addressee|named recipient|recipient)|this e-?mail (?:and any (?:files|attachments) )?(?:is|are|may be|may contain) (?:confidential|privileged|strictly)|authorised and regulated by the Solicitors Regulation Authority|\bSRA (?:number|no\.?|id)\b|registered (?:office|in england)|cyber[- ]?(?:crime|fraud)|we will never (?:change|notify you of (?:any )?changes? to|email you) (?:our )?bank details|please consider the environment|before printing this e-?mail|virus(?:es)? (?:check|free)/i,
+  salute: /^(?:dear|hi|hello|good (?:morning|afternoon|evening))\b/i,
+  signoff: /^(?:(?:with )?(?:kind|best|warm(?:est)?|many) (?:regards|wishes|thanks)|regards|thanks(?: again| very much)?|thank you(?: (?:very much|again))?|many thanks|cheers|yours (?:faithfully|sincerely|truly)|best)[,.!]?\s*$/i,
+  closing: /^(?:we|i) look forward to (?:hearing from you|your (?:reply|response|replies))|^(?:please )?(?:do not|don['’]t) hesitate to (?:contact|call)|^if you have any (?:questions|queries)|^(?:please )?(?:feel free to|let (?:us|me) know if you have any)|^(?:i|we) hope (?:this|that) (?:helps|is helpful|assists)/i,
+  ref: /^(?:our|your|my) ref(?:erence)?\b|^(?:ref|date|dx|tel|telephone|fax|e-?mail|mobile|direct (?:dial|line)|web)\s*[:.]|^by (?:email|post|dx|hand|first class post)(?: only)?\s*$|^private (?:and|&) confidential\s*$/i,
+  subject: /^(?:re|subject|matter|property|our clients?|your clients?|clients?|buyer|seller|purchaser|vendor)\s*[:\-–]\s*\S/i
+};
+
+const PB_MOVES = {
+  chaser: /\b(?:we|i) (?:have )?(?:still )?not (?:yet )?(?:had|received|heard)\b|\bchas(?:e|ed|ing)\b|\bstill (?:await|waiting)|\b(?:await|awaiting) (?:your|a|the) (?:reply|response|replies|confirmation|comments)|\bgrateful for (?:an |your )?(?:early |urgent )?(?:update|reply|response)|\b(?:any|an) update\b/i,
+  enclosure: /\b(?:we|i) (?:enclose|attach)\b|\bplease find (?:enclosed|attached)|\b(?:enclosed|attached) (?:is|are|please find|herewith)\b|\bsee (?:the )?(?:attached|enclosed)\b|\bherewith\b/i,
+  enquiry: /^\(?\w{1,4}[.)]\s.*\bplease (?:confirm|advise|clarify|explain|provide|supply|let (?:us|me) know)\b|\?\s*["”’)]*\s*$|\?\s|^(?:\(?\w{1,4}[.)]\s*)?(?:please (?:confirm|advise|clarify|explain|provide|supply|let (?:us|me) know)|kindly (?:confirm|advise|provide))\b/i,
+  reply: /^(?:\(?\w{1,4}[.)]\s*)?(?:reply|answer|response|a)\s*[:\-–]|^(?:\(?\w{1,4}[.)]\s*)?(?:noted|confirmed|agreed|not known|not applicable|n\/a|yes|no)\b[.,:;\s]|\bour clients? (?:confirms?|advises?|has (?:confirmed|advised)|have (?:confirmed|advised)|is not aware|are not aware|states?|instructs?|informs?)|\bnot so far as our clients? (?:is|are) aware\b|\bwe are (?:instructed|advised|informed) (?:that|by)|\bwe (?:can|are able to|hereby) confirm\b/i,
+  request: /\bplease (?:could you |can you )?(?:sign|return|send|forward|arrange|pay|transfer|let (?:us|me) have|ensure|complete|date|call|contact|provide|supply)\b|\b(?:we|i) (?:would|should|will) be grateful (?:if|for)\b|\bkindly\b|\b(?:we|i) (?:will )?need you to\b|\byou (?:will )?need to\b|\bwe (?:require|need)\b/i,
+  advice: /\b(?:we|i) (?:would )?(?:advise|recommend|suggest)\b|\bin (?:our|my) (?:view|opinion)\b|\byou should\b|\bour advice\b|\b(?:we|i) consider\b|\bit is (?:advisable|recommended)\b|\b(?:we are|i am) satisfied\b|\bthis means that\b|\bthe effect of (?:this|the)\b/i,
+  warning: /\bplease note\b|\bimportant\b|\brisks?\b|\bcannot (?:accept|guarantee)\b|\bindemnity\b|\bliab(?:le|ility)\b|\byou must\b|\bfailure to\b|\bbe aware\b|\bcaution\b|\bwe must (?:point out|advise|warn)\b|\bnot (?:be )?covered?\b|\bbreach\b|\bat your own risk\b/i,
+  finding: /\bthe (?:register|title|search(?:es)?|lease|property|transfer|plan|survey|contract|official copy|local (?:authority )?search|drainage and water search|environmental search|replies|seller['’]?s? (?:replies|answers)) (?:shows?|reveals?|confirms?|discloses?|contains?|states?|indicates?|refers? to)\b|\b(?:we|i) have (?:now )?(?:checked|reviewed|examined|investigated|noted|seen|considered)\b|\bthere (?:is|are) (?:no )?(?:entries|restrictions?|covenants?|charges?|adverse)|\bthe property is (?:freehold|leasehold|registered|held|subject|not)\b/i,
+  'next-steps': /\bonce (?:we|you|the|this|they|your)\b|\b(?:we|i) (?:will|shall) (?:then|now|let|be|arrange|contact|write|proceed|revert|come back|update|keep|send|submit|register)\b|\bnext steps?\b|\b(?:upon|on) receipt\b|\bin due course\b|\bas soon as\b/i,
+  opening: /^(?:thank you for|thanks for|many thanks for|further to|we refer to|i refer to|with reference to|in response to|following (?:our|your|the)|i write|we write|we acknowledge|we confirm receipt|i confirm receipt|i am writing|we are writing)\b/i
+};
+const PB_DEED_MOVES = [
+  ['execution', /^(?:signed|executed|in witness|witness(?:ed)?\b|signature|delivered as a deed)|\bin (?:our|the) (?:joint )?presence\b|\battest/i],
+  ['recital', /^(?:this is the last will|last will and testament|this codicil|i hereby revoke|i revoke|whereas|background|recitals?)\b|\bhereby revoke\b|\bdeclare this to be my last will\b|^this (?:agreement|deed|lease|transfer|contract)\b.{0,80}\b(?:made|dated)\b/i],
+  ['definition', /^\(?\w{0,4}[.)]?\s*["“]?\p{Lu}[\p{L} ]{1,40}["”]?\s+(?:means|shall mean|includes)\b|^in this (?:will|codicil|deed|agreement|lease|transfer|contract)\b|^definitions?\b|\bshall mean\b/iu],
+  ['appointment', /\b(?:I|we) (?:hereby )?appoint\b|\bappoint\b.{0,160}\b(?:executors?|trustees?|guardians?|attorneys?)\b/i],
+  ['gift', /\bI (?:hereby )?(?:give|bequeath|devise)\b|\bthe sum of\b|\bfree of (?:inheritance )?tax\b|\bpecuniary legac|\bin equal shares\b|\babsolutely\b/i],
+  ['power', /\bI (?:hereby )?(?:declare|direct|wish|request|confirm|authorise)\b|\btrustees? (?:shall|may) have\b|\bpowers?\b.{0,40}\btrustees?\b|\bin addition to (?:the|their) powers/i]
+];
+const PB_PRIORITY = {
+  default: ['chaser', 'enquiry', 'reply', 'request', 'enclosure', 'advice', 'warning', 'finding', 'next-steps'],
+  replies: ['reply', 'enquiry', 'chaser', 'request', 'enclosure', 'advice', 'warning', 'finding', 'next-steps'],
+  report: ['finding', 'advice', 'warning', 'request', 'enclosure', 'next-steps', 'enquiry', 'reply', 'chaser'],
+  attendance: ['advice', 'warning', 'next-steps', 'request', 'finding', 'enquiry', 'reply', 'chaser', 'enclosure']
+};
+
+const PB_TOPICS = [
+  ['exchange of contracts', /\bexchang(?:e|ed|ing)\b/i],
+  ['completion', /\bcomplet(?:ion|e|ing)\b(?!\s+certificate)/i],
+  ['searches', /\bsearch(?:es)?\b/i],
+  ['mortgage or lender', /\bmortgage|\blender|\bredemption\b/i],
+  ['enquiries', /\benquir(?:y|ies)\b|\brequisitions?\b/i],
+  ['SDLT or LTT', /\bSDLT\b|stamp duty|land transaction tax/i],
+  ['leasehold', /\blease(?:hold)?\b|\bground rent\b|\bservice charges?\b|management (?:pack|company)|\bLPE1\b/i],
+  ['planning and building regs', /\bplanning\b|building regulation|completion certificate|\bFENSA\b|Gas Safe|competent person/i],
+  ['indemnity insurance', /indemnity (?:insurance|policy|policies)/i],
+  ['boundaries and plans', /boundar(?:y|ies)|title plan/i],
+  ['covenants and easements', /covenant|easement|right of way|wayleave/i],
+  ['restrictions', /\brestrictions?\b/i],
+  ['ID and anti-money laundering', /\bidentity\b|\bID\b|money laundering|\bAML\b|source of (?:funds|wealth)|proof of funds/i],
+  ['deposit and funds', /\bdeposit\b|\bfunds\b|bank transfer|completion monies/i],
+  ['fees and costs', /\bfees?\b|\bcosts\b|\bdisbursements\b|\bVAT\b/i],
+  ['contract and property forms', /\bcontract\b|\bTA6\b|\bTA10\b|\bTA7\b|property information form|fittings and contents/i],
+  ['transfer deed', /\bTR1\b|\bTP1\b|\btransfer deed\b/i],
+  ['Land Registry', /Land Registry|\bAP1\b|\bOC1\b|\bregistration\b/i],
+  ['probate and estate administration', /\bprobate\b|grant of (?:representation|probate|letters)|personal representatives?|estate accounts?/i],
+  ['inheritance tax', /inheritance tax|\bIHT\b|nil rate band/i],
+  ['executors and trustees', /\bexecutors?\b|\btrustees?\b/i],
+  ['gifts and beneficiaries', /\bbeneficiar(?:y|ies)\b|\blegac(?:y|ies)\b|\bresidu(?:e|ary)\b/i],
+  ['guardians', /\bguardians?\b/i],
+  ['power of attorney', /power of attorney|\bLPA\b/i],
+  ['chain and timescales', /\bchain\b|\btimescales?\b|target date|deadline|\burgent/i],
+  ['keys and vacant possession', /\bkeys\b|vacant possession/i],
+  ['survey and condition', /\bsurvey(?:or)?\b|\bdamp\b|\bdefects?\b/i],
+  ['new build and warranty', /\bNHBC\b|new build|\bwarranty\b|Premier Guarantee/i],
+  ['flooding and environmental', /knotweed|\bflood|environmental|\bradon\b|\bmining\b/i]
+];
+
+/* ---- Helpers ---- */
+const PB_PH = /\[[A-Z][A-Z-]*?(?:-\d+)?(?:-SHORT)?\]/g;
+const pbPhNorm = (s) => s.replace(/\[([A-Z][A-Z-]*?)(?:-\d+)?(?:-SHORT)?\]/g, '[$1]');
+const pbWords = (s) => (s.replace(PB_PH, ' X ').match(/[\p{L}\p{N}][\p{L}\p{N}'’.\-]*/gu) || []).length;
+const pbStop = setOf(`the and of to a in for that is be on with as by this we you our your it will are have has any not or from at which an
+was were been their they them there its his her she he him i my me can may would should could shall also if all these those such than then so
+into upon under over per but who whom what when where how out about up more other only same some each been being do does did had`);
+// Words the anonymiser's double-check lists but that are never personal in legal correspondence.
+const PB_SAFE_SUS = setOf(`SIRS SIR MADAM FENSA TA TA6 TA7 TA10 TR1 TP1 AP1 OC1 LPE1 SDLT LTT SRA REGULATION AUTHORITY SOLICITORS
+CONVEYANCING QUALITY SCHEME CQS NHBC HMLR PROPERTY REGISTER REPLY REPLIES ENQUIRIES ENQUIRY RE FYI ASAP CC BCC LTD`);
+const pbLabelName = (l) => (PB_LABELS[l] || [l])[0];
+const pbItemById = (id) => PB.items.find((x) => x.id === id);
+function pbAllTypes() {
+  const custom = (PB.learn.types || []).map((t) => ({ id: t.id, label: t.label, cues: [], custom: true }));
+  return PB_TYPES.slice(0, -1).concat(custom, PB_TYPES.slice(-1));
+}
+const pbTypeLabel = (id) => (pbAllTypes().find((t) => t.id === id) || { label: id || 'Something else' }).label;
+const pbAudLabel = (id) => (PB_AUDIENCES.find((a) => a.id === id) || PB_AUDIENCES[PB_AUDIENCES.length - 1]).label;
+const pbUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const plural = (n, w, p) => `${n} ${n === 1 ? w : (p || w + 's')}`;
+
+/* ---- Learning (kept in this browser) ---- */
+function pbLoadLearn() {
+  try { PB.learn = JSON.parse(localStorage.getItem(PB_LEARN_KEY) || 'null'); } catch (e) { PB.learn = null; }
+  if (!PB.learn || typeof PB.learn !== 'object') PB.learn = {};
+  PB.learn.types = PB.learn.types || [];
+  PB.learn.cent = PB.learn.cent || {};
+  PB.learn.cues = PB.learn.cues || [];
+}
+function pbSaveLearn() { try { localStorage.setItem(PB_LEARN_KEY, JSON.stringify(PB.learn)); } catch (e) { toast('Could not save what was learned (browser storage is full or blocked).'); } }
+
+function pbVec(paras) {
+  const tf = {};
+  for (const p of paras) {
+    if (['email-header', 'disclaimer', 'signature', 'reference'].includes(p.lab)) continue;
+    for (const w of p.t.replace(PB_PH, ' ').match(/(?<!\p{L})\p{Ll}[\p{Ll}'’-]{2,}/gu) || []) if (!pbStop.has(w)) tf[w] = (tf[w] || 0) + 1;
+  }
+  const top = Object.entries(tf).sort((a, b) => b[1] - a[1]).slice(0, 300);
+  const norm = Math.sqrt(top.reduce((n, [, c]) => n + c * c, 0)) || 1;
+  const v = {};
+  for (const [w, c] of top) v[w] = Math.round((c / norm) * 1000) / 1000;
+  return v;
+}
+function pbCos(a, b) {
+  let dot = 0, nb = 0;
+  for (const k in b) { nb += b[k] * b[k]; if (a[k]) dot += a[k] * b[k]; }
+  return nb ? dot / Math.sqrt(nb) : 0;
+}
+function pbLearnType(item) {
+  const L = PB.learn;
+  if (item.learnedAs === item.type || !item.vec) return;
+  const move = (type, sign) => {
+    const c = L.cent[type] || (L.cent[type] = { n: 0, tf: {} });
+    c.n += sign;
+    for (const k in item.vec) { c.tf[k] = Math.round(((c.tf[k] || 0) + sign * item.vec[k]) * 1000) / 1000; if (c.tf[k] <= 0.0005) delete c.tf[k]; }
+    // keep the stored profile small
+    const keys = Object.keys(c.tf);
+    if (keys.length > 600) keys.sort((a, b) => c.tf[b] - c.tf[a]).slice(600).forEach((k) => delete c.tf[k]);
+    if (c.n <= 0) delete L.cent[type];
+  };
+  if (item.learnedAs && L.cent[item.learnedAs]) move(item.learnedAs, -1);
+  move(item.type, 1);
+  item.learnedAs = item.type;
+  pbSaveLearn();
+}
+function pbCueKey(t) {
+  return pbPhNorm(t).toLowerCase().replace(/^\s*(?:\(?[\divxlc]{1,4}[.)]|\(?[a-z][.)]|[•\-–*])\s*/i, '')
+    .replace(/[^\p{L}\p{N}\[\]\s'’-]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+}
+function pbTeachLabel(item, p) {
+  const key = pbCueKey(p.t);
+  if (key.split(' ').length < 2) return;
+  const L = PB.learn;
+  L.cues = L.cues.filter((c) => !(c.p === key && c.type === item.type));
+  L.cues.unshift({ p: key, l: p.lab, type: item.type });
+  if (L.cues.length > 600) L.cues.length = 600;
+  pbSaveLearn();
+}
+
+/* ---- Anonymising without touching the single-document screen ---- */
+function pbJoinWrapped(doc) {
+  if (doc.kind === 'docx') return;
+  const out = [];
+  for (const p of doc.paras) {
+    const prev = out[out.length - 1];
+    if (prev && prev.text.trim() && p.text.trim() && prev.text.length >= 55 && /^\s*\p{Ll}/u.test(p.text) && !/[:]$/.test(prev.text.trim())) prev.text += ' ' + p.text.trim();
+    else out.push(Object.assign({}, p));
+  }
+  out.forEach((p, i) => { p.pi = i; });
+  doc.paras = out;
+  buildLines(doc);
+}
+function pbAnonymise(doc) {
+  const keep = { doc: S.doc, entities: S.entities, render: S.render, resolvedProfile: S.resolvedProfile, ignored: S.ignored };
+  try {
+    pbJoinWrapped(doc);
+    S.doc = doc; S.ignored = new Set();
+    S.resolvedProfile = autoProfile(doc.lines.map((l) => l.text).join('\n'));
+    S.entities = buildEntities(detectAll(doc, S.resolvedProfile));
+    computeRender();
+    const paras = [];
+    for (const p of doc.paras) {
+      if (!p.visible || !['body', 'footnotes', 'endnotes'].includes(p.partKind)) continue;
+      const t = replaceInString(p.text).replace(/\s+$/, '');
+      if (!t.trim()) continue;
+      paras.push({ t, lab: 'information', why: '', also: [], user: false, msg: 0,
+        st: { h: /heading|title/i.test(p.style || ''), num: !!p.numbered || /list ?(?:number|bullet|paragraph)/i.test(p.style || ''), b: !!p.bold, caps: !!p.caps, al: p.align || '', fn: p.partKind !== 'body' } });
+    }
+    const autoNames = pbGreetingNames(paras);
+    const all = paras.map((p) => p.t).join('\n');
+    const on = S.entities.filter((e) => e.enabled && (S.render.counts.get(e.id) || 0) > 0);
+    const cats = {}, formats = { names: {}, dates: {}, money: {}, addresses: {} };
+    const add = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    for (const e of on) {
+      cats[e.cat] = (cats[e.cat] || 0) + 1;
+      if (PERSON_CATS.has(e.cat)) add(formats.names, caseOf(e.text.replace(/\s*,?\s*\(?\s*n[éÉeE][eE]\.?\s+[^)]*\)?\s*$/, '')));
+      else if (e.cat === 'DATE') add(formats.dates, describeFormat(e.text, 'DATE'));
+      else if (e.cat === 'PRICE') add(formats.money, describeFormat(e.text, 'PRICE'));
+      else if (e.cat.endsWith('ADDRESS')) add(formats.addresses, caseOf(e.text));
+    }
+    const suspects = (S.render.suspects || []).filter((s) => all.includes(s.text) && !s.text.split(/\s+/).every((w) => PB_SAFE_SUS.has(w.toUpperCase().replace(/[^A-Z0-9]/g, '')))).slice(0, 40).map((s) => ({ text: s.text, why: s.why, count: s.count }));
+    return {
+      paras, cats, formats, suspects, removed: on.length + autoNames, autoNames, profile: S.resolvedProfile,
+      name: replaceInString(doc.name || 'document'), src: doc.kind === 'docx' ? 'docx' : (doc.source || 'txt'),
+      pdfEmpty: !!doc.pdfEmpty, attachments: doc.attachments || 0, images: doc.images || 0
+    };
+  } finally { Object.assign(S, keep); }
+}
+
+// First names on their own after "Dear" or "Hi", and a first name alone under the sign-off ("Owen"),
+// which the main detectors leave when the name is not in the first-name list. Uses the full name's
+// placeholder when one person in the document has that first name. Call with S set to the document.
+const PB_JOB_WORDS = setOf(`ASSOCIATE PARTNER SENIOR JUNIOR TRAINEE PARALEGAL EXECUTIVE LEGAL ASSISTANT SECRETARY MANAGER DIRECTOR
+CONVEYANCER CONVEYANCING DEPARTMENT TEAM HEAD CLIENT RESIDENTIAL COMMERCIAL PROPERTY SOLICITOR CONSULTANT OFFICER ADMINISTRATOR
+COLLEAGUES COLLEAGUE ALL EVERYONE THERE FOLKS TEAM`);
+function pbGreetingNames(paras) {
+  const found = new Set();
+  const okWord = (w) => { const U = w.toUpperCase(); return w.length >= 2 && !HARD_STOP.has(U) && !TITLES.has(U) && !PB_JOB_WORDS.has(U) && !SAFE_WORDS.has(w.toLowerCase()) && !PB_SAFE_SUS.has(U); };
+  let sinceSign = 99;
+  for (const p of paras) {
+    const t = p.t.trim();
+    const g = /^(?:[Dd]ear|[Hh]i|[Hh]ello|[Mm]orning|[Aa]fternoon|[Gg]ood (?:morning|afternoon|evening))\s+(\p{Lu}[\p{Ll}'’-]+)(?:\s+(?:and|&)\s+(\p{Lu}[\p{Ll}'’-]+))?\s*[,!.]?\s*$/u.exec(t);
+    if (g) for (const w of [g[1], g[2]]) if (w && okWord(w)) found.add(w);
+    if (sinceSign <= 2 && /^\p{Lu}[\p{Ll}'’-]+[,.]?$/u.test(t) && okWord(t.replace(/[,.]$/, ''))) found.add(t.replace(/[,.]$/, ''));
+    sinceSign = PB_RX.signoff.test(t) ? 0 : sinceSign + 1;
+  }
+  if (!found.size) return 0;
+  const persons = S.entities.filter((e) => e.enabled && PERSON_CATS.has(e.cat));
+  for (const w of found) {
+    const owners = persons.filter((e) => e.text.split(/\s+/).some((x) => x.toLowerCase() === w.toLowerCase()));
+    const groups = new Set(owners.map((e) => e.group));
+    const ph = groups.size === 1 ? S.render.ph(owners[0]) : '[NAME]';
+    const re = new RegExp('(?<![\\p{L}\\p{N}])' + escRe(w) + '(?![\\p{L}\\p{N}])', 'gu');
+    for (const p of paras) p.t = p.t.replace(re, ph);
+  }
+  return found.size;
+}
+
+/* ---- Working out the type, the audience and what each paragraph does ---- */
+function pbScoreTypes(item) {
+  const full = item.paras.map((p) => p.t).join('\n');
+  const out = [];
+  for (const T of pbAllTypes()) {
+    let score = 0;
+    const hits = [];
+    for (const c of T.cues) {
+      let n = 0;
+      if (c.src) n = c.src.includes(item.src) ? 1 : 0;
+      else if (c.profile) n = item.profile === c.profile ? 1 : 0;
+      else { c.re.lastIndex = 0; const m = full.match(c.re); n = m ? Math.min(m.length, c.max || 1) : 0; }
+      if (n) { score += n * c.w; hits.push(c.id + (n > 1 ? '×' + n : '')); }
+    }
+    const cent = PB.learn.cent[T.id];
+    if (cent && cent.n > 0 && item.vec) {
+      const sim = pbCos(item.vec, cent.tf);
+      if (sim > 0.12) { score += sim * (T.custom ? 14 : 10); hits.push('learned-similarity ' + sim.toFixed(2)); }
+    }
+    out.push({ id: T.id, score: Math.round(score * 10) / 10, hits });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function pbAudience(item) {
+  const full = item.paras.filter((p) => p.msg === 0).map((p) => p.t).join('\n');
+  let best = { id: 'unknown', n: 0, hits: [] };
+  for (const a of PB_AUDIENCES) {
+    let n = 0;
+    const hits = [];
+    for (const re of a.cues) { re.lastIndex = 0; const m = full.match(re); if (m) { n += m.length; hits.push(`"${m[0].toLowerCase()}"${m.length > 1 ? '×' + m.length : ''}`); } }
+    if (n > best.n) best = { id: a.id, n, hits };
+  }
+  if (best.id === 'unknown' && (item.type === 'enquiries' || item.type === 'replies')) best = { id: 'other-side', n: 1, hits: ['document type'] };
+  return best;
+}
+
+function pbIsHeading(p, w) {
+  const t = p.t.trim();
+  if (p.st.h) return 'heading style';
+  if (w > 12 || /[,;]$/.test(t) || /\?$/.test(t) || PB_RX.salute.test(t) || PB_RX.signoff.test(t)) return '';
+  if (/[.]$/.test(t) && !/^\(?[\dA-Z]{1,3}[.)]\s*$/.test(t)) return '';
+  const letters = t.replace(PB_PH, '').replace(/[^\p{L}]/gu, '');
+  if (letters.length >= 3 && letters === letters.toUpperCase()) return 'short line in capitals';
+  if (p.st.b) return 'short bold line';
+  if (/:$/.test(t) && w <= 8) return 'short line ending ":"';
+  if (/^\(?\d{1,2}(?:\.\d{1,2})?[.)]?\s+\p{Lu}[\p{L} &/-]{2,40}$/u.test(t) && w <= 6) return 'numbered short title';
+  return '';
+}
+function pbClassifyPara(p, ctx) {
+  const t = p.t.trim();
+  const w = pbWords(t);
+  const cueKey = pbCueKey(t);
+  for (const c of PB.learn.cues) {
+    if ((c.type === ctx.type || !c.type) && (cueKey === c.p || cueKey.startsWith(c.p + ' '))) return { lab: c.l, why: `you taught it: starts "${c.p}"` };
+  }
+  const short = (m) => `"${m.replace(/\s+/g, ' ').trim().slice(0, 48)}"`;
+  let m;
+  if ((m = PB_RX.emailHdr.exec(t)) || (m = PB_RX.origMsg.exec(t))) return { lab: 'email-header', why: short(m[0]) };
+  if ((m = PB_RX.disclaimer.exec(t))) return { lab: 'disclaimer', why: short(m[0]) };
+  if (w <= 10 && (m = PB_RX.salute.exec(t))) return { lab: 'salutation', why: short(m[0]) };
+  if (w <= 8 && (m = PB_RX.signoff.exec(t))) return { lab: 'sign-off', why: short(m[0]) };
+  if (w <= 30 && (m = PB_RX.closing.exec(t))) return { lab: 'closing', why: short(m[0]) };
+  if (ctx.afterSign && w <= 14 && !/[.?!]\s+\p{Lu}/u.test(t)) return { lab: 'signature', why: 'short line after the sign-off' };
+  if (w <= 24 && (m = PB_RX.subject.exec(t))) return { lab: 'subject', why: short(m[0]) };
+  if (w <= 20 && (m = PB_RX.ref.exec(t))) return { lab: 'reference', why: short(m[0]) };
+  const phs = (t.match(PB_PH) || []).length;
+  if (phs && w <= 18 && phs / Math.max(1, w) >= 0.4 && !/[.?!]$/.test(t)) return { lab: 'reference', why: 'mostly removed details (address, date or reference block)' };
+  if (ctx.type === 'register') {
+    if (/^[A-C]:\s/.test(t)) return { lab: 'heading', why: 'register part heading' };
+    if (/^\d{1,3}\s+(?:\(|\p{Lu})/u.test(t)) return { lab: 'register-entry', why: 'numbered register entry' };
+  }
+  const head = pbIsHeading(p, w);
+  if (head) return { lab: 'heading', why: head };
+  if (ctx.type === 'completion' && w <= 20 && /£\s?\d|\[PRICE[^\]]*\]|\d\.\d{2}\s*$/.test(t)) return { lab: 'figure', why: 'short line with an amount' };
+  if (PB_DEEDLIKE.has(ctx.type)) {
+    for (const [lab, re] of PB_DEED_MOVES) if ((m = re.exec(t))) return { lab, why: short(m[0]) };
+    if (ctx.type !== 'statdec') return { lab: 'clause', why: /^\(?[\divx]{1,4}[.)]/i.test(t) ? 'numbered provision' : 'operative wording' };
+  }
+  const hits = [];
+  for (const lab of Object.keys(PB_MOVES)) { const x = PB_MOVES[lab].exec(t); if (x) hits.push([lab, x[0]]); }
+  if (!hits.length) return { lab: 'information', why: '' };
+  const pri = PB_PRIORITY[ctx.type] || (ctx.type === 'enquiries' ? ['enquiry'].concat(PB_PRIORITY.default.filter((x) => x !== 'enquiry')) : PB_PRIORITY.default);
+  const open = hits.find((h) => h[0] === 'opening');
+  let main;
+  if (open && ctx.bodyIdx <= 1 && !hits.some((h) => h[0] === 'chaser')) main = open;
+  else main = pri.map((l) => hits.find((h) => h[0] === l)).find(Boolean) || open || hits[0];
+  return { lab: main[0], why: short(main[1]), also: hits.filter((h) => h !== main).map((h) => h[0]) };
+}
+function pbLabelParas(item) {
+  const ctx = { type: item.type, afterSign: false, bodyIdx: 0 };
+  let msg = 0, seenBody = false, inHeader = false;
+  for (const p of item.paras) {
+    const isHdr = PB_RX.emailHdr.test(p.t.trim()) || PB_RX.origMsg.test(p.t.trim());
+    if (isHdr && !inHeader && seenBody) { msg++; ctx.bodyIdx = 0; ctx.afterSign = false; }
+    inHeader = isHdr;
+    p.msg = msg;
+    if (!p.user) {
+      const r = pbClassifyPara(p, ctx);
+      p.lab = r.lab; p.why = r.why || ''; p.also = r.also || [];
+    }
+    if (p.lab === 'sign-off') ctx.afterSign = true;
+    else if (p.lab === 'email-header' || pbWords(p.t) > 25) ctx.afterSign = false;
+    if (!['email-header', 'reference', 'subject', 'heading', 'salutation', 'disclaimer', 'signature', 'sign-off', 'closing'].includes(p.lab)) { ctx.bodyIdx++; seenBody = true; }
+    if (p.lab === 'salutation') seenBody = true;
+  }
+}
+function pbPurpose(item) {
+  const c = {};
+  for (const p of item.paras) if (p.msg === 0) c[p.lab] = (c[p.lab] || 0) + 1;
+  // secondary labels count too, so "Thanks for your email. We've chased…" still reads as a chaser
+  const also = {};
+  for (const p of item.paras) if (p.msg === 0) for (const a of p.also || []) if (a !== 'opening') also[a] = (also[a] || 0) + 1;
+  for (const k of ['chaser', 'enclosure', 'advice', 'warning', 'request', 'next-steps']) if (!c[k] && also[k]) c[k] = also[k];
+  const parts = [];
+  if (PB_DEEDLIKE.has(item.type) || item.type === 'register') {
+    if (item.type === 'will') {
+      const bits = [];
+      if (c.appointment) bits.push(plural(c.appointment, 'appointment'));
+      if (c.gift) bits.push(plural(c.gift, 'gift'));
+      if (c.power) bits.push(plural(c.power, 'declaration or direction', 'declarations or directions'));
+      return bits.length ? 'Will with ' + bits.join(', ') : 'Will';
+    }
+    if (item.type === 'register') return `Register with ${plural(c['register-entry'] || 0, 'entry', 'entries')}`;
+    return `${pbTypeLabel(item.type)} with ${plural((c.clause || 0) + (c.definition || 0), 'clause')}`;
+  }
+  if (c.chaser) parts.push('chasing something outstanding');
+  if (c.reply) parts.push(c.reply > 1 ? `answering ${c.reply} enquiries` : 'answering a question');
+  if (c.enquiry && !(c.reply && c.reply >= c.enquiry)) parts.push(c.enquiry > 1 ? `raising ${c.enquiry} enquiries` : 'asking a question');
+  if (c.finding > 1) parts.push('reporting findings');
+  if (c.advice) parts.push('giving advice');
+  if (c.warning) parts.push('flagging risks');
+  if (c.request) parts.push('asking for action');
+  if (c.enclosure) parts.push('sending documents');
+  if (c['next-steps'] && parts.length < 3) parts.push('setting out next steps');
+  if (!parts.length) return 'Giving information';
+  const s = parts.slice(0, 3).join(', ');
+  return s[0].toUpperCase() + s.slice(1);
+}
+function pbTopics(item) {
+  const full = item.paras.filter((p) => !['email-header', 'disclaimer', 'signature'].includes(p.lab)).map((p) => p.t).join('\n');
+  const out = [];
+  for (const [label, re] of PB_TOPICS) {
+    const m = full.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'));
+    if (m) out.push([label, m.length]);
+  }
+  return out.sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
+}
+
+/* ---- Formatting habits (no personal data: counts and shapes only) ---- */
+const PB_DEF_EXTRA = setOf(`property buyer buyers seller sellers purchaser vendor landlord tenant lender borrower transferor transferee
+completion date deposit purchase price contract lease premises building estate residuary trustees executors beneficiaries trust fund
+guarantor agreement transfer deed term rent service charge management company works plan land title charge chargee chargor
+testator testatrix attorney attorneys donor guardian guardians children child spouse partner survivor`);
+function pbFormat(item) {
+  const body = item.paras.filter((p) => !['email-header', 'disclaimer', 'signature', 'reference', 'subject'].includes(p.lab) && p.msg === 0);
+  const text = body.map((p) => p.t).join('\n');
+  const plain = text.replace(PB_PH, ' ');
+  const ws = plain.match(/[\p{L}][\p{L}'’-]*/gu) || [];
+  const W = ws.length;
+  const caps = ws.filter((w) => w.length >= 2 && w === w.toUpperCase() && /\p{Lu}/u.test(w));
+  const capsVocab = {};
+  for (const w of caps) { const U = w.replace(/['’]S$/, ''); if (HARD_STOP.has(U) || SAFE_WORDS.has(U.toLowerCase())) capsVocab[U] = (capsVocab[U] || 0) + 1; }
+  const defined = {};
+  const reDef = /(?<![\p{L}])(?:the|my|our|your|this|such|said|each|any|that)\s+((?:\p{Lu}\p{Ll}+)(?:\s+\p{Lu}\p{Ll}+){0,2})(?![\p{L}])/gu;
+  for (const m of plain.matchAll(reDef)) {
+    const parts = m[1].split(/\s+/);
+    if (parts.every((x) => PB_DEF_EXTRA.has(x.toLowerCase()) || SAFE_WORDS.has(x.toLowerCase()))) { const k = m[0].split(/\s+/)[0].toLowerCase() + ' ' + m[1]; defined[k] = (defined[k] || 0) + 1; }
+  }
+  const long = body.filter((p) => pbWords(p.t) >= 12);
+  const noStop = long.filter((p) => !/[.?!:;]["'”’)]*\s*$/.test(p.t.trim())).length;
+  const numbering = {};
+  const addN = (k) => { numbering[k] = (numbering[k] || 0) + 1; };
+  for (const p of body) {
+    const t = p.t.trim();
+    if (/^\d+\.\d+(?:\.\d+)*\.?\s/.test(t)) addN('1.1');
+    else if (/^\d+\.\s/.test(t)) addN('1.');
+    else if (/^\d+\)\s/.test(t)) addN('1)');
+    else if (/^\(\d+\)\s/.test(t)) addN('(1)');
+    else if (/^\((?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\)\s/.test(t)) addN('(i)');
+    else if (/^\([a-z]\)\s/.test(t)) addN('(a)');
+    else if (/^[a-z]\)\s/.test(t)) addN('a)');
+    else if (/^[•\-–*]\s/.test(t)) addN('bullets');
+    else if (p.st.num) addN('Word automatic numbering');
+  }
+  const sentences = plain.split(/[.?!]+(?:\s+|$)(?=\p{Lu}|\d|\(|$)/u).map((s) => s.trim()).filter((s) => /\p{L}/u.test(s));
+  const salut = item.paras.find((p) => p.msg === 0 && p.lab === 'salutation');
+  const sign = item.paras.find((p) => p.msg === 0 && p.lab === 'sign-off');
+  return {
+    words: W, paras: body.length,
+    capsShare: W ? caps.length / W : 0,
+    capsVocab: Object.entries(capsVocab).sort((a, b) => b[1] - a[1]).slice(0, 10).map((x) => x[0]),
+    capsByWord: item.paras.some((p) => p.st.caps),
+    commas: W ? ((plain.match(/,/g) || []).length / W) * 100 : 0,
+    stops: W ? ((plain.match(/\.(?:\s|$)/g) || []).length / W) * 100 : 0,
+    noStopShare: long.length >= 3 ? noStop / long.length : null,
+    defined: Object.entries(defined).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]),
+    numbering,
+    sentenceLen: sentences.length ? Math.round(W / sentences.length) : 0,
+    contractions: (plain.match(/\b\p{L}+(?:n['’]t|['’](?:ll|re|ve|m|d))\b/gu) || []).length,
+    weCount: (plain.match(/\b(?:we|us|our)\b/gi) || []).length,
+    iCount: (plain.match(/\b(?:I|me|my)\b/g) || []).length,
+    curly: /[“”‘’]/.test(text), straight: /["']/.test(text.replace(/\b\p{L}'\p{L}/gu, '')),
+    salutation: salut ? pbPhNorm(salut.t.trim()) : '',
+    signoff: sign ? sign.t.trim() : '',
+    thread: Math.max(0, ...item.paras.map((p) => p.msg)) + 1
+  };
+}
+const pbTop = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+// Plain-English notes for one document. "k" lets notes be counted across documents of a type.
+function pbFormatNotes(item) {
+  const f = item.fmt, n = [];
+  if (!f) return n;
+  const names = item.formats.names || {};
+  const nt = Object.values(names).reduce((a, b) => a + b, 0);
+  if (nt) {
+    const [top, c] = pbTop(names)[0];
+    n.push({ k: 'names-' + top, text: `Names written in ${top === 'ALL CAPS' ? 'CAPITALS' : top} (${c} of ${nt})`, agg: `Names written in ${top === 'ALL CAPS' ? 'CAPITALS' : top}` });
+  }
+  if (f.capsByWord) n.push({ k: 'caps-format', text: "Some text is shown in capitals by Word's All Caps formatting (typed in lower case)", agg: "Capitals made by Word's All Caps formatting" });
+  if (f.words >= 60 && f.capsShare >= 0.12) n.push({ k: 'caps-heavy', text: `Heavy use of capitals: ${Math.round(f.capsShare * 100)}% of words`, agg: 'Heavy use of capitals' });
+  if (f.capsVocab.length >= 2) n.push({ k: 'caps-keywords', text: `Key words in capitals: ${f.capsVocab.join(', ')}`, agg: 'Key words in capitals', vals: f.capsVocab });
+  if (f.words >= 120 && f.commas < 1.5 && f.stops < 3) n.push({ k: 'little-punct', text: `Very little punctuation (${f.commas.toFixed(1)} commas per 100 words). Copy it as it is: do not add commas or full stops`, agg: 'Very little punctuation: do not add commas or full stops' });
+  if (f.noStopShare != null && f.noStopShare >= 0.5) n.push({ k: 'no-stop', text: `Most paragraphs end without a full stop (${Math.round(f.noStopShare * 100)}%)`, agg: 'Paragraphs end without a full stop' });
+  if (f.defined.length) n.push({ k: 'defined', text: `Capitalised defined terms: ${f.defined.join(', ')}`, agg: 'Capitalised defined terms', vals: f.defined });
+  const num = pbTop(f.numbering).filter(([, c]) => c >= 2);
+  if (num.length) n.push({ k: 'numbering', text: `Numbering: ${num.map(([k, c]) => `${k} ×${c}`).join(', ')}`, agg: 'Numbering style', vals: num.map((x) => x[0]) });
+  const dt = pbTop(item.formats.dates)[0];
+  if (dt) n.push({ k: 'date', text: `Dates: ${dt[0]}`, agg: 'Date style', vals: [dt[0]] });
+  const mo = pbTop(item.formats.money)[0];
+  if (mo) n.push({ k: 'money', text: `Amounts: ${mo[0]}`, agg: 'Money style', vals: [mo[0]] });
+  if (f.words >= 80) {
+    if (f.contractions) n.push({ k: 'contractions', text: `Uses contractions such as "we'll" or "don't" (${f.contractions}): conversational`, agg: 'Uses contractions (conversational)' });
+    else n.push({ k: 'no-contractions', text: 'No contractions: formal', agg: 'No contractions (formal)' });
+    if (f.iCount > f.weCount * 1.5 && f.iCount >= 3) n.push({ k: 'voice-i', text: 'Written as "I"', agg: 'Written as "I"' });
+    else if (f.weCount >= 3) n.push({ k: 'voice-we', text: 'Written as "we" (the firm)', agg: 'Written as "we" (the firm)' });
+  }
+  if (f.sentenceLen) n.push({ k: 'sentence', text: `Sentences average ${f.sentenceLen} words`, agg: null });
+  if (f.curly && !f.straight) n.push({ k: 'curly', text: 'Curly quotes and apostrophes (’ “ ”)', agg: 'Curly quotes and apostrophes' });
+  else if (f.straight && !f.curly) n.push({ k: 'straight', text: "Straight quotes and apostrophes (' \")", agg: 'Straight quotes and apostrophes' });
+  if (f.salutation) n.push({ k: 'salutation', text: `Greeting: "${f.salutation}"`, agg: 'Greeting', vals: [f.salutation] });
+  if (f.signoff) n.push({ k: 'signoff', text: `Sign-off: "${f.signoff}"`, agg: 'Sign-off', vals: [f.signoff] });
+  if (f.thread > 1) n.push({ k: 'thread', text: `Email thread with ${f.thread} messages (labels and purpose describe the newest one)`, agg: null });
+  return n;
+}
+
+/* ---- Running the analysis on one item ---- */
+function pbAnalyse(item) {
+  // first pass labels need a type; a provisional pass finds headers and sign-offs for the word profile
+  if (!item.type) { item.type = 'other'; pbLabelParas(item); }
+  item.vec = pbVec(item.paras);
+  const scores = pbScoreTypes(item);
+  item.scores = scores.slice(0, 4);
+  const best = scores[0], second = scores[1] || { score: 0 };
+  item.typeAuto = best.score >= 3 ? best.id : 'other';
+  item.unsure = !item.typeUser && (best.score < 3 || best.score - second.score < 2);
+  if (!item.typeUser) item.type = item.typeAuto;
+  pbLabelParas(item);
+  const aud = pbAudience(item);
+  item.audAuto = aud.id; item.audHits = aud.hits;
+  if (!item.audUser) item.aud = PB_CORRESPONDENCE.has(item.type) ? aud.id : '';
+  item.purpose = pbPurpose(item);
+  item.topics = pbTopics(item);
+  item.fmt = pbFormat(item);
+}
+
+/* ---- Storage: anonymised results only ---- */
+let pbDbP = null;
+function pbDb() {
+  if (pbDbP) return pbDbP;
+  pbDbP = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open(PB_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(PB_STORE, { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return pbDbP;
+}
+async function pbStore(item) {
+  if (item.status !== 'ready') return;
+  try {
+    const db = await pbDb();
+    const copy = JSON.parse(JSON.stringify(item));
+    db.transaction(PB_STORE, 'readwrite').objectStore(PB_STORE).put(copy);
+  } catch (e) { /* storage unavailable: the session still works */ }
+}
+async function pbUnstore(ids) {
+  try { const db = await pbDb(); const st = db.transaction(PB_STORE, 'readwrite').objectStore(PB_STORE); for (const id of ids) st.delete(id); } catch (e) { /* ignore */ }
+}
+async function pbLoadItems() {
+  try {
+    const db = await pbDb();
+    const all = await new Promise((res, rej) => { const r = db.transaction(PB_STORE).objectStore(PB_STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+    PB.items = all.sort((a, b) => a.added - b.added);
+  } catch (e) { PB.items = []; }
+}
+
+/* ---- Adding documents ---- */
+async function pbReadFile(file) {
+  const ext = (/\.([a-z0-9]+)$/i.exec(file.name || '') || [, ''])[1].toLowerCase();
+  if (ext === 'docx') return readDocx(file);
+  if (ext === 'pdf') return readPdf(file);
+  if (ext === 'msg') return readMsg(file);
+  if (ext === 'eml') return readEml(file);
+  if (['txt', 'text', 'md'].includes(ext) || (file.type || '').startsWith('text/')) return readTxt(file);
+  if (ext === 'doc') throw new Error('Old .doc files cannot be read. Save it as .docx in Word first.');
+  throw new Error('Not a .docx, .pdf, .txt, .msg or .eml file.');
+}
+function pbEnqueue(jobs) {
+  for (const j of jobs) {
+    const item = { id: pbUid(), added: Date.now() + PB.queue.length, status: 'waiting', name: j.name, include: true };
+    PB.items.push(item);
+    PB.names.set(item.id, j.name);
+    PB.queue.push({ item, job: j });
+  }
+  pbRender();
+  pbPump();
+}
+async function pbPump() {
+  if (PB.working) return;
+  PB.working = true;
+  try {
+    while (PB.queue.length) {
+      const { item, job } = PB.queue.shift();
+      if (!PB.items.includes(item)) continue;
+      item.status = 'reading';
+      pbRenderStatus();
+      await new Promise((r) => setTimeout(r, 0));
+      try {
+        const doc = job.file ? await pbReadFile(job.file) : textDoc(job.name, job.text.replace(/\r\n?/g, '\n').split('\n'), 'paste');
+        const res = pbAnonymise(doc);
+        Object.assign(item, res, { status: 'ready' });
+        if (!item.paras.length) throw new Error(res.pdfEmpty ? 'No text found: this PDF looks like a scan.' : 'No text found in this file.');
+        pbAnalyse(item);
+        pbStore(item);
+      } catch (err) {
+        console.error(err);
+        item.status = 'error'; item.error = err.message || 'Could not read this file.';
+      }
+      pbRender();
+    }
+  } finally { PB.working = false; pbRender(); }
+}
+function pbAddFiles(files) {
+  const list = [...files].filter((f) => f && f.name);
+  if (!list.length) return;
+  pbEnqueue(list.map((f) => ({ file: f, name: f.name })));
+  toast(`Adding ${plural(list.length, 'document')}…`);
+}
+function pbAddText(text, name) {
+  if (!text || !text.trim()) return;
+  const n = PB.items.filter((x) => /^Pasted text/.test(x.name || '')).length + 1;
+  pbEnqueue([{ text, name: name || `Pasted text ${n}` }]);
+}
+
+/* ---- Fixing things by hand ---- */
+function pbRedact(items, text, cat) {
+  const raw = text.trim();
+  if (raw.length < 2) return 0;
+  let p = flexPattern(raw);
+  if (/^[\p{L}\p{N}]/u.test(raw)) p = '(?<![\\p{L}\\p{N}])' + p;
+  if (/[\p{L}\p{N}]$/u.test(raw)) p += '(?![\\p{L}\\p{N}])';
+  const re = new RegExp(p, 'giu');
+  let n = 0;
+  for (const it of items) {
+    let hit = false;
+    for (const para of it.paras || []) {
+      const t2 = para.t.replace(re, () => { n++; hit = true; return `[${cat}]`; });
+      para.t = t2;
+    }
+    if (it.name) it.name = it.name.replace(re, `[${cat}]`);
+    it.suspects = (it.suspects || []).filter((s) => normKey(s.text) !== normKey(raw) && !re.test(s.text));
+    if (hit) { it.cats = it.cats || {}; it.cats[cat] = (it.cats[cat] || 0) + 1; it.removed = (it.removed || 0) + 1; pbAnalyse(it); pbStore(it); }
+  }
+  return n;
+}
+function pbSetType(item, type) {
+  item.type = type; item.typeUser = true; item.unsure = false;
+  pbLearnType(item);
+  pbAnalyse(item);
+  pbStore(item);
+  // what was learned may settle other documents that were unsure
+  for (const it of PB.items) if (it !== item && it.status === 'ready' && !it.typeUser) { pbAnalyse(it); pbStore(it); }
+}
+function pbRelabelAll() {
+  for (const it of PB.items) if (it.status === 'ready') { pbLabelParas(it); it.purpose = pbPurpose(it); pbStore(it); }
+}
+
+/* ---- Rules across documents ---- */
+function pbPhrases(items) {
+  // 1. four-word sequences that occur in two or more documents
+  const skip = new Set(['email-header', 'disclaimer', 'signature', 'reference', 'subject']);
+  const docs = items.map((it) => {
+    const paras = [];
+    let count = 0;
+    for (const p of it.paras) {
+      if (skip.has(p.lab) || count > 8000) continue;
+      const toks = pbPhNorm(p.t).replace(/^\s*(?:\(?[\divx]{1,4}[.)]|\(?[a-z][.)])\s*/i, '').split(/\s+/).filter(Boolean);
+      count += toks.length;
+      paras.push(toks);
+    }
+    return paras;
+  });
+  const key = (toks, i) => toks.slice(i, i + 4).join(' ').toLowerCase();
+  const df = new Map();
+  for (const paras of docs) {
+    const seen = new Set();
+    for (const toks of paras) for (let i = 0; i + 4 <= toks.length; i++) seen.add(key(toks, i));
+    for (const k of seen) df.set(k, (df.get(k) || 0) + 1);
+  }
+  // 2. join overlapping shared sequences into the longest shared runs
+  const runs = new Map();
+  docs.forEach((paras, di) => {
+    for (const toks of paras) {
+      const cov = new Array(toks.length).fill(false);
+      for (let i = 0; i + 4 <= toks.length; i++) if (df.get(key(toks, i)) >= 2) for (let j = i; j < i + 4; j++) cov[j] = true;
+      for (let i = 0; i < toks.length;) {
+        if (!cov[i]) { i++; continue; }
+        let j = i;
+        while (j < toks.length && cov[j]) j++;
+        const run = toks.slice(i, j);
+        if (run.filter((x) => /^\p{L}/u.test(x)).length >= 3) {
+          const txt = run.join(' ').replace(/[,;:]$/, '');
+          if (!runs.has(txt)) runs.set(txt, new Set());
+          runs.get(txt).add(di);
+        }
+        i = j;
+      }
+    }
+  });
+  // 3. a run counts every document whose own runs contain it
+  const all = [...runs.keys()];
+  const scored = all.map((r) => {
+    const lr = r.toLowerCase();
+    const ds = new Set();
+    for (const o of all) if (o.toLowerCase().includes(lr)) runs.get(o).forEach((d) => ds.add(d));
+    return [r, ds.size];
+  }).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
+  const kept = [];
+  for (const [r, c] of scored) {
+    if (kept.some(([k, kc]) => k.toLowerCase().includes(r.toLowerCase()) && kc >= c)) continue;
+    kept.push([r, c]);
+    if (kept.length >= 25) break;
+  }
+  return kept.map(([r, c]) => { const ws = r.split(' '); return [ws.length > 45 ? ws.slice(0, 45).join(' ') + ' …' : r, c]; });
+}
+function pbStructure(item) {
+  const seq = [];
+  for (const p of item.paras) {
+    if (p.msg !== 0) continue;
+    const last = seq[seq.length - 1];
+    if (last && last[0] === p.lab) last[1]++; else seq.push([p.lab, 1]);
+  }
+  return seq.map(([l, n]) => pbLabelName(l) + (n > 1 ? ' ×' + n : '')).join(' → ');
+}
+function pbTypeRules(type, items) {
+  const docs = items.filter((it) => it.type === type);
+  const N = docs.length;
+  const lines = [];
+  const words = docs.map((d) => d.fmt.words).sort((a, b) => a - b);
+  lines.push(`- Documents: ${N}. Length ${words[0]}–${words[words.length - 1]} words (median ${words[Math.floor(words.length / 2)]}).`);
+  if (PB_CORRESPONDENCE.has(type)) {
+    const aud = {};
+    docs.forEach((d) => { aud[d.aud || 'unknown'] = (aud[d.aud || 'unknown'] || 0) + 1; });
+    lines.push(`- Written to: ${pbTop(aud).map(([k, c]) => `${pbAudLabel(k)} (${c})`).join(', ')}.`);
+  }
+  // typical order of parts
+  const pos = {};
+  for (const d of docs) {
+    const ps = d.paras.filter((p) => p.msg === 0);
+    const seen = new Set();
+    ps.forEach((p, i) => {
+      const o = pos[p.lab] || (pos[p.lab] = { docs: 0, sum: 0, n: 0 });
+      o.sum += ps.length > 1 ? i / (ps.length - 1) : 0; o.n++;
+      if (!seen.has(p.lab)) { seen.add(p.lab); o.docs++; }
+    });
+  }
+  const order = Object.entries(pos).filter(([, o]) => o.docs / N >= (N >= 3 ? 0.4 : 0.01)).sort((a, b) => a[1].sum / a[1].n - b[1].sum / b[1].n);
+  if (order.length) lines.push(`- Usual order of parts: ${order.map(([l, o]) => `${pbLabelName(l)}${N > 1 ? ` (${o.docs}/${N})` : ''}`).join(' → ')}.`);
+  // formatting habits
+  const agg = new Map();
+  for (const d of docs) for (const n of pbFormatNotes(d)) {
+    if (!n.agg) continue;
+    const a = agg.get(n.agg) || { docs: 0, vals: {} };
+    a.docs++;
+    for (const v of n.vals || []) a.vals[v] = (a.vals[v] || 0) + 1;
+    agg.set(n.agg, a);
+  }
+  const fm = [];
+  for (const [label, a] of agg) {
+    const vals = pbTop(a.vals).slice(0, 8).map(([v, c]) => `${/^[\[A-Z]|^"/.test(v) || label === 'Greeting' || label === 'Sign-off' ? `"${v}"` : v}${N > 1 ? ` (${c})` : ''}`);
+    fm.push(`  - ${label}${vals.length ? ': ' + vals.join(', ') : ''}${N > 1 ? ` — ${a.docs} of ${N}` : ''}`);
+  }
+  if (fm.length) lines.push('- Formatting and style:', ...fm);
+  const topics = {};
+  docs.forEach((d) => (d.topics || []).forEach((t) => { topics[t] = (topics[t] || 0) + 1; }));
+  if (Object.keys(topics).length) lines.push(`- Topics covered: ${pbTop(topics).slice(0, 10).map(([t, c]) => `${t} (${c})`).join(', ')}.`);
+  if (N >= 2) {
+    const ph = pbPhrases(docs);
+    if (ph.length) lines.push(`- Stock wording used in more than one ${pbTypeLabel(type).toLowerCase()} (likely precedent text):`, ...ph.map(([g, c]) => `  - "${g}" (${c} documents)`));
+  }
+  return lines;
+}
+function pbReadyItems(all) { return PB.items.filter((it) => it.status === 'ready' && (all || it.include)); }
+function pbTypesInUse(items) {
+  const c = {};
+  items.forEach((it) => { c[it.type] = (c[it.type] || 0) + 1; });
+  return pbAllTypes().map((t) => t.id).filter((id) => c[id]);
+}
+function pbRulesText(items) {
+  const out = [];
+  for (const type of pbTypesInUse(items)) {
+    out.push(`### ${pbTypeLabel(type)} (${items.filter((it) => it.type === type).length})`, ...pbTypeRules(type, items), '');
+  }
+  return out.join('\n');
+}
+
+/* ---- Export ---- */
+function pbParaBlocks(item) {
+  const blocks = [];
+  const grouped = new Set(['email-header', 'reference', 'signature', 'figure']);
+  item.paras.forEach((p, i) => {
+    const last = blocks[blocks.length - 1];
+    if (last && grouped.has(p.lab) && last.lab === p.lab && last.msg === p.msg) { last.text += '\n' + p.t; last.to = i + 1; return; }
+    blocks.push({ lab: p.lab, why: p.why, also: p.also || [], user: p.user, msg: p.msg, text: p.t, from: i + 1, to: i + 1 });
+  });
+  return blocks;
+}
+function pbMarkdown(items, opts) {
+  const date = new Date();
+  const L = [];
+  L.push('# Precedent pack', '');
+  L.push(`Made with the Precedent builder (version ${PB_VERSION}) on ${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}. ${plural(items.length, 'document')}, each anonymised on the device that made this file.`, '');
+  L.push('## Instructions for the AI reading this', '');
+  L.push('These are real documents from a legal practice, anonymised. Personal details have been replaced by placeholders such as [NAME-1], [ADDRESS-2] or [DATE-3]. Within one document the same placeholder always means the same thing; numbering starts again in each document. Apart from the placeholders the text is verbatim: capitals, punctuation, numbering and line breaks are the writer\'s own and are part of the style to learn. Wills and deeds deliberately use little or no punctuation and put key words and names in capitals; keep that.', '');
+  L.push('Each paragraph carries a label in ⟦ ⟧ saying what it seems to do, with the words that suggested it. The labels were set by keyword rules (some corrected by hand, marked "checked") and can be wrong: go by the text.', '');
+  L.push('Please do the following:', '');
+  L.push('1. For each document, explain the reasoning behind every paragraph: why it is there, what prompted it, what the writer wants the reader to do, and what legal or practical risk it deals with.');
+  L.push('2. For each document type, write a reusable precedent: a template with [PLACEHOLDERS], the paragraphs in their usual order, optional paragraphs marked as optional, and a note on when to include each one.');
+  L.push('3. Write drafting rules for each type: decision rules ("if the search shows X, ask Y"), standard wording to reuse, tone and formatting rules (including the capitalisation and punctuation habits listed below).');
+  L.push('4. List anything that seems inconsistent between documents of the same type, and any paragraph whose label looks wrong.');
+  L.push('5. Do not try to work out who the people, places or firms are.', '');
+  L.push('## Label key', '');
+  const used = new Set(items.flatMap((it) => it.paras.map((p) => p.lab)));
+  for (const k of PB_LABEL_ORDER) if (used.has(k)) L.push(`- **${PB_LABELS[k][0]}**: ${PB_LABELS[k][1]}`);
+  L.push('', '## Rules found so far, by document type', '');
+  L.push(pbRulesText(items));
+  L.push('## Documents', '');
+  items.forEach((it, i) => {
+    L.push(`### Document ${i + 1}: ${pbTypeLabel(it.type)}${it.aud && it.aud !== 'unknown' ? ` to ${pbAudLabel(it.aud).toLowerCase().replace("other side's", "the other side's")}` : ''}`, '');
+    L.push(`- Type: ${pbTypeLabel(it.type)}${it.typeUser ? ' (checked)' : it.unsure ? ' (automatic guess, unsure)' : ' (automatic)'}`);
+    L.push(`- Purpose (automatic guess): ${it.purpose}`);
+    if (it.topics && it.topics.length) L.push(`- Topics: ${it.topics.join(', ')}`);
+    L.push(`- Structure: ${pbStructure(it)}`);
+    const notes = pbFormatNotes(it).map((n) => n.text);
+    if (notes.length) L.push(`- Formatting: ${notes.join('; ')}`);
+    if (it.attachments) L.push(`- Had ${plural(it.attachments, 'attachment')} (not included)`);
+    if (it.note) L.push(`- Note from the person who added it: ${it.note}`);
+    L.push('');
+    if (opts.fullText) {
+      let msg = 0;
+      for (const b of pbParaBlocks(it)) {
+        if (b.msg !== msg) { msg = b.msg; L.push(`#### Earlier message ${msg} in the thread`, ''); }
+        const meta = [pbLabelName(b.lab)];
+        if (b.user) meta.push('checked');
+        else if (b.why) meta.push('cue ' + b.why);
+        if (b.also.length) meta.push('also ' + b.also.map(pbLabelName).join(', ').toLowerCase());
+        L.push(`⟦P${b.from}${b.to > b.from ? '–' + b.to : ''} · ${meta.join(' · ')}⟧`, b.text, '');
+      }
+    }
+  });
+  return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+function pbJson(items) {
+  return JSON.stringify({
+    format: 'precedent-pack', version: PB_VERSION, created: new Date().toISOString(),
+    note: 'Anonymised: placeholders like [NAME-1] replace personal details. Text is otherwise verbatim.',
+    labels: Object.fromEntries(Object.entries(PB_LABELS).map(([k, v]) => [k, { name: v[0], meaning: v[1] }])),
+    rules: Object.fromEntries(pbTypesInUse(items).map((t) => [pbTypeLabel(t), pbTypeRules(t, items)])),
+    documents: items.map((it, i) => ({
+      n: i + 1, type: pbTypeLabel(it.type), typeChecked: !!it.typeUser, audience: it.aud ? pbAudLabel(it.aud) : null,
+      purpose: it.purpose, topics: it.topics, structure: pbStructure(it), formatting: pbFormatNotes(it).map((n) => n.text),
+      paragraphs: it.paras.map((p) => ({ label: pbLabelName(p.lab), checked: !!p.user, cue: p.why || null, also: (p.also || []).map(pbLabelName), message: p.msg, text: p.t }))
+    }))
+  }, null, 2);
+}
+function pbExport(kind) {
+  const items = pbReadyItems(false);
+  if (!items.length) { toast('Add some documents first.'); return; }
+  const left = items.reduce((n, it) => n + (it.suspects || []).length, 0);
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (kind === 'json') downloadBlob(new Blob([pbJson(items)], { type: 'application/json' }), `precedent-pack-${stamp}.json`);
+  else {
+    const md = pbMarkdown(items, { fullText: $('pbFullText').checked });
+    if (kind === 'copy') { copyText(md).then(() => toast('Precedent pack copied.')); }
+    else downloadBlob(new Blob([md], { type: 'text/markdown' }), `precedent-pack-${stamp}.md`);
+  }
+  if (left) setTimeout(() => toast(`Exported. ${plural(left, 'possible miss', 'possible misses')} were not checked.`), 1600);
+}
+
+/* ---- Tuning report (no personal data) ---- */
+function pbReport() {
+  const items = pbReadyItems(true);
+  const L = [];
+  L.push(`PRECEDENT BUILDER TUNING REPORT · builder ${PB_VERSION} · anonymiser ${VERSION}`);
+  L.push('No personal data: text is already anonymised and every word outside the common vocabulary is also reduced to its shape (Xx, XX, x, 99).');
+  L.push(`Documents: ${items.length}. Learned: ${plural(PB.learn.types.length, 'custom type')}, ${plural(Object.keys(PB.learn.cent).length, 'type profile')}, ${plural(PB.learn.cues.length, 'taught paragraph cue')}.`);
+  if (PB.learn.types.length) L.push('Custom types: ' + PB.learn.types.map((t) => shapeText(t.label)).join(' | '));
+  L.push('');
+  items.forEach((it, i) => {
+    L.push(`[${i + 1}] source=${it.src} profile=${it.profile} words=${it.fmt ? it.fmt.words : '?'} paras=${it.paras.length} removed=${it.removed || 0} possible-misses=${(it.suspects || []).length}`);
+    const sc = (it.scores || []).slice(0, 3).map((s) => `${s.id} ${s.score}${s.hits.length ? ' [' + s.hits.join(', ') + ']' : ''}`).join(' ; ');
+    L.push(`  type: auto=${it.typeAuto} chosen=${it.type}${it.typeUser ? ' (set by user)' : ''}${it.unsure ? ' UNSURE' : ''} | scores: ${sc}`);
+    if (PB_CORRESPONDENCE.has(it.type)) L.push(`  audience: auto=${it.audAuto} chosen=${it.aud}${it.audUser ? ' (set by user)' : ''} | cues: ${(it.audHits || []).map((h) => shapeText(h)).join(', ') || 'none'}`);
+    const c = {};
+    it.paras.forEach((p) => { c[p.lab] = (c[p.lab] || 0) + 1; });
+    L.push(`  labels: ${pbTop(c).map(([k, n]) => `${k}×${n}`).join(' ')}`);
+    it.paras.forEach((p, pi) => {
+      if (p.user && p.autoLab && p.autoLab !== p.lab) L.push(`  fixed P${pi + 1}: ${p.autoLab} -> ${p.lab} | starts: ${shapeText(p.t.split(/\s+/).slice(0, 12).join(' '))}`);
+    });
+    const plainInfo = it.paras.map((p, pi) => [p, pi]).filter(([p]) => p.lab === 'information' && !p.user && pbWords(p.t) >= 6).slice(0, 4);
+    for (const [p, pi] of plainInfo) L.push(`  no-cue P${pi + 1} (information): ${shapeText(p.t.split(/\s+/).slice(0, 12).join(' '))}`);
+    if (it.typeUser && it.typeAuto !== it.type) L.push(`  first lines: ${it.paras.slice(0, 4).map((p) => shapeText(p.t.split(/\s+/).slice(0, 8).join(' '))).join(' / ')}`);
+  });
+  return L.join('\n');
+}
+
+/* ---- Screen ---- */
+function pbSetMode(mode) {
+  document.body.classList.toggle('mode-prec', mode === 'prec');
+  document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  try { localStorage.setItem(PB_MODE_KEY, mode); } catch (e) { /* ignore */ }
+  if (mode === 'prec') pbRender();
+}
+function pbTypeOptions(sel) {
+  return pbAllTypes().map((t) => `<option value="${escHtml(t.id)}"${t.id === sel ? ' selected' : ''}>${escHtml(t.label)}</option>`).join('') + '<option value="__new">+ New type…</option>';
+}
+function pbAudOptions(sel) { return PB_AUDIENCES.map((a) => `<option value="${a.id}"${a.id === sel ? ' selected' : ''}>${escHtml(a.label)}</option>`).join(''); }
+function pbLabOptions(sel) { return PB_LABEL_ORDER.map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${escHtml(PB_LABELS[k][0])}</option>`).join(''); }
+function pbTextHtml(t, sus) {
+  let html = '';
+  for (const part of t.split(/(\[[A-Z][A-Z-]*?(?:-\d+)?(?:-SHORT)?\])/)) {
+    if (!part) continue;
+    const m = /^\[([A-Z][A-Z-]*?)(?:-\d+)?(?:-SHORT)?\]$/.exec(part);
+    if (m) { html += `<span class="tag c-${escHtml(m[1])}">${escHtml(part)}</span>`; continue; }
+    let h = escHtml(part);
+    if (sus && sus.length) {
+      const re = new RegExp('(?<![\\p{L}\\p{N}])(' + sus.map((s) => flexPattern(escHtml(s.text))).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+      h = h.replace(re, '<mark class="suspect" title="Possible miss: highlight it to remove it">$1</mark>');
+    }
+    html += h;
+  }
+  return html;
+}
+function pbVisibleItems() {
+  const f = PB.filter;
+  return PB.items.filter((it) => f === 'all' || (f === '__unsure' ? it.status === 'ready' && it.unsure : f === '__check' ? (it.suspects || []).length : it.type === f));
+}
+function pbRenderStatus() {
+  const ready = PB.items.filter((it) => it.status === 'ready');
+  const waiting = PB.items.filter((it) => it.status === 'waiting' || it.status === 'reading').length;
+  const unsure = ready.filter((it) => it.unsure).length;
+  const check = ready.filter((it) => (it.suspects || []).length).length;
+  const bits = [plural(ready.length, 'document')];
+  if (waiting) bits.push(`<b>reading ${waiting}…</b>`);
+  if (unsure) bits.push(`<span class="pb-warn">${unsure} need${unsure === 1 ? 's' : ''} a type</span>`);
+  if (check) bits.push(`<span class="pb-warn">${check} with possible misses</span>`);
+  $('pbStatus').innerHTML = bits.join(' · ');
+  $('pbExportBtn').disabled = !ready.length;
+}
+function pbItemHtml(it, n) {
+  const name = PB.names.get(it.id) || it.name || 'document';
+  if (it.status !== 'ready') {
+    return `<div class="pb-item ${it.status === 'error' ? 'err' : 'wait'}" data-id="${it.id}"><div class="pb-row"><span class="pb-n">#${n}</span><span class="pb-name">${escHtml(name)}</span>
+      <span class="muted small-text">${it.status === 'error' ? escHtml(it.error || 'Could not read') : it.status === 'reading' ? 'Reading and anonymising…' : 'Waiting…'}</span><div class="grow"></div>
+      <button type="button" class="small danger" data-pb="del" title="Remove">✕</button></div></div>`;
+  }
+  const open = PB.open.has(it.id);
+  const sus = it.suspects || [];
+  const conf = it.typeUser ? '<span class="pb-ok" title="You set or confirmed this type">✓</span>'
+    : it.unsure ? `<span class="pb-ask">Not sure: is this right? <button type="button" class="small" data-pb="confirm">Yes</button></span>`
+      : `<button type="button" class="link small" data-pb="confirm" title="Confirm the type so it learns from this document">confirm</button>`;
+  const typeCtl = PB.newTypeFor === it.id
+    ? `<input type="text" class="pb-newtype" data-pb="newtype" placeholder="Name the new type" spellcheck="false"><button type="button" class="small primary" data-pb="newtype-ok">Add</button><button type="button" class="small" data-pb="newtype-x">Cancel</button>`
+    : `<select data-pb="type" title="Document type">${pbTypeOptions(it.type)}</select>${conf}`;
+  const aud = PB_CORRESPONDENCE.has(it.type) ? `<label class="small-text muted">to <select data-pb="aud" title="Who it is written to">${pbAudOptions(it.aud || 'unknown')}</select></label>` : '';
+  let body = '';
+  if (open) {
+    const susHtml = sus.length ? `<div class="pb-sus"><b class="small-text">Possible misses:</b> ${sus.map((s, i) => `<span class="pb-chip"><span>${escHtml(s.text)}</span> <span class="muted">${escHtml(s.why)}${s.count > 1 ? ' ×' + s.count : ''}</span>
+        <button type="button" class="small" data-pb="sus-x" data-i="${i}" title="Replace it everywhere in this document">Remove</button><button type="button" class="small" data-pb="sus-ok" data-i="${i}" title="It is fine to leave">Fine</button></span>`).join('')}</div>` : '';
+    const notes = pbFormatNotes(it).map((x) => `<li>${escHtml(x.text)}</li>`).join('');
+    const paras = it.paras.map((p, i) => `<div class="pb-p${p.user ? ' user' : ''}${p.msg ? ' old' : ''}" data-pi="${i}">
+        <div class="pb-lab"><select data-pb="lab">${pbLabOptions(p.lab)}</select><span class="pb-why">${p.user ? 'set by you' : escHtml(p.why || '')}${(p.also || []).length ? ' · also ' + escHtml(p.also.map(pbLabelName).join(', ').toLowerCase()) : ''}</span></div>
+        <div class="pb-t">${pbTextHtml(p.t, sus)}</div></div>`).join('');
+    body = `<div class="pb-body">${susHtml}
+      <div class="pb-cols"><div><b class="small-text">Formatting found</b><ul class="pb-notes">${notes || '<li class="muted">Nothing notable</li>'}</ul></div>
+      <div><b class="small-text">Note for the AI (optional)</b><textarea data-pb="note" rows="2" placeholder="e.g. Reply to a buyer's solicitor about a missing FENSA certificate">${escHtml(it.note || '')}</textarea></div></div>
+      <div class="muted small-text pb-tip">Change a label if it is wrong: it remembers the first words and labels similar paragraphs the same way. Highlight any text to remove it.</div>
+      <div class="pb-paras">${paras}</div></div>`;
+  }
+  return `<div class="pb-item${it.include ? '' : ' off'}${open ? ' open' : ''}" data-id="${it.id}">
+    <div class="pb-row">
+      <input type="checkbox" data-pb="inc" ${it.include ? 'checked' : ''} title="Include in the export">
+      <span class="pb-n">#${n}</span>
+      <span class="pb-name" title="${PB.names.has(it.id) ? 'Original file name: shown on this device only and never exported' : 'File name with details removed'}">${escHtml(name)}</span>
+      ${typeCtl} ${aud}
+      <span class="muted small-text">${it.fmt.words} words · ${it.removed || 0} removed</span>
+      ${sus.length ? `<span class="pb-warn small-text">${plural(sus.length, 'possible miss', 'possible misses')}</span>` : ''}
+      <div class="grow"></div>
+      <button type="button" class="small${open ? ' primary' : ''}" data-pb="toggle">${open ? 'Close' : 'Review'}</button>
+      <button type="button" class="small danger" data-pb="del" title="Remove from the pack">✕</button>
+    </div>
+    <div class="pb-purpose small-text">${escHtml(it.purpose)}${it.topics.length ? ' · <span class="muted">' + escHtml(it.topics.join(', ')) + '</span>' : ''}</div>
+    ${body}
+  </div>`;
+}
+function pbRender() {
+  if (!document.body.classList.contains('mode-prec')) return;
+  const sel = $('pbFilter');
+  const ready = PB.items.filter((it) => it.status === 'ready');
+  const counts = {};
+  ready.forEach((it) => { counts[it.type] = (counts[it.type] || 0) + 1; });
+  const opts = [['all', `All (${PB.items.length})`]];
+  if (ready.some((it) => it.unsure)) opts.push(['__unsure', 'Needs a type']);
+  if (ready.some((it) => (it.suspects || []).length)) opts.push(['__check', 'Possible misses']);
+  for (const id of pbTypesInUse(ready)) opts.push([id, `${pbTypeLabel(id)} (${counts[id]})`]);
+  if (!opts.some((o) => o[0] === PB.filter)) PB.filter = 'all';
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${escHtml(v)}"${v === PB.filter ? ' selected' : ''}>${escHtml(l)}</option>`).join('');
+  const vis = pbVisibleItems();
+  $('pbList').innerHTML = vis.length ? vis.map((it) => pbItemHtml(it, PB.items.indexOf(it) + 1)).join('')
+    : `<div class="pb-empty muted">${PB.items.length ? 'Nothing matches this filter.' : 'No documents yet. Drop some above, paste an email, or add the made-up examples to see how it works.'}</div>`;
+  $('pbClear').disabled = !PB.items.length;
+  pbRenderStatus();
+  pbRenderSide();
+  if (PB.newTypeFor) { const inp = document.querySelector('.pb-newtype'); if (inp) inp.focus(); }
+}
+let pbSideTimer = null;
+function pbRenderSide() {
+  clearTimeout(pbSideTimer);
+  pbSideTimer = setTimeout(() => {
+    const items = pbReadyItems(false);
+    $('pbRules').textContent = items.length ? pbRulesText(items) : 'Rules appear here as documents are added.';
+    $('pbReport').textContent = pbReport();
+    const L = PB.learn;
+    $('pbLearnInfo').textContent = `Learned so far: ${plural(L.types.length, 'new type')}, ${plural(Object.values(L.cent).reduce((n, c) => n + c.n, 0), 'confirmed example')}, ${plural(L.cues.length, 'paragraph correction')}.`;
+  }, 60);
+}
+
+/* ---- Wiring ---- */
+const PB_SAMPLES = [
+  { name: 'Made-up email - replies to enquiries.txt', text: `From: Hannah Whitlow <h.whitlow@brookfieldlaw.example.co.uk>
+Sent: Tuesday, 8 December 2026 14:12
+To: Owen Pritchard <owen.pritchard@marlowesolicitors.example.co.uk>
+Subject: RE: 27 Orchard Rise, Tamworth B79 8QT - additional enquiries
+
+Dear Owen
+
+Thank you for your email of 4 December. Our client's replies to your additional enquiries are set out below.
+
+1. Please confirm whether the boiler has been serviced in the last 12 months.
+Reply: Our client confirms the boiler was last serviced in March 2026. We attach a copy of the service record.
+
+2. Please provide a copy of the FENSA certificate for the replacement windows.
+Reply: Our client is not aware of a FENSA certificate. We suggest your client considers indemnity insurance, which our client will pay for.
+
+3. Has the property been affected by flooding?
+Reply: Not so far as our client is aware.
+
+Once you have considered these replies please let us know whether you are in a position to exchange. Our client would like to exchange by 18 December.
+
+Kind regards
+
+Hannah Whitlow
+Associate Solicitor
+Brookfield Law LLP
+Tel: 01827 555 019
+
+This email and any attachments are confidential and intended solely for the addressee. Brookfield Law LLP is authorised and regulated by the Solicitors Regulation Authority. We will never change our bank details by email.` },
+  { name: 'Made-up letter - additional enquiries.txt', text: `Our ref: OP/2231
+Your ref: HW/TAM/77
+
+3 December 2026
+
+Brookfield Law LLP
+12 Church Street
+Tamworth
+B79 7DH
+
+Dear Sirs
+
+Re: 27 Orchard Rise, Tamworth B79 8QT
+Your clients: Mr and Mrs Kerridge
+Our client: Miss Joanne Fairley
+
+We refer to the above matter and have now reviewed the contract papers. We should be grateful for your replies to the following additional enquiries.
+
+1. The TA6 says that the windows were replaced in 2019. Please provide a copy of the FENSA certificate.
+
+2. Please confirm whether the boiler has been serviced in the last 12 months and provide a copy of the service record.
+
+3. The local search reveals a planning application for a rear extension. Please confirm whether the extension was built and, if so, provide the completion certificate.
+
+Please note that our client's lender requires these replies before we can report on title.
+
+We look forward to hearing from you.
+
+Yours faithfully
+
+Marlowe Solicitors` },
+  { name: 'Made-up email - chaser.txt', text: `From: Owen Pritchard
+Sent: Tuesday, 15 December 2026 09:05
+To: Hannah Whitlow
+Subject: 27 Orchard Rise - exchange
+
+Hi Hannah
+
+We have still not received the signed contract from your clients. Please could you let us have an update today, as our client's mortgage offer expires on 31 December.
+
+Once we have the signed contract we will be ready to exchange.
+
+Many thanks
+
+Owen` },
+  { name: 'Made-up report on title.txt', text: `REPORT ON TITLE
+Property: 27 Orchard Rise, Tamworth B79 8QT
+Buyer: Miss Joanne Fairley
+
+1. TENURE
+The property is freehold and registered at HM Land Registry under title number SF448812 with title absolute.
+
+2. COVENANTS
+The register shows restrictive covenants dated 1987 that prevent the property being used for any trade or business. In our view these will not affect your use of the property as a family home.
+
+3. SEARCHES
+The local authority search reveals no adverse entries. The drainage and water search confirms the property is connected to the public sewer.
+
+4. PLANNING
+There is no completion certificate for the rear extension. We recommend indemnity insurance, which the seller has agreed to pay for. Please note that the policy will not cover you if you contact the council about the extension.
+
+5. NEXT STEPS
+Please sign the enclosed contract and transfer and return them to us. Once we receive the signed documents and your deposit we will be in a position to exchange.
+
+Yours sincerely
+
+Marlowe Solicitors` },
+  { name: 'Made-up will.txt', sample: 'will' }
+];
+
+function pbShowPop(html, rect) {
+  const pop = $('pbPop');
+  pop.innerHTML = html;
+  pop.classList.remove('hidden');
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = Math.min(window.innerWidth - w - 8, Math.max(8, rect.left + rect.width / 2 - w / 2));
+  let y = rect.bottom + 8;
+  if (y + h > window.innerHeight - 8) y = Math.max(8, rect.top - h - 8);
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+}
+function pbHidePop() { $('pbPop').classList.add('hidden'); PB.pop = null; }
+
+function pbInit() {
+  pbLoadLearn();
+  let mode = 'anon';
+  try { mode = localStorage.getItem(PB_MODE_KEY) || 'anon'; } catch (e) { /* ignore */ }
+  document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => pbSetMode(b.dataset.mode); });
+  const fi = $('pbFileInput');
+  $('pbDrop').onclick = () => fi.click();
+  $('pbDrop').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } };
+  fi.onchange = () => { pbAddFiles(fi.files); fi.value = ''; };
+  $('pbPasteBtn').onclick = () => { $('pbPasteBox').classList.toggle('hidden'); $('pbPasteText').focus(); };
+  $('pbPasteAdd').onclick = () => { pbAddText($('pbPasteText').value); $('pbPasteText').value = ''; $('pbPasteBox').classList.add('hidden'); };
+  $('pbPasteCancel').onclick = () => { $('pbPasteText').value = ''; $('pbPasteBox').classList.add('hidden'); };
+  $('pbSamplesBtn').onclick = () => pbEnqueue(PB_SAMPLES.map((s) => ({ name: s.name, text: s.sample ? SAMPLES[s.sample].text : s.text })));
+  $('pbFilter').onchange = () => { PB.filter = $('pbFilter').value; pbRender(); };
+  $('pbExportBtn').onclick = (e) => { e.stopPropagation(); $('pbExportMenu').classList.toggle('hidden'); };
+  $('pbExMd').onclick = () => pbExport('md');
+  $('pbExJson').onclick = () => pbExport('json');
+  $('pbExCopy').onclick = () => pbExport('copy');
+  $('pbClear').onclick = () => {
+    if ($('pbClear').dataset.armed !== '1') { $('pbClear').dataset.armed = '1'; $('pbClear').textContent = 'Click again to remove all'; setTimeout(() => { $('pbClear').dataset.armed = ''; $('pbClear').textContent = 'Remove all documents'; }, 3500); return; }
+    pbUnstore(PB.items.map((it) => it.id)); PB.items = []; PB.queue = []; PB.open.clear(); PB.names.clear();
+    $('pbClear').dataset.armed = ''; $('pbClear').textContent = 'Remove all documents';
+    pbRender(); toast('All documents removed. What it has learned is kept.');
+  };
+  $('pbCopyReport').onclick = async () => { try { await navigator.clipboard.writeText(pbReport()); toast('Tuning report copied.'); } catch (e) { toast('Select the report and press Ctrl+C.'); } };
+  $('pbCopyRules').onclick = async () => { try { await navigator.clipboard.writeText($('pbRules').textContent); toast('Rules copied.'); } catch (e) { toast('Select the rules and press Ctrl+C.'); } };
+  $('pbLearnSave').onclick = () => downloadBlob(new Blob([JSON.stringify(PB.learn, null, 1)], { type: 'application/json' }), 'precedent-builder-learning.json');
+  $('pbLearnLoad').onclick = () => $('pbLearnFile').click();
+  $('pbLearnFile').onchange = async () => {
+    const f = $('pbLearnFile').files[0]; $('pbLearnFile').value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || !Array.isArray(d.cues) || typeof d.cent !== 'object') throw new Error('bad');
+      PB.learn = { types: d.types || [], cent: d.cent, cues: d.cues };
+      pbSaveLearn();
+      for (const it of PB.items) if (it.status === 'ready') { pbAnalyse(it); pbStore(it); }
+      pbRender(); toast('Learning restored.');
+    } catch (e) { toast('That file is not a Precedent builder learning file.'); }
+  };
+  $('pbLearnForget').onclick = () => {
+    if ($('pbLearnForget').dataset.armed !== '1') { $('pbLearnForget').dataset.armed = '1'; $('pbLearnForget').textContent = 'Click again to forget'; setTimeout(() => { $('pbLearnForget').dataset.armed = ''; $('pbLearnForget').textContent = 'Forget it all'; }, 3500); return; }
+    PB.learn = { types: [], cent: {}, cues: [] }; pbSaveLearn();
+    for (const it of PB.items) if (it.status === 'ready') { it.learnedAs = null; pbAnalyse(it); pbStore(it); }
+    $('pbLearnForget').dataset.armed = ''; $('pbLearnForget').textContent = 'Forget it all';
+    pbRender(); toast('Forgotten. Your own type and label choices on documents already added are kept.');
+  };
+
+  const list = $('pbList');
+  list.addEventListener('change', (ev) => {
+    const el = ev.target, card = el.closest('.pb-item'); if (!card) return;
+    const it = pbItemById(card.dataset.id); if (!it) return;
+    const what = el.dataset.pb;
+    if (what === 'inc') { it.include = el.checked; pbStore(it); pbRender(); }
+    else if (what === 'type') {
+      if (el.value === '__new') { PB.newTypeFor = it.id; pbRender(); return; }
+      pbSetType(it, el.value); pbRender(); toast(`Learned. Type set to: ${pbTypeLabel(it.type)}.`);
+    } else if (what === 'aud') { it.aud = el.value; it.audUser = true; pbStore(it); pbRender(); }
+    else if (what === 'lab') {
+      const p = it.paras[+el.closest('.pb-p').dataset.pi];
+      if (!p.user) p.autoLab = p.lab;
+      p.lab = el.value; p.user = true; p.why = '';
+      pbTeachLabel(it, p);
+      pbRelabelAll(); pbRender();
+    } else if (what === 'note') { it.note = el.value.trim(); pbStore(it); }
+  });
+  list.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-pb]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA' || b.type === 'checkbox') return;
+    const card = b.closest('.pb-item'); const it = card && pbItemById(card.dataset.id); if (!it) return;
+    const what = b.dataset.pb;
+    if (what === 'toggle') { if (PB.open.has(it.id)) PB.open.delete(it.id); else PB.open.add(it.id); pbRender(); }
+    else if (what === 'del') { PB.items = PB.items.filter((x) => x !== it); PB.queue = PB.queue.filter((q) => q.item !== it); pbUnstore([it.id]); pbRender(); }
+    else if (what === 'confirm') { pbSetType(it, it.type); pbRender(); toast(`Thanks. It will use this ${pbTypeLabel(it.type).toLowerCase()} to recognise others.`); }
+    else if (what === 'newtype-x') { PB.newTypeFor = null; pbRender(); }
+    else if (what === 'newtype-ok') {
+      const label = (card.querySelector('.pb-newtype').value || '').trim();
+      if (!label) return;
+      let t = PB.learn.types.find((x) => x.label.toLowerCase() === label.toLowerCase());
+      if (!t) { t = { id: 'c_' + pbUid(), label }; PB.learn.types.push(t); pbSaveLearn(); }
+      PB.newTypeFor = null; pbSetType(it, t.id); pbRender(); toast(`New type "${label}" added. It will look for more like this one.`);
+    } else if (what === 'sus-x' || what === 'sus-ok') {
+      const s = (it.suspects || [])[+b.dataset.i]; if (!s) return;
+      if (what === 'sus-ok') { it.suspects = it.suspects.filter((x) => x !== s); pbStore(it); }
+      else { const n = pbRedact([it], s.text, guessCat(s.text)); toast(`Removed ${plural(n, 'time')}.`); }
+      pbRender();
+    }
+  });
+  list.addEventListener('keydown', (ev) => { if (ev.target.dataset.pb === 'newtype' && ev.key === 'Enter') { const ok = ev.target.closest('.pb-item').querySelector('[data-pb="newtype-ok"]'); if (ok) ok.click(); } });
+  list.addEventListener('mouseup', (ev) => {
+    if (!ev.target.closest('.pb-t')) return;
+    setTimeout(() => {
+      const sel = window.getSelection();
+      const text = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, ' ').trim() : '';
+      if (text.length < 2 || text.length > 200 || /\[[A-Z-]+\]/.test(text) && text.replace(PB_PH, '').trim().length < 2) return;
+      const card = ev.target.closest('.pb-item');
+      PB.pop = { id: card.dataset.id, text };
+      const cat = guessCat(text);
+      pbShowPop(`<div class="q">${escHtml(text)}</div><div class="row"><select id="pbPopCat">${catOptions(cat)}</select>
+        <button type="button" class="primary" data-pp="one">Remove here</button><button type="button" data-pp="all">Remove from all</button></div>
+        <div class="hint">Replaces every match with a [TYPE] tag.</div>`, sel.getRangeAt(0).getBoundingClientRect());
+    }, 0);
+  });
+  $('pbPop').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-pp]'); if (!b || !PB.pop) return;
+    const it = pbItemById(PB.pop.id);
+    const items = b.dataset.pp === 'all' ? pbReadyItems(true) : it ? [it] : [];
+    const n = pbRedact(items, PB.pop.text, $('pbPopCat').value);
+    pbHidePop(); window.getSelection().removeAllRanges();
+    toast(`Removed ${plural(n, 'time')}.`); pbRender();
+  });
+  document.addEventListener('mousedown', (e) => { if (!e.target.closest('#pbPop')) pbHidePop(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dl-wrap')) $('pbExportMenu').classList.add('hidden'); });
+  // paste an email (or files) straight onto the page
+  document.addEventListener('paste', (e) => {
+    if (!document.body.classList.contains('mode-prec')) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const cd = e.clipboardData; if (!cd) return;
+    const files = [...(cd.files || [])].filter((f) => /\.(docx|pdf|txt|md|msg|eml)$/i.test(f.name));
+    if (files.length) { e.preventDefault(); pbAddFiles(files); return; }
+    let text = cd.getData('text/plain');
+    if (!text && cd.getData('text/html')) text = htmlToText(cd.getData('text/html'));
+    if (text && text.trim().length > 20) { e.preventDefault(); pbAddText(text); toast('Pasted text added.'); }
+  });
+  pbLoadItems().then(() => { pbSetMode(mode); });
+  pbSetMode(mode);
+}
+window.addEventListener('DOMContentLoaded', pbInit);
+window.__pb = { PB, pbFormatNotes, pbAnonymise, pbAnalyse, pbMarkdown, pbJson, pbReport, pbRulesText, pbAddText, pbReadyItems, readCfb, readMsg, readEml };
 </script>
 <!-- ==========================================================================
      Bundled libraries (do not edit). Kept here so the page works with no network.
