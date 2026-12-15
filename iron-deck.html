@@ -966,7 +966,7 @@ function artFor(c) { const u = customArt(c); return u ? `<img src="${u}" alt="" 
 /* =========================================================================
  * TOP BAR + TABS
  * ========================================================================= */
-const TABS = [['train', 'Train'], ['decks', 'Decks'], ['binder', 'Binder'], ['packs', 'Packs'], ['log', 'Log']];
+const TABS = [['train', 'Train'], ['decks', 'Decks'], ['binder', 'Binder'], ['packs', 'Packs'], ['log', 'Log'], ['studio', 'Art studio']];
 const packTotal = () => Object.values(S.packs).reduce((a, b) => a + (b || 0), 0);
 function renderTop() {
   const lv = level(S.xp), a = xpAt(lv), b = xpAt(lv + 1);
@@ -986,6 +986,7 @@ function render() {
   else if (t === 'binder') v.innerHTML = binderHTML();
   else if (t === 'packs') v.innerHTML = packsHTML();
   else if (t === 'log') v.innerHTML = logHTML();
+  else if (t === 'studio') v.innerHTML = studioHTML();
   tick();
 }
 
@@ -1472,6 +1473,161 @@ function logHTML() {
 }
 
 /* =========================================================================
+ * ART STUDIO: copy-ready prompts for generating card art (matches the art guide doc)
+ * ========================================================================= */
+const ART_POSE = {
+  squat: ['Bottom of a squat, thighs parallel, arms reaching straight forward for balance, no equipment, heels flat', 'side view'],
+  lunge: ['Mid-stride walking lunge, front knee at 90 degrees, back knee hovering an inch off the floor, a dumbbell hanging in each hand, footprints behind', 'side view'],
+  bridge: ['Lying on the back, knees bent, feet flat, hips pushed high so knees, hips and shoulders form a straight ramp, arms flat on the floor', 'side view'],
+  calf: ['Standing tall on the edge of a step, heels lifted as high as possible, ankles fully extended, hands on hips', 'low side view'],
+  goblet: ['Bottom of a squat holding one kettlebell by the horns against the chest, elbows inside the knees', 'low three-quarter view'],
+  wallsit: ['Back flat against a wall, thighs parallel to the floor, shins vertical, arms crossed, a determined grimace', 'side view'],
+  stepup: ['One foot planted on a knee-high box, driving up so the body is tall over that foot, the other knee lifting, dumbbells in hand', 'three-quarter view'],
+  rdl: ['Romanian deadlift: hips pushed far back, knees only softly bent, flat back almost parallel to the floor, barbell hanging at mid-shin close to the legs', 'side view'],
+  bss: ['Bulgarian split squat: rear foot laces-down on a bench behind, front leg in a deep lunge, torso upright, dumbbells at the sides', 'side view'],
+  boxjump: ['Mid-air above a tall wooden box, knees tucked to the chest, arms swung forward, a puff of chalk dust below', "worm's-eye view"],
+  backsquat: ['Bottom of a squat with a loaded barbell across the upper back, hands gripping outside the shoulders, chest up, knees out', 'low three-quarter view'],
+  frontsquat: ['Bottom of a squat with the barbell resting on the front of the shoulders, elbows pointing straight forward and high, torso very upright', 'side view'],
+  deadlift: ['The moment the plates leave the floor: hips just above knees, flat back, arms straight, bar against the shins, bar bending under heavy plates', 'low three-quarter view'],
+  pistol: ['Balanced on one leg at the bottom of a squat, the other leg held straight out in front just off the floor, arms forward', 'side view'],
+  nordic: ['Kneeling on a pad with ankles anchored under a bar, body a straight line from knees to head, leaning forward at 45 degrees, hands ready to catch', 'side view'],
+  pushup: ['Bottom of a push-up, chest a fist above the floor, body one straight line, hands under the shoulders', 'side view'],
+  incline: ['Hands on a bench edge, feet on the floor, body a straight diagonal, chest lowered to the bench', 'side view'],
+  pike: ['Pike push-up: hips high in an upside-down V, head lowering between the hands toward the floor', 'side view'],
+  lateral: ['Standing, arms raised straight out to the sides to shoulder height, a light dumbbell in each hand, slight elbow bend', 'front view'],
+  floorpress: ['Lying on the floor, knees bent, pressing two dumbbells straight up over the chest', 'three-quarter view'],
+  triext: ['Standing, one dumbbell held in both hands behind the head, elbows pointing at the ceiling', 'side view'],
+  diamond: ['Bottom of a push-up with the hands together under the chest, thumbs and index fingers touching in a diamond, elbows tucked', 'front three-quarter view'],
+  arnold: ['Seated on a bench, dumbbells halfway up, palms rotating from facing in to facing out, a spiral motion trail', 'front view'],
+  dips: ['Between parallel bars, arms bent to 90 degrees, body upright with a slight forward lean, knees bent and ankles crossed', 'over-the-shoulder view'],
+  bench: ['Lying on a flat bench, feet planted, lowering a loaded barbell to the lower chest', 'over-the-shoulder view'],
+  ohp: ['Standing, barbell locked out straight overhead, head pushed through the arms, glutes squeezed', 'low three-quarter view'],
+  clap: ['Body airborne above the floor in a push-up line, hands clapping under the chest, motion lines', 'side view'],
+  archer: ['Wide push-up, lowering over one bent arm while the other arm stays straight out to the side like drawing a bow', 'front three-quarter view'],
+  hspu: ['Upside down in a handstand against a wall, head lowered to a cushion, arms bent, legs straight up', 'side view'],
+  invrow: ['Hanging under a waist-high bar, body straight with heels on the floor, chest pulled up to the bar', 'side view'],
+  dbrow: ['One knee and hand on a bench, back flat, the other hand rowing a dumbbell up to the hip, elbow high', 'rear three-quarter view'],
+  curl: ['Standing, elbows pinned to the sides, dumbbells curled up to the shoulders, palms facing up', 'front three-quarter view'],
+  hammer: ['Standing, elbows pinned, dumbbells curled with thumbs pointing up like holding hammers', 'side view'],
+  pullapart: ['Standing, arms straight in front at shoulder height, pulling a resistance band apart to the chest', 'front view'],
+  superman: ['Lying face down, arms stretched forward and legs straight back, both lifted off the floor like flying', 'side view'],
+  facepull: ['Standing, pulling a rope from a high anchor toward the eyes, elbows high and wide, hands beside the ears', 'rear three-quarter view'],
+  chinup: ['Chin over the bar, palms facing the body, shoulder-width grip, elbows tucked in front', 'front view'],
+  bbrow: ['Bent over with a flat back at 45 degrees, rowing a barbell into the belly button, elbows driving back', 'side view'],
+  pullup: ['Chin over the bar, wide overhand grip, palms facing away, elbows flared to the sides', 'rear three-quarter view'],
+  wpullup: ['Top of a pull-up with a dipping belt and a heavy plate hanging between the legs', 'low three-quarter view'],
+  muscleup: ['Hips at the bar, chest above it, transitioning from the pull into the press, arms bent', "worm's-eye view"],
+  plank: ['Resting on the forearms and toes, body perfectly straight and still, a calm focused face', 'side view'],
+  climber: ['Push-up position with one knee driven to the chest, the other leg extended, motion blur on the legs', 'dutch tilt action view'],
+  jacks: ['Mid-jump, arms overhead, legs spread wide in a star shape', 'front view'],
+  twist: ['Seated in a V, leaning back, feet lifted, hands together rotated to one side of the hips', 'top-down three-quarter view'],
+  skip: ['Light bounce on the toes, a jump rope blurred in an arc overhead', 'front three-quarter view'],
+  hollow: ['Lying on the back, lower back pressed down, arms and straight legs lifted off the floor in a banana shape', 'side view'],
+  burpee: ['The jump at the top of a burpee, body fully extended, hands clapping overhead, a dust trail from the floor', 'dutch tilt action view'],
+  kbswing: ['Hips snapped forward, standing tall, kettlebell floating at chest height on straight arms', 'side view'],
+  legraise: ['Hanging from a bar with straight arms, straight legs raised to hip height or higher in an L', 'side view'],
+  sprint: ['Full sprint, front knee high, opposite arm driving forward, body leaning in, speed lines', 'dutch tilt action view'],
+  lsit: ['Hands on low parallettes, arms locked, body lifted off the floor, legs held straight out in an L', 'side view'],
+  dragon: ['Lying on a bench gripping it behind the head, body rigid and straight, raised from the shoulders to point diagonally at the sky', 'low side view']
+};
+const ART_CHAR = {
+  brick: 'Brick, a stocky broad-shouldered man with light-tan skin, a thick dark-brown beard and short hair, red sleeveless tee, black shorts, black lifting shoes, a lifting belt',
+  vega: 'Vega, a lean athletic woman with deep-brown skin and a long bright-cyan ponytail, sky-blue crop top, navy running tights, white trainers',
+  juno: 'Juno, a slim wiry woman with fair skin and a violet hair bun, purple vest, indigo leggings, light-grey shoes, chalked hands',
+  coach: 'Coach Ma, a fit older woman in her sixties with silver hair under a green cap, green tracksuit top, dark-green joggers, a whistle round the neck',
+  ronin: 'Ronin, a focused martial artist with tan skin and black hair, a red headband with trailing tails, white gi, barefoot',
+  kai: 'Kai, a cheerful young man with brown skin and a short black mohawk, teal rash vest, patterned board shorts, barefoot, shell necklace',
+  mabel: 'Mabel, a tiny fierce grandmother with round glasses, a white bun, pink cardigan over a gym vest, purple leggings, high-top trainers',
+  tank: 'Tank, a friendly cartoon brown bear standing upright, orange vest, navy shorts, sweatband on one wrist',
+  pixel: 'Pixel, a small grey humanoid robot with a square head, a glowing cyan visor and a red-tipped antenna, slate-grey armour plates',
+  nova: 'Nova, an astronaut athlete in a sleek white and orange flight suit with a clear bubble helmet, warm brown skin, blonde curls inside the helmet'
+};
+const ART_LOC = {
+  home: 'Home Gym, a cosy garage gym, wooden floor, a green yoga mat, a window with daylight, a shelf with plants and water bottles',
+  dungeon: 'Iron Dungeon, a torch-lit stone vault, iron chains, old iron plates stacked against brick walls, warm flickering light',
+  rooftop: 'Neon Rooftop, a city rooftop at night, skyscrapers with pink and cyan neon windows, a full moon, wet reflective floor',
+  beach: 'Sunset Beach, golden sand, a palm tree, calm sea, a huge orange sun setting on the horizon, pink and purple sky',
+  dojo: 'Bamboo Dojo, a bamboo forest dojo with tatami floor, a glowing red paper lantern, soft green light through the stalks',
+  summit: 'Summit Peak, a rocky mountain summit at dawn, snow-capped peaks below, a small red flag, pastel sunrise sky',
+  jungle: 'Jungle Ruins, overgrown stone temple steps, hanging vines, giant leaves, shafts of light through mist',
+  glacier: 'Glacier Cave, a glowing blue ice cavern, icicles, frosty breath in the air, crystal reflections',
+  volcano: 'Volcano Forge, a black basalt ledge beside a volcano, rivers of lava, floating embers, red smoky sky',
+  orbital: 'Orbital Station, a space station gym behind a huge round window, a ringed planet and stars outside, metal floor with hazard stripes'
+};
+const ART_STYLES = [
+  ['Classic painted (main set)', 'soft painted watercolour with clean ink outlines, bright saturated colour, gentle cel shading, friendly rounded shapes'],
+  ['Glossy 3D toy', 'stylised 3D render like a vinyl collectible figure, soft studio lighting, subsurface glow, chunky proportions'],
+  ['Retro 16-bit', 'detailed 16-bit pixel art with a limited palette, crisp dithering, side-scrolling game feel'],
+  ['Anime action', 'dynamic anime key frame, bold line weight, speed lines, dramatic rim light, expressive face'],
+  ['Gouache storybook', "matte gouache with visible brush texture, warm muted palette, children's book charm"],
+  ['Comic halftone', 'pop-art comic panel, thick black outlines, halftone dots, flat bold colours'],
+  ['Neon synthwave', 'dark scene lit by neon pink and cyan, glowing edges, chrome highlights, 1980s arcade mood'],
+  ['Ukiyo-e woodblock', 'Japanese woodblock print, flat colour areas, carved line work, stylised waves and clouds'],
+  ['Clay stop-motion', 'plasticine claymation look, fingerprint texture, miniature set, soft tilt-shift depth'],
+  ['Holo full-art (shinies)', 'full-bleed art, the athlete breaking out of the scene, prismatic rainbow foil light, sparkles, extra-saturated colour']
+];
+const ART_VIEWS = ['(best for this exercise)', 'true side view, camera level with the hips', 'low three-quarter hero view from the front-left, slightly below hip height', 'front view, camera at chest height', 'rear three-quarter view', "worm's-eye view from the floor looking up", 'top-down view, directly overhead', 'dutch tilt action view, camera tilted 15 degrees, motion blur on the limbs', 'wide establishing shot, small athlete in a big landscape', 'close dramatic framing from the knees up', 'over-the-shoulder view toward the equipment'];
+const TYPE_HEX = { terra: '#A0703C', blaze: '#E8553A', tide: '#3B82C4', volt: '#D9A800', pulse: '#D9468F' };
+let studio = { ex: 'squat', ch: 'brick', loc: 'home', shiny: false, style: 0, view: 0, level: 'ex' };
+function artPrompt(o) {
+  const ex = EXI[o.ex], t = typeOf(ex), pose = ART_POSE[ex.id] || [ex.cue, 'side view'];
+  const style = o.shiny ? ART_STYLES[9][1] : ART_STYLES[o.style][1];
+  const view = o.view ? ART_VIEWS[o.view] : pose[1];
+  const who = o.level === 'ex' ? 'A heroic athlete' : ART_CHAR[o.ch];
+  const where = o.level === 'full' ? ART_LOC[o.loc] : o.level === 'ex' ? 'a simple gym with soft light and a plain wall, background kept understated' : ART_LOC[o.loc];
+  return `Trading card game illustration, 10:7 landscape (1500 x 1050 px), no text, no border, no card frame, no logos.
+${who}, performing a ${ex.name}.
+Pose: ${pose[0]}.
+Setting: ${where}.
+Camera: ${view}.
+Style: ${style}.
+One athlete only, full body in frame, feet visible, clear silhouette, anatomically correct form, equipment clearly visible, subject centred with about 8% clear at every edge, ${TYPES[t].name} accent colour ${TYPE_HEX[t]} in the lighting.${o.shiny ? ' Shiny variant: sparkles and prismatic foil highlights.' : ''}`;
+}
+function artFileName(o) {
+  const parts = [o.ex];
+  if (o.level !== 'ex') parts.push(o.ch);
+  if (o.level === 'full') parts.push(o.loc);
+  if (o.shiny) parts.push('shiny');
+  return parts.join('__') + '.png';
+}
+function studioHTML() {
+  const o = studio;
+  const sel = (key, opts) => `<select class="input" data-studio="${key}">${opts.map(([v, n]) => `<option value="${v}"${String(o[key]) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const prev = { ex: o.ex, ch: o.ch, loc: o.loc, shiny: o.shiny };
+  const missing = [];
+  const seenKey = new Set();
+  Object.values(S.cards).forEach(c => { const k = `${c.ex}__${c.ch}__${c.loc}${c.shiny ? '__s' : ''}`; if (seenKey.has(k) || customArt(c)) return; seenKey.add(k); missing.push(c); });
+  missing.sort((a, b) => EXI[a.ex].no - EXI[b.ex].no);
+  return `<div class="section-title"><h2>Art studio</h2><span class="muted small">Build a prompt, copy it into your image generator, then save the image with the file name shown.</span></div>
+  <div class="builder">
+    <div class="panel">
+      <div class="field"><label>Card</label>${sel('ex', EX.map(e => [e.id, `${String(e.no).padStart(3, '0')} ${e.name}`]))}</div>
+      <div class="field" style="margin-top:10px"><label>Art covers</label>${sel('level', [['ex', 'Every print of this card (exercise only)'], ['ch', 'This card with one character'], ['full', 'This card, character and place']])}</div>
+      ${o.level !== 'ex' ? `<div class="field" style="margin-top:10px"><label>Character</label>${sel('ch', CHARS.map(c => [c.id, `${c.name}, ${c.title}`]))}</div>` : ''}
+      ${o.level === 'full' ? `<div class="field" style="margin-top:10px"><label>Place</label>${sel('loc', LOCS.map(l => [l.id, l.name]))}</div>` : ''}
+      <div class="field" style="margin-top:10px"><label>Style</label>${sel('style', ART_STYLES.map((s, i) => [i, s[0]]))}</div>
+      <div class="field" style="margin-top:10px"><label>Camera</label>${sel('view', ART_VIEWS.map((v, i) => [i, i ? v : 'Best for this exercise (' + (ART_POSE[o.ex] || ['', 'side view'])[1] + ')']))}</div>
+      <label class="row small" style="margin-top:10px"><input type="checkbox" data-studio="shiny" ${o.shiny ? 'checked' : ''}> Shiny version</label>
+      <div style="margin-top:14px;display:flex;justify-content:center">${cardHTML(prev, { w: 200 })}</div>
+    </div>
+    <div class="panel">
+      <div class="field"><label>Prompt</label><textarea id="studioPrompt" class="input" rows="11" readonly style="width:100%;resize:vertical;font-size:.88rem">${esc(artPrompt(o))}</textarea></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-act="copyPrompt">Copy prompt</button><span class="small muted">Save the image as <code id="studioFile">${artFileName(o)}</code></span><button class="btn sm" data-act="copyFile">Copy file name</button></div>
+      <p class="small muted" style="margin-top:12px">Then either load it here with <b>Binder › Load card art</b> (this browser only), or upload it in the project chat so it can be added to the site for every device.</p>
+      <div class="section-title"><h2>Your cards still using drawn art</h2><span class="muted small">${missing.length} print(s)</span></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="copyAllPrompts" ${missing.length ? '' : 'disabled'}>Copy all ${missing.length} prompts</button><span class="small faint">Each comes with its file name, using the style and camera chosen above.</span></div>
+      <div class="deckrows" style="max-height:340px">${missing.slice(0, 200).map(c => `<button class="deckrow" style="border-color:var(--line)" data-act="studioPick" data-ex="${c.ex}" data-ch="${c.ch}" data-loc="${c.loc}" data-shiny="${c.shiny ? 1 : ''}"><span class="n">${esc(EXI[c.ex].name)}${c.shiny ? ' ✦' : ''}</span><span class="small faint">${esc(CHAR[c.ch] ? CHAR[c.ch].name : c.ch)} · ${esc(LOC[c.loc] ? LOC[c.loc].name : c.loc)}</span></button>`).join('') || '<p class="faint small">Every card you own has art loaded.</p>'}</div>
+    </div>
+  </div>`;
+}
+function copyText(txt, msg) {
+  const done = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed: select the text and copy it.'); } t.remove(); }
+
+/* =========================================================================
  * MODAL, TOAST, CONFIRM
  * ========================================================================= */
 function openModal(html, wide) {
@@ -1572,6 +1728,14 @@ const ACT = {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iron-deck-save-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
+  copyPrompt: () => copyText(artPrompt(studio), 'Prompt copied.'),
+  copyFile: () => copyText(artFileName(studio), 'File name copied.'),
+  studioPick: el => { Object.assign(studio, { ex: el.dataset.ex, ch: el.dataset.ch, loc: el.dataset.loc, shiny: !!el.dataset.shiny, level: 'full' }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  copyAllPrompts: () => {
+    const seen = new Set(), out = [];
+    Object.values(S.cards).sort((a, b) => EXI[a.ex].no - EXI[b.ex].no).forEach(c => { const o = { ...studio, ex: c.ex, ch: c.ch, loc: c.loc, shiny: c.shiny, level: 'full' }; const f = artFileName(o); if (seen.has(f) || customArt(c)) return; seen.add(f); out.push(`=== ${f} ===\n${artPrompt(o)}`); });
+    copyText(out.join('\n\n'), `${out.length} prompts copied.`);
+  },
   clearArt: () => { clearArt().then(() => { render(); toast('Loaded art removed.'); }); },
   reset: () => { if (!confirmInline('reset')) return; localStorage.removeItem(SAVE_KEY); editing = null; newGame(); render(); toast('Fresh start. Your starter packs are waiting.'); }
 };
@@ -1593,6 +1757,11 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   if (ev.target.id === 'artFiles' && ev.target.files.length) {
     importArt([...ev.target.files]).then(({ ok, bad }) => { render(); toast(`${ok} image(s) loaded${bad.length ? `, ${bad.length} skipped (name must start with a card id like squat)` : ''}.`); }).catch(() => toast('Could not store the images in this browser.'));
+  }
+  if (ev.target.dataset && ev.target.dataset.studio) {
+    const k = ev.target.dataset.studio;
+    studio[k] = k === 'shiny' ? ev.target.checked : (k === 'style' || k === 'view') ? +ev.target.value : ev.target.value;
+    render();
   }
   if (ev.target.id === 'soundToggle') { S.settings.sound = ev.target.checked; save(); }
   if (ev.target.id === 'importFile' && ev.target.files[0]) {
