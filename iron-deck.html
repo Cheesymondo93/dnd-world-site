@@ -106,68 +106,88 @@ a { color: var(--accent); }
 .tab.on { color: var(--text); border-bottom-color: var(--accent); }
 .tab .dot { position: absolute; top: 6px; right: 4px; min-width: 16px; height: 16px; border-radius: 9px; background: var(--accent-2); color: #3a2a02; font-size: .65rem; line-height: 16px; padding: 0 4px; }
 
-/* ---------- Cards ---------- */
+/* ---------- Cards (classic collectible-card layout, original design) ---------- */
 .card {
-  --w: 200px; --rc: var(--r-C);
+  --w: 200px; --t: #A0703C; --tf: #E9D7B5; --tl: #f6ecd9;
+  --frame: linear-gradient(135deg, #f4f6f8, #aab2bd 22%, #ffffff 45%, #8d96a3 70%, #e7ebef);
   width: var(--w); font-size: calc(var(--w) / 16); aspect-ratio: 5 / 7; flex: none;
-  position: relative; border-radius: .9em; padding: .42em;
-  background: linear-gradient(150deg, var(--rc), color-mix(in srgb, var(--rc) 35%, #0b0f0c) 55%, var(--rc));
-  box-shadow: 0 .5em 1.4em rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18);
-  color: #f5f7f2; user-select: none; -webkit-user-select: none; text-align: left;
+  position: relative; border-radius: .8em; padding: .5em; container-type: inline-size; container-name: card;
+  background: var(--frame);
+  box-shadow: 0 .5em 1.4em rgba(0,0,0,.5), inset 0 0 0 .06em rgba(0,0,0,.35);
+  color: #1d1a16; user-select: none; -webkit-user-select: none; text-align: left; font-family: var(--sans);
   transition: transform .18s, box-shadow .18s, opacity .18s, filter .18s;
 }
-.card.r-U { --rc: var(--r-U); } .card.r-R { --rc: var(--r-R); } .card.r-E { --rc: var(--r-E); } .card.r-L { --rc: var(--r-L); }
+.card.r-R, .card.r-E { --frame: linear-gradient(135deg, #fff3c4, #c8a13e 22%, #fff8dc 45%, #a47c1f 70%, #f6df8f); }
+.card.r-L { --frame: linear-gradient(135deg, #ffd6f5, #9be7ff 20%, #fff6b0 40%, #c4b5fd 60%, #a7f3d0 80%, #ffd6f5); }
+.card.t-terra { --t: #A0703C; --tf: #E9D7B5; --tl: #f7eedd; }
+.card.t-blaze { --t: #E8553A; --tf: #F6C9B4; --tl: #fdebe2; }
+.card.t-tide  { --t: #3B82C4; --tf: #BFD9F2; --tl: #e6f1fb; }
+.card.t-volt  { --t: #D9A800; --tf: #F7E7A1; --tl: #fdf6d6; }
+.card.t-pulse { --t: #D9468F; --tf: #F4C4DC; --tl: #fce8f2; }
 .card-in {
-  height: 100%; border-radius: .6em; overflow: hidden; display: flex; flex-direction: column;
-  background: linear-gradient(180deg, #1b231d, #101511);
-  border: .08em solid rgba(0,0,0,.6);
-}
-.card-head { display: flex; align-items: center; gap: .35em; padding: .35em .45em .3em; }
-.cost {
-  flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; display: grid; place-items: center;
-  font-family: var(--display); font-weight: 700; font-size: 1.05em; color: #04212f;
-  background: radial-gradient(circle at 35% 30%, #e0f7ff, #38bdf8 55%, #0369a1);
-  box-shadow: 0 0 0 .1em rgba(0,0,0,.5), 0 0 .6em rgba(56,189,248,.5);
-}
-.cost.cheaper { background: radial-gradient(circle at 35% 30%, #f7fee7, #a3e635 55%, #3f6212); color: #1a2e05; }
-.card-name { font-family: var(--display); font-weight: 600; font-size: 1.02em; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.card-art { position: relative; margin: 0 .35em; border-radius: .35em; overflow: hidden; aspect-ratio: 200 / 140; border: .08em solid rgba(255,255,255,.18); background: #000; }
-.card-art svg { display: block; width: 100%; height: 100%; }
-.card-type { display: flex; align-items: center; gap: .3em; padding: .3em .5em .1em; font-size: .62em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c8d4c3; }
-.card-type .tier { margin-left: auto; color: var(--rc); }
-.card-fx { margin: .15em .35em 0; padding: .3em .45em; border-radius: .35em; background: rgba(255,255,255,.06); font-size: .66em; line-height: 1.3; min-height: 3.4em; color: #e5ece2; }
-.card-fx b { color: var(--accent); }
-.card-rx { display: flex; align-items: baseline; gap: .3em; padding: .2em .5em 0; margin-top: auto; }
-.card-rx .big { font-family: var(--display); font-weight: 700; font-size: 1.2em; color: #fff; }
-.card-rx .unit { font-size: .6em; color: #c8d4c3; font-weight: 600; }
-.card-rx .mast { margin-left: auto; font-size: .7em; color: var(--accent-2); letter-spacing: .05em; }
-.card-foot { display: flex; align-items: center; gap: .3em; padding: .2em .5em .35em; font-size: .52em; color: #9aa697; white-space: nowrap; overflow: hidden; }
-.card-foot .gem { width: .9em; height: .9em; transform: rotate(45deg); background: var(--rc); border-radius: .12em; flex: none; box-shadow: 0 0 .5em var(--rc); }
-.card-foot .who { overflow: hidden; text-overflow: ellipsis; }
-.card-foot .no { margin-left: auto; }
-.card.shiny .card-in::after {
-  content: ""; position: absolute; inset: .42em; border-radius: .6em; pointer-events: none; mix-blend-mode: color-dodge; opacity: .55;
+  position: relative; height: 100%; border-radius: .45em; overflow: hidden; display: flex; flex-direction: column; gap: .22em;
+  padding: .32em .45em .3em;
   background:
-    repeating-linear-gradient(115deg, rgba(255,0,128,.0) 0, rgba(255,0,128,.35) 6%, rgba(255,230,0,.35) 12%, rgba(0,255,170,.35) 18%, rgba(0,160,255,.35) 24%, rgba(170,0,255,.35) 30%, rgba(255,0,128,0) 36%);
+    repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 .12em, transparent .12em .5em),
+    radial-gradient(120% 70% at 50% 0%, var(--tl), var(--tf) 60%, color-mix(in srgb, var(--tf) 80%, var(--t)));
+  box-shadow: inset 0 0 0 .08em color-mix(in srgb, var(--t) 60%, #000);
+}
+.card-head { display: flex; align-items: center; gap: .3em; min-height: 1.5em; }
+.card-head .stage { flex: none; font-size: .44em; font-weight: 800; letter-spacing: .06em; padding: .2em .55em; border-radius: .8em; background: linear-gradient(180deg, #fff, #d9dde3); color: #333; box-shadow: inset 0 0 0 .12em rgba(0,0,0,.25); }
+.card-name { flex: 1; min-width: 0; font-family: var(--display); font-weight: 700; font-size: 1.02em; line-height: 1; letter-spacing: .01em; color: #141210; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-head .eff { flex: none; display: flex; align-items: baseline; gap: .12em; color: #b4231b; font-family: var(--display); font-weight: 700; font-size: 1.05em; }
+.card-head .eff small { font-size: .42em; font-family: var(--sans); font-weight: 800; letter-spacing: .04em; }
+.orb { width: 1.25em; height: 1.25em; border-radius: 50%; display: inline-grid; place-items: center; flex: none; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--oc, var(--t)) 35%, #fff), var(--oc, var(--t)) 62%, color-mix(in srgb, var(--oc, var(--t)) 60%, #000)); box-shadow: 0 .06em .12em rgba(0,0,0,.45), inset 0 0 0 .06em rgba(0,0,0,.3); }
+.orb svg { width: 70%; height: 70%; fill: #fff; filter: drop-shadow(0 .03em .04em rgba(0,0,0,.5)); }
+.orb.free { background: radial-gradient(circle at 35% 30%, #fff, #d4d4d8 60%, #8a8a93); color: #333; font-weight: 800; font-size: .75em; }
+.art-frame { padding: .2em; border-radius: .2em; background: var(--frame); box-shadow: 0 .1em .25em rgba(0,0,0,.4); }
+.card-art { position: relative; border-radius: .1em; overflow: hidden; aspect-ratio: 10 / 7; background: #000; box-shadow: inset 0 0 0 .06em rgba(0,0,0,.6); }
+.card-art svg, .card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.strip { margin: 0 .5em; text-align: center; font-size: .48em; font-style: italic; font-weight: 700; color: #3a332b; padding: .18em .4em; border-radius: .3em; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6) 15%, rgba(255,255,255,.6) 85%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.move { display: flex; align-items: center; gap: .35em; margin-top: .1em; }
+.move .orbs { display: flex; gap: .1em; flex: none; }
+.move .orbs .orb { width: 1.05em; height: 1.05em; }
+.move .orbs.cheaper .orb { box-shadow: 0 0 0 .1em #65a30d, 0 0 .4em #84cc16; }
+.move .mname { flex: 1; min-width: 0; font-weight: 800; font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.move .dmg { flex: none; font-family: var(--display); font-weight: 700; font-size: 1.2em; line-height: 1; }
+.move .dmg small { font-family: var(--sans); font-size: .5em; font-weight: 700; margin-left: .1em; }
+.mtext { font-size: .58em; line-height: 1.25; color: #2b2620; min-height: 2.4em; }
+.rule { height: .06em; background: color-mix(in srgb, var(--t) 55%, #000); opacity: .5; margin: .05em 0; }
+.stats3 { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; font-size: .5em; line-height: 1.15; }
+.stats3 small { display: block; font-size: .78em; font-weight: 800; color: #5b5146; letter-spacing: .04em; text-transform: uppercase; }
+.stats3 b { font-weight: 800; color: #1d1a16; }
+.stats3 .mast { color: #b7791f; letter-spacing: .05em; }
+.flav { margin-top: auto; font-size: .5em; font-style: italic; line-height: 1.25; color: #3a332b; padding: .3em .5em; border: .1em solid color-mix(in srgb, var(--t) 45%, #fff); border-radius: .4em; background: rgba(255,255,255,.35); }
+.card-foot { display: flex; align-items: center; gap: .35em; font-size: .46em; font-weight: 700; color: #4b433a; }
+.card-foot .no { margin-left: auto; }
+.card-foot .rar { font-size: 1.3em; line-height: 1; color: #1d1a16; }
+.card-foot .set { padding: 0 .35em; border-radius: .3em; background: #1d1a16; color: var(--tf); font-weight: 800; letter-spacing: .05em; }
+@container card (max-width: 170px) { .flav { display: none; } .mtext { min-height: 0; } }
+@container card (max-width: 130px) { .stats3 { display: none; } .strip { display: none; } }
+.card.shiny .card-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .6;
+  background: repeating-linear-gradient(115deg, rgba(255,0,128,0) 0, rgba(255,0,128,.4) 6%, rgba(255,230,0,.4) 12%, rgba(0,255,170,.4) 18%, rgba(0,160,255,.4) 24%, rgba(170,0,255,.4) 30%, rgba(255,0,128,0) 36%);
   background-size: 300% 300%; animation: holo 6s linear infinite;
 }
-.card.shiny { box-shadow: 0 .5em 1.4em rgba(0,0,0,.45), 0 0 1.2em rgba(250,204,21,.45), inset 0 0 0 1px rgba(255,255,255,.4); }
-.card .shiny-tag { position: absolute; top: .9em; right: .9em; z-index: 3; font-size: .55em; font-weight: 800; padding: .15em .5em; border-radius: 1em; background: linear-gradient(90deg,#f0abfc,#fde68a,#67e8f9); color: #1f1300; letter-spacing: .08em; }
+.card.shiny .card-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.45) 48%, transparent 60%); background-size: 260% 100%; animation: sheen 4s ease-in-out infinite; mix-blend-mode: soft-light; }
+.card.shiny { box-shadow: 0 .5em 1.4em rgba(0,0,0,.45), 0 0 1.2em rgba(250,204,21,.55); }
+.card .shiny-tag { position: absolute; top: -.55em; right: .8em; z-index: 3; font-size: .55em; font-weight: 800; padding: .15em .6em; border-radius: 1em; background: linear-gradient(90deg,#f0abfc,#fde68a,#67e8f9); color: #1f1300; letter-spacing: .08em; box-shadow: 0 .2em .5em rgba(0,0,0,.4); }
 @keyframes holo { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
-.card.back {
-  background: linear-gradient(150deg, #3f6212, #0b0f0c 50%, #3f6212);
-}
-.card.back .card-in { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #16200f 0 .6em, #1c2a12 .6em 1.2em); }
-.card.back .card-in span { font-family: var(--display); font-size: 1.6em; color: var(--accent); letter-spacing: .1em; transform: rotate(-12deg); text-shadow: 0 0 .6em rgba(163,230,53,.6); }
+.card.back { background: linear-gradient(135deg, #f4f6f8, #aab2bd 22%, #ffffff 45%, #8d96a3 70%, #e7ebef); }
+.card.back .card-in { display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, #84cc16 0 18%, #1a2e05 19% 22%, transparent 23%), repeating-conic-gradient(from 0deg, #E8553A 0 72deg, #3B82C4 72deg 144deg, #D9A800 144deg 216deg, #D9468F 216deg 288deg, #A0703C 288deg 360deg); }
+.card.back .card-in span { font-family: var(--display); font-size: 1.5em; color: #fff; letter-spacing: .1em; transform: rotate(-12deg); text-shadow: 0 .1em .3em rgba(0,0,0,.8); background: rgba(0,0,0,.45); padding: .1em .5em; border-radius: .3em; }
 .card.clickable { cursor: pointer; }
 .card.clickable:hover { transform: translateY(-4px); }
-.card.dim { opacity: .45; filter: saturate(.5); }
+.card.dim { opacity: .5; filter: saturate(.45); }
 .card .badge-new { position: absolute; top: -.5em; left: -.5em; z-index: 4; background: var(--accent-2); color: #3a2a02; font-weight: 800; font-size: .6em; padding: .25em .6em; border-radius: 1em; box-shadow: 0 .2em .6em rgba(0,0,0,.4); }
 .card .count { position: absolute; bottom: -.5em; right: -.5em; z-index: 4; background: #0b0f0c; border: 1px solid var(--line-strong); color: var(--text); font-weight: 800; font-size: .65em; padding: .2em .55em; border-radius: 1em; }
 .card.locked { background: linear-gradient(150deg, #2a2f2b, #121512); }
-.card.locked .card-in { display: grid; place-items: center; text-align: center; color: var(--text-3); padding: 1em; }
+.card.locked .card-in { display: grid; place-items: center; text-align: center; color: var(--text-3); padding: 1em; background: #181c19; box-shadow: none; }
 .card.locked .q { font-family: var(--display); font-size: 2.6em; opacity: .5; }
 .card.locked .lname { font-size: .7em; font-weight: 700; margin-top: .4em; }
+.typekey { display: flex; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--text-2); }
+.typekey span { display: inline-flex; align-items: center; gap: 5px; }
+.typekey .orb { font-size: 16px; }
 
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw, 150px), 1fr)); gap: 14px; justify-items: center; }
 .grid-cards .card { --w: var(--cw, 150px); }
@@ -267,6 +287,7 @@ details.howto li + li { margin-top: 4px; }
 @keyframes sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
 .foil.standard { background: linear-gradient(160deg, #65a30d, #14532d); }
 .foil.elite { background: linear-gradient(160deg, #a855f7, #312e81); }
+.foil.starterp { background: linear-gradient(160deg, #fbbf24, #b45309); }
 .foil.shinyp { background: linear-gradient(160deg, #f0abfc, #fde68a 50%, #67e8f9); color: #1f1300; text-shadow: none; }
 .pack .n { font-weight: 800; font-size: 1.1rem; }
 .odds { font-size: .78rem; color: var(--text-3); }
@@ -316,6 +337,8 @@ table.log th { color: var(--text-3); font-size: .72rem; text-transform: uppercas
     <linearGradient id="sk-dojo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#4d7c0f"/></linearGradient>
     <linearGradient id="sk-summit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset=".6" stop-color="#93c5fd"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient>
     <linearGradient id="sk-volcano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0505"/><stop offset=".7" stop-color="#7f1d1d"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+    <linearGradient id="sk-jungle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f99d"/><stop offset=".5" stop-color="#4d7c0f"/><stop offset="1" stop-color="#1a2e05"/></linearGradient>
+    <linearGradient id="sk-glacier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#082f49"/><stop offset=".6" stop-color="#0e7490"/><stop offset="1" stop-color="#a5f3fc"/></linearGradient>
     <linearGradient id="sk-orbital" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
     <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient>
     <radialGradient id="glow-fire"><stop offset="0" stop-color="#fde047" stop-opacity=".9"/><stop offset=".4" stop-color="#f97316" stop-opacity=".45"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
@@ -351,11 +374,11 @@ const SAVE_KEY = 'iron-deck-v1';
 
 /* ---------- Days, styles, rarities ---------- */
 const DAYS = [
-  { id: 'legs', name: 'Leg Day', blurb: 'Squats, hinges, lunges', color: '#a3e635' },
-  { id: 'push', name: 'Push Day', blurb: 'Chest, shoulders, triceps', color: '#f97316' },
-  { id: 'pull', name: 'Pull Day', blurb: 'Back and biceps', color: '#38bdf8' },
-  { id: 'full', name: 'Full Body', blurb: 'Anything goes', color: '#facc15' },
-  { id: 'core', name: 'Core & Cardio', blurb: 'Abs, conditioning', color: '#f472b6' }
+  { id: 'legs', name: 'Legs', blurb: 'Squats, hinges, lunges', color: '#A0703C' },
+  { id: 'push', name: 'Push', blurb: 'Chest, shoulders, triceps', color: '#E8553A' },
+  { id: 'pull', name: 'Pull', blurb: 'Back and biceps', color: '#3B82C4' },
+  { id: 'full', name: 'Full Body', blurb: 'Anything goes', color: '#84cc16' },
+  { id: 'core', name: 'Core & Cardio', blurb: 'Abs, conditioning', color: '#D9468F' }
 ];
 const DAY = Object.fromEntries(DAYS.map(d => [d.id, d]));
 
@@ -380,6 +403,21 @@ const MUSCLE = {
   chest: 'Chest', shoulders: 'Shoulders', triceps: 'Triceps', back: 'Back', biceps: 'Biceps',
   core: 'Core', cardio: 'Cardio'
 };
+
+/* ---------- Energy types (by body area trained) ---------- */
+const TYPES = {
+  terra: { name: 'Terra', color: '#A0703C', trains: 'Legs', icon: '<path d="M1.5 20.5 9.5 6l4.2 7.4 2.6-4.1 6.2 11.2z"/>' },
+  blaze: { name: 'Blaze', color: '#E8553A', trains: 'Push', icon: '<path d="M12 1.5c.9 3.8 6 6.2 6 11.7a6 6 0 0 1-12 0c0-3 1.8-4.5 2.3-7.1 1.7 1.3 2.6 3.1 2.6 5 1.3-2.4 1.8-5.9 1.1-9.6z"/>' },
+  tide:  { name: 'Tide', color: '#3B82C4', trains: 'Pull', icon: '<path d="M12 2c3.4 5.2 7 8.6 7 12.8a7 7 0 0 1-14 0C5 10.6 8.6 7.2 12 2z"/>' },
+  volt:  { name: 'Volt', color: '#D9A800', trains: 'Core', icon: '<path d="M14 1 4 14h6.6L9.3 23 20 9.6h-6.8z"/>' },
+  pulse: { name: 'Pulse', color: '#D9468F', trains: 'Cardio and power', icon: '<path d="M12 21.8S2.5 15.9 2.5 9.1A5 5 0 0 1 12 6.6a5 5 0 0 1 9.5 2.5c0 6.8-9.5 12.7-9.5 12.7z"/>' }
+};
+const TYPE_BY_MUSCLE = { quads: 'terra', glutes: 'terra', hams: 'terra', calves: 'terra', chest: 'blaze', shoulders: 'blaze', triceps: 'blaze', back: 'tide', biceps: 'tide', core: 'volt', cardio: 'pulse', power: 'pulse' };
+const TYPE_OVERRIDE = { facepull: 'tide', pullapart: 'tide' };
+const typeOf = ex => TYPE_OVERRIDE[ex.id] || TYPE_BY_MUSCLE[ex.muscle] || 'terra';
+const orb = t => `<span class="orb" style="--oc:${TYPES[t].color}" title="${TYPES[t].name} energy"><svg viewBox="0 0 24 24" aria-hidden="true">${TYPES[t].icon}</svg></span>`;
+const RAR_SYM = { C: '●', U: '◆', R: '★', E: '✦', L: '♛' };
+const POSE_LABEL = { squat: 'Squat', lunge: 'Lunge', hinge: 'Hinge', bridge: 'Bridge', calf: 'Raise', pushup: 'Press', incline: 'Press', pike: 'Press', plank: 'Hold', climber: 'Drive', press: 'Overhead', bench: 'Press', dip: 'Dip', raise: 'Raise', curl: 'Curl', facepull: 'Pull', row: 'Row', invrow: 'Row', pull: 'Pull', muscleup: 'Pull', hang: 'Hang', jump: 'Jump', jack: 'Jump', run: 'Sprint', swing: 'Swing', sit: 'Twist', hollow: 'Hold', superman: 'Hold', wallsit: 'Hold', handstand: 'Inverted', nordic: 'Hinge', dragon: 'Lever', lsit: 'Hold' };
 
 /* ---------- Effects ---------- */
 const EFFECTS = {
@@ -460,6 +498,7 @@ E('legraise', 'Hanging Leg Raise', ['core', 'pull'], 'core', 'hang', 'bar', 2, '
 E('sprint', 'Sprint Intervals', ['core'], 'cardio', 'run', 'none', 2, 'R', 2, 'burst', 6, 'reps', '20 seconds flat out, walk back to recover.');
 E('lsit', 'L-sit', ['core'], 'core', 'lsit', 'none', 3, 'E', 2, 'energy2', 20, 'secs', 'Shoulders down, legs locked straight.');
 E('dragon', 'Dragon Flag', ['core'], 'core', 'dragon', 'bench', 3, 'L', 3, 'finisher', 5, 'reps', 'Body rigid as a plank, lower slowly.');
+const effortOf = ex => 20 + ex.cost * 10 + ex.tier * 10 + RAR_ORDER.indexOf(ex.rar) * 10;
 const EXI = Object.fromEntries(EX.map((e, i) => [e.id, { ...e, no: i + 1 }]));
 EX.forEach((e, i) => { e.no = i + 1; });
 
@@ -470,6 +509,8 @@ const CHARS = [
   { id: 'juno', name: 'Juno', title: 'The Bar Acrobat', w: 16, skin: '#f1c7a5', hair: '#7c3aed', top: '#a855f7', bottom: '#312e81', shoe: '#e5e7eb', acc: 'bun' },
   { id: 'coach', name: 'Coach Ma', title: 'The Veteran', w: 12, skin: '#f3d0b0', hair: '#d1d5db', top: '#16a34a', bottom: '#14532d', shoe: '#ffffff', acc: 'cap', sleeves: true },
   { id: 'ronin', name: 'Ronin', title: 'The Wandering Fighter', w: 12, skin: '#e0ac80', hair: '#111111', top: '#f1f5f9', bottom: '#f1f5f9', shoe: '#e0ac80', acc: 'headband', sleeves: true },
+  { id: 'kai', name: 'Kai', title: 'The Surf Athlete', w: 10, skin: '#a86b45', hair: '#111111', top: '#14b8a6', bottom: '#f59e0b', shoe: '#a86b45', acc: 'mohawk' },
+  { id: 'mabel', name: 'Mabel', title: 'The Iron Granny', w: 10, skin: '#f5d0b5', hair: '#f8fafc', top: '#f472b6', bottom: '#7e22ce', shoe: '#f8fafc', acc: 'glasses', bun: true, sleeves: true },
   { id: 'tank', name: 'Tank', title: 'The Gym Bear', w: 9, skin: '#8b5a2b', hair: '#8b5a2b', top: '#f59e0b', bottom: '#1e3a8a', shoe: '#6b4423', acc: 'bear' },
   { id: 'pixel', name: 'Pixel', title: 'The Training Bot', w: 7, skin: '#94a3b8', hair: '#94a3b8', top: '#475569', bottom: '#334155', shoe: '#0f172a', acc: 'robot', sleeves: true },
   { id: 'nova', name: 'Nova', title: 'The Orbital Athlete', w: 5, skin: '#c68642', hair: '#fde047', top: '#f97316', bottom: '#e2e8f0', shoe: '#e2e8f0', acc: 'helmet', sleeves: true }
@@ -482,8 +523,10 @@ const LOCS = [
   { id: 'beach', name: 'Sunset Beach', w: 12 },
   { id: 'dojo', name: 'Bamboo Dojo', w: 10 },
   { id: 'summit', name: 'Summit Peak', w: 9 },
+  { id: 'jungle', name: 'Jungle Ruins', w: 9 },
+  { id: 'glacier', name: 'Glacier Cave', w: 6 },
   { id: 'volcano', name: 'Volcano Forge', w: 6 },
-  { id: 'orbital', name: 'Orbital Station', w: 5 }
+  { id: 'orbital', name: 'Orbital Station', w: 4 }
 ];
 const LOC = Object.fromEntries(LOCS.map(l => [l.id, l]));
 
@@ -548,6 +591,18 @@ function bgSVG(loc) {
     s += `<path d="M100 36c-10-12-2-22 10-26c-2 10 6 14 0 26z" fill="#57534e" opacity=".7"/>`;
     for (let i = 0; i < 26; i++) s += `<circle cx="${(r() * 200).toFixed(1)}" cy="${(r() * 110).toFixed(1)}" r="${(r() * 1.2 + .3).toFixed(2)}" fill="#fdba74" opacity="${(r() * .6 + .3).toFixed(2)}"/>`;
     s += `<rect y="114" width="200" height="26" fill="#1c1917"/><path d="M0 124l30-3l25 6l40-5l35 6l40-4l30 3" stroke="#ea580c" stroke-width="1.5" fill="none"/>`;
+  } else if (loc === 'jungle') {
+    s += `<path d="M40 116V62h120v54" fill="#57534e"/><path d="M52 116V74h96v42" fill="#44403c"/><path d="M64 116V86h72v30" fill="#3f3a35"/><path d="M86 116V96h28v20" fill="#1c1917"/>`;
+    for (let y = 66; y < 116; y += 8) s += `<path d="M40 ${y}h120" stroke="#292524" stroke-width=".8" opacity=".6"/>`;
+    for (let i = 0; i < 7; i++) { const x = 30 + r() * 140; s += `<path d="M${x.toFixed(1)} 0q${(r() * 10 - 5).toFixed(1)} 40 ${(r() * 6 - 3).toFixed(1)} ${(50 + r() * 40).toFixed(1)}" stroke="#3f6212" stroke-width="2" fill="none"/>`; }
+    s += `<path d="M0 0l30 60l-30 20z" fill="#166534"/><path d="M200 0l-34 70l34 10z" fill="#166534"/><path d="M0 40q30 10 34 40q-20-6-34-4z" fill="#15803d"/><path d="M200 50q-30 10-36 36q20-8 36-6z" fill="#15803d"/>`;
+    s += `<path d="M80 0l-14 116M120 0l12 116" stroke="#fef9c3" stroke-width="10" opacity=".12"/>`;
+    s += `<rect y="114" width="200" height="26" fill="#3f6212"/><path d="M0 114q50-5 100 0t100 0" stroke="#65a30d" stroke-width="2" fill="none"/>`;
+  } else if (loc === 'glacier') {
+    s += `<path d="M0 0h200v18l-8 22l-6-20l-10 30l-8-28l-12 24l-6-22l-12 34l-8-30l-10 22l-8-24l-12 30l-6-26l-12 22l-8-24l-10 28l-8-26l-14 30l-6-22l-10 20l-8-26z" fill="#e0f2fe" opacity=".85"/>`;
+    s += `<path d="M0 60l30-14l20 30l-10 40H0z" fill="#7dd3fc" opacity=".5"/><path d="M200 50l-36 20l-8 46h44z" fill="#7dd3fc" opacity=".5"/>`;
+    for (let i = 0; i < 18; i++) s += `<circle cx="${(r() * 200).toFixed(1)}" cy="${(40 + r() * 70).toFixed(1)}" r="${(r() * 1 + .4).toFixed(2)}" fill="#fff" opacity=".8"/>`;
+    s += `<rect y="114" width="200" height="26" fill="#bae6fd"/><path d="M0 116h200" stroke="#fff" stroke-width="2"/><path d="M20 124l40 3M110 122l50 4" stroke="#7dd3fc" stroke-width="1.5"/>`;
   } else if (loc === 'orbital') {
     for (let i = 0; i < 70; i++) s += `<circle cx="${(r() * 200).toFixed(1)}" cy="${(r() * 110).toFixed(1)}" r="${(r() * .9 + .2).toFixed(2)}" fill="#fff" opacity="${(r() * .7 + .3).toFixed(2)}"/>`;
     s += `<circle cx="150" cy="44" r="24" fill="url(#planet)"/><ellipse cx="150" cy="44" rx="40" ry="8" fill="none" stroke="#fcd34d" stroke-width="2" opacity=".8" transform="rotate(-14 150 44)"/>`;
@@ -655,8 +710,11 @@ function figureSVG(ex, ch, shiny) {
   else if (ch.acc === 'bear' || ch.acc === 'helmet') s += `<circle cx="${head[0]}" cy="${head[1]}" r="8.6" fill="${skin}"/>`;
   else {
     const hc = at(1.8, -.6), fc = at(-1.3, 1);
-    s += `<circle cx="${hc[0]}" cy="${hc[1]}" r="8.8" fill="${ch.acc === 'cap' ? top : ch.hair}"/><circle cx="${fc[0]}" cy="${fc[1]}" r="7.6" fill="${skin}"/>`;
+    s += `<circle cx="${hc[0]}" cy="${hc[1]}" r="8.8" fill="${ch.acc === 'cap' ? top : ch.acc === 'mohawk' ? shade(skin, -18) : ch.hair}"/><circle cx="${fc[0]}" cy="${fc[1]}" r="7.6" fill="${skin}"/>`;
   }
+  if (ch.acc === 'mohawk') { const a = at(6, -6), b = at(11, -1), c = at(8, 5); s += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}" stroke="${ch.hair}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`; }
+  if (ch.bun) { const b = at(8, -3); s += `<circle cx="${b[0]}" cy="${b[1]}" r="4" fill="${ch.hair}"/>`; }
+  if (ch.acc === 'glasses') { const g = at(1, 4); s += `<circle cx="${g[0]}" cy="${g[1]}" r="2.4" fill="rgba(255,255,255,.35)" stroke="#111" stroke-width="1"/>`; }
   if (ch.acc === 'beard') { const b = at(-3.5, 2.5); s += `<circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${ch.hair}"/>`; }
   if (ch.acc === 'bear') { const sn = at(-1, 5.5), n = at(0, 8); s += `<circle cx="${sn[0]}" cy="${sn[1]}" r="3.4" fill="#d6b48a"/><circle cx="${n[0]}" cy="${n[1]}" r="1.2" fill="#1c1917"/>`; }
   if (ch.acc === 'headband') { const a = at(3, -8.5), b = at(3, 8.5), t = at(1, -15); s += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${a[0]} ${a[1]}L${t[0]} ${t[1]}" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>`; }
@@ -698,6 +756,8 @@ function charThumb(chId) {
  * STATE
  * ========================================================================= */
 const PACKS = {
+  starter: { id: 'starter', name: 'Starter Pack', cost: 0, foil: 'starterp', shiny: 1 / 20,
+    slots: [{ U: 80, R: 20 }], odds: 'Four beginner cards for one deck type plus one Uncommon or better.' },
   standard: { id: 'standard', name: 'Standard Pack', cost: 120, foil: 'standard', shiny: 1 / 15,
     slots: [{ C: 70, U: 25, R: 5 }, { C: 70, U: 25, R: 5 }, { C: 70, U: 25, R: 5 }, { U: 75, R: 20, E: 5 }, { R: 70, E: 24, L: 6 }],
     odds: '5 cards. One Uncommon or better, one Rare or better. Shiny 1 in 15.' },
@@ -728,7 +788,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 function pickW(items, wf) { const tot = items.reduce((t, x) => t + wf(x), 0); let r = Math.random() * tot; for (const x of items) { r -= wf(x); if (r <= 0) return x; } return items[items.length - 1]; }
 
 function blankSave() {
-  return { v: 1, coins: 0, xp: 0, nextUid: 1, cards: {}, decks: [], packs: { standard: 0, elite: 0, shiny: 0 },
+  return { v: 1, coins: 0, xp: 0, nextUid: 1, cards: {}, decks: [], packs: { starter: 0, standard: 0, elite: 0, shiny: 0 }, onboarded: false, starterOpened: 0,
     history: [], best: {}, run: null, seen: {}, claimed: {}, lastDaily: '', created: Date.now(),
     ui: { tab: 'train', day: 'legs', deck: {}, style: 'hypertrophy' }, settings: { sound: true } };
 }
@@ -740,26 +800,39 @@ function addCard(ex, ch, loc, shiny) {
 }
 function newGame() {
   S = blankSave();
-  const starters = ['brick', 'vega', 'juno'];
-  let i = 0;
-  EX.filter(e => e.tier === 1).forEach(e => { for (let k = 0; k < 2; k++) addCard(e.id, starters[i++ % 3], 'home', false); });
-  S.packs.standard = 2;
+  S.packs.starter = STARTER_PACKS;
+  save();
+}
+const STARTER_PACKS = 8;
+function buildStarterDecks() {
   DAYS.forEach(d => {
-    const deck = { id: 'd' + d.id + Date.now().toString(36), name: 'Starter ' + d.name, day: d.id, cards: autoBuild(d.id, 10) };
+    if (S.decks.some(x => x.day === d.id)) return;
+    const deck = { id: 'd' + d.id + Date.now().toString(36), name: d.name + ' Starter', day: d.id, cards: autoBuild(d.id, 10) };
     S.decks.push(deck);
     S.ui.deck[d.id] = deck.id;
   });
-  save();
+  S.onboarded = true;
+}
+function legalCount(day) {
+  const per = {}; let n = 0, flex = 0;
+  Object.values(S.cards).forEach(c => { const ex = EXI[c.ex]; if (!legalFor(ex, day) || (per[ex.id] || 0) >= COPY_MAX) return; if (isFlex(ex, day)) { if (flex >= FLEX_MAX) return; flex++; } per[ex.id] = (per[ex.id] || 0) + 1; n++; });
+  return n;
 }
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p && p.v === 1 && p.cards) { S = Object.assign(blankSave(), p); S.ui = Object.assign(blankSave().ui, p.ui || {}); return; }
+      if (p && p.v === 1 && p.cards) { migrate(p); return; }
     }
   } catch (e) { console.warn('Iron Deck: could not read save', e); }
   newGame();
+}
+function migrate(p) {
+  S = Object.assign(blankSave(), p);
+  S.ui = Object.assign(blankSave().ui, p.ui || {});
+  S.packs = Object.assign(blankSave().packs, p.packs || {});
+  if (p.onboarded === undefined) S.onboarded = true; // saves from before the booster-pack start
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: storage is full or blocked.'); } }
 
@@ -797,9 +870,9 @@ function deckProblems(deck) {
   if (cards.length > DECK_MAX) out.push(`At most ${DECK_MAX} cards.`);
   const per = {};
   let flex = 0;
-  cards.forEach(u => { const ex = EXI[S.cards[u].ex]; per[ex.id] = (per[ex.id] || 0) + 1; if (isFlex(ex, deck.day)) flex++; if (!legalFor(ex, deck.day)) out.push(`${ex.name} is not allowed on ${DAY[deck.day].name}.`); });
+  cards.forEach(u => { const ex = EXI[S.cards[u].ex]; per[ex.id] = (per[ex.id] || 0) + 1; if (isFlex(ex, deck.day)) flex++; if (!legalFor(ex, deck.day)) out.push(`${ex.name} can't go in a ${DAY[deck.day].name} deck.`); });
   Object.entries(per).forEach(([id, n]) => { if (n > COPY_MAX) out.push(`At most ${COPY_MAX} copies of ${EXI[id].name}.`); });
-  if (flex > FLEX_MAX) out.push(`At most ${FLEX_MAX} core/cardio cards on ${DAY[deck.day].name}.`);
+  if (flex > FLEX_MAX) out.push(`At most ${FLEX_MAX} core/cardio cards in a ${DAY[deck.day].name} deck.`);
   return out;
 }
 function autoBuild(day, size = 12) {
@@ -830,39 +903,77 @@ function autoBuild(day, size = 12) {
 /* =========================================================================
  * CARD RENDERING
  * ========================================================================= */
+const UNIT_SHORT = { reps: '', 'each side': '/side', sec: 's' };
 function cardHTML(uid, o = {}) {
   const c = typeof uid === 'string' ? S.cards[uid] : uid;
   if (!c) return '';
-  const ex = EXI[c.ex], ch = CHAR[c.ch], loc = LOC[c.loc], fx = EFFECTS[ex.fx];
+  const ex = EXI[c.ex], ch = CHAR[c.ch] || CHARS[0], loc = LOC[c.loc] || LOCS[0], fx = EFFECTS[ex.fx], t = typeOf(ex);
   const r = rx(ex.id, o.style || S.ui.style, o.extraSets || 0);
   const cost = o.cost != null ? o.cost : ex.cost;
   const m = mastery(ex.id);
   const tag = o.act ? 'button' : 'div';
   const attrs = o.act ? ` type="button" data-act="${o.act}" data-uid="${typeof uid === 'string' ? uid : ''}" aria-label="${esc(ex.name)}"` : '';
-  return `<${tag} class="card r-${ex.rar}${c.shiny ? ' shiny' : ''}${o.act ? ' clickable' : ''}${o.dim ? ' dim' : ''}"${o.w ? ` style="--w:${o.w}px"` : ''}${attrs}>
+  return `<${tag} class="card r-${ex.rar} t-${t}${c.shiny ? ' shiny' : ''}${o.act ? ' clickable' : ''}${o.dim ? ' dim' : ''}"${o.w ? ` style="--w:${o.w}px"` : ''}${attrs}>
     ${o.isNew ? '<span class="badge-new">NEW</span>' : ''}${o.count ? `<span class="count">x${o.count}</span>` : ''}
     ${c.shiny ? '<span class="shiny-tag">SHINY</span>' : ''}
     <div class="card-in">
-      <div class="card-head"><span class="cost${cost < ex.cost ? ' cheaper' : ''}">${cost}</span><span class="card-name">${esc(ex.name)}</span></div>
-      <div class="card-art">${artSVG(ex.id, ch.id, loc.id, c.shiny)}</div>
-      <div class="card-type"><span>${MUSCLE[ex.muscle]}</span>·<span>${ex.days.map(d => DAY[d].name.split(' ')[0]).join('/')}</span><span class="tier">Tier ${TIER_NAME[ex.tier]}</span></div>
-      <div class="card-fx"><b>${fx.name}.</b> ${fx.text}</div>
-      <div class="card-rx"><span class="big">${r.sets} × ${r.reps}</span><span class="unit">${r.unit}</span><span class="mast" title="Mastery: +1 rep per star">${'★'.repeat(m)}${'☆'.repeat(3 - m)}</span></div>
-      <div class="card-foot"><span class="gem"></span><span class="who">${esc(ch.name)} · ${esc(loc.name)}</span><span class="no">${String(ex.no).padStart(3, '0')}/${EX.length}</span></div>
+      <div class="card-head"><span class="stage">TIER ${TIER_NAME[ex.tier]}</span><span class="card-name"${ex.name.length > 19 ? ' style="font-size:.74em"' : ex.name.length > 14 ? ' style="font-size:.86em"' : ''}>${esc(ex.name)}</span><span class="eff" title="Effort"><small>EFF</small>${effortOf(ex)}</span>${orb(t)}</div>
+      <div class="art-frame"><div class="card-art">${artFor(c)}</div></div>
+      <div class="strip">${POSE_LABEL[ex.pose] || 'Power'} move · ${MUSCLE[ex.muscle]} · ${esc(ch.name)} at ${esc(loc.name)}</div>
+      <div class="move"><span class="orbs${cost < ex.cost ? ' cheaper' : ''}">${cost ? Array.from({ length: cost }, () => orb(t)).join('') : '<span class="orb free">0</span>'}</span><span class="mname">${fx.name}</span><span class="dmg">${r.sets}×${r.reps}<small>${UNIT_SHORT[r.unit]}</small></span></div>
+      <div class="mtext">${fx.text}</div>
+      <div class="rule"></div>
+      <div class="stats3"><span><small>Targets</small><b>${MUSCLE[ex.muscle]}</b></span><span><small>Rest</small><b>${r.rest}s</b></span><span><small>Mastery</small><b class="mast">${'★'.repeat(m)}${'☆'.repeat(3 - m)}</b></span></div>
+      <div class="flav">${esc(ex.cue)}</div>
+      <div class="card-foot"><span class="set">ID</span><span>${TYPES[t].name}</span><span class="no">${String(ex.no).padStart(3, '0')}/${EX.length}</span><span class="rar" title="${RARITY[ex.rar].name}">${RAR_SYM[ex.rar]}</span></div>
     </div>
   </${tag}>`;
 }
+function typeKeyHTML() { return `<div class="typekey">${Object.entries(TYPES).map(([k, t]) => `<span>${orb(k)} <b>${t.name}</b> ${t.trains}</span>`).join('')}</div>`; }
+
+/* ---------- Your own card art (IndexedDB, this browser only) ---------- */
+const ART = new Map();
+function artDB() { return new Promise((res, rej) => { const q = indexedDB.open('iron-deck-art', 1); q.onupgradeneeded = () => q.result.createObjectStore('art'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function loadArt() {
+  try {
+    const db = await artDB();
+    await new Promise(res => { const q = db.transaction('art').objectStore('art').openCursor(); q.onsuccess = () => { const cur = q.result; if (cur) { ART.set(cur.key, URL.createObjectURL(cur.value)); cur.continue(); } else res(); }; q.onerror = () => res(); });
+  } catch (e) { /* art is optional */ }
+}
+async function importArt(files) {
+  const db = await artDB(); let ok = 0; const bad = [];
+  for (const f of files) {
+    const stem = f.name.replace(/\.[^.]+$/, '').toLowerCase();
+    if (!EXI[stem.split('__')[0]] || !/^image\//.test(f.type)) { bad.push(f.name); continue; }
+    await new Promise((res, rej) => { const tx = db.transaction('art', 'readwrite'); tx.objectStore('art').put(f, stem); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    if (ART.has(stem)) URL.revokeObjectURL(ART.get(stem));
+    ART.set(stem, URL.createObjectURL(f)); ok++;
+  }
+  return { ok, bad };
+}
+async function clearArt() {
+  const db = await artDB();
+  await new Promise(res => { const tx = db.transaction('art', 'readwrite'); tx.objectStore('art').clear(); tx.oncomplete = res; tx.onerror = res; });
+  ART.forEach(u => URL.revokeObjectURL(u)); ART.clear();
+}
+function customArt(c) {
+  if (!ART.size) return null;
+  for (const sh of c.shiny ? ['__shiny', ''] : ['']) for (const k of [`${c.ex}__${c.ch}__${c.loc}`, `${c.ex}__${c.ch}`, c.ex]) { const u = ART.get(k + sh); if (u) return u; }
+  return null;
+}
+function artFor(c) { const u = customArt(c); return u ? `<img src="${u}" alt="" loading="lazy">` : artSVG(c.ex, c.ch, c.loc, c.shiny); }
 
 /* =========================================================================
  * TOP BAR + TABS
  * ========================================================================= */
 const TABS = [['train', 'Train'], ['decks', 'Decks'], ['binder', 'Binder'], ['packs', 'Packs'], ['log', 'Log']];
+const packTotal = () => Object.values(S.packs).reduce((a, b) => a + (b || 0), 0);
 function renderTop() {
   const lv = level(S.xp), a = xpAt(lv), b = xpAt(lv + 1);
   $('#stats').innerHTML = `
     <span class="stat" title="${S.xp - a} / ${b - a} XP to level ${lv + 1}">Lv ${lv}<span class="xpbar"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></span></span>
     <span class="stat" title="Coins">🪙 ${S.coins}</span>`;
-  const packCount = S.packs.standard + S.packs.elite + S.packs.shiny;
+  const packCount = packTotal();
   $('#tabs').innerHTML = TABS.map(([id, name]) =>
     `<button class="tab${S.ui.tab === id ? ' on' : ''}" role="tab" aria-selected="${S.ui.tab === id}" data-act="tab" data-tab="${id}">${name}${id === 'packs' && packCount ? `<span class="dot">${packCount}</span>` : ''}${id === 'train' && S.run ? '<span class="dot">●</span>' : ''}</button>`).join('');
 }
@@ -881,19 +992,29 @@ function render() {
 /* =========================================================================
  * TRAIN: choose a day, a deck and a style
  * ========================================================================= */
+function onboardHTML() {
+  return `<div class="panel" style="margin-top:16px;text-align:center">
+    <h2 style="font-size:2rem">Welcome to Iron Deck</h2>
+    <p class="muted" style="max-width:560px;margin:8px auto 0">Every card is a real exercise. Open your ${STARTER_PACKS} starter packs to build a card pool, and a starter deck of each type will be made for you.</p>
+    <div class="row" style="justify-content:center;margin:16px 0"><button class="btn gold lg" data-act="goPacks">Open starter packs (${S.packs.starter} left)</button></div>
+    <div class="decklist" style="text-align:left">${DAYS.map(d => { const n = legalCount(d.id); return `<div class="deck-tile"><span class="stack" style="--dc:${d.color}"><i style="background:${d.color}"></i><i style="background:${d.color}"></i><i style="background:${d.color}"></i></span><span class="grow"><b>${d.name} deck</b><span class="small muted">${Math.min(n, DECK_MIN)}/${DECK_MIN} cards</span><div class="bar" style="margin-top:4px"><i style="width:${Math.min(100, n / DECK_MIN * 100)}%"></i></div></span></div>`; }).join('')}</div>
+  </div>
+  <div class="panel" style="margin-top:14px">${typeKeyHTML()}</div>`;
+}
 function setupHTML() {
+  if (!S.onboarded) return onboardHTML();
   const day = S.ui.day;
   const decks = S.decks.filter(d => d.day === day);
   let deckId = S.ui.deck[day];
   if (!decks.find(d => d.id === deckId)) deckId = decks[0] && decks[0].id;
   const deck = decks.find(d => d.id === deckId);
-  const probs = deck ? deckProblems(deck) : ['No deck for this day yet.'];
+  const probs = deck ? deckProblems(deck) : ['No deck of this type yet.'];
   const est = deck && !probs.length ? estimate(deck.cards, S.ui.style) : null;
   return `
-  <div class="section-title"><h2>1. Pick your workout day</h2></div>
+  <div class="section-title"><h2>1. Choose a deck type</h2></div>
   <div class="days">${DAYS.map(d => `<button class="day${d.id === day ? ' on' : ''}" style="--dc:${d.color}" data-act="pickDay" data-day="${d.id}"><b>${d.name}</b><small>${d.blurb}</small><small class="faint">${S.decks.filter(x => x.day === d.id).length} deck(s)</small></button>`).join('')}</div>
   <div class="section-title"><h2>2. Choose a deck</h2><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${day}">+ New ${DAY[day].name} deck</button></div>
-  ${decks.length ? `<div class="decklist">${decks.map(d => { const p = deckProblems(d); return `<button class="deck-tile${d.id === deckId ? ' on' : ''}" data-act="pickDeck" data-id="${d.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(d.name)}</b><span class="small muted">${d.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('')}</div>` : '<p class="muted">No decks for this day. Make one in the Decks tab.</p>'}
+  ${decks.length ? `<div class="decklist">${decks.map(d => { const p = deckProblems(d); return `<button class="deck-tile${d.id === deckId ? ' on' : ''}" data-act="pickDeck" data-id="${d.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(d.name)}</b><span class="small muted">${d.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('')}</div>` : '<p class="muted">No decks of this type yet. Make one in the Decks tab.</p>'}
   <div class="section-title"><h2>3. Pick a style</h2></div>
   <div class="styles">${Object.values(STYLES).map(st => `<button class="style${st.id === S.ui.style ? ' on' : ''}" data-act="pickStyle" data-style="${st.id}"><b>${st.name}</b><div class="small muted">${st.desc}</div><div class="small faint">${st.sets} sets · ${st.rest}s rest between sets</div></button>`).join('')}</div>
   <div class="panel" style="margin-top:16px">
@@ -905,6 +1026,7 @@ function setupHTML() {
   <details class="panel howto" style="margin-top:14px" ${S.history.length ? '' : 'open'}>
     <summary>How to play</summary>
     <ul>
+      <li>${typeKeyHTML()}</li>
       <li>Every card is an exercise. Your goal is to <b>get rid of every card</b>: your hand and your draw pile.</li>
       <li>You start with ${HAND_START} cards and <b>${MAX_ENERGY} energy</b> each round. Playing a card costs its energy (blue gem). Then do the sets for real and tick them off.</li>
       <li>Card effects change the session: draw more cards, gain energy, make the next card cheaper (Flow, Superset) or harder (Overload adds a set).</li>
@@ -995,7 +1117,7 @@ function finishCard() {
   R.rest = null;
   const target = A.reps;
   const hit = A.log.length >= A.sets && A.log.every(l => l.reps >= target);
-  const xp = Math.round(8 * A.log.length * (1 + ex.tier * .5) * (A.overloaded ? 2 : 1));
+  const xp = Math.round(effortOf(ex) / 5 * A.log.length * (A.overloaded ? 2 : 1));
   R.done.push({ uid: A.uid, ex: ex.id, sets: A.log.length, reps: target, log: A.log, w: A.w, xp, cost: A.paid });
   const b = S.best[ex.id] || (S.best[ex.id] = { plays: 0, maxW: 0 });
   b.plays++; b.maxW = Math.max(b.maxW || 0, A.w || 0); b.last = { w: A.w, reps: target, hit, style: R.style, at: Date.now() };
@@ -1073,7 +1195,7 @@ function finishRun() {
       <div class="tile"><small>Volume</small><b>${Math.round(vol)}</b><div class="small faint">kg lifted</div></div>
     </div>
     <div class="reward"><span>+${coins} 🪙</span><span>+${xp} XP</span>${lvAfter > lvBefore ? `<span class="hot">Level ${lvAfter}!</span>` : ''}${rewards.map(r => `<span class="hot">${esc(r)}</span>`).join('')}</div>
-    <div class="row" style="justify-content:center;margin-top:10px">${S.packs.standard + S.packs.elite + S.packs.shiny ? '<button class="btn gold" data-act="goPacks">Open packs</button>' : ''}<button class="btn" data-act="closeModal">Done</button></div>`);
+    <div class="row" style="justify-content:center;margin-top:10px">${packTotal() ? '<button class="btn gold" data-act="goPacks">Open packs</button>' : ''}<button class="btn" data-act="closeModal">Done</button></div>`);
 }
 
 function restRing(rest) {
@@ -1151,10 +1273,10 @@ function inspect(uid) {
 function decksHTML() {
   return `${DAYS.map(d => {
     const decks = S.decks.filter(x => x.day === d.id);
-    return `<div class="section-title"><h2>${d.name}</h2><span class="faint small">${d.blurb}</span><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${d.id}">+ New deck</button></div>
+    return `<div class="section-title"><h2>${d.name} decks</h2><span class="faint small">${d.blurb}</span><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${d.id}">+ New deck</button></div>
       <div class="decklist">${decks.map(x => { const p = deckProblems(x); return `<button class="deck-tile" data-act="editDeck" data-id="${x.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(x.name)}</b><span class="small muted">${x.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('') || '<p class="faint small">No decks yet.</p>'}</div>`;
   }).join('')}
-  <p class="small faint" style="margin-top:18px">Rules: ${DECK_MIN}–${DECK_MAX} cards, up to ${COPY_MAX} copies of each exercise, up to ${FLEX_MAX} core/cardio cards on leg, push and pull days. Full Body decks can use anything.</p>`;
+  <p class="small faint" style="margin-top:18px">Rules: ${DECK_MIN}–${DECK_MAX} cards, up to ${COPY_MAX} copies of each exercise, up to ${FLEX_MAX} core/cardio cards in Legs, Push and Pull decks. Full Body decks can use anything.</p>`;
 }
 function startEdit(id, day) {
   const d = id ? S.decks.find(x => x.id === id) : null;
@@ -1179,11 +1301,12 @@ function editorHTML() {
       <div class="field"><label for="deckName">Deck name</label><input id="deckName" class="input" maxlength="40" value="${esc(E.name)}"></div>
       <div class="row" style="margin:12px 0 8px"><b>${E.cards.length}</b><span class="muted small">cards · total cost ${est ? est.totalCost : 0}${est ? ` · about ${fmtTime(est.parSec)} (${STYLES[S.ui.style].name})` : ''}</span></div>
       <div class="small faint" style="margin-bottom:8px">${Object.entries(muscles).map(([m, n]) => `${MUSCLE[m]} ${n}`).join(' · ')}</div>
-      <div class="deckrows">${rows.map(u => { const c = S.cards[u], ex = EXI[c.ex]; return `<button class="deckrow" data-act="deckRemove" data-uid="${u}" title="Remove"><span class="c">${ex.cost}</span><span class="g" style="background:var(--r-${ex.rar})"></span><span class="n">${esc(ex.name)}${c.shiny ? ' ✦' : ''}${isFlex(ex, E.day) ? ' <span class="faint small">(core)</span>' : ''}</span><span class="faint small">✕</span></button>`; }).join('') || '<p class="faint small">Tap cards on the right to add them.</p>'}</div>
+      <div class="deckrows">${rows.map(u => { const c = S.cards[u], ex = EXI[c.ex]; return `<button class="deckrow" data-act="deckRemove" data-uid="${u}" title="Remove"><span class="c">${ex.cost}</span><span class="g" style="background:var(--r-${ex.rar})"></span><span class="n">${esc(ex.name)}${c.shiny ? ' ✦' : ''}${isFlex(ex, E.day) ? ' <span class="faint small">(core)</span>' : ''}</span><span class="faint small">✕</span></button>`; }).join('') || '<p class="faint small">Tap cards in the card pool to add them.</p>'}</div>
       ${probs.length ? `<div class="err" style="margin-top:10px">${probs.map(esc).join('<br>')}</div>` : ''}
       <div class="row" style="margin-top:14px"><button class="btn primary" data-act="deckSave" ${probs.length ? 'disabled' : ''}>Save deck</button><button class="btn" data-act="deckAuto">Auto-build</button><button class="btn ghost" data-act="deckCancel">Cancel</button>${E.id ? '<button class="btn danger sm" data-act="deckDelete">Delete</button>' : ''}</div>
     </div>
     <div>
+      <div class="section-title" style="margin-top:0"><h2>Card pool</h2><span class="muted small">tap a card to add it, tap a row in the deck to take it out</span></div>
       <div class="row" style="margin-bottom:12px"><input id="deckSearch" class="input grow" placeholder="Search your cards (name or muscle)" value="${esc(E.q)}"><span class="small faint">${pool.length} available</span></div>
       <div class="grid-cards" style="--cw:132px">${pool.map(u => cardHTML(u, { act: 'deckAdd' })).join('') || '<p class="faint">No more legal cards. Open packs to get more.</p>'}</div>
     </div>
@@ -1207,7 +1330,8 @@ function binderHTML() {
   const chars = new Set(Object.values(S.cards).map(c => c.ch)), locs = new Set(Object.values(S.cards).map(c => c.loc));
   const shinyEx = new Set(Object.values(S.cards).filter(c => c.shiny).map(c => c.ex));
   const ownedEx = EX.filter(e => by[e.id]).length;
-  return `<div class="tiles" style="margin-top:12px">
+  return `<div class="panel" style="margin-top:12px"><div class="row"><div class="grow"><b>Card art</b> <span class="small muted">${ART.size ? `${ART.size} image(s) of your own loaded in this browser.` : 'Using the built-in drawn art.'} Name files like <code>squat.webp</code>, <code>squat__tank.webp</code> or <code>squat__tank__dungeon__shiny.webp</code>.</span></div><label class="btn sm">Load card art<input type="file" accept="image/*" multiple id="artFiles" hidden></label>${ART.size ? '<button class="btn sm ghost" data-act="clearArt">Remove loaded art</button>' : ''}</div></div>
+  <div class="tiles" style="margin-top:12px">
     <div class="tile"><small>Exercises</small><b>${ownedEx}/${EX.length}</b><div class="bar"><i style="width:${ownedEx / EX.length * 100}%"></i></div></div>
     <div class="tile"><small>Shiny exercises</small><b>${shinyEx.size}/${EX.length}</b><div class="bar"><i style="width:${shinyEx.size / EX.length * 100}%"></i></div></div>
     <div class="tile"><small>Characters</small><b>${chars.size}/${CHARS.length}</b><div class="bar"><i style="width:${chars.size / CHARS.length * 100}%"></i></div></div>
@@ -1268,7 +1392,7 @@ function checkSetRewards() {
 function packsHTML() {
   const lv = level(S.xp);
   return `<div class="section-title"><h2>Your packs</h2></div>
-  <div class="packs">${Object.values(PACKS).map(p => `<div class="pack"><div class="foil ${p.foil}">${p.name.split(' ')[0].toUpperCase()}</div><div class="n">${p.name} × ${S.packs[p.id]}</div><div class="odds">${p.odds}</div><button class="btn ${S.packs[p.id] ? 'gold' : ''}" data-act="openPack" data-p="${p.id}" ${S.packs[p.id] ? '' : 'disabled'}>Open</button></div>`).join('')}</div>
+  <div class="packs">${Object.values(PACKS).filter(p => p.id !== 'starter' || S.packs.starter).map(p => `<div class="pack"><div class="foil ${p.foil}">${p.name.split(' ')[0].toUpperCase()}</div><div class="n">${p.name} × ${S.packs[p.id]}</div><div class="odds">${p.odds}</div><button class="btn ${S.packs[p.id] ? 'gold' : ''}" data-act="openPack" data-p="${p.id}" ${S.packs[p.id] ? '' : 'disabled'}>Open</button></div>`).join('')}</div>
   <div class="section-title"><h2>Shop</h2><span class="muted small">You have ${S.coins} 🪙</span></div>
   <div class="packs">${['standard', 'elite'].map(id => { const p = PACKS[id], locked = p.minLevel && lv < p.minLevel; return `<div class="pack"><div class="foil ${p.foil}">${p.name.split(' ')[0].toUpperCase()}</div><div class="n">${p.name}</div><div class="odds">${locked ? `Unlocks at level ${p.minLevel}.` : p.odds}</div><button class="btn" data-act="buyPack" data-p="${id}" ${locked || S.coins < p.cost ? 'disabled' : ''}>Buy for ${p.cost} 🪙</button></div>`; }).join('')}</div>
   <div class="panel" style="margin-top:16px"><p class="small muted">Earn packs by finishing a workout under par time, by your first workout each day, and by completing sets in the Binder. Coins come from every card you clear, from stars, from Finisher cards and from scrapping spares.${lv < 3 ? ' <b>Tier III exercises start dropping at level 3.</b>' : ''}</p></div>`;
@@ -1292,13 +1416,24 @@ function openPack(id) {
   if (!S.packs[id]) return;
   const pack = PACKS[id];
   S.packs[id]--;
-  const pulls = pack.slots.map(sl => rollCard(sl, pack));
+  let pulls;
+  if (id === 'starter') {
+    const theme = SETS[(S.starterOpened || 0) % SETS.length];
+    S.starterOpened = (S.starterOpened || 0) + 1;
+    const pool = shuffle(EX.filter(e => e.days[0] === theme && e.tier === 1));
+    pulls = pool.slice(0, 4).map(e => ({ ex: e.id, ch: pickW(CHARS, x => x.w).id, loc: pickW(LOCS, x => x.w).id, shiny: Math.random() < pack.shiny }));
+    pulls.push(rollCard(pack.slots[0], pack));
+  } else pulls = pack.slots.map(sl => rollCard(sl, pack));
+  let justReady = false;
+  if (!S.onboarded && !S.packs.starter) { justReady = true; }
   const shown = pulls.map(p => { const isNew = !S.seen[p.ex]; const uid = addCard(p.ex, p.ch, p.loc, p.shiny); return { uid, isNew }; });
+  if (justReady) buildStarterDecks();
   checkSetRewards();
   save(); render();
-  openModal(`<h2 style="text-align:center">${pack.name}</h2><p class="muted small" style="text-align:center">Tap each card to flip it.</p>
+  openModal(`<h2 style="text-align:center">${pack.name}${id === 'starter' ? ` <span class="muted small">${S.starterOpened} of ${STARTER_PACKS}</span>` : ''}</h2><p class="muted small" style="text-align:center">Tap each card to flip it.</p>
     <div class="flipgrid">${shown.map(s => { const c = S.cards[s.uid], hot = c.shiny || ['R', 'E', 'L'].includes(EXI[c.ex].rar); return `<button class="flip${hot ? ' rare-hit' : ''}" data-act="flip"><div class="inner"><div class="face"><div class="card back" style="--w:var(--fw,170px)"><div class="card-in"><span>IRON DECK</span></div></div></div><div class="face front">${cardHTML(s.uid, { isNew: s.isNew })}</div></div></button>`; }).join('')}</div>
-    <div class="row" style="justify-content:center"><button class="btn" data-act="flipAll">Reveal all</button>${S.packs[id] ? `<button class="btn gold" data-act="openPack" data-p="${id}">Open another (${S.packs[id]} left)</button>` : ''}<button class="btn primary" data-act="closeModal">Done</button></div>`, true);
+    <div class="row" style="justify-content:center"><button class="btn" data-act="flipAll">Reveal all</button>${S.packs[id] ? `<button class="btn gold" data-act="openPack" data-p="${id}">Open another (${S.packs[id]} left)</button>` : ''}${justReady ? '' : '<button class="btn primary" data-act="closeModal">Done</button>'}</div>
+    ${justReady ? `<div class="panel" style="margin-top:14px;text-align:center"><h2>Your decks are ready</h2><p class="muted">All starter packs are open. A starter deck of each type has been built from your pool. Edit them any time in the Decks tab.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary lg" data-act="goTrain">Start training</button></div></div>` : ''}`, true);
 }
 
 /* =========================================================================
@@ -1405,6 +1540,7 @@ const ACT = {
   step: el => { const i = $('#' + el.dataset.t); if (!i) return; const v = Math.max(0, (parseFloat(i.value) || 0) + parseFloat(el.dataset.d)); i.value = +v.toFixed(1); if (S.run && S.run.active && el.dataset.t === 'inW') S.run.active.w = +v.toFixed(1); },
   closeModal: () => closeModal(),
   overlayBg: (el, ev) => { if (ev.target === el) closeModal(); },
+  goTrain: () => { closeModal(); S.ui.tab = 'train'; save(); render(); window.scrollTo(0, 0); },
   goPacks: () => { closeModal(); S.ui.tab = 'packs'; save(); render(); },
   newDeck: el => startEdit(null, el.dataset.day),
   editDeck: el => startEdit(el.dataset.id),
@@ -1436,7 +1572,8 @@ const ACT = {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iron-deck-save-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
-  reset: () => { if (!confirmInline('reset')) return; localStorage.removeItem(SAVE_KEY); editing = null; newGame(); render(); toast('Fresh start. Two starter packs are waiting.'); }
+  clearArt: () => { clearArt().then(() => { render(); toast('Loaded art removed.'); }); },
+  reset: () => { if (!confirmInline('reset')) return; localStorage.removeItem(SAVE_KEY); editing = null; newGame(); render(); toast('Fresh start. Your starter packs are waiting.'); }
 };
 function readEditorName() { const i = $('#deckName'); if (i && editing) editing.name = i.value; }
 document.addEventListener('click', ev => {
@@ -1454,12 +1591,15 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'inW' && S.run && S.run.active) S.run.active.w = parseFloat(ev.target.value) || 0;
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'artFiles' && ev.target.files.length) {
+    importArt([...ev.target.files]).then(({ ok, bad }) => { render(); toast(`${ok} image(s) loaded${bad.length ? `, ${bad.length} skipped (name must start with a card id like squat)` : ''}.`); }).catch(() => toast('Could not store the images in this browser.'));
+  }
   if (ev.target.id === 'soundToggle') { S.settings.sound = ev.target.checked; save(); }
   if (ev.target.id === 'importFile' && ev.target.files[0]) {
     ev.target.files[0].text().then(txt => {
       const p = JSON.parse(txt);
       if (!p || p.v !== 1 || !p.cards) throw new Error('not an Iron Deck save');
-      S = Object.assign(blankSave(), p); save(); editing = null; render(); toast('Save imported.');
+      migrate(p); save(); editing = null; render(); toast('Save imported.');
     }).catch(() => toast('That file is not an Iron Deck save.'));
   }
 });
@@ -1468,6 +1608,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#over
 /* ---------- Boot ---------- */
 load();
 render();
+loadArt().then(() => { if (ART.size) render(); });
 if (S.run) requestWake();
 tickTimer = setInterval(tick, 500);
 </script>
