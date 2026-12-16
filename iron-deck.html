@@ -303,6 +303,62 @@ details.howto li + li { margin-top: 4px; }
 .foil.standard { background: linear-gradient(160deg, #65a30d, #14532d); }
 .foil.elite { background: linear-gradient(160deg, #a855f7, #312e81); }
 .foil.starterp { background: linear-gradient(160deg, #fbbf24, #b45309); }
+/* ---------- Battles ---------- */
+.foil.rivalp { background: linear-gradient(160deg, #f43f5e, #7c2d12); }
+.foe-grid { display: flex; flex-direction: column; gap: 10px; }
+.foe-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.foe-row-h { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; color: var(--text-2); }
+.foe-tile { flex: none; width: 118px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 0; overflow: hidden; text-align: left; color: var(--text); position: relative; }
+.foe-tile .pic { aspect-ratio: 10 / 7; background: #000; overflow: hidden; }
+.foe-tile .pic svg, .foe-tile .pic img, .foe-pic svg, .foe-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.foe-tile .nm { display: block; padding: 4px 6px 0; font-weight: 800; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foe-tile .lv { display: block; padding: 0 6px 5px; font-size: .68rem; color: var(--text-3); }
+.foe-tile.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(163,230,53,.35); }
+.foe-tile.beat::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #1a2e05; font-weight: 900; font-size: .75rem; display: grid; place-items: center; }
+.foe-tile.locked { opacity: .45; }
+.foe-tile.locked .pic { filter: grayscale(1) brightness(.4); }
+.foe-tile.free .pic { display: grid; place-items: center; font-size: 2rem; background: #1b231d; }
+.foe-panel { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; position: relative; }
+.foe-pic { border-radius: 10px; overflow: hidden; aspect-ratio: 10 / 7; background: #000; border: 2px solid var(--t, #555); }
+.foe-panel.hit .foe-pic { animation: foeHit .5s; }
+@keyframes foeHit { 0%, 100% { transform: none; } 20% { transform: translateX(-6px) rotate(-2deg); filter: brightness(2) saturate(0); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.hpbar { height: 12px; border-radius: 7px; background: rgba(255,255,255,.08); overflow: hidden; margin: 4px 0; }
+.hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b 50%, #84cc16); background-size: 300% 100%; transition: width .5s; }
+.dmgfloat { position: absolute; left: 60px; top: 10px; font-family: var(--display); font-size: 2rem; font-weight: 700; color: #fde047; text-shadow: 0 2px 6px #000; pointer-events: none; animation: dmgUp 1.4s forwards; }
+.dmgfloat.super { color: #a3e635; font-size: 2.4rem; }
+.dmgfloat.weak { color: #94a3b8; }
+@keyframes dmgUp { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.2); } 100% { opacity: 0; transform: translateY(-40px) scale(1); } }
+@media (max-width: 520px) { .foe-panel { grid-template-columns: 96px 1fr; } }
+.card .dmgchip { position: absolute; z-index: 3; left: 50%; bottom: -.5em; transform: translateX(-50%); padding: .15em .6em; border-radius: 1em; font-weight: 900; font-size: .7em; white-space: nowrap; background: #1d1a16; color: #fde047; box-shadow: 0 .15em .4em rgba(0,0,0,.5); }
+.card .dmgchip.super { background: #3f6212; color: #ecfccb; }
+.card .dmgchip.weak { background: #3f3f46; color: #d4d4d8; }
+.wheel { display: block; margin: 0 auto; width: min(260px, 70vw); }
+.coach { display: flex; gap: 10px; align-items: flex-start; background: linear-gradient(135deg, rgba(163,230,53,.16), rgba(250,204,21,.1)); border: 1px solid rgba(163,230,53,.5); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.coach .who { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #1a2e05; display: grid; place-items: center; font-weight: 900; }
+.coach p { margin: 0 0 6px; font-size: .9rem; }
+.intro { text-align: center; max-width: 560px; margin: 18px auto 0; }
+.intro .dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
+.intro .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.intro .dots i.on { background: var(--accent); }
+.intro .fan { display: flex; justify-content: center; align-items: flex-start; margin: 14px 0 6px; min-height: 230px; }
+.intro .fan .card { --w: 130px; margin: 0 -28px; }
+.intro .fan .card:nth-child(1) { transform: rotate(-10deg) translateY(12px); }
+.intro .fan .card:nth-child(3) { transform: rotate(10deg) translateY(12px); }
+/* Rival and full-art cards */
+.card.rival .card-head .stage { background: linear-gradient(180deg, #fecdd3, #f43f5e); color: #4c0519; }
+.card.full .card-in { background: #111; }
+.card.full .art-frame { position: absolute; inset: 0; padding: 0; border-radius: 0; z-index: 0; box-shadow: none; }
+.card.full .card-art { aspect-ratio: auto; height: 100%; border-radius: 0; }
+.card.full .card-in > :not(.art-frame) { position: relative; z-index: 1; }
+.card.full .card-head, .card.full .card-foot { background: rgba(255,255,255,.82); border-radius: .5em; padding: .15em .35em; }
+.card.full .strip, .card.full .stats3, .card.full .rule, .card.full .flav { display: none; }
+.card.full .move { margin-top: auto; background: rgba(255,255,255,.86); border-radius: .5em .5em 0 0; padding: .2em .35em 0; }
+.card.full .mtext { background: rgba(255,255,255,.86); border-radius: 0 0 .5em .5em; padding: 0 .45em .25em; margin-top: -.22em; min-height: 0; }
+.card.full { --frame: linear-gradient(135deg, #fef9c3, #f0abfc 25%, #a5f3fc 50%, #fde68a 75%, #fef9c3); box-shadow: 0 .5em 1.4em rgba(0,0,0,.5), 0 0 1em rgba(240,171,252,.5); }
+.card .full-tag { position: absolute; z-index: 4; top: -.45em; left: 50%; transform: translateX(-50%); padding: .1em .6em; border-radius: 1em; font-size: .5em; font-weight: 900; letter-spacing: .08em; background: linear-gradient(90deg, #f0abfc, #fde68a, #67e8f9); color: #1f1300; white-space: nowrap; }
+.zoomwrap { display: flex; justify-content: center; perspective: 1000px; padding: 10px 0; touch-action: pan-y; }
+.zoomwrap .card { transition: transform .15s ease-out; will-change: transform; }
+.zoombtn { cursor: zoom-in; border: 0; padding: 0; background: none; }
 .foil.shinyp { background: linear-gradient(160deg, #f0abfc, #fde68a 50%, #67e8f9); color: #1f1300; text-shadow: none; }
 .pack .n { font-weight: 800; font-size: 1.1rem; }
 .odds { font-size: .78rem; color: var(--text-3); }
@@ -839,12 +895,15 @@ const PACKS = {
   standard: { id: 'standard', name: 'Standard Pack', cost: 120, foil: 'standard', shiny: 1 / 15,
     slots: [{ C: 70, U: 25, R: 5 }, { C: 70, U: 25, R: 5 }, { C: 70, U: 25, R: 5 }, { U: 75, R: 20, E: 5 }, { R: 70, E: 24, L: 6 }],
     odds: '5 cards. One Uncommon or better, one Rare or better. Shiny 1 in 15.' },
-  elite: { id: 'elite', name: 'Elite Pack', cost: 300, minLevel: 4, foil: 'elite', shiny: 1 / 8, flat: true,
+  elite: { id: 'elite', name: 'Elite Pack', cost: 300, minLevel: 4, foil: 'elite', shiny: 1 / 8, full: .06, flat: true,
     slots: [{ U: 70, R: 25, E: 5 }, { U: 70, R: 25, E: 5 }, { R: 65, E: 27, L: 8 }, { R: 65, E: 27, L: 8 }, { R: 65, E: 27, L: 8 }],
     odds: '5 cards, three Rare or better, rarer characters and places. Shiny 1 in 8.' },
   shiny: { id: 'shiny', name: 'Shiny Pack', cost: 0, foil: 'shinyp', shiny: 1, flat: true,
     slots: [{ U: 60, R: 30, E: 8, L: 2 }, { U: 60, R: 30, E: 8, L: 2 }, { U: 60, R: 30, E: 8, L: 2 }],
-    odds: '3 cards, every one shiny. Earned by completing sets.' }
+    odds: '3 cards, every one shiny. Earned by completing sets.' },
+  rival: { id: 'rival', name: 'Rival Pack', cost: 0, foil: 'rivalp', shiny: 1 / 12, full: .05,
+    slots: [{ C: 50, U: 40, R: 10 }, { C: 50, U: 40, R: 10 }, { U: 70, R: 25, E: 5 }, { U: 70, R: 25, E: 5 }],
+    odds: '4 cards of the beaten rival\'s type, plus a 1 in 3 chance of the rival\'s own card. Earned by winning battles.' }
 };
 const MAX_ENERGY = 4;
 const HAND_START = 5;
@@ -867,14 +926,14 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 function pickW(items, wf) { const tot = items.reduce((t, x) => t + wf(x), 0); let r = Math.random() * tot; for (const x of items) { r -= wf(x); if (r <= 0) return x; } return items[items.length - 1]; }
 
 function blankSave() {
-  return { v: 1, coins: 0, xp: 0, nextUid: 1, cards: {}, decks: [], packs: { starter: 0, standard: 0, elite: 0, shiny: 0 }, onboarded: false, starterOpened: 0,
+  return { v: 1, coins: 0, xp: 0, nextUid: 1, cards: {}, decks: [], packs: { starter: 0, standard: 0, elite: 0, shiny: 0, rival: 0 }, rivalQ: [], battle: { beaten: {}, tips: {}, intro: false, tut: false }, onboarded: false, starterOpened: 0,
     history: [], best: {}, run: null, seen: {}, claimed: {}, lastDaily: '', created: Date.now(),
     profile: { done: false, name: '', exp: 'beginner', goal: 'hypertrophy', bw: 0, places: ['home', 'gym'] }, gear: blankGear(),
-    ui: { tab: 'train', day: 'legs', deck: {}, style: 'hypertrophy', place: 'home' }, settings: { sound: true } };
+    ui: { tab: 'train', day: 'legs', deck: {}, style: 'hypertrophy', place: 'home', foe: 'bellamy' }, settings: { sound: true } };
 }
-function addCard(ex, ch, loc, shiny) {
+function addCard(ex, ch, loc, shiny, extra) {
   const uid = 'c' + (S.nextUid++);
-  S.cards[uid] = { ex, ch, loc, shiny: !!shiny, got: Date.now() };
+  S.cards[uid] = Object.assign({ ex, ch, loc, shiny: !!shiny, got: Date.now() }, extra || {});
   S.seen[ex] = true;
   return uid;
 }
@@ -882,6 +941,56 @@ function newGame() {
   S = blankSave();
   S.packs.starter = STARTER_PACKS;
   save();
+}
+/* =========================================================================
+ * RIVALS: 50 opponents, 10 per type. Your cards deal their EFF as damage.
+ * Type wheel: each type beats the next (x2) and is weak to the one before (x0.5).
+ * ========================================================================= */
+const WHEEL = ['terra', 'volt', 'tide', 'blaze', 'pulse'];
+const beats = a => WHEEL[(WHEEL.indexOf(a) + 1) % 5];
+const weakTo = d => WHEEL[(WHEEL.indexOf(d) + 4) % 5];
+const typeMult = (atk, def) => beats(atk) === def ? 2 : beats(def) === atk ? .5 : 1;
+const FOES = [{"id":"bellamy","type":"terra","lv":1,"name":"Brick Bellamy","title":"Boxing-Gym Bruiser","sig":"squat","move":"Heavy Legs","fx":{"cost":1}},{"id":"gravel","type":"terra","lv":2,"name":"Mama Gravel","title":"Farmyard Wrestler","sig":"calf","move":"Muddy Boots","fx":{"sets":1}},{"id":"stomp","type":"terra","lv":3,"name":"Stomp Kowalski","title":"Site Foreman","sig":"stepup","move":"Overtime","fx":{"rest":15}},{"id":"cactus","type":"terra","lv":4,"name":"Cactus Kid","title":"Desert Drifter","sig":"lunge","move":"Prickly","fx":{"cost":1}},{"id":"mossback","type":"terra","lv":5,"name":"Mossback Moe","title":"Forest Troll","sig":"wallsit","move":"Overgrown","fx":{"heal":10}},{"id":"duna","type":"terra","lv":6,"name":"Duna","title":"Sandstorm Sumo","sig":"goblet","move":"Sinking Sands","fx":{"draw":1}},{"id":"basalta","type":"terra","lv":7,"name":"Basalta","title":"Quarry Queen","sig":"deadlift","move":"Bedrock","fx":{"shield":1}},{"id":"ironroot","type":"terra","lv":8,"name":"Ironroot","title":"Living Oak","sig":"bss","move":"Take Root","fx":{"heal":15}},{"id":"tectonic","type":"terra","lv":9,"name":"Tectonic Titan","title":"Quake Bringer","sig":"backsquat","move":"Aftershock","fx":{"cost":1,"n":2}},{"id":"gaia","type":"terra","lv":10,"name":"Gaia Prime","title":"Mountain Colossus","sig":"pistol","move":"Landslide","fx":{"heal":20,"cost":1}},{"id":"knuckles","type":"blaze","lv":1,"name":"Knuckles McGraw","title":"Old-Timey Pugilist","sig":"pushup","move":"Jab","fx":{"cost":1}},{"id":"flare","type":"blaze","lv":2,"name":"Coach Flare","title":"PE Teacher","sig":"incline","move":"Extra Laps","fx":{"sets":1}},{"id":"brunhilde","type":"blaze","lv":3,"name":"Brunhilde","title":"Forge Smith","sig":"ohp","move":"Hammer Blow","fx":{"cost":1}},{"id":"chili","type":"blaze","lv":4,"name":"El Chilito","title":"Hot-Sauce Luchador","sig":"clap","move":"Spicy","fx":{"rest":15}},{"id":"embermonk","type":"blaze","lv":5,"name":"Ember Monk","title":"Fire Walker","sig":"hspu","move":"Inner Fire","fx":{"heal":10}},{"id":"scorch","type":"blaze","lv":6,"name":"Sergeant Scorch","title":"Fire Brigade Commando","sig":"dips","move":"Backdraft","fx":{"sets":1}},{"id":"solar","type":"blaze","lv":7,"name":"Solar Samson","title":"Sun Strongman","sig":"bench","move":"Heatwave","fx":{"cost":1,"n":2}},{"id":"magmaw","type":"blaze","lv":8,"name":"Magmaw","title":"Lava Gladiator","sig":"arnold","move":"Eruption","fx":{"cost":1,"sets":1}},{"id":"phoenix","type":"blaze","lv":9,"name":"Phoenix Paragon","title":"Firebird Knight","sig":"archer","move":"Rebirth","fx":{"heal":20,"once":1}},{"id":"pyreking","type":"blaze","lv":10,"name":"Pyre King","title":"Dragon-Crowned Emperor","sig":"diamond","move":"Dragonfire","fx":{"cost":2}},{"id":"salty","type":"tide","lv":1,"name":"Salty Pete","title":"Harbour Docker","sig":"dbrow","move":"Undertow","fx":{"draw":1}},{"id":"reggie","type":"tide","lv":2,"name":"Rowing Reggie","title":"Victorian Rower","sig":"bbrow","move":"Choppy Water","fx":{"sets":1}},{"id":"bosun","type":"tide","lv":3,"name":"Bosun Brawna","title":"Pirate Bosun","sig":"curl","move":"Grog","fx":{"heal":10}},{"id":"kelp","type":"tide","lv":4,"name":"Kelp","title":"Seaweed Surfer","sig":"pullapart","move":"Riptide","fx":{"cost":1}},{"id":"coral","type":"tide","lv":5,"name":"Coral Commander","title":"Reef Guardian","sig":"hammer","move":"Reef Wall","fx":{"shield":1}},{"id":"frostbeard","type":"tide","lv":6,"name":"Frostbeard","title":"Ice Climber","sig":"pullup","move":"Frostbite","fx":{"rest":15}},{"id":"inkspire","type":"tide","lv":7,"name":"Inkspire","title":"Octopus Acrobat","sig":"muscleup","move":"Ink Cloud","fx":{"draw":1}},{"id":"glacia","type":"tide","lv":8,"name":"Glacia","title":"Glacier Grappler","sig":"chinup","move":"Freeze","fx":{"cost":1}},{"id":"leviathan","type":"tide","lv":9,"name":"Leviathan Lord","title":"Serpent King","sig":"wpullup","move":"Tidal Wave","fx":{"heal":15,"draw":1}},{"id":"mare","type":"tide","lv":10,"name":"Abyssa","title":"Empress of the Deep","sig":"muscleup","move":"Crushing Depths","fx":{"cost":1,"n":2}},{"id":"disco","type":"volt","lv":1,"name":"Disco Dan","title":"Aerobics Instructor","sig":"plank","move":"Groove","fx":{"sets":1}},{"id":"sparky","type":"volt","lv":2,"name":"Sparky Sue","title":"Line Worker","sig":"twist","move":"Short Circuit","fx":{"cost":1}},{"id":"dynamo","type":"volt","lv":3,"name":"Dynamo Dee","title":"Tinker Inventor","sig":"hollow","move":"Overcharge","fx":{"heal":10}},{"id":"circuit","type":"volt","lv":4,"name":"Circuit Samurai","title":"Neon Ronin","sig":"legraise","move":"Static Field","fx":{"draw":1}},{"id":"static","type":"volt","lv":5,"name":"Static Sally","title":"Storm Chaser","sig":"lsit","move":"Shock","fx":{"cost":1}},{"id":"roborex","type":"volt","lv":6,"name":"Robo-Rex","title":"Steel Bodybuilder","sig":"dragon","move":"Reboot","fx":{"heal":15}},{"id":"shaman","type":"volt","lv":7,"name":"Storm Shaman","title":"Cloud Caller","sig":"legraise","move":"Thunderclap","fx":{"rest":15}},{"id":"coil","type":"volt","lv":8,"name":"Coil Colossus","title":"Tesla-Spine Giant","sig":"lsit","move":"Overload","fx":{"sets":1}},{"id":"thunderhawk","type":"volt","lv":9,"name":"Thunderhawk","title":"Sky Warrior","sig":"dragon","move":"Dive Bomb","fx":{"cost":2}},{"id":"zenith","type":"volt","lv":10,"name":"Zenith","title":"Storm Sovereign","sig":"hollow","move":"Eye of the Storm","fx":{"heal":20,"draw":1}},{"id":"marge","type":"pulse","lv":1,"name":"Marathon Marge","title":"80s Jogger","sig":"jacks","move":"Second Wind","fx":{"heal":10}},{"id":"skipper","type":"pulse","lv":2,"name":"Skipper Jules","title":"Playground Champion","sig":"skip","move":"Double Dutch","fx":{"sets":1}},{"id":"courier","type":"pulse","lv":3,"name":"Rooftop Rio","title":"Parkour Courier","sig":"climber","move":"Shortcut","fx":{"draw":1}},{"id":"roller","type":"pulse","lv":4,"name":"Rocket Roxy","title":"Roller Derby Jammer","sig":"burpee","move":"Whip","fx":{"cost":1}},{"id":"cheetah","type":"pulse","lv":5,"name":"Chase","title":"Cheetah Sprinter","sig":"sprint","move":"Burst","fx":{"rest":15}},{"id":"humm","type":"pulse","lv":6,"name":"Hummingbird","title":"Blur Boxer","sig":"skip","move":"Flurry","fx":{"cost":1,"n":2}},{"id":"gale","type":"pulse","lv":7,"name":"Gale Dancer","title":"Wind Spirit","sig":"boxjump","move":"Tailwind","fx":{"heal":15}},{"id":"comet","type":"pulse","lv":8,"name":"Comet Courier","title":"Star Runner","sig":"sprint","move":"Orbit","fx":{"draw":1}},{"id":"pulsefire","type":"pulse","lv":9,"name":"Pulsefire Paladin","title":"Heartbeat Knight","sig":"burpee","move":"Adrenaline","fx":{"heal":20,"once":1}},{"id":"aurora","type":"pulse","lv":10,"name":"Aurora Ascendant","title":"Sky Runner","sig":"boxjump","move":"Polar Night","fx":{"cost":2,"draw":1}}];
+const FOE = Object.fromEntries(FOES.map(o => [o.id, o]));
+const FOE_LOC = { terra: ['summit', 'jungle', 'home'], blaze: ['volcano', 'dungeon', 'rooftop'], tide: ['beach', 'glacier', 'dungeon'], volt: ['rooftop', 'orbital', 'dojo'], pulse: ['dojo', 'beach', 'summit'] };
+const foeHP = o => (o.id === 'bellamy' && !(S.battle.beaten || {}).bellamy) ? 120 : 150 + 70 * (o.lv - 1);
+const foeLook = o => { const h = hashStr(o.id); return { ch: CHARS[h % CHARS.length].id, loc: FOE_LOC[o.type][h % 3] }; };
+function foeArt(o, full) {
+  const k = full && BAKED_ART.has(`rival__${o.id}__full`) ? `rival__${o.id}__full` : BAKED_ART.has(`rival__${o.id}`) ? `rival__${o.id}` : null;
+  if (k) return `<img src="assets/iron-deck/${k}.webp" alt="" loading="lazy">`;
+  const l = foeLook(o);
+  return artSVG(o.sig, l.ch, l.loc, false);
+}
+const foeHeal = o => o.fx.heal ? Math.round(150 + 70 * (o.lv - 1)) * o.fx.heal / 100 | 0 : 0;
+function foeMoveText(o) {
+  const f = o.fx, out = [];
+  if (f.heal) out.push(`heals ${foeHeal(o)} HP${f.once ? ' (once)' : ''}`);
+  if (f.cost) out.push(`your next ${f.n > 1 ? f.n + ' cards cost' : 'card costs'} ${f.cost} more energy`);
+  if (f.sets) out.push('your next card gets +1 set');
+  if (f.draw) out.push('you draw 1 fewer card next round');
+  if (f.rest) out.push('your round rest is 15s shorter');
+  if (f.shield) out.push('it takes half damage from your next card');
+  const t = out.join(', and ');
+  return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+}
+const foeUnlocked = o => o.lv === 1 || !!S.battle.beaten[(FOES.find(x => x.type === o.type && x.lv === o.lv - 1) || {}).id];
+function deckMult(deck, o) {
+  const c = deck.cards.filter(u => S.cards[u]);
+  return c.length ? c.reduce((t, u) => t + typeMult(typeOf(EXI[S.cards[u].ex]), o.type), 0) / c.length : 1;
+}
+function cardDamage(uid, R, sets, overloaded) {
+  const c = S.cards[uid], ex = EXI[c.ex], f = R.foe;
+  const m = typeMult(typeOf(ex), FOE[f.id].type);
+  const dmg = Math.round(effortOf(ex) * (c.rival ? 1.5 : 1) * m * (sets == null ? 1 : sets) * (overloaded ? 1.25 : 1) * (f.shield ? .5 : 1));
+  return { dmg, m };
+}
+function wheelSVG() {
+  const pts = WHEEL.map((t, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [130 + 92 * Math.cos(a), 125 + 92 * Math.sin(a)]; });
+  const arrows = pts.map((p, i) => { const q = pts[(i + 1) % 5], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const a = [p[0] + ux * 30, p[1] + uy * 30], b = [q[0] - ux * 32, q[1] - uy * 32];
+    return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="#a3e635" stroke-width="3" marker-end="url(#ah)"/>`; }).join('');
+  const nodes = WHEEL.map((t, i) => `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="24" fill="${TYPES[t].color}" stroke="#fff" stroke-width="2"/><text x="${pts[i][0].toFixed(1)}" y="${(pts[i][1] + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${TYPES[t].name}</text>`).join('');
+  return `<svg class="wheel" viewBox="0 0 260 250" aria-label="Type wheel: each type beats the next one clockwise"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3e635"/></marker></defs>${arrows}${nodes}<text x="130" y="122" text-anchor="middle" font-size="10" fill="#cbd5c0">beats the next</text><text x="130" y="135" text-anchor="middle" font-size="10" fill="#cbd5c0">one: ×2 damage</text></svg>`;
 }
 const STARTER_PACKS = 8;
 const deckKey = (place, day) => place + ':' + day;
@@ -923,6 +1032,10 @@ function migrate(p) {
   S.decks.forEach(d => { if (!d.place) d.place = 'gym'; });
   Object.keys(S.ui.deck).forEach(k => { if (!k.includes(':')) { S.ui.deck[deckKey('gym', k)] = S.ui.deck[k]; delete S.ui.deck[k]; } });
   if (!PLACES[S.ui.place]) S.ui.place = 'gym';
+  // Saves from before battles
+  S.battle = Object.assign(blankSave().battle, p.battle || {});
+  if (!Array.isArray(S.rivalQ)) S.rivalQ = [];
+  if (S.ui.foe !== 'free' && !FOE[S.ui.foe]) S.ui.foe = 'bellamy';
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: storage is full or blocked.'); } }
 
@@ -1003,13 +1116,16 @@ function cardHTML(uid, o = {}) {
   const m = mastery(ex.id);
   const tag = o.act ? 'button' : 'div';
   const attrs = o.act ? ` type="button" data-act="${o.act}" data-uid="${typeof uid === 'string' ? uid : ''}" aria-label="${esc(ex.name)}"` : '';
-  return `<${tag} class="card r-${ex.rar} t-${t}${c.shiny ? ' shiny' : ''}${o.act ? ' clickable' : ''}${o.dim ? ' dim' : ''}"${o.w ? ` style="--w:${o.w}px"` : ''}${attrs}>
+  const rv = c.rival && FOE[c.rival], nm = rv ? rv.name : ex.name, eff = Math.round(effortOf(ex) * (rv ? 1.5 : 1));
+  const d = o.dmg;
+  return `<${tag} class="card r-${ex.rar} t-${t}${c.shiny ? ' shiny' : ''}${rv ? ' rival' : ''}${c.full ? ' full' : ''}${o.act ? ' clickable' : ''}${o.dim ? ' dim' : ''}"${o.w ? ` style="--w:${o.w}px"` : ''}${attrs}>
     ${o.isNew ? '<span class="badge-new">NEW</span>' : ''}${o.count ? `<span class="count">x${o.count}</span>` : ''}
-    ${c.shiny ? '<span class="shiny-tag">SHINY</span>' : ''}
+    ${c.shiny ? '<span class="shiny-tag">SHINY</span>' : ''}${c.full ? '<span class="full-tag">FULL ART</span>' : ''}
+    ${d ? `<span class="dmgchip${d.m > 1 ? ' super' : d.m < 1 ? ' weak' : ''}">⚔ ${d.dmg}${d.m > 1 ? ' ×2' : d.m < 1 ? ' ×½' : ''}</span>` : ''}
     <div class="card-in">
-      <div class="card-head"><span class="stage">TIER ${TIER_NAME[ex.tier]}</span><span class="card-name"${ex.name.length > 19 ? ' style="font-size:.74em"' : ex.name.length > 14 ? ' style="font-size:.86em"' : ''}>${esc(ex.name)}</span><span class="eff" title="Effort"><small>EFF</small>${effortOf(ex)}</span>${orb(t)}</div>
-      <div class="art-frame"><div class="card-art">${artFor(c)}</div></div>
-      <div class="strip">${POSE_LABEL[ex.pose] || 'Power'} move · ${MUSCLE[ex.muscle]} · ${esc(ch.name)} at ${esc(loc.name)}</div>
+      <div class="card-head"><span class="stage">${rv ? 'RIVAL' : 'TIER ' + TIER_NAME[ex.tier]}</span><span class="card-name"${nm.length > 19 ? ' style="font-size:.74em"' : nm.length > 14 ? ' style="font-size:.86em"' : ''}>${esc(nm)}</span><span class="eff" title="Effort: the damage this card deals"><small>EFF</small>${eff}</span>${orb(t)}</div>
+      <div class="art-frame"><div class="card-art">${rv ? foeArt(rv, c.full) : artFor(c)}</div></div>
+      <div class="strip">${rv ? `Rival card · ${esc(ex.name)} · ${esc(rv.title)}` : `${POSE_LABEL[ex.pose] || 'Power'} move · ${MUSCLE[ex.muscle]} · ${esc(ch.name)} at ${esc(loc.name)}`}</div>
       <div class="move"><span class="orbs${cost < ex.cost ? ' cheaper' : ''}">${cost ? Array.from({ length: cost }, () => orb(t)).join('') : '<span class="orb free">0</span>'}</span><span class="mname">${fx.name}</span><span class="dmg">${r.sets}×${r.reps}<small>${UNIT_SHORT[r.unit]}</small></span></div>
       <div class="mtext">${fx.text}</div>
       <div class="rule"></div>
@@ -1046,14 +1162,14 @@ async function clearArt() {
   await new Promise(res => { const tx = db.transaction('art', 'readwrite'); tx.objectStore('art').clear(); tx.oncomplete = res; tx.onerror = res; });
   ART.forEach(u => URL.revokeObjectURL(u)); ART.clear();
 }
-function artKeys(c) { const out = []; for (const sh of c.shiny ? ['__shiny', ''] : ['']) for (const k of [`${c.ex}__${c.ch}__${c.loc}`, `${c.ex}__${c.ch}`, c.ex]) out.push(k + sh); return out; }
+function artKeys(c) { const out = c.full ? [`${c.ex}__full`] : []; for (const sh of c.shiny ? ['__shiny', ''] : ['']) for (const k of [`${c.ex}__${c.ch}__${c.loc}`, `${c.ex}__${c.ch}`, c.ex]) out.push(k + sh); return out; }
 function customArt(c) {
   if (!ART.size) return null;
   for (const k of artKeys(c)) { const u = ART.get(k); if (u) return u; }
   return null;
 }
 /* Card art baked into the site (assets/iron-deck/<exercise>.webp). Art loaded in the Binder wins over it. */
-const BAKED_ART = new Set(['archer','arnold','backsquat','backsquat__shiny','bbrow','bench','boxjump','boxjump__shiny','bridge','bridge__shiny','bss','bss__shiny','burpee','cablefly','cablerow','chestpress','chinup','clap','climber','curl','dbrow','deadlift','diamond','dips','dragon','facepull','floorpress','frontsquat','goblet','goblet__shiny','hammer','hollow','hspu','incline','invrow','jacks','kbswing','lateral','latpull','legcurl','legext','legpress','legraise','lsit','lunge','muscleup','nordic','ohp','pike','pistol','plank','pullapart','pullup','pushdown','pushup','rdl','rdl__shiny','skip','sprint','squat','squat__shiny','stepup','stepup__shiny','superman','triext','twist','wallsit','wallsit__shiny','wpullup']);
+const BAKED_ART = new Set(['archer','arnold','backsquat','backsquat__shiny','bbrow','bench','boxjump','boxjump__shiny','bridge','bridge__shiny','bss','bss__shiny','burpee','cablefly','cablerow','chestpress','chinup','clap','climber','curl','dbrow','deadlift','diamond','dips','dragon','facepull','floorpress','frontsquat','goblet','goblet__shiny','hammer','hollow','hspu','incline','invrow','jacks','kbswing','lateral','latpull','legcurl','legext','legpress','legraise','lsit','lunge','muscleup','nordic','ohp','pike','pistol','plank','pullapart','pullup','pushdown','pushup','rdl','rdl__shiny','rival__basalta','rival__bellamy','rival__bosun','rival__brunhilde','rival__chili','rival__circuit','rival__disco','rival__duna','rival__dynamo','rival__embermonk','rival__flare','rival__frostbeard','rival__gaia','rival__glacia','rival__ironroot','rival__kelp','rival__knuckles','rival__magmaw','rival__mossback','rival__phoenix','rival__reggie','rival__roborex','rival__salty','rival__scorch','rival__shaman','rival__solar','rival__sparky','rival__static','rival__stomp','rival__tectonic','skip','sprint','squat','squat__shiny','stepup','stepup__shiny','superman','triext','twist','wallsit','wallsit__shiny','wpullup']);
 // File names follow the same pattern as loaded art: squat, squat__vega, squat__vega__dojo, squat__shiny ...
 const bakedArt = c => { const k = artKeys(c).find(k => BAKED_ART.has(k)); return k ? `assets/iron-deck/${k}.webp` : null; };
 function artFor(c) { const u = customArt(c) || bakedArt(c); return u ? `<img src="${u}" alt="" loading="lazy">` : artSVG(c.ex, c.ch, c.loc, c.shiny); }
@@ -1076,13 +1192,49 @@ function render() {
   renderTop();
   const v = $('#view');
   const t = S.ui.tab;
-  if (t === 'train') v.innerHTML = S.run ? runHTML() : (!S.profile.done || pf) ? profileHTML() : setupHTML();
+  if (t === 'train') v.innerHTML = S.run ? runHTML() : !S.battle.intro ? introHTML() : (!S.profile.done || pf) ? profileHTML() : setupHTML();
   else if (t === 'decks') v.innerHTML = editing ? editorHTML() : decksHTML();
   else if (t === 'binder') v.innerHTML = binderHTML();
   else if (t === 'packs') v.innerHTML = packsHTML();
   else if (t === 'log') v.innerHTML = logHTML();
   else if (t === 'studio') v.innerHTML = studioHTML();
   tick();
+}
+
+/* =========================================================================
+ * FIRST VISIT: intro slides, then coach tips through the first battle
+ * ========================================================================= */
+let introStep = 0, restoreHTML = '';
+function bestDeckFor(o) {
+  const ds = S.decks.filter(d => d.place === S.ui.place && !deckProblems(d).length);
+  return ds.sort((a, b) => deckMult(b, o) - deckMult(a, o))[0] || null;
+}
+const SAMPLE = [{ ex: 'squat', ch: 'brick', loc: 'home' }, { ex: 'pushup', ch: 'vega', loc: 'rooftop' }, { ex: 'pullup', ch: 'juno', loc: 'dojo' }];
+function introHTML() {
+  const slides = [
+    ['Every card is a real exercise', 'Build decks from exercise cards. When you play a card, you do that exercise for real: the sets, the reps, the rest. The app counts it all for you.',
+      `<div class="fan">${SAMPLE.map(c => cardHTML(c, { w: 130 })).join('')}</div>`],
+    ['Beat rivals with your workout', 'Pick a rival and train. Every card you finish hits them for its <b>EFF</b> number (top right of the card). Clear their HP before your deck runs out to win. At the end of each round they strike back with a trick, so keep moving.',
+      `<div class="fan">${cardHTML({ ex: 'squat', ch: 'bellamy', loc: 'home', rival: 'bellamy' }, { w: 150 })}</div>`],
+    ['Use the type wheel', 'There are five card types, one per kind of training. Each type deals <b>double damage</b> to the next one round the wheel and half damage to the one before. Bring the right deck to each fight.', wheelSVG()],
+    ['Win packs, collect your rivals', 'Each win earns a Rival Pack with a chance of that rival\'s own card, which hits 1.5 times harder. Rare full-art cards turn up in packs too. Fifty rivals wait across five types, ten levels each.',
+      `<div class="fan">${cardHTML({ ex: 'pullup', ch: 'juno', loc: 'dojo', full: true }, { w: 140 })}</div>`]
+  ];
+  const [h, p, pic] = slides[introStep], last = introStep === slides.length - 1;
+  return `<div class="panel intro"><div class="small faint">WELCOME TO IRON DECK</div><h2 style="font-size:1.8rem;margin-top:4px">${h}</h2>${pic}<p class="muted">${p}</p>
+    <div class="dots">${slides.map((_, i) => `<i class="${i === introStep ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row" style="justify-content:center">${introStep ? '<button class="btn" data-act="introBack">Back</button>' : '<button class="btn ghost" data-act="introDone">Skip</button>'}<button class="btn primary lg" data-act="${last ? 'introDone' : 'introNext'}">${last ? "Let's set you up" : 'Next'}</button></div></div>`;
+}
+const TIPS = {
+  pick: 'This is your first battle. <b>Brick Bellamy</b> is a Terra (legs) rival. I have picked the deck that hits him hardest. Press <b>Fight</b> when you are ready.',
+  hand: 'This is your hand. The ⚔ number under each card is the damage it will do to Bellamy. Playing a card costs energy (the coloured gems). Tap a card to look at it, then play it.',
+  active: 'Now do the exercise for real. Tick off each set as you go and rest when the timer says. When the last set is done, the card hits Bellamy.',
+  round: 'Out of energy? Press <b>End round &amp; rest</b>. Bellamy strikes back while you rest, then you get your energy back and draw new cards.',
+  strike: 'Bellamy struck back. His move is shown on his panel. Keep playing cards until his HP hits zero.'
+};
+function tipHTML(k) {
+  if (S.battle.tips[k] || S.battle.tips.all) return '';
+  return `<div class="coach"><span class="who">C</span><div><p>${TIPS[k]}</p><div class="row"><button class="btn sm primary" data-act="tipOk" data-k="${k}">Got it</button><button class="btn sm ghost" data-act="tipOk" data-k="all">Skip all tips</button></div></div></div>`;
 }
 
 /* =========================================================================
@@ -1171,6 +1323,23 @@ function profileSave() {
   save(); render(); window.scrollTo(0, 0);
   toast(made ? `Saved. ${made} new starter deck(s) built for your kit.` : 'Saved.');
 }
+function foePickerHTML(sel, deck) {
+  const tile = o => { const un = foeUnlocked(o), beat = S.battle.beaten[o.id];
+    return `<button class="foe-tile t-${o.type}${sel && sel.id === o.id ? ' on' : ''}${beat ? ' beat' : ''}${un ? '' : ' locked'}" data-act="pickFoe" data-id="${o.id}" ${un ? '' : 'disabled'} title="${esc(o.name)}"><div class="pic">${un ? foeArt(o) : ''}</div><span class="nm">${un ? esc(o.name) : '🔒 Locked'}</span><span class="lv">Lv ${o.lv} · ${foeHP(o)} HP</span></button>`; };
+  const rows = WHEEL.map(t => `<div><div class="foe-row-h">${orb(t)} ${TYPES[t].name} rivals <span class="faint small">weak to ${TYPES[weakTo(t)].name}</span></div><div class="foe-row">${FOES.filter(o => o.type === t).map(tile).join('')}</div></div>`).join('');
+  let info = '';
+  if (sel) {
+    const m = deck ? deckMult(deck, sel) : 1;
+    info = `<div class="panel foe-panel" style="--t:${TYPES[sel.type].color};margin-top:6px"><div class="foe-pic">${foeArt(sel)}</div><div>
+      <b style="font-size:1.1rem">${esc(sel.name)}</b> <span class="muted small">${esc(sel.title)} · Lv ${sel.lv}</span>
+      <div class="small" style="margin-top:4px">${orb(sel.type)} ${TYPES[sel.type].name} · <b>${foeHP(sel)} HP</b> · weak to ${orb(weakTo(sel.type))} ${TYPES[weakTo(sel.type)].name} cards · resists ${orb(beats(sel.type))} ${TYPES[beats(sel.type)].name}</div>
+      <div class="small" style="margin-top:4px"><b>Strike back: ${esc(sel.move)}.</b> ${foeMoveText(sel)}</div>
+      ${deck ? `<div class="small ${m > 1 ? '' : 'faint'}" style="margin-top:4px">${m > 1.05 ? '✓ Good match: your deck hits hard here.' : m < .95 ? '✗ Poor match: try a ' + TYPES[weakTo(sel.type)].name + ' deck.' : 'Even match. A ' + TYPES[weakTo(sel.type)].name + ' deck would hit twice as hard.'}</div>` : ''}
+    </div></div>`;
+  }
+  return `<div class="foe-grid">${rows}</div>
+    <div class="row" style="margin-top:8px"><button class="chip${sel ? '' : ' on'}" data-act="pickFoe" data-id="free">No rival: free training</button></div>${info}`;
+}
 function setupHTML() {
   if (!S.onboarded) return onboardHTML();
   if (!myPlaces().includes(S.ui.place)) S.ui.place = myPlaces()[0];
@@ -1181,7 +1350,12 @@ function setupHTML() {
   const deck = decks.find(d => d.id === deckId);
   const probs = deck ? deckProblems(deck) : ['No deck of this type yet.'];
   const est = deck && !probs.length ? estimate(deck.cards, S.ui.style) : null;
+  const foe = S.ui.foe !== 'free' && FOE[S.ui.foe] && foeUnlocked(FOE[S.ui.foe]) ? FOE[S.ui.foe] : null;
+  const firstFight = !S.battle.tut && foe && foe.id === 'bellamy';
   return `${placeBarHTML()}
+  ${firstFight ? tipHTML('pick') : ''}
+  <div class="section-title"><h2>Choose a rival</h2><span class="grow"></span><span class="small muted">${Object.keys(S.battle.beaten).length}/${FOES.length} beaten</span></div>
+  ${foePickerHTML(foe, deck)}
   <div class="section-title"><h2>1. Choose a deck type</h2></div>
   <div class="days">${DAYS.map(d => `<button class="day${d.id === day ? ' on' : ''}" style="--dc:${d.color}" data-act="pickDay" data-day="${d.id}"><b>${d.name}</b><small>${d.blurb}</small><small class="faint">${S.decks.filter(x => x.day === d.id && x.place === place).length} ${PLACES[place].toLowerCase()} deck(s)</small></button>`).join('')}</div>
   <div class="section-title"><h2>2. Choose a deck</h2><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${day}">+ New ${DAY[day].name} deck</button></div>
@@ -1190,15 +1364,17 @@ function setupHTML() {
   <div class="styles">${Object.values(STYLES).map(st => `<button class="style${st.id === S.ui.style ? ' on' : ''}" data-act="pickStyle" data-style="${st.id}"><b>${st.name}</b><div class="small muted">${st.desc}</div><div class="small faint">${st.sets} sets · ${st.rest}s rest between sets</div></button>`).join('')}</div>
   <div class="panel" style="margin-top:16px">
     <div class="start-bar">
-      <div>${est ? `<b>${esc(deck.name)}</b> · ${deck.cards.length} cards · ${STYLES[S.ui.style].name}<div class="small muted">Par time <b>${fmtTime(est.parSec)}</b> · Par rounds <b>${est.parRounds}</b> · Beat par time to earn a booster pack</div>` : `<span class="err">${probs.map(esc).join(' ')}</span>`}</div>
-      <div class="row">${deck ? `<button class="btn" data-act="editDeck" data-id="${deck.id}">Edit deck</button>` : ''}<button class="btn primary lg" data-act="startRun" ${est ? '' : 'disabled'}>Start workout</button></div>
+      <div>${est ? `<b>${esc(deck.name)}</b> · ${deck.cards.length} cards · ${STYLES[S.ui.style].name}<div class="small muted">${foe ? `vs <b>${esc(foe.name)}</b> (${foeHP(foe)} HP) · your deck averages <b>×${deckMult(deck, foe).toFixed(2)}</b> damage against ${TYPES[foe.type].name} · win for a Rival Pack` : `Free training · Par time <b>${fmtTime(est.parSec)}</b> · Par rounds <b>${est.parRounds}</b> · Beat par time to earn a booster pack`}</div>` : `<span class="err">${probs.map(esc).join(' ')}</span>`}</div>
+      <div class="row">${deck ? `<button class="btn" data-act="editDeck" data-id="${deck.id}">Edit deck</button>` : ''}<button class="btn primary lg" data-act="startRun" ${est ? '' : 'disabled'}>${foe ? 'Fight ' + esc(foe.name.split(' ')[0]) : 'Start workout'}</button></div>
     </div>
   </div>
   <details class="panel howto" style="margin-top:14px" ${S.history.length ? '' : 'open'}>
     <summary>How to play</summary>
     <ul>
       <li>${typeKeyHTML()}</li>
-      <li>Every card is an exercise. Your goal is to <b>get rid of every card</b>: your hand and your draw pile.</li>
+      <li>Pick a <b>rival</b>. Every card you finish deals its <b>EFF</b> as damage. Knock their HP to zero before your deck runs out to win a Rival Pack. In free training the goal is to <b>get rid of every card</b>.</li>
+      <li>${wheelSVG()}Each type deals double damage to the next type round the wheel, and half damage to the one before it.</li>
+      <li>When you end a round, the rival strikes back: extra energy cost, an extra set, fewer cards, a shorter rest, a heal or a shield.</li>
       <li>You start with ${HAND_START} cards and <b>${MAX_ENERGY} energy</b> each round. Playing a card costs its energy (blue gem). Then do the sets for real and tick them off.</li>
       <li>Card effects change the session: draw more cards, gain energy, make the next card cheaper (Flow, Superset) or harder (Overload adds a set).</li>
       <li>When you are out of energy, <b>end the round</b>: take a proper rest, then get ${MAX_ENERGY} energy back and draw ${ROUND_DRAW} cards.</li>
@@ -1214,8 +1390,9 @@ function setupHTML() {
  * ========================================================================= */
 function effCost(uid) {
   const R = S.run, ex = EXI[S.cards[uid].ex];
-  if (R.mods.superset && R.mods.superset !== ex.muscle) return 0;
-  return Math.max(0, ex.cost - (R.mods.cheap ? 1 : 0));
+  const pen = R.foe && R.foe.costN > 0 ? R.foe.cost : 0;
+  if (R.mods.superset && R.mods.superset !== ex.muscle) return pen;
+  return Math.max(0, ex.cost - (R.mods.cheap ? 1 : 0)) + pen;
 }
 function canPlay(uid) {
   const R = S.run, ex = EXI[S.cards[uid].ex];
@@ -1238,6 +1415,8 @@ function startRun() {
     parRounds: est.parRounds, parSec: est.parSec, total: cards.length, round: 1, energy: MAX_ENERGY,
     draw: shuffle(cards.slice()), hand: [], done: [], mods: { cheap: 0, superset: null, overload: 0, recover: 0 },
     playedThisRound: 0, bonusCoins: 0, active: null, rest: null };
+  const foe = S.ui.foe !== 'free' && FOE[S.ui.foe] && foeUnlocked(FOE[S.ui.foe]) ? FOE[S.ui.foe] : null;
+  if (foe) { const hp = foeHP(foe); S.run.foe = { id: foe.id, hp, max: hp, cost: 0, costN: 0, sets: 0, drawPen: 0, shield: 0, healed: false, last: '', hitAt: 0, lastDmg: 0, lastM: 1 }; if (foe.id === 'bellamy' && !S.battle.tut) S.run.tutorial = true; }
   draw(HAND_START);
   save(); requestWake(); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1260,19 +1439,20 @@ function playCard(uid) {
   if (!canPlay(uid)) return;
   const ex = EXI[S.cards[uid].ex];
   const cost = effCost(uid);
-  const before = JSON.parse(JSON.stringify(R.mods));
+  const before = JSON.parse(JSON.stringify(R.mods)), foeBefore = R.foe ? JSON.parse(JSON.stringify(R.foe)) : null;
   R.energy -= cost;
-  const extra = R.mods.overload;
+  let extra = R.mods.overload;
+  if (R.foe) { extra += R.foe.sets; R.foe.sets = 0; if (R.foe.costN > 0 && --R.foe.costN === 0) R.foe.cost = 0; }
   R.mods.cheap = 0; R.mods.superset = null; R.mods.overload = 0;
   const r = rx(ex.id, R.style, extra);
   R.hand = R.hand.filter(u => u !== uid);
-  R.active = { uid, sets: r.sets, setsDone: 0, reps: r.reps, w: suggestWeight(ex.id, r.reps, R.place), log: [], paid: cost, before, overloaded: extra > 0 };
+  R.active = { uid, sets: r.sets, setsDone: 0, reps: r.reps, w: suggestWeight(ex.id, r.reps, R.place), log: [], paid: cost, before, foeBefore, overloaded: before.overload > 0 };
   closeModal(); save(); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function cancelActive() {
   const R = S.run, A = R.active; if (!A) return;
-  R.energy += A.paid; R.mods = A.before; R.hand.push(A.uid); R.active = null; R.rest = null; R.timer = null;
+  R.energy += A.paid; R.mods = A.before; if (A.foeBefore) R.foe = A.foeBefore; R.hand.push(A.uid); R.active = null; R.rest = null; R.timer = null;
   save(); render();
 }
 function setDone(held) {
@@ -1317,14 +1497,35 @@ function finishCard() {
     case 'finisher': R.bonusCoins += 50; msgs.push('+50 coins'); break;
   }
   if (!R.hand.length && R.draw.length) { draw(1); msgs.push('hand empty: drew 1'); }
-  toast(`${ex.name} done · ${EFFECTS[ex.fx].name}: ${msgs.join(', ').replace(/drew 0/g, 'draw pile empty')}`);
+  if (R.foe) {
+    const { dmg, m } = cardDamage(A.uid, R, Math.min(1, A.log.length / A.sets), A.overloaded);
+    R.foe.hp = Math.max(0, R.foe.hp - dmg); R.foe.shield = 0; Object.assign(R.foe, { hitAt: Date.now(), lastDmg: dmg, lastM: m });
+    sfx(m > 1 ? 'super' : m < 1 ? 'weak' : 'hit');
+    toast(`${ex.name} hits ${FOE[R.foe.id].name} for ${dmg}${m > 1 ? ' · super effective!' : m < 1 ? ' · not very effective' : ''}`);
+    if (R.foe.hp <= 0) { finishRun(); return; }
+  } else toast(`${ex.name} done · ${EFFECTS[ex.fx].name}: ${msgs.join(', ').replace(/drew 0/g, 'draw pile empty')}`);
   if (!R.hand.length && !R.draw.length) { finishRun(); return; }
   save(); render();
+}
+function foeStrike(R, restSec) {
+  const o = FOE[R.foe.id], f = o.fx, F = R.foe;
+  if (f.heal && !(f.once && F.healed)) { F.hp = Math.min(F.max, F.hp + foeHeal(o)); F.healed = true; }
+  if (f.cost) { F.cost = f.cost; F.costN = f.n || 1; }
+  if (f.sets) F.sets = 1;
+  if (f.draw) F.drawPen = 1;
+  if (f.shield) F.shield = 1;
+  if (f.rest) restSec = Math.max(15, restSec - 15);
+  F.last = `${o.move}: ${foeMoveText(o)}`;
+  F.struck = (F.struck || 0) + 1;
+  sfx('strike'); toast(`${o.name} strikes back with ${o.move}!`);
+  return restSec;
 }
 function endRound() {
   const R = S.run; if (R.active) return;
   const st = STYLES[R.style];
-  R.rest = { kind: 'round', until: Date.now() + st.roundRest * 1000, total: st.roundRest };
+  let restSec = st.roundRest;
+  if (R.foe) restSec = foeStrike(R, restSec);
+  R.rest = { kind: 'round', until: Date.now() + restSec * 1000, total: restSec };
   save(); render();
 }
 function nextRound() {
@@ -1332,7 +1533,8 @@ function nextRound() {
   R.rest = null; R.round++;
   R.energy = MAX_ENERGY + R.mods.recover; R.mods.recover = 0;
   R.playedThisRound = 0;
-  draw(Math.max(0, Math.min(ROUND_DRAW, HAND_CAP - R.hand.length)));
+  const pen = R.foe ? R.foe.drawPen : 0; if (R.foe) R.foe.drawPen = 0;
+  draw(Math.max(0, Math.min(ROUND_DRAW - pen, HAND_CAP - R.hand.length)));
   save(); render();
 }
 function abandonRun() {
@@ -1343,11 +1545,17 @@ function finishRun() {
   const R = S.run;
   const sec = (Date.now() - R.startedAt) / 1000;
   const stars = R.round <= R.parRounds ? 3 : R.round <= R.parRounds + 2 ? 2 : 1;
-  const underPar = sec <= R.parSec;
+  const foe = R.foe && FOE[R.foe.id], won = foe && R.foe.hp <= 0, firstWin = won && !S.battle.beaten[foe.id];
+  const underPar = !foe && sec <= R.parSec;
   const xp = R.done.reduce((t, d) => t + d.xp, 0) + stars * 20;
   const lvBefore = level(S.xp);
   let coins = R.done.length * 10 + R.bonusCoins + (stars === 3 ? 40 : stars === 2 ? 20 : 0) + (underPar ? 30 : 0);
   const rewards = [];
+  if (won) {
+    S.battle.beaten[foe.id] = (S.battle.beaten[foe.id] || 0) + 1; S.packs.rival++; S.rivalQ.push(foe.id); rewards.push(`Rival Pack (${foe.name})`);
+    if (firstWin) { coins += 40 * foe.lv; const nx = FOES.find(x => x.type === foe.type && x.lv === foe.lv + 1); if (nx) rewards.push(`${nx.name} unlocked`); }
+  }
+  if (R.tutorial) S.battle.tut = true;
   if (underPar) { S.packs.standard++; rewards.push('Standard Pack (beat par time)'); }
   if (S.lastDaily !== today()) { S.lastDaily = today(); S.packs.standard++; rewards.push('Standard Pack (first workout today)'); }
   S.coins += coins; S.xp += xp;
@@ -1358,17 +1566,22 @@ function finishRun() {
     cards: R.done.map(d => ({ ex: d.ex, sets: d.sets, reps: d.reps, w: d.w, log: d.log })) };
   S.history.unshift(entry);
   if (S.history.length > 300) S.history.length = 300;
+  if (foe) Object.assign(entry, { foe: foe.id, won: !!won, foeHp: R.foe.hp });
+  if (won && foe) { const nx = FOES.find(x => x.type === foe.type && x.lv === foe.lv + 1); if (nx && firstWin) S.ui.foe = nx.id; }
   S.run = null;
   save(); releaseWake(); render();
+  sfx(foe ? (won ? 'win' : 'lose') : 'win');
   const vol = entry.cards.reduce((t, c) => t + c.log.reduce((a, l) => a + l.reps * (l.w || 0), 0), 0);
   openModal(`
     <div class="result-hero">
-      <h2>Deck cleared!</h2>
+      ${foe ? `<div class="foe-pic" style="--t:${TYPES[foe.type].color};width:min(240px,70vw);margin:0 auto 8px">${foeArt(foe)}</div>` : ''}
+      <h2>${foe ? (won ? `Victory! ${esc(foe.name)} is down` : `${esc(foe.name)} held on with ${R.foe.hp} HP`) : 'Deck cleared!'}</h2>
+      ${foe && !won ? '<p class="muted">Your deck ran out first. You still keep your XP and coins. Try a deck of the type they are weak to, or one with more cards.</p>' : ''}
       <div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       <p class="muted">${esc(entry.deck)} · ${STYLES[entry.style].name}</p>
     </div>
     <div class="tiles">
-      <div class="tile"><small>Time</small><b>${fmtTime(entry.sec)}</b><div class="small ${underPar ? '' : 'faint'}">par ${fmtTime(entry.parSec)} ${underPar ? '✓' : ''}</div></div>
+      <div class="tile"><small>Time</small><b>${fmtTime(entry.sec)}</b>${foe ? '' : `<div class="small ${underPar ? '' : 'faint'}">par ${fmtTime(entry.parSec)} ${underPar ? '✓' : ''}</div>`}</div>
       <div class="tile"><small>Rounds</small><b>${entry.rounds}</b><div class="small faint">par ${entry.parRounds}</div></div>
       <div class="tile"><small>Sets</small><b>${entry.cards.reduce((t, c) => t + c.sets, 0)}</b></div>
       <div class="tile"><small>Volume</small><b>${Math.round(vol)}</b><div class="small faint">kg lifted</div></div>
@@ -1416,11 +1629,22 @@ function runHTML() {
         <div class="row"><button class="btn primary lg" data-act="setDone">Set ${A.setsDone + 1} done</button><button class="btn" data-act="allSets">All sets done</button><button class="btn ghost" data-act="cancelActive">Put back</button></div>`}
       </div></div>`;
   } else {
-    main = `<div class="hand" aria-label="Your hand">${R.hand.map(u => cardHTML(u, { style: R.style, cost: effCost(u), act: 'inspect', dim: !canPlay(u) })).join('') || '<p class="muted">Your hand is empty.</p>'}</div>
+    main = `<div class="hand" aria-label="Your hand">${R.hand.map(u => cardHTML(u, { style: R.style, cost: effCost(u), act: 'inspect', dim: !canPlay(u), dmg: R.foe ? cardDamage(u, R, 1, R.mods.overload > 0) : null })).join('') || '<p class="muted">Your hand is empty.</p>'}</div>
       <div class="run-actions"><span class="small muted">${R.hand.some(canPlay) ? 'Tap a card to see it and play it.' : 'Nothing playable. End the round to rest and refill energy.'}</span>
       <span class="row"><button class="btn danger sm" data-act="abandon">Abandon</button><button class="btn ${R.hand.some(canPlay) ? '' : 'primary'}" data-act="endRound">End round &amp; rest</button></span></div>`;
   }
+  const F = R.foe, fo = F && FOE[F.id], justHit = F && Date.now() - F.hitAt < 1500;
+  const foeBox = fo ? `<div class="panel foe-panel${justHit ? ' hit' : ''}" style="--t:${TYPES[fo.type].color};margin-bottom:10px">
+    <div class="foe-pic">${foeArt(fo)}</div>
+    ${justHit ? `<span class="dmgfloat${F.lastM > 1 ? ' super' : F.lastM < 1 ? ' weak' : ''}">−${F.lastDmg}</span>` : ''}
+    <div><b>${esc(fo.name)}</b> <span class="small muted">Lv ${fo.lv} · ${orb(fo.type)} ${TYPES[fo.type].name} · weak to ${TYPES[weakTo(fo.type)].name}</span>
+      <div class="hpbar"><i style="width:${(F.hp / F.max * 100).toFixed(1)}%;background-position:${(100 - F.hp / F.max * 100).toFixed(0)}% 0"></i></div>
+      <div class="small"><b>${F.hp}</b> / ${F.max} HP${F.shield ? ' · 🛡 shield up' : ''}${F.costN ? ` · next ${F.costN > 1 ? F.costN + ' cards' : 'card'} +${F.cost} energy` : ''}${F.sets ? ' · next card +1 set' : ''}${F.drawPen ? ' · draw 1 fewer' : ''}</div>
+      <div class="small faint" style="margin-top:2px">${F.last ? 'Last strike: ' + esc(F.last) : `Strikes back each round: <b>${esc(fo.move)}</b>. ${foeMoveText(fo)}`}</div>
+    </div></div>` : '';
+  const tutTip = (R.tutorial || (fo && !S.battle.tut)) ? (R.active ? tipHTML('active') : R.rest && R.rest.kind === 'round' ? tipHTML('strike') : R.done.length ? tipHTML('round') : tipHTML('hand')) : '';
   return `
+  ${foeBox}${tutTip}
   <div class="section-title"><h2>${esc(R.deckName)}</h2><span class="chip">${DAY[R.day].name}</span>${R.place ? `<span class="chip">${PLACES[R.place]}</span>` : ''}<span class="chip">${st.name}</span></div>
   <div class="hud">
     <div class="box"><small>Time / par</small><b data-tick="elapsed">0:00</b> <span class="small faint">/ ${fmtTime(R.parSec)}</span></div>
@@ -1440,9 +1664,10 @@ function inspect(uid) {
   let why = '';
   if (!ok) why = ex.fx === 'finisher' && R.draw.length ? 'Finisher: empty your draw pile first.' : `Needs ${cost} energy, you have ${R.energy}.`;
   openModal(`<div class="row" style="align-items:flex-start;gap:18px">
-    ${cardHTML(uid, { style: R.style, cost, w: 240, extraSets: R.mods.overload })}
+    <button class="zoombtn" data-act="zoom" data-uid="${uid}" data-back="inspect" aria-label="Zoom in">${cardHTML(uid, { style: R.style, cost, w: 240, extraSets: R.mods.overload })}</button>
     <div class="grow" style="min-width:220px">
       <h2>${esc(ex.name)}</h2>
+      ${R.foe ? (() => { const d = cardDamage(uid, R, 1, R.mods.overload > 0); return `<p class="small"><b>⚔ ${d.dmg} damage</b> to ${esc(FOE[R.foe.id].name)}${d.m > 1 ? ' · <b style="color:var(--accent)">super effective ×2</b>' : d.m < 1 ? ' · resisted ×½' : ''}${R.foe.shield ? ' · halved by shield' : ''}</p>`; })() : ''}
       <p class="muted">${r.sets} sets × ${r.reps} ${r.unit} · ${STYLES[R.style].rest}s rest between sets</p>
       <div class="cue">${esc(ex.cue)}</div>
       <p class="small"><b>${EFFECTS[ex.fx].name}:</b> ${EFFECTS[ex.fx].text}</p>
@@ -1544,8 +1769,18 @@ function binderOpen(uid) {
   openModal(`<button class="btn sm close" data-act="closeModal">Close</button><h2>${esc(ex.name)}</h2>
     <p class="muted small">#${String(ex.no).padStart(3, '0')} · ${RARITY[ex.rar].name} · Tier ${TIER_NAME[ex.tier]} · ${MUSCLE[ex.muscle]} · ${b ? `played ${b.plays} time(s)${b.maxW ? ', best ' + b.maxW + ' kg' : ''}` : 'not played yet'}</p>
     <div class="cue">${esc(ex.cue)}</div>
-    <div class="grid-cards" style="--cw:170px;margin-top:12px">${prints.map(u => { const c = S.cards[u]; return `<div style="display:flex;flex-direction:column;gap:6px;align-items:center">${cardHTML(u, { w: 170 })}<span class="small muted">${esc(CHAR[c.ch].name)} · ${esc(LOC[c.loc].name)}</span>${prints.length > 1 ? `<button class="btn sm" data-act="scrap" data-uid="${u}">Scrap for ${scrapValue(u)} 🪙</button>` : ''}</div>`; }).join('')}</div>
-    <p class="small faint" style="margin-top:10px">You can scrap spare copies for coins. Your last copy of an exercise is always kept.</p>`, true);
+    <div class="grid-cards" style="--cw:170px;margin-top:12px">${prints.map(u => { const c = S.cards[u]; return `<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><button class="zoombtn" data-act="zoom" data-uid="${u}" data-back="binder" aria-label="Zoom in">${cardHTML(u, { w: 170 })}</button><span class="small muted">${c.rival ? 'Rival card · ' + esc(FOE[c.rival].name) : esc(CHAR[c.ch].name) + ' · ' + esc(LOC[c.loc].name)}${c.full ? ' · Full art' : ''}</span>${prints.length > 1 ? `<button class="btn sm" data-act="scrap" data-uid="${u}">Scrap for ${scrapValue(u)} 🪙</button>` : ''}</div>`; }).join('')}</div>
+    <p class="small faint" style="margin-top:10px">Tap a card to see it up close. You can scrap spare copies for coins. Your last copy of an exercise is always kept.</p>`, true);
+}
+function zoomCard(uid, back) {
+  const c = S.cards[uid]; if (!c) return;
+  const w = Math.min(420, window.innerWidth - 56);
+  openModal(`<div class="zoomwrap" id="zoomwrap">${cardHTML(uid, { w, style: S.run ? S.run.style : undefined })}</div>
+    <div class="row" style="justify-content:center"><button class="btn" data-act="${back === 'inspect' ? 'zoomBack' : back === 'binder' ? 'zoomBinder' : 'closeModal'}" data-uid="${uid}">Back</button></div>`);
+  const z = $('#zoomwrap'), card = z && z.querySelector('.card');
+  if (!card) return;
+  const tilt = ev => { const r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5; card.style.transform = `rotateY(${(x * 18).toFixed(1)}deg) rotateX(${(-y * 18).toFixed(1)}deg)`; };
+  z.addEventListener('pointermove', tilt); z.addEventListener('pointerleave', () => { card.style.transform = ''; });
 }
 function scrapValue(u) { const c = S.cards[u]; return RARITY[EXI[c.ex].rar].scrap * (c.shiny ? 3 : 1); }
 function scrap(u) {
@@ -1580,22 +1815,22 @@ function packsHTML() {
   <div class="packs">${Object.values(PACKS).filter(p => p.id !== 'starter' || S.packs.starter).map(p => `<div class="pack"><div class="foil ${p.foil}">${p.name.split(' ')[0].toUpperCase()}</div><div class="n">${p.name} × ${S.packs[p.id]}</div><div class="odds">${p.odds}</div><button class="btn ${S.packs[p.id] ? 'gold' : ''}" data-act="openPack" data-p="${p.id}" ${S.packs[p.id] ? '' : 'disabled'}>Open</button></div>`).join('')}</div>
   <div class="section-title"><h2>Shop</h2><span class="muted small">You have ${S.coins} 🪙</span></div>
   <div class="packs">${['standard', 'elite'].map(id => { const p = PACKS[id], locked = p.minLevel && lv < p.minLevel; return `<div class="pack"><div class="foil ${p.foil}">${p.name.split(' ')[0].toUpperCase()}</div><div class="n">${p.name}</div><div class="odds">${locked ? `Unlocks at level ${p.minLevel}.` : p.odds}</div><button class="btn" data-act="buyPack" data-p="${id}" ${locked || S.coins < p.cost ? 'disabled' : ''}>Buy for ${p.cost} 🪙</button></div>`; }).join('')}</div>
-  <div class="panel" style="margin-top:16px"><p class="small muted">Earn packs by finishing a workout under par time, by your first workout each day, and by completing sets in the Binder. Coins come from every card you clear, from stars, from Finisher cards and from scrapping spares.${lv < 3 ? ' <b>Tier III exercises start dropping at level 3.</b>' : ''}</p></div>`;
+  <div class="panel" style="margin-top:16px"><p class="small muted">Win battles for Rival Packs. Earn other packs by finishing a free-training workout under par time, by your first workout each day, and by completing sets in the Binder. Coins come from every card you clear, from stars, from Finisher cards and from scrapping spares.${lv < 3 ? ' <b>Tier III exercises start dropping at level 3.</b>' : ''}</p></div>`;
 }
-function rollCard(slot, pack) {
+function rollCard(slot, pack, type) {
   const lv = level(S.xp);
   const maxTier = pack.id === 'elite' || lv >= 3 ? 3 : 2;
   let rar = pickW(Object.keys(slot), k => slot[k]);
   let pool = [];
   while (true) {
-    pool = EX.filter(e => e.rar === rar && e.tier <= maxTier);
+    pool = EX.filter(e => e.rar === rar && e.tier <= maxTier && (!type || typeOf(e) === type));
     if (pool.length || rar === 'C') break;
     rar = RAR_ORDER[RAR_ORDER.indexOf(rar) - 1];
   }
   const ex = pool[Math.floor(Math.random() * pool.length)];
   const wf = x => pack.flat ? Math.pow(x.w, .5) : x.w;
   const ch = pickW(CHARS, wf), loc = pickW(LOCS, wf);
-  return { ex: ex.id, ch: ch.id, loc: loc.id, shiny: Math.random() < pack.shiny };
+  return { ex: ex.id, ch: ch.id, loc: loc.id, shiny: Math.random() < pack.shiny, full: Math.random() < (pack.full || .03) };
 }
 function openPack(id) {
   if (!S.packs[id]) return;
@@ -1608,15 +1843,20 @@ function openPack(id) {
     const pool = shuffle(EX.filter(e => e.days[0] === theme && e.tier === 1));
     pulls = pool.slice(0, 4).map(e => ({ ex: e.id, ch: pickW(CHARS, x => x.w).id, loc: pickW(LOCS, x => x.w).id, shiny: Math.random() < pack.shiny }));
     pulls.push(rollCard(pack.slots[0], pack));
+  } else if (id === 'rival') {
+    const foe = FOE[S.rivalQ.shift()] || FOE[Object.keys(S.battle.beaten)[0]] || FOES[0];
+    pulls = pack.slots.map(sl => rollCard(sl, pack, foe.type));
+    if (Math.random() < .35) { const l = foeLook(foe); pulls.push({ ex: foe.sig, ch: l.ch, loc: l.loc, shiny: Math.random() < pack.shiny, full: Math.random() < .08, rival: foe.id }); }
+    else pulls.push(rollCard({ R: 75, E: 25 }, pack, foe.type));
   } else pulls = pack.slots.map(sl => rollCard(sl, pack));
   let justReady = false;
   if (!S.onboarded && !S.packs.starter) { justReady = true; }
-  const shown = pulls.map(p => { const isNew = !S.seen[p.ex]; const uid = addCard(p.ex, p.ch, p.loc, p.shiny); return { uid, isNew }; });
+  const shown = pulls.map(p => { const isNew = p.rival ? !Object.values(S.cards).some(c => c.rival === p.rival) : !S.seen[p.ex]; const extra = {}; if (p.full) extra.full = true; if (p.rival) extra.rival = p.rival; const uid = addCard(p.ex, p.ch, p.loc, p.shiny, extra); return { uid, isNew }; });
   if (justReady) buildStarterDecks();
   checkSetRewards();
   save(); render();
-  openModal(`<h2 style="text-align:center">${pack.name}${id === 'starter' ? ` <span class="muted small">${S.starterOpened} of ${STARTER_PACKS}</span>` : ''}</h2><p class="muted small" style="text-align:center">Tap each card to flip it.</p>
-    <div class="flipgrid">${shown.map(s => { const c = S.cards[s.uid], hot = c.shiny || ['R', 'E', 'L'].includes(EXI[c.ex].rar); return `<button class="flip${hot ? ' rare-hit' : ''}" data-act="flip"><div class="inner"><div class="face"><div class="card back"><div class="card-in"><span>IRON DECK</span></div></div></div><div class="face front">${cardHTML(s.uid, { isNew: s.isNew })}</div></div></button>`; }).join('')}</div>
+  openModal(`<h2 style="text-align:center">${pack.name}${id === 'starter' ? ` <span class="muted small">${S.starterOpened} of ${STARTER_PACKS}</span>` : ''}</h2><p class="muted small" style="text-align:center">Tap each card to flip it. Tap a flipped card to look closer.</p>
+    <div class="flipgrid">${shown.map(s => { const c = S.cards[s.uid], hot = c.shiny || c.full || c.rival || ['R', 'E', 'L'].includes(EXI[c.ex].rar); return `<button class="flip${hot ? ' rare-hit' : ''}" data-act="flip" data-uid="${s.uid}"><div class="inner"><div class="face"><div class="card back"><div class="card-in"><span>IRON DECK</span></div></div></div><div class="face front">${cardHTML(s.uid, { isNew: s.isNew })}</div></div></button>`; }).join('')}</div>
     <div class="row" style="justify-content:center"><button class="btn" data-act="flipAll">Reveal all</button>${S.packs[id] ? `<button class="btn gold" data-act="openPack" data-p="${id}">Open another (${S.packs[id]} left)</button>` : ''}${justReady ? '' : '<button class="btn primary" data-act="closeModal">Done</button>'}</div>
     ${justReady ? `<div class="panel" style="margin-top:14px;text-align:center"><h2>Your decks are ready</h2><p class="muted">All starter packs are open. A starter deck of each type has been built from your pool. Edit them any time in the Decks tab.</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary lg" data-act="goTrain">Start training</button></div></div>` : ''}`, true);
 }
@@ -1872,12 +2112,25 @@ function tick() {
 let AC = null;
 function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
 document.addEventListener('pointerdown', () => { if (S && S.settings.sound) audio(); }, { passive: true });
-function tone(freq, dur, at = 0) {
+function tone(freq, dur, at = 0, type = 'sine', vol = .2) {
   if (!S.settings.sound) return;
   const ac = audio(); if (!ac) return;
-  try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.frequency.value = freq; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur + .02); } catch (e) { /* sound is optional */ }
+  try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.value = freq; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur + .02); } catch (e) { /* sound is optional */ }
 }
 function beep() { tone(880, .18); tone(880, .18, .22); }
+function sfx(k) {
+  const seq = {
+    hit: [[220, .12, 0, 'square', .12], [150, .2, .06, 'triangle']],
+    super: [[523, .1, 0, 'square', .1], [784, .12, .08, 'square', .1], [1046, .25, .16, 'triangle']],
+    weak: [[196, .22, 0, 'triangle', .15]],
+    strike: [[110, .3, 0, 'sawtooth', .12], [82, .35, .12, 'triangle']],
+    win: [[523, .14, 0, 'triangle'], [659, .14, .14, 'triangle'], [784, .14, .28, 'triangle'], [1046, .5, .42, 'triangle']],
+    lose: [[392, .25, 0, 'triangle'], [330, .25, .25, 'triangle'], [262, .6, .5, 'triangle']],
+    flip: [[1200, .05, 0, 'triangle', .08]],
+    rare: [[880, .08, 0, 'triangle', .12], [1318, .3, .08, 'triangle', .12]]
+  }[k] || [];
+  seq.forEach(a => tone(...a));
+}
 async function requestWake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
 function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* ignore */ } wakeLock = null; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && S.run) { requestWake(); render(); } });
@@ -1919,7 +2172,7 @@ const ACT = {
   step: el => { const i = $('#' + el.dataset.t); if (!i) return; const v = Math.max(0, (parseFloat(i.value) || 0) + parseFloat(el.dataset.d)); i.value = +v.toFixed(1); if (S.run && S.run.active && el.dataset.t === 'inW') S.run.active.w = +v.toFixed(1); },
   closeModal: () => closeModal(),
   overlayBg: (el, ev) => { if (ev.target === el) closeModal(); },
-  goTrain: () => { closeModal(); S.ui.tab = 'train'; save(); render(); window.scrollTo(0, 0); },
+  goTrain: () => { closeModal(); S.ui.tab = 'train'; if (!S.battle.tut) { S.ui.foe = 'bellamy'; const best = bestDeckFor(FOE.bellamy); if (best) { S.ui.day = best.day; S.ui.deck[deckKey(S.ui.place, best.day)] = best.id; } } save(); render(); window.scrollTo(0, 0); },
   goPacks: () => { closeModal(); S.ui.tab = 'packs'; save(); render(); },
   newDeck: el => startEdit(null, el.dataset.day),
   editDeck: el => startEdit(el.dataset.id),
@@ -1945,8 +2198,17 @@ const ACT = {
   scrap: el => scrap(el.dataset.uid),
   openPack: el => openPack(el.dataset.p),
   buyPack: el => { const p = PACKS[el.dataset.p]; if (S.coins < p.cost) return; S.coins -= p.cost; S.packs[p.id]++; save(); render(); openPack(p.id); },
-  flip: el => el.classList.add('open'),
-  flipAll: () => document.querySelectorAll('.flip').forEach((f, i) => setTimeout(() => f.classList.add('open'), i * 140)),
+  flip: el => { if (el.classList.contains('open')) { const back = $('#overlayRoot').innerHTML; zoomCard(el.dataset.uid); const b = $('#zoomwrap') && document.querySelector('.modal [data-act="closeModal"]'); if (b) { b.dataset.act = 'restoreModal'; restoreHTML = back; } return; } el.classList.add('open'); sfx(el.classList.contains('rare-hit') ? 'rare' : 'flip'); },
+  restoreModal: () => { $('#overlayRoot').innerHTML = restoreHTML; },
+  flipAll: () => document.querySelectorAll('.flip:not(.open)').forEach((f, i) => setTimeout(() => { f.classList.add('open'); sfx('flip'); }, i * 140)),
+  zoom: el => zoomCard(el.dataset.uid, el.dataset.back),
+  zoomBack: el => inspect(el.dataset.uid),
+  zoomBinder: el => binderOpen(el.dataset.uid),
+  pickFoe: el => { S.ui.foe = el.dataset.id; const o = FOE[el.dataset.id]; if (o) { const best = bestDeckFor(o); if (best && S.ui.day !== best.day && !S.battle.tut) { S.ui.day = best.day; S.ui.deck[deckKey(S.ui.place, best.day)] = best.id; } } save(); render(); },
+  tipOk: el => { S.battle.tips[el.dataset.k] = true; save(); render(); },
+  introNext: () => { introStep++; render(); window.scrollTo(0, 0); },
+  introBack: () => { introStep = Math.max(0, introStep - 1); render(); },
+  introDone: () => { S.battle.intro = true; introStep = 0; save(); render(); window.scrollTo(0, 0); },
   export: () => {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iron-deck-save-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
