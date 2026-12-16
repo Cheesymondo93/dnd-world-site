@@ -2,1637 +2,1262 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Grave Ambitions</title>
-<meta name="description" content="A dungeon looter. You are a skeleton in an endless dungeon. Kill monsters, bosses and the heroes who hunt you, raise the dead, and loot gear for wonderfully broken builds.">
-<meta name="theme-color" content="#0b0a09">
+<meta name="description" content="A minimalist idle game. Begin as a lowly skeleton, gather bones in an endless dungeon, raise more skeletons, fight what lives on each floor, become a lich, build a dungeon, break the heroes who come for you, and let the night swallow the world.">
+<meta name="theme-color" content="#0d0c0b">
 <style>
 :root {
-  --bg: #0b0a09; --panel: rgba(20,18,16,.96); --line: #322e28; --line2: #4a443b;
-  --text: #e6dfd0; --dim: #9a9183; --faint: #625b51;
-  --lich: #9fe07a; --soul: #8fc3ff; --blood: #e0624f; --gold: #e8c46a;
-  --r0: #c9c3b6; --r1: #6fdc6f; --r2: #5aa8ff; --r3: #c07cff; --r4: #ff9a3c;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --bg: #0d0c0b;
+  --panel: #151311;
+  --line: #2c2924;
+  --line-2: #433e36;
+  --text: #ddd5c5;
+  --dim: #8f877a;
+  --faint: #5f594f;
+  --lich: #a6d38d;
+  --gold: #d9b45f;
+  --soul: #8fb8e0;
+  --blood: #d0705e;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden;
-  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
-canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
-.hud { position: fixed; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); pointer-events: none; display: flex; gap: 10px; align-items: flex-start; }
-.hud .left { flex: 1; max-width: 340px; }
-.bar { position: relative; height: 16px; background: rgba(0,0,0,.6); border: 1px solid var(--line2); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
-.bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--blood); }
-.bar.xp { height: 8px; } .bar.xp i { background: var(--soul); }
-.bar span { position: absolute; left: 6px; top: 0; font: 600 11px/14px var(--mono); text-shadow: 0 1px 2px #000; }
-.hudline { font: 12px var(--mono); color: var(--dim); text-shadow: 0 1px 2px #000; display: flex; gap: 10px; flex-wrap: wrap; }
-.hudline b { color: var(--text); font-weight: 600; }
-#mini { margin-left: auto; flex: none; width: 112px; height: 112px; border: 1px solid var(--line2); border-radius: 4px; background: rgba(0,0,0,.55); image-rendering: pixelated; }
-.topbtns { position: fixed; right: max(10px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + 120px); display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-.controls { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; }
-.cbtn { position: relative; width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--line2); background: rgba(24,22,19,.72); color: var(--text); font: 600 13px var(--sans); display: flex; align-items: center; justify-content: center; flex-direction: column; touch-action: none; cursor: pointer; overflow: hidden; }
-.cbtn small { font: 10px var(--mono); color: var(--dim); }
-.cbtn .cd { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(0,0,0,.6); pointer-events: none; }
-.cbtn.big { width: 86px; height: 86px; border-color: #5d7d48; }
-.sbtn { pointer-events: auto; min-width: 48px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line2); background: rgba(24,22,19,.8); color: var(--text); font: 600 13px var(--sans); cursor: pointer; touch-action: manipulation; }
-.sbtn .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--r4); margin-left: 5px; vertical-align: middle; }
-#toasts { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(8px, env(safe-area-inset-top)) + 64px); width: min(62vw, 520px); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.toast { background: rgba(10,9,8,.82); border: 1px solid var(--line); padding: 5px 10px; border-radius: 4px; font: 13px var(--serif); text-align: center; animation: tin .25s ease; }
-@keyframes tin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-#bosshp { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 100px); width: min(80vw, 520px); display: none; pointer-events: none; }
-#bosshp .name { font: 600 13px var(--serif); text-align: center; margin-bottom: 3px; text-shadow: 0 1px 3px #000; }
-#bosshp .bar { height: 10px; } #bosshp .bar i { background: #b54ad6; }
-.modal { position: fixed; inset: 0; background: rgba(5,4,4,.86); display: none; align-items: center; justify-content: center; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); z-index: 10; touch-action: auto; }
-.modal.on { display: flex; }
-.sheet { background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; width: min(100%, 980px); max-height: 100%; overflow: auto; padding: 14px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-.sheet h2 { font: 600 13px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
-.sheet h1 { font: 600 28px var(--serif); margin: 0 0 4px; letter-spacing: .04em; }
-.sheet p { color: var(--dim); font: 15px/1.5 var(--serif); margin: 6px 0; }
-.btn { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line2); background: #24201c; color: var(--text); font: 600 15px var(--sans); cursor: pointer; touch-action: manipulation; }
-.btn:hover:not(:disabled) { border-color: var(--dim); }
-.btn:disabled { opacity: .45; cursor: default; }
-.btn.primary { background: #2f3d27; border-color: #5d7d48; }
-.btn.danger { background: #3a1f1b; border-color: #7a3a30; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.inv { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 760px) { .inv { grid-template-columns: 300px 1fr; } }
-.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.slot { border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; min-height: 48px; cursor: pointer; background: rgba(0,0,0,.25); }
-.slot.sel, .item.sel { outline: 2px solid var(--text); }
-.slot .sl { font: 10px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .1em; }
-.slot .nm, .item .nm { font: 600 13px var(--serif); }
-.slot.weapon { grid-column: span 2; }
-.stats { margin-top: 10px; font: 12px var(--mono); color: var(--dim); display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
-.stats b { color: var(--text); font-weight: 600; }
-.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.item { border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; cursor: pointer; background: rgba(0,0,0,.25); }
-.item .sub { font: 11px var(--mono); color: var(--faint); }
-.detail { border: 1px solid var(--line2); border-radius: 6px; padding: 10px; margin-top: 0; background: rgba(0,0,0,.3); }
-.detail .nm { font: 600 17px var(--serif); }
-.detail ul { list-style: none; padding: 0; margin: 6px 0; font: 13px var(--mono); }
-.detail li { padding: 1px 0; }
-.detail .uq { color: var(--r4); font: italic 14px var(--serif); }
-.detail .cmp { font: 13px var(--mono); margin: 6px 0; }
-.r0 { color: var(--r0); } .r1 { color: var(--r1); } .r2 { color: var(--r2); } .r3 { color: var(--r3); } .r4 { color: var(--r4); }
-.up { color: var(--lich); } .dn { color: var(--blood); }
-.gifts { display: grid; grid-template-columns: 1fr; gap: 8px; }
-@media (min-width: 640px) { .gifts { grid-template-columns: 1fr 1fr 1fr; } }
-.gift { text-align: left; padding: 12px; min-height: 90px; border-radius: 8px; border: 1px solid var(--line2); background: #1d1a17; color: var(--text); cursor: pointer; font: 15px var(--serif); touch-action: manipulation; }
-.gift b { display: block; font-size: 17px; margin-bottom: 4px; }
-.gift small { color: var(--dim); font: 12px var(--mono); }
-.gift.rare b { color: var(--r3); }
-.keys { font: 13px var(--mono); color: var(--dim); line-height: 1.7; }
-.keys kbd { border: 1px solid var(--line2); border-radius: 3px; padding: 0 5px; color: var(--text); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--serif); font-size: 16px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+body.act2 { --accent: var(--lich); }
+a { color: var(--dim); }
+.wrap { max-width: 1180px; margin: 0 auto; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+header h1 { font-size: 15px; letter-spacing: .32em; font-weight: 600; margin: 0; text-transform: uppercase; color: var(--dim); }
+header .home { font-size: 13px; text-decoration: none; }
+#form { font-style: italic; color: var(--dim); font-size: 14px; }
+#log {
+  border: 1px solid var(--line); background: #100f0d; padding: 8px 10px; min-height: 104px;
+  font-size: 14px; margin-bottom: 10px; border-radius: 4px;
+}
+#log div { color: var(--faint); }
+#log div:first-child { color: var(--text); }
+#log div:nth-child(2) { color: var(--dim); }
+.headline { font-size: clamp(22px, 5.6vw, 32px); margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+.headline small { font-size: 14px; color: var(--dim); display: block; font-style: italic; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+@media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1080px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+.col { display: grid; gap: 10px; align-content: start; }
+section { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 10px 12px 12px; }
+section h2 { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px; font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.row + .row { margin-top: 2px; }
+.row .k { color: var(--dim); }
+.v { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.gold { color: var(--gold); } .soul { color: var(--soul); } .lich { color: var(--lich); } .blood { color: var(--blood); }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+button {
+  font: inherit; font-size: 15px; color: var(--text); background: #1e1b18; border: 1px solid var(--line-2);
+  border-radius: 4px; min-height: 42px; padding: 6px 12px; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+button:hover:not(:disabled) { border-color: var(--dim); background: #25211d; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { color: var(--faint); border-color: var(--line); background: #171513; cursor: default; }
+button.small { min-height: 36px; min-width: 40px; padding: 4px 8px; font-family: var(--mono); font-size: 14px; }
+button.wide { width: 100%; }
+button .c { display: block; font-size: 12px; color: var(--dim); font-family: var(--mono); }
+button:disabled .c { color: var(--faint); }
+.job { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; margin-top: 4px; }
+.job .name { color: var(--dim); font-size: 15px; }
+.job .name em { font-size: 12px; color: var(--faint); font-style: normal; display: block; }
+.job .n { font-family: var(--mono); min-width: 3.2em; text-align: center; }
+.bar { height: 6px; background: #0d0c0b; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin: 4px 0 6px; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--dim); transition: width .15s linear; }
+.bar.lich > i { background: var(--lich); } .bar.soul > i { background: var(--soul); } .bar.blood > i { background: var(--blood); }
+.rituals { display: grid; gap: 6px; }
+.ritual { text-align: left; width: 100%; padding: 8px 10px; }
+.ritual b { font-weight: 600; }
+.ritual .d { display: block; font-size: 13px; color: var(--dim); }
+.ritual:disabled .d { color: var(--faint); }
+.ritual .c { margin-top: 2px; }
+.note { font-size: 13px; color: var(--faint); font-style: italic; margin: 6px 0 0; }
+.report { font-size: 14px; color: var(--dim); margin-top: 6px; min-height: 2.6em; }
+.town { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); }
+.town:first-of-type { border-top: 0; }
+.town .tn { font-size: 15px; } .town .tg { font-size: 12px; color: var(--faint); font-family: var(--mono); }
+.town.fallen .tn { color: var(--lich); text-decoration: line-through; text-decoration-color: rgba(166,211,141,.4); }
 .hidden { display: none !important; }
+.fade-in { animation: fadein .9s ease; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.switch { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); margin-top: 6px; cursor: pointer; min-height: 32px; }
+.switch input { width: 20px; height: 20px; accent-color: var(--lich); }
+#ending { text-align: center; padding: 28px 14px; }
+#ending p { max-width: 560px; margin: 10px auto; font-size: 17px; }
+#ending .btns { justify-content: center; }
+footer { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+footer button { min-height: 34px; font-size: 13px; color: var(--dim); }
+footer .stamp { font-size: 12px; color: var(--faint); width: 100%; text-align: center; }
+textarea { width: 100%; min-height: 90px; background: #100f0d; color: var(--text); border: 1px solid var(--line-2); border-radius: 4px; font-family: var(--mono); font-size: 12px; padding: 6px; }
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Grave Ambitions</h1>
+    <span id="form">You are a skeleton.</span>
+    <a class="home" href="./index.html">&larr; home</a>
+  </header>
 
-<div class="hud">
-  <div class="left">
-    <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
-    <div class="bar xp"><i id="xpFill"></i></div>
-    <div class="hudline"><span>Lv <b id="hLvl">1</b></span><span>Floor <b id="hFloor">1</b></span><span>Souls <b id="hSouls" style="color:var(--soul)">0</b></span><span id="hMinions"></span><span id="hStairs"></span></div>
-  </div>
-  <canvas id="mini" width="112" height="112"></canvas>
-</div>
-<div class="topbtns">
-  <button class="sbtn" id="bBag">Bag<span class="dot hidden" id="bagDot"></span></button>
-  <button class="sbtn" id="bPause">II</button>
-</div>
-<div id="toasts"></div>
-<div id="bosshp"><div class="name" id="bossName"></div><div class="bar"><i id="bossFill"></i></div></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="headline" id="headline"></div>
 
-<div class="controls" id="touchControls">
-  <button class="cbtn" id="bDash">Dash<small>space</small><div class="cd" id="dashCd"></div></button>
-  <button class="cbtn big" id="bRaise">Raise<small>E</small><div class="cd" id="raiseCd"></div></button>
-</div>
+  <div class="grid">
+    <div class="col">
+      <!-- ACT I: the Deep -->
+      <section id="pCrypt">
+        <h2>The Deep</h2>
+        <div class="row"><span class="k">Bones</span><span class="v" id="vBones"></span></div>
+        <div class="row" id="rBoneRate"><span class="k">Gathered per second</span><span class="v" id="vBoneRate"></span></div>
+        <div class="row hidden" id="rBody"><span class="k">Your frame</span><span class="v" id="vBody"></span></div>
+        <div class="btns">
+          <button id="bDig" data-hold>Rummage <span class="c" id="cDig">+1 bone</span></button>
+          <button id="bBody" class="hidden">Reinforce yourself <span class="c" id="cBody"></span></button>
+        </div>
+        <p class="note" id="nCrypt">Hold a button to keep working.</p>
+      </section>
 
-<!-- Title -->
-<div class="modal on" id="mTitle"><div class="sheet" style="max-width:560px">
-  <h1>Grave Ambitions</h1>
-  <p>You wake at the bottom of a dungeon that never ends. You are a skeleton. Everything down here wants you dead again, and the heroes of the surface come down in parties to finish the job.</p>
-  <p>Kill them. Take their things. Raise their corpses. Go deeper.</p>
-  <div class="keys" style="margin:12px 0">
-    <div>Phone: drag anywhere on the open screen to move. You attack the nearest foe on your own.</div>
-    <div>Keyboard: <kbd>WASD</kbd> move · <kbd>Space</kbd> dash · <kbd>E</kbd> raise the dead · <kbd>I</kbd> bag · <kbd>Esc</kbd> pause. Hold the mouse to aim by hand.</div>
-  </div>
-  <div class="row" id="titleBtns"></div>
-</div></div>
+      <section id="pDeep" class="hidden">
+        <h2 id="hFloor">Floor 1</h2>
+        <div class="row"><span class="k" id="kZone"></span><span class="v" id="vExplored"></span></div>
+        <div class="bar"><i id="barExplore"></i></div>
+        <div class="btns"><button id="bExplore" data-hold><span id="lExplore">Explore</span> <span class="c" id="cExplore"></span></button></div>
+        <div class="row" id="rScoutRate"><span class="k">Scouted per second</span><span class="v" id="vScoutRate"></span></div>
+        <div id="foeBox" class="hidden" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
+          <div class="row"><span class="k" id="kFoe"></span><span class="v blood" id="vFoeHp"></span></div>
+          <div class="bar blood"><i id="barFoe"></i></div>
+          <p class="note" style="margin:0 0 4px" id="nFoe"></p>
+          <div class="btns"><button id="bFight">Fight</button><button id="bRetreat">Fall back</button></div>
+          <label class="switch hidden" id="lAutoFight"><input type="checkbox" id="xAutoFight"> Fight on your own, whole again, when you can win</label>
+        </div>
+        <div class="row" style="margin-top:6px"><span class="k">Your might</span><span class="v lich" id="vMight"></span></div>
+        <div class="row"><span class="k">Your integrity</span><span class="v" id="vHp"></span></div>
+        <div class="bar lich"><i id="barHp"></i></div>
+        <div class="row"><span class="k">Deepest floor</span><span class="v" id="vDeepest"></span></div>
+      </section>
 
-<!-- Pause -->
-<div class="modal" id="mPause"><div class="sheet" style="max-width:520px">
-  <h2>Paused</h2>
-  <div id="pauseStats" class="stats" style="margin-bottom:12px"></div>
-  <div class="row">
-    <button class="btn primary" id="bResume">Resume</button>
-    <button class="btn" id="bHelp">Controls</button>
-    <button class="btn danger" id="bWipe">New skeleton</button>
-    <a class="btn" href="./index.html" style="text-decoration:none;display:inline-flex;align-items:center">Home</a>
-  </div>
-  <p id="helpText" class="keys hidden" style="margin-top:12px">Move: drag on the open screen, or WASD / arrows.<br>Attack: automatic, at the nearest foe you can see. Hold the mouse button to aim yourself.<br>Dash (Space / Shift): a quick burst. Nothing can touch you mid-dash.<br>Raise (E): nearby corpses rise as your skeletons, and a ring of bone blasts out.<br>Bag (I or Tab): equip, devour, empower and reroll gear.<br>Stairs: the blue square. On every fifth floor a boss guards them.</p>
-</div></div>
+      <section id="pMarket" class="hidden">
+        <h2>Trophies</h2>
+        <div class="row"><span class="k">Marrow</span><span class="v gold" id="vGold"></span></div>
+        <div class="row"><span class="k">Things you have killed</span><span class="v" id="vKills"></span></div>
+        <div class="job"><span class="name">Bone tools <em id="nTools"></em></span><span></span><span class="n" id="vTools"></span><button class="small" id="bTool">+</button></div>
+        <div class="job"><span class="name">Bone armour <em id="nArmour"></em></span><span></span><span class="n" id="vArmour"></span><button class="small" id="bArmour">+</button></div>
+        <p class="note">Marrow is what is left worth having once a thing stops moving. Deeper floors hold richer things.</p>
+      </section>
+    </div>
 
-<!-- Level up -->
-<div class="modal" id="mGift"><div class="sheet" style="max-width:900px">
-  <h2 id="giftTitle">Level up</h2>
-  <p>Something in the dark offers you a gift. Choose one. They stack forever.</p>
-  <div class="gifts" id="gifts"></div>
-</div></div>
+    <div class="col">
+      <section id="pSkel" class="hidden">
+        <h2>The Risen</h2>
+        <div class="row"><span class="k">Skeletons</span><span class="v" id="vSkel"></span></div>
+        <div class="row"><span class="k">Idle, rattling</span><span class="v" id="vIdle"></span></div>
+        <div class="btns">
+          <button id="bRaise">Raise a skeleton <span class="c" id="cRaise"></span></button>
+          <button id="bRaise10" class="hidden">Raise ten <span class="c" id="cRaise10"></span></button>
+        </div>
+        <div id="jobs"></div>
+        <div id="golemBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+          <div class="row"><span class="k">Bone golems</span><span class="v" id="vGolems"></span></div>
+          <div class="btns"><button id="bGolem">Assemble a golem <span class="c" id="cGolem"></span></button></div>
+          <p class="note" style="margin-top:0">Each golem hauls bones and fights like twenty.</p>
+        </div>
+      </section>
 
-<!-- Death -->
-<div class="modal" id="mDeath"><div class="sheet" style="max-width:520px">
-  <h1 style="color:var(--blood)">Your bones scatter.</h1>
-  <p id="deathText"></p>
-  <div class="row"><button class="btn primary" id="bRise">Rise again</button></div>
-</div></div>
+      <section id="pDungeon" class="hidden">
+        <h2>Your Halls</h2>
+        <div class="row"><span class="k">Rooms</span><span class="v" id="vRooms"></span></div>
+        <div class="row"><span class="k">Fixtures</span><span class="v" id="vCap"></span></div>
+        <div class="row"><span class="k">Defence</span><span class="v lich" id="vDef"></span></div>
+        <div class="btns"><button id="bRoom">Dig a new room <span class="c" id="cRoom"></span></button></div>
+        <div id="fixtures"></div>
+      </section>
 
-<!-- Inventory -->
-<div class="modal" id="mBag"><div class="sheet">
-  <div class="row" style="justify-content:space-between;margin-bottom:8px">
-    <h2 style="margin:0">Bag <span id="bagCount" style="color:var(--faint)"></span> · <span style="color:var(--soul)" id="bagSouls"></span> souls</h2>
-    <div class="row">
-      <button class="btn" id="bDevourJunk" title="Devour every common and uncommon item that is not an upgrade">Devour junk</button>
-      <button class="btn primary" id="bCloseBag">Close</button>
+      <section id="pWorld" class="hidden">
+        <h2>The World</h2>
+        <div class="row"><span class="k">The living</span><span class="v" id="vLiving"></span></div>
+        <div class="bar lich"><i id="barShadow"></i></div>
+        <div class="row"><span class="k">Under your shadow</span><span class="v lich" id="vShadow"></span></div>
+        <div class="row"><span class="k">Corpses</span><span class="v" id="vCorpses"></span></div>
+        <div class="row"><span class="k">Undead horde</span><span class="v lich" id="vUndead"></span></div>
+        <div class="row"><span class="k">Horde might</span><span class="v" id="vHorde"></span></div>
+      </section>
+
+      <section id="pSpires" class="hidden">
+        <h2>Spires &amp; Pits</h2>
+        <div class="row"><span class="k">Blight spires</span><span class="v" id="vSpires"></span></div>
+        <div class="row"><span class="k">The living fall per second</span><span class="v blood" id="vKill"></span></div>
+        <div class="btns"><button id="bSpire">Wall the dead into a spire <span class="c" id="cSpire"></span></button></div>
+        <label class="switch hidden" id="lAutoSpire"><input type="checkbox" id="xAutoSpire"> Build spires while keeping half the horde</label>
+        <div class="row" style="margin-top:6px"><span class="k">Raising pits</span><span class="v" id="vPits"></span></div>
+        <div class="row"><span class="k">Rise per second</span><span class="v lich" id="vRaise"></span></div>
+        <div class="btns"><button id="bPit">Dig a raising pit <span class="c" id="cPit"></span></button></div>
+        <label class="switch hidden" id="lAutoPit"><input type="checkbox" id="xAutoPit"> Dig pits whenever souls allow</label>
+      </section>
+    </div>
+
+    <div class="col">
+      <section id="pArcana" class="hidden">
+        <h2>The Empty Skull</h2>
+        <div class="row"><span class="k">Arcana</span><span class="v lich" id="vArcana"></span></div>
+        <div class="bar lich"><i id="barArcana"></i></div>
+        <div class="row" id="rInsight"><span class="k">Insight</span><span class="v soul" id="vInsight"></span></div>
+        <div class="row"><span class="k">Dark favour</span><span class="v" id="vFavour"></span></div>
+        <div class="row"><span class="k">Next favour</span><span class="v" id="vNextFavour"></span></div>
+        <div class="job"><span class="name">Candles <em>arcana each second</em></span><span></span><span class="n" id="vCandles"></span><button class="small" id="bCandle">+</button></div>
+        <div class="job"><span class="name">Tomes <em>how much arcana you can hold</em></span><span></span><span class="n" id="vTomes"></span><button class="small" id="bTome">+</button></div>
+      </section>
+
+      <section id="pRituals" class="hidden">
+        <h2>Rituals</h2>
+        <div class="rituals" id="rituals"></div>
+        <p class="note" id="nRituals">Nothing more to learn, for now.</p>
+      </section>
+
+      <section id="pHeroes" class="hidden">
+        <h2>The Heroes</h2>
+        <div class="row"><span class="k">Souls</span><span class="v soul" id="vSouls"></span></div>
+        <div class="row"><span class="k">Parties broken</span><span class="v" id="vBroken"></span></div>
+        <div class="row"><span class="k">Kingdom's alarm</span><span class="v" id="vWave"></span></div>
+        <div class="row"><span class="k">Next party arrives</span><span class="v" id="vNextWave"></span></div>
+        <div class="bar blood"><i id="barWave"></i></div>
+        <div class="row"><span class="k">Their strength</span><span class="v blood" id="vParty"></span></div>
+        <div class="row"><span class="k">Your sorcery</span><span class="v lich" id="vLich"></span></div>
+        <div class="row"><span class="k">Phylactery cracks</span><span class="v" id="vCracks"></span></div>
+        <div class="btns">
+          <button id="bHone">Hone your sorcery <span class="c" id="cHone"></span></button>
+          <button id="bLure">Let them come now</button>
+        </div>
+        <div class="report" id="report"></div>
+      </section>
+
+      <section id="pLegion" class="hidden">
+        <h2>The Legion</h2>
+        <div class="row"><span class="k">Legion might</span><span class="v lich" id="vLegion"></span></div>
+        <div class="row"><span class="k">Marrow sent by towns</span><span class="v gold" id="vTribute"></span></div>
+        <div class="row"><span class="k">Bones from graveyards</span><span class="v" id="vGraves"></span></div>
+        <div id="towns"></div>
+      </section>
+
+      <section id="pCrusade" class="hidden">
+        <h2>The Dawn Crusade</h2>
+        <div class="row"><span class="k">Souls</span><span class="v soul" id="vSouls3"></span></div>
+        <div class="row"><span class="k">Next assault</span><span class="v" id="vNextCrusade"></span></div>
+        <div class="bar blood"><i id="barCrusade"></i></div>
+        <div class="row"><span class="k">Their strength</span><span class="v blood" id="vCrusade"></span></div>
+        <div class="row"><span class="k">Assaults turned back</span><span class="v" id="vCrusadeWins"></span></div>
+        <div class="report" id="report3"></div>
+      </section>
     </div>
   </div>
-  <div class="inv">
-    <div>
-      <div class="slots" id="slots"></div>
-      <div class="stats" id="stats"></div>
+
+  <section id="ending" class="hidden">
+    <h2>Silence</h2>
+    <div id="endingText"></div>
+    <div class="btns">
+      <button id="bRest">Lie down, and begin again <span class="c">your echoes grow stronger</span></button>
+      <button id="bStay">Stay in the silence</button>
     </div>
-    <div>
-      <div id="detail" class="detail hidden"></div>
-      <div class="bag" id="bag" style="margin-top:10px"></div>
+  </section>
+
+  <footer>
+    <button id="bSave">Save</button>
+    <button id="bExport">Export</button>
+    <button id="bImport">Import</button>
+    <button id="bReset">Start over</button>
+    <div id="ioBox" class="hidden" style="width:100%;max-width:560px">
+      <textarea id="ioText" spellcheck="false"></textarea>
+      <div class="btns"><button id="bIoGo">Load this save</button><button id="bIoClose">Close</button></div>
     </div>
-  </div>
-</div></div>
+    <div class="stamp" id="stamp"></div>
+  </footer>
+</div>
 
 <script>
 'use strict';
-/* =========================================================================
-   Grave Ambitions: an endless dungeon looter.
-   Save: localStorage 'grave-ambitions-crawl-v1' (character, gear, gifts,
-   souls, floor). Each floor is generated fresh when you arrive on it.
-   ========================================================================= */
-const KEY = 'grave-ambitions-crawl-v1';
-const T = 32;                 // tile size in world pixels
-const BAG_MAX = 40;
-const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+/* =====================================================================
+   Grave Ambitions. A minimalist idle game.
+   Save key: localStorage 'grave-ambitions-deep-v1'. Bump SAVE_VERSION and
+   extend migrate() if the state shape changes.
+   ===================================================================== */
+const KEY = 'grave-ambitions-deep-v1';
+const SAVE_VERSION = 1;
+const OFFLINE_CAP = 8 * 3600; // seconds of catch-up when you come back
 
 const $ = (id) => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
-const rint = (a, b) => Math.floor(rnd(a, b + 1));
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-function wpick(list) { let s = 0; for (const x of list) s += x.w; let r = Math.random() * s; for (const x of list) { if ((r -= x.w) <= 0) return x; } return list[list.length - 1]; }
-function fmt(n) {
-  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : String(Math.round(n));
-  const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx']; let i = -1;
-  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
-  return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + u[i];
-}
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-/* -------------------------------------------------------------------------
-   Gear
-   ------------------------------------------------------------------------- */
-const RARITY = [
-  { name: 'Common', cls: 'r0', color: '#c9c3b6', w: 55, aff: 1, mult: 1, value: 3 },
-  { name: 'Uncommon', cls: 'r1', color: '#6fdc6f', w: 28, aff: 2, mult: 1.08, value: 6 },
-  { name: 'Rare', cls: 'r2', color: '#5aa8ff', w: 12, aff: 3, mult: 1.16, value: 15 },
-  { name: 'Epic', cls: 'r3', color: '#c07cff', w: 4, aff: 4, mult: 1.25, value: 40 },
-  { name: 'Legendary', cls: 'r4', color: '#ff9a3c', w: 1, aff: 4, mult: 1.35, value: 120 }
-];
-
-const WEAPONS = {
-  wand:     { name: 'Bone Wand',          dmg: 10,  rate: 3,   speed: 520, range: 430, count: 1, spread: 0.05, pierce: 0, explode: 0,  size: 5, color: '#cfe8b8' },
-  crossbow: { name: 'Grave Crossbow',     dmg: 30,  rate: 1.1, speed: 780, range: 540, count: 1, spread: 0,    pierce: 1, explode: 0,  size: 4, color: '#e8dcc0' },
-  staff:    { name: 'Scattershard Staff', dmg: 7.5, rate: 1.4, speed: 480, range: 270, count: 5, spread: 0.55, pierce: 0, explode: 0,  size: 4, color: '#d8c9ff' },
-  skull:    { name: 'Skull Launcher',     dmg: 22,  rate: 0.9, speed: 360, range: 420, count: 1, spread: 0,    pierce: 0, explode: 70, size: 8, color: '#ffd38a' },
-  repeater: { name: 'Rib-cage Repeater',  dmg: 4.6, rate: 8,   speed: 560, range: 380, count: 1, spread: 0.18, pierce: 0, explode: 0,  size: 3, color: '#f0e6d2' },
-  siphon:   { name: 'Soul Siphon',        dmg: 3.6, rate: 12,  speed: 620, range: 210, count: 1, spread: 0.08, pierce: 0, explode: 0,  size: 3, color: '#8fc3ff', leech: 3 }
-};
-const SLOTS = ['weapon', 'helm', 'chest', 'ring1', 'ring2', 'amulet', 'relic'];
-const SLOT_NAME = { weapon: 'Weapon', helm: 'Helm', chest: 'Robe', ring: 'Ring', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', relic: 'Relic' };
-const ARMOUR_BASES = {
-  helm: ['Cracked Helm', 'Gravewarden Visor', 'Horned Skullcap', 'Ossuary Crown'],
-  chest: ['Burial Shroud', 'Ribbed Cuirass', 'Mourning Robe', 'Tattered Vestments'],
-  ring: ['Finger-bone Ring', 'Iron Band', 'Signet of the Drowned', 'Coffin-nail Loop'],
-  amulet: ['Tooth Necklace', 'Phylactery Shard', 'Grave Locket', 'Raven Torc'],
-  relic: ['Candle Stub', 'Embalmer’s Hook', 'Bone Dice', 'Reliquary Hand']
-};
-
-// Each affix rolls between min and max; scaled ones grow with item level.
-const AFF = {
-  dmg:      { n: '% damage',              min: 8,   max: 20, pre: 'Cruel' },
-  rate:     { n: '% attack speed',        min: 6,   max: 15, pre: 'Frenzied' },
-  crit:     { n: '% critical chance',     min: 2,   max: 6,  pre: 'Keen' },
-  critDmg:  { n: '% critical damage',     min: 10,  max: 30, suf: 'of Ruin' },
-  proj:     { n: ' projectile',           min: 1,   max: 1,  pre: 'Splintering' },
-  pierce:   { n: ' pierce',               min: 1,   max: 2,  pre: 'Impaling' },
-  bounce:   { n: ' bounce',               min: 1,   max: 2,  pre: 'Ricocheting' },
-  speed:    { n: '% projectile speed',    min: 10,  max: 25, pre: 'Swift' },
-  area:     { n: '% blast area',          min: 10,  max: 30, pre: 'Blasting' },
-  leech:    { n: '% life steal',          min: 1,   max: 3,  pre: 'Vampiric', dp: 1 },
-  burn:     { n: '% chance to burn',      min: 8,   max: 20, pre: 'Searing' },
-  frost:    { n: '% chance to chill',     min: 8,   max: 20, pre: 'Rimed' },
-  poison:   { n: '% chance to poison',    min: 8,   max: 20, pre: 'Festering' },
-  shock:    { n: '% chance to shock',     min: 8,   max: 20, pre: 'Crackling' },
-  elem:     { n: '% elemental damage',    min: 10,  max: 30, suf: 'of the Elements' },
-  hp:       { n: ' max life',             min: 6,   max: 14, suf: 'of Marrow', scale: 1.09 },
-  armor:    { n: '% damage reduction',    min: 3,   max: 7,  pre: 'Warded' },
-  move:     { n: '% move speed',          min: 4,   max: 10, suf: 'of the Wind' },
-  regen:    { n: ' life per second',      min: 0.5, max: 1.5, suf: 'of Knitting', scale: 1.08, dp: 1 },
-  thorns:   { n: '% thorns',              min: 20,  max: 60, pre: 'Barbed' },
-  cdr:      { n: '% faster cooldowns',    min: 4,   max: 10, suf: 'of the Hourglass' },
-  minions:  { n: ' minion limit',         min: 1,   max: 1,  suf: 'of the Host' },
-  minionDmg:{ n: '% minion damage',       min: 15,  max: 35, pre: 'Commanding' },
-  luck:     { n: '% better loot',         min: 5,   max: 15, suf: 'of Fortune' },
-  soulFind: { n: '% more souls',          min: 10,  max: 25, suf: 'of Greed' },
-  xp:       { n: '% experience',          min: 5,   max: 15, suf: 'of Learning' }
-};
-const WHOLE = { proj: 1, pierce: 1, bounce: 1, minions: 1 };
-const POOLS = {
-  weapon: ['dmg', 'dmg', 'rate', 'crit', 'critDmg', 'proj', 'pierce', 'bounce', 'speed', 'area', 'leech', 'burn', 'frost', 'poison', 'shock', 'elem'],
-  helm:   ['hp', 'hp', 'armor', 'crit', 'critDmg', 'cdr', 'minions', 'xp', 'regen', 'luck'],
-  chest:  ['hp', 'hp', 'armor', 'armor', 'regen', 'thorns', 'move', 'minions', 'minionDmg', 'leech'],
-  ring:   ['dmg', 'rate', 'crit', 'critDmg', 'leech', 'burn', 'frost', 'poison', 'shock', 'elem', 'luck', 'soulFind'],
-  amulet: ['dmg', 'elem', 'area', 'cdr', 'minions', 'minionDmg', 'luck', 'soulFind', 'xp', 'hp', 'move'],
-  relic:  ['cdr', 'area', 'minionDmg', 'dmg', 'rate', 'pierce', 'bounce', 'regen', 'thorns']
-};
-const UNIQUES = {
-  ossuary:    { slot: 'chest', name: 'The Hungering Ossuary', text: 'Foes you kill rise as your skeletons, up to your minion limit.', bonus: [['minions', 1]] },
-  recursion:  { slot: 'ring', name: 'Ring of Recursion', text: 'Your projectiles split in two on their first hit.' },
-  spite:      { slot: 'helm', name: 'Crown of Spite', text: 'You deal 1% more damage for every 1% of life you are missing.' },
-  censer:     { slot: 'amulet', name: 'Plaguebearer’s Censer', text: 'Poisoned foes burst into a poison cloud when they die.', bonus: [['poison', 25]] },
-  cinder:     { slot: 'relic', name: 'Cinderheart', text: 'Critical hits explode.' },
-  glass:      { slot: 'relic', name: 'Glass Phylactery', text: 'You deal double damage. Your maximum life is halved.' },
-  shroud:     { slot: 'chest', name: 'Shroud of the Revenant', text: 'Dashing fires a ring of bone shards. Dash recovers twice as fast.' },
-  echo:       { slot: 'weapon', base: 'wand', name: 'Echoing Wand', text: 'Every 4th attack also fires a nova of 12 bolts.' },
-  bloodpact:  { slot: 'ring', name: 'Bloodpact Band', text: 'Life steal is tripled. You no longer regenerate.', bonus: [['leech', 2]] },
-  storm:      { slot: 'ring', name: 'Stormcaller’s Knuckle', text: 'Shocks always leap to 3 more foes.', bonus: [['shock', 20]] },
-  frostgrin:  { slot: 'helm', name: 'Frostbitten Grin', text: 'Frozen foes shatter, hurting everything near them.', bonus: [['frost', 25]] },
-  tithe:      { slot: 'amulet', name: 'Soul Tithe', text: 'Every kill on this floor adds 2% damage until you leave it.' },
-  gravecaller:{ slot: 'weapon', base: 'skull', name: 'Gravecaller', text: 'Foes killed by its blasts rise as your skeletons.' },
-  vanity:     { slot: 'relic', name: 'Mirror of Vanity', text: 'You attack twice as fast while at full life.' },
-  hydra:      { slot: 'weapon', base: 'repeater', name: 'Many-Mouthed Repeater', text: '+2 projectiles, but each deals 30% less.' },
-  tyrant:     { slot: 'amulet', name: 'Tyrant’s Chain', text: 'Each of your minions adds 8% to your damage.', bonus: [['minions', 1]] }
-};
-
-let uid = 1;
-const slotBase = (slot) => (slot === 'ring1' || slot === 'ring2' ? 'ring' : slot);
-function affVal(a, ilvl) {
-  const d = AFF[a.k];
-  let v = d.min + (d.max - d.min) * a.q;
-  if (d.scale) v *= Math.pow(d.scale, ilvl - 1);
-  if (WHOLE[a.k]) v = Math.round(v);
-  return v;
-}
-function affText(k, v) {
-  const d = AFF[k];
-  return '+' + (d.dp ? v.toFixed(1) : fmt(Math.round(v))) + d.n;
-}
-function makeItem(slot, ilvl, rarityIdx, opts = {}) {
-  const base = slotBase(slot);
-  const it = { id: uid++, slot: base, ilvl: Math.max(1, ilvl), r: rarityIdx, aff: [] };
-  if (base === 'weapon') it.w = opts.w || pick(Object.keys(WEAPONS));
-  if (rarityIdx === 4) {
-    const choices = Object.keys(UNIQUES).filter((k) => UNIQUES[k].slot === base);
-    if (choices.length) {
-      it.u = pick(choices);
-      if (UNIQUES[it.u].base) it.w = UNIQUES[it.u].base;
-    }
+const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function fmt(n, dp = 0) {
+  if (!isFinite(n)) return '∞';
+  const neg = n < 0; n = Math.abs(n);
+  let s;
+  if (n < 1000) s = dp ? n.toFixed(dp) : Math.floor(n).toLocaleString('en-GB');
+  else if (n < 1e6) s = Math.floor(n).toLocaleString('en-GB');
+  else {
+    const i = Math.min(SUFFIX.length - 1, Math.floor(Math.log10(n) / 3));
+    s = (n / Math.pow(1000, i)).toFixed(2) + SUFFIX[i];
   }
-  if (base === 'helm') it.aff.push({ k: 'hp', q: Math.random(), imp: 1 });
-  if (base === 'chest') { it.aff.push({ k: 'hp', q: Math.random(), imp: 1 }); it.aff.push({ k: 'armor', q: Math.random() * 0.5, imp: 1 }); }
-  rollAffixes(it);
-  nameItem(it);
-  return it;
+  return (neg ? '-' : '') + s;
 }
-function rollAffixes(it) {
-  it.aff = it.aff.filter((a) => a.imp);
-  const pool = POOLS[it.slot].slice();
-  const n = RARITY[it.r].aff;
-  for (let i = 0; i < n && pool.length; i++) {
-    let k = pick(pool);
-    if (k === 'proj' && Math.random() < 0.6) k = pool.includes('dmg') ? 'dmg' : k; // extra projectiles stay special
-    while (pool.includes(k)) pool.splice(pool.indexOf(k), 1);
-    it.aff.push({ k, q: Math.random() });
-  }
-}
-function nameItem(it) {
-  if (it.u) { it.name = UNIQUES[it.u].name; return; }
-  const baseName = it.slot === 'weapon' ? WEAPONS[it.w].name : (it.bn || (it.bn = pick(ARMOUR_BASES[it.slot])));
-  const extra = it.aff.filter((a) => !a.imp);
-  const p = extra.find((a) => AFF[a.k].pre), s = extra.find((a) => AFF[a.k].suf);
-  it.name = (p && it.r >= 1 ? AFF[p.k].pre + ' ' : '') + baseName + (s && it.r >= 2 ? ' ' + AFF[s.k].suf : '');
-}
-function rollRarity(luck, boost = 0) {
-  const ws = RARITY.map((r, i) => ({ i, w: r.w * (i >= 2 ? (1 + luck / 100) * (1 + boost) : 1) * (i >= 4 ? 1 + boost : 1) }));
-  return wpick(ws).i;
-}
-function randomDrop(ilvl, boost = 0, minR = 0) {
-  const slot = pick(['weapon', 'weapon', 'helm', 'chest', 'ring1', 'amulet', 'relic']);
-  return makeItem(slot, ilvl, Math.max(minR, rollRarity(ST.luck, boost)));
+const money = (n) => (n < 10 ? fmt(n, 1) : fmt(n)) + ' marrow';
+function fmtTime(s) {
+  s = Math.max(0, Math.ceil(s));
+  if (s < 60) return s + 's';
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m < 60) return m + 'm ' + String(r).padStart(2, '0') + 's';
+  return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
 }
 
-/* -------------------------------------------------------------------------
-   Gifts: level-up choices, stack forever
-   ------------------------------------------------------------------------- */
-const GIFTS = [
-  { id: 'dmg', name: 'Sharpened Marrow', d: '+12% damage', st: { dmg: 12 }, w: 10 },
-  { id: 'rate', name: 'Quickened Rattle', d: '+10% attack speed', st: { rate: 10 }, w: 10 },
-  { id: 'proj', name: 'An Extra Finger', d: '+1 projectile', st: { proj: 1 }, w: 2, rare: 1 },
-  { id: 'pierce', name: 'Piercing Grudge', d: '+1 pierce', st: { pierce: 1 }, w: 4 },
-  { id: 'bounce', name: 'Ricochet', d: '+1 bounce off walls and foes', st: { bounce: 1 }, w: 4 },
-  { id: 'crit', name: 'Cruel Eye', d: '+5% critical chance', st: { crit: 5 }, w: 8 },
-  { id: 'critDmg', name: 'Spite', d: '+30% critical damage', st: { critDmg: 30 }, w: 8 },
-  { id: 'hp', name: 'Thick Bones', d: '+20% max life', st: { hpPct: 20 }, w: 9 },
-  { id: 'armor', name: 'Grave Ward', d: '+5% damage reduction', st: { armor: 5 }, w: 7 },
-  { id: 'move', name: 'Fleet', d: '+8% move speed', st: { move: 8 }, w: 7 },
-  { id: 'leech', name: 'Leech', d: '+1.5% life steal', st: { leech: 1.5 }, w: 6 },
-  { id: 'host', name: 'Unholy Host', d: '+1 minion limit, +20% minion damage', st: { minions: 1, minionDmg: 20 }, w: 5 },
-  { id: 'burn', name: 'Kindling', d: '+12% chance to burn', st: { burn: 12 }, w: 5 },
-  { id: 'frost', name: 'Rime', d: '+12% chance to chill (3 chills freeze)', st: { frost: 12 }, w: 5 },
-  { id: 'poison', name: 'Blight', d: '+12% chance to poison (stacks 10 times)', st: { poison: 12 }, w: 5 },
-  { id: 'shock', name: 'Static', d: '+12% chance to shock a second foe', st: { shock: 12 }, w: 5 },
-  { id: 'elem', name: 'Elemental Malice', d: '+25% elemental damage', st: { elem: 25 }, w: 5 },
-  { id: 'greed', name: 'Greed', d: '+20% souls', st: { soulFind: 20 }, w: 4 },
-  { id: 'luck', name: 'Grave Fortune', d: '+12% better loot', st: { luck: 12 }, w: 4 },
-  { id: 'cdr', name: 'Haste of the Damned', d: '+8% faster cooldowns', st: { cdr: 8 }, w: 5 },
-  { id: 'area', name: 'Bigger Blasts', d: '+25% blast area', st: { area: 25 }, w: 4 },
-  { id: 'thorns', name: 'Splintered Ribs', d: '+60% thorns', st: { thorns: 60 }, w: 3 },
-  { id: 'regen', name: 'Necrotic Knitting', d: 'Regenerate 1% of max life per second', st: { regenPct: 1 }, w: 4 }
-];
-
-/* -------------------------------------------------------------------------
-   Persistent character
-   ------------------------------------------------------------------------- */
-function freshSave() {
-  const w = makeItem('weapon', 1, 0, { w: 'wand' });
-  w.aff = []; nameItem(w);
-  return { v: 1, level: 1, xp: 0, gifts: {}, equip: { weapon: w }, bag: [], souls: 0, floor: 1, best: 1, kills: 0, heroKills: 0, bossKills: 0, deaths: 0, pendingGifts: 0, uid, started: Date.now() };
-}
-let P = null;
-function save() { if (!P) return; P.uid = uid; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage blocked */ } }
-function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) { P = JSON.parse(raw); uid = Math.max(uid, P.uid || 1); } } catch (e) { P = null; }
-  if (P) { P.gifts = P.gifts || {}; P.bag = P.bag || []; P.equip = P.equip || {}; if (!P.equip.weapon) P.equip.weapon = freshSave().equip.weapon; }
-}
-const xpNeed = (lvl) => Math.floor(30 * Math.pow(1.2, lvl - 1));
-
-/* -------------------------------------------------------------------------
-   Stats
-   ------------------------------------------------------------------------- */
-let ST = {};
-function computeStats(equip = P.equip) {
-  const s = { dmg: 0, rate: 0, crit: 5, critDmg: 50, proj: 0, pierce: 0, bounce: 0, speed: 0, area: 0, hp: 0, hpPct: 0, armor: 0, move: 0, regen: 0, regenPct: 0,
-    leech: 0, thorns: 0, cdr: 0, minions: 0, minionDmg: 0, burn: 0, frost: 0, poison: 0, shock: 0, elem: 0, luck: 0, soulFind: 0, xp: 0, u: {} };
-  for (const slot of SLOTS) {
-    const it = equip[slot];
-    if (!it) continue;
-    for (const a of it.aff) s[a.k] += affVal(a, it.ilvl);
-    if (it.u) { s.u[it.u] = 1; for (const [k, v] of UNIQUES[it.u].bonus || []) s[k] += v; }
-    if (it.slot === 'weapon' && WEAPONS[it.w].leech) s.leech += WEAPONS[it.w].leech;
-  }
-  for (const g of GIFTS) { const n = P.gifts[g.id] || 0; if (n) for (const k in g.st) s[k] += g.st[k] * n; }
-  s.dmg += (P.level - 1) * 4;
-  s.maxHp = (100 + (P.level - 1) * 12 + s.hp) * (1 + s.hpPct / 100) * (s.u.glass ? 0.5 : 1);
-  s.armor = Math.min(80, s.armor);
-  s.cdr = Math.min(70, s.cdr);
-  s.crit = Math.min(100, s.crit);
-  s.minionCap = 2 + s.minions;
-  const w = equip.weapon, wb = WEAPONS[w.w];
-  s.wb = wb;
-  s.wdmg = wb.dmg * Math.pow(1.12, w.ilvl - 1) * RARITY[w.r].mult;
-  s.count = wb.count + s.proj + (s.u.hydra ? 2 : 0);
-  s.fireRate = wb.rate * (1 + s.rate / 100);
-  s.range = wb.range * (1 + s.speed / 200);
-  s.dashCd = 2.2 * (1 - s.cdr / 100) * (s.u.shroud ? 0.5 : 1);
-  s.raiseCd = 12 * (1 - s.cdr / 100);
-  return s;
-}
-function shotDamage() {
-  let m = 1 + ST.dmg / 100;
-  if (ST.u.glass) m *= 2;
-  if (ST.u.spite && G.p) m *= 1 + Math.max(0, 1 - G.p.hp / ST.maxHp);
-  if (ST.u.tithe) m *= 1 + 0.02 * G.floorKills;
-  if (ST.u.tyrant) m *= 1 + 0.08 * G.minions.length;
-  if (ST.u.hydra) m *= 0.7;
-  return ST.wdmg * m;
-}
-function dpsOf(s) {
-  const elemAvg = (Math.min(100, s.burn) * 1.5 + Math.min(100, s.poison) * 1.2 + Math.min(100, s.shock) * 0.6) / 100 * (1 + s.elem / 100);
-  const m = (1 + s.dmg / 100) * (s.u.glass ? 2 : 1) * (s.u.hydra ? 0.7 : 1);
-  return s.wdmg * m * s.fireRate * (s.u.vanity ? 1.5 : 1) * s.count * (1 + Math.min(1, s.crit / 100) * s.critDmg / 100) * (1 + elemAvg) * (1 + (s.wb.explode ? 0.6 : 0) + (s.pierce + s.wb.pierce) * 0.25 + s.bounce * 0.2);
-}
-
-/* -------------------------------------------------------------------------
-   Enemies
-   ------------------------------------------------------------------------- */
-const MOBS = {
-  rat:     { name: 'Plague rat',    hp: 16,  dmg: 5,  speed: 150, r: 9,  color: '#8c7a66', ai: 'melee',   xp: 2,  from: 1, w: 10 },
-  archer:  { name: 'Goblin archer', hp: 26,  dmg: 7,  speed: 95,  r: 11, color: '#7aa35a', ai: 'ranged',  xp: 4,  from: 1, w: 7, range: 300, rate: 0.7, pspeed: 260 },
-  spider:  { name: 'Cave spider',   hp: 34,  dmg: 8,  speed: 135, r: 12, color: '#6a5a7c', ai: 'charger', xp: 5,  from: 2, w: 6 },
-  cultist: { name: 'Sun cultist',   hp: 40,  dmg: 9,  speed: 80,  r: 12, color: '#d9b25a', ai: 'caster',  xp: 6,  from: 3, w: 5, range: 330, rate: 0.45, pspeed: 150 },
-  brute:   { name: 'Ogre brute',    hp: 130, dmg: 18, speed: 70,  r: 18, color: '#9a6b4f', ai: 'melee',   xp: 12, from: 4, w: 3 },
-  imp:     { name: 'Bomb imp',      hp: 22,  dmg: 22, speed: 170, r: 9,  color: '#e0623c', ai: 'bomber',  xp: 4,  from: 5, w: 4 },
-  ghoul:   { name: 'Ghoul',         hp: 60,  dmg: 11, speed: 125, r: 13, color: '#6d8f86', ai: 'melee',   xp: 7,  from: 6, w: 5 }
-};
-const HERO_CLASSES = {
-  fighter: { label: 'Fighter', hp: 5,   dmg: 1.6, speed: 115, color: '#c0c6d0', ai: 'melee' },
-  cleric:  { label: 'Cleric',  hp: 3.5, dmg: 1.0, speed: 90,  color: '#f3e7a6', ai: 'cleric', range: 320, rate: 0.6, pspeed: 230 },
-  ranger:  { label: 'Ranger',  hp: 3,   dmg: 0.9, speed: 120, color: '#6fbf6a', ai: 'ranger', range: 360, rate: 0.8, pspeed: 380 },
-  wizard:  { label: 'Wizard',  hp: 2.5, dmg: 2.0, speed: 85,  color: '#7c8cff', ai: 'wizard', range: 380 },
-  rogue:   { label: 'Rogue',   hp: 3,   dmg: 1.3, speed: 190, color: '#9a8fae', ai: 'rogue' }
-};
-const HERO_FIRST = ['Aldric', 'Isolde', 'Bram', 'Wren', 'Corvin', 'Maelis', 'Tobin', 'Sera', 'Garrick', 'Lys', 'Oswin', 'Thea', 'Rowan', 'Edda', 'Percival', 'Ysolde', 'Hal', 'Mira'];
-const HERO_EPI = ['the Bright', 'the Fervent', 'Oathsworn', 'of the Dawn', 'the Unbowed', 'Half-Elven', 'the Younger', 'Lightbringer', 'the Bold', 'Twice-Blessed', 'Grimjaw'];
-const TAUNTS = {
-  fighter: ['Stand and face me, bone-pile!', 'For the realm!', 'I’ll grind you to chalk.'],
-  cleric: ['The light will unmake you.', 'Be still, abomination.', 'Return to your grave!'],
-  ranger: ['Got you in my sights.', 'Hold still, little skeleton.', 'One arrow, one corpse.'],
-  wizard: ['Fireball!', 'Undead burn so nicely.', 'I studied eight years for this.'],
-  rogue: ['Behind you.', 'Bet you’ve got loot.', 'Nothing personal, bones.']
-};
-const ELITE_MODS = { swift: 'Swift', hulking: 'Hulking', vampiric: 'Vampiric', volatile: 'Volatile', splitting: 'Splitting', warded: 'Warded' };
-const BOSSES = [
-  { id: 'grub',     name: 'The Grub Mother',          hp: 40, r: 34, color: '#b9a36b', speed: 45 },
-  { id: 'paladin',  name: 'Ser Galen the Unyielding',  hp: 32, r: 22, color: '#f0e2a0', speed: 120 },
-  { id: 'archmage', name: 'The Weeping Archmage',      hp: 28, r: 20, color: '#8c8cff', speed: 70 },
-  { id: 'wyrm',     name: 'The Ossified Wyrm',         hp: 55, r: 36, color: '#d8d2c2', speed: 55 }
-];
-const hpScale = (f) => Math.pow(1.19, f - 1);
-const dmgScale = (f) => Math.pow(1.11, f - 1);
-
-/* -------------------------------------------------------------------------
-   Floor generation
-   ------------------------------------------------------------------------- */
-let G = null;
-function newFloor(n) {
-  const W = 50 + Math.min(24, n * 2), H = 46 + Math.min(24, n * 2);
-  const grid = new Uint8Array(W * H);
-  const rooms = [];
-  const target = 9 + Math.min(9, Math.floor(n / 2));
-  for (let tries = 0; rooms.length < target && tries < 600; tries++) {
-    const w = rint(7, 13), h = rint(6, 11), x = rint(2, W - w - 3), y = rint(2, H - h - 3);
-    if (rooms.some((r) => x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y)) continue;
-    rooms.push({ x, y, w, h, cx: x + (w >> 1), cy: y + (h >> 1) });
-  }
-  const carve = (x, y) => { if (x > 0 && y > 0 && x < W - 1 && y < H - 1) grid[y * W + x] = 1; };
-  for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) carve(x, y);
-  const corridor = (a, b) => {
-    let x = a.cx, y = a.cy;
-    const stepX = () => { while (x !== b.cx) { carve(x, y); carve(x, y + 1); x += Math.sign(b.cx - x); } };
-    const stepY = () => { while (y !== b.cy) { carve(x, y); carve(x + 1, y); y += Math.sign(b.cy - y); } };
-    if (Math.random() < 0.5) { stepX(); stepY(); } else { stepY(); stepX(); }
-    carve(x, y); carve(x + 1, y); carve(x, y + 1); carve(x + 1, y + 1);
+/* ---------------------------------------------------------------------
+   State
+   --------------------------------------------------------------------- */
+function freshState(echoes = 0) {
+  return {
+    v: SAVE_VERSION, t: Date.now(), started: Date.now(), echoes,
+    act: 1, ended: false,
+    bones: 0, gold: 0, dug: 0,   // gold is marrow; dug is bones gathered in all
+    body: 0, hp: 30,
+    floor: 1, deepest: 1, explored: 0, findAcc: 0, foe: null, fighting: false, autoFight: false, kills: 0,
+    tools: 0, armour: 0,
+    seen: {},                 // panels revealed
+    skel: { total: 0, dig: 0, scout: 0, war: 0, guard: 0, soldier: 0 },
+    raised: 0, golems: 0,
+    arcanaOn: false, arcana: 0, candles: 1, tomes: 1, favour: 0, favourAt: 400, insight: 0,
+    done: {},
+    // act II
+    souls: 0, wave: 0, broken: 0, waveT: 75, cracks: 0, hone: 0, rooms: 1,
+    traps: { spike: 0, blade: 0, ceiling: 0, mimic: 0 },
+    minions: { ghoul: 0, wraith: 0, drake: 0 },
+    towns: 0,
+    // act III
+    living: 0, corpses: 0, undead: 0, spires: 0, pits: 0,
+    crusadeT: 150, crusadeWins: 0, crusadeLosses: 0, autoSpire: false, autoPit: false,
+    log: []
   };
-  for (let i = 1; i < rooms.length; i++) {
-    let best = 0, bd = Infinity;
-    for (let j = 0; j < i; j++) { const d = (rooms[i].cx - rooms[j].cx) ** 2 + (rooms[i].cy - rooms[j].cy) ** 2; if (d < bd) { bd = d; best = j; } }
-    corridor(rooms[i], rooms[best]);
-    if (Math.random() < 0.25 && i > 2) corridor(rooms[i], rooms[rint(0, i - 1)]);
-  }
-  const start = rooms[0];
-  let stairsRoom = rooms[1], sd = -1;
-  for (const r of rooms) { const d = (r.cx - start.cx) ** 2 + (r.cy - start.cy) ** 2; if (d > sd) { sd = d; stairsRoom = r; } }
+}
+let S = freshState();
 
-  G = {
-    floor: n, W, H, grid, rooms, start, stairsRoom,
-    stairs: { x: (stairsRoom.cx + 0.5) * T, y: (stairsRoom.cy + 0.5) * T },
-    seen: new Uint8Array(W * H), seenDirty: true,
-    enemies: [], shots: [], eshots: [], minions: [], drops: [], corpses: [], fx: [], texts: [], hazards: [], clouds: [],
-    floorKills: 0, boss: null, bossFloor: n % 5 === 0, time: 0, shake: 0,
-    p: null
-  };
-  G.p = { x: (start.cx + 0.5) * T, y: (start.cy + 0.5) * T, r: 11, hp: ST.maxHp, fireT: 0, shots: 0, dashT: 0, dashCd: 0, raiseCd: 0, inv: 1.5, dx: 0, dy: 1, face: 0, hurtT: 0 };
-
-  const dens = 0.55 + Math.min(0.9, n * 0.035);
-  const types = Object.entries(MOBS).filter(([, m]) => m.from <= n).map(([k, m]) => ({ k, w: m.w }));
-  for (const r of rooms) {
-    if (r === start) continue;
-    if (G.bossFloor && r === stairsRoom) continue;
-    const count = Math.max(1, Math.round((r.w * r.h) / 22 * dens * rnd(0.6, 1.3)));
-    for (let i = 0; i < count; i++) {
-      const t = wpick(types).k;
-      spawnMob(t, (rint(r.x + 1, r.x + r.w - 2) + 0.5) * T, (rint(r.y + 1, r.y + r.h - 2) + 0.5) * T, Math.random() < 0.06 + Math.min(0.12, n * 0.006));
-    }
-  }
-  // Parties of heroes hunt you from floor 3 down
-  if (n >= 3 && (Math.random() < 0.45 || n % 5 === 4)) {
-    const cands = rooms.filter((r) => r !== start && r !== stairsRoom);
-    const r = pick(cands.length ? cands : rooms.slice(1));
-    spawnParty(r, Math.min(5, 2 + Math.floor(n / 6) + (Math.random() < 0.4 ? 1 : 0)));
-  }
-  if (G.bossFloor) spawnBoss();
-  revealAround();
-  minimapBase = null;
-}
-const roomCenterPx = (r) => ({ x: (r.cx + 0.5) * T, y: (r.cy + 0.5) * T });
-
-function baseEnemy(x, y, o) {
-  return Object.assign({ x, y, vx: 0, vy: 0, cd: rnd(0.3, 1.5), aggro: false, slow: 0, frost: 0, frozen: 0, burnT: 0, burnD: 0, poisonN: 0, poisonT: 0, poisonD: 0, flash: 0, mods: [], lastSeen: null, t2: rnd(0, 3) }, o);
-}
-function spawnMob(type, x, y, elite) {
-  const m = MOBS[type], f = G.floor;
-  const e = baseEnemy(x, y, { type, name: m.name, ai: m.ai, r: m.r, color: m.color, speed: m.speed, hp: m.hp * hpScale(f), dmg: m.dmg * dmgScale(f), xp: m.xp, range: m.range, rate: m.rate, pspeed: m.pspeed });
-  if (elite) {
-    const keys = Object.keys(ELITE_MODS);
-    const n = Math.random() < 0.3 + f * 0.01 ? 2 : 1;
-    while (e.mods.length < n) { const k = pick(keys); if (!e.mods.includes(k)) e.mods.push(k); }
-    e.elite = true; e.hp *= 3; e.xp *= 3; e.r *= 1.2;
-    if (e.mods.includes('swift')) e.speed *= 1.5;
-    if (e.mods.includes('hulking')) { e.hp *= 2.2; e.r *= 1.25; e.dmg *= 1.3; }
-    e.name = e.mods.map((k) => ELITE_MODS[k]).join(' ') + ' ' + m.name.toLowerCase();
-  }
-  e.max = e.hp;
-  G.enemies.push(e);
-  return e;
-}
-function spawnParty(room, size) {
-  const classes = ['fighter', 'cleric', 'ranger', 'wizard', 'rogue'];
-  const party = [];
-  const off = rint(0, 4), f = G.floor;
-  for (let i = 0; i < size; i++) {
-    const cls = classes[(i + off) % 5];
-    const c = HERO_CLASSES[cls];
-    const x = (rint(room.x + 1, room.x + room.w - 2) + 0.5) * T, y = (rint(room.y + 1, room.y + room.h - 2) + 0.5) * T;
-    const name = `${pick(HERO_FIRST)} ${pick(HERO_EPI)}`;
-    const e = baseEnemy(x, y, { type: 'hero', cls, hero: true, name: `${name}, ${c.label.toLowerCase()}`, short: name, ai: c.ai, r: 13, color: c.color, speed: c.speed,
-      hp: 40 * c.hp * hpScale(f), dmg: 9 * c.dmg * dmgScale(f), xp: 25, range: c.range, rate: c.rate, pspeed: c.pspeed, party });
-    e.max = e.hp;
-    party.push(e);
-    G.enemies.push(e);
-  }
-}
-function spawnBoss() {
-  const b = BOSSES[(Math.floor(G.floor / 5) - 1) % BOSSES.length];
-  const tier = Math.floor((G.floor / 5 - 1) / BOSSES.length);
-  const c = roomCenterPx(G.stairsRoom);
-  const e = baseEnemy(c.x, c.y, { type: 'boss', boss: b.id, name: b.name + (tier ? ' ' + ['', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, tier)] : ''), ai: 'boss', r: b.r, color: b.color, speed: b.speed,
-    hp: 40 * b.hp * hpScale(G.floor), dmg: 12 * dmgScale(G.floor), xp: 200, phase: 0, healed: false });
-  e.max = e.hp;
-  G.enemies.push(e);
-  G.boss = e;
+function migrate(s) {
+  const base = freshState(s.echoes || 0);
+  const out = Object.assign(base, s);
+  out.skel = Object.assign(base.skel, s.skel || {});
+  out.traps = Object.assign(freshState().traps, s.traps || {});
+  out.minions = Object.assign(freshState().minions, s.minions || {});
+  out.done = s.done || {};
+  out.seen = s.seen || {};
+  out.log = Array.isArray(s.log) ? s.log.slice(0, 6) : [];
+  out.v = SAVE_VERSION;
+  return out;
 }
 
-/* -------------------------------------------------------------------------
-   Tiles and movement
-   ------------------------------------------------------------------------- */
-function solidT(tx, ty) { return tx < 0 || ty < 0 || tx >= G.W || ty >= G.H || G.grid[ty * G.W + tx] === 0; }
-function solidAt(x, y) { return solidT(Math.floor(x / T), Math.floor(y / T)); }
-function blocked(x, y, r) {
-  const x0 = Math.floor((x - r) / T), x1 = Math.floor((x + r) / T), y0 = Math.floor((y - r) / T), y1 = Math.floor((y + r) / T);
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (solidT(tx, ty)) return true;
-  return false;
+const has = (id) => !!S.done[id];
+
+/* ---------------------------------------------------------------------
+   Log
+   --------------------------------------------------------------------- */
+let quiet = false; // true while catching up after time away
+function say(msg) {
+  if (quiet) return;
+  S.log.unshift(msg);
+  S.log.length = Math.min(S.log.length, 6);
+  renderLog();
 }
-function moveEnt(e, dx, dy) {
-  const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8) || 1;
-  const sx = dx / steps, sy = dy / steps;
-  for (let i = 0; i < steps; i++) {
-    if (!blocked(e.x + sx, e.y, e.r)) e.x += sx;
-    if (!blocked(e.x, e.y + sy, e.r)) e.y += sy;
-  }
-}
-function los(a, b) {
-  const d = Math.sqrt(dist2(a, b)), n = Math.ceil(d / 14);
-  for (let i = 1; i < n; i++) { const t = i / n; if (solidAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false; }
-  return true;
-}
-function revealAround() {
-  const p = G.p, tx = Math.floor(p.x / T), ty = Math.floor(p.y / T), R = 9;
-  for (let y = ty - R; y <= ty + R; y++) for (let x = tx - R; x <= tx + R; x++) {
-    if (x < 0 || y < 0 || x >= G.W || y >= G.H) continue;
-    if ((x - tx) ** 2 + (y - ty) ** 2 > R * R) continue;
-    const i = y * G.W + x;
-    if (!G.seen[i]) { G.seen[i] = 1; G.seenDirty = true; }
-  }
+function renderLog() {
+  $('log').innerHTML = S.log.map((m) => `<div>${m}</div>`).join('');
 }
 
-/* -------------------------------------------------------------------------
-   Input
-   ------------------------------------------------------------------------- */
-const keys = {};
-const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 };
-const aim = { on: false, x: 0, y: 0 };
-let paused = true;
+/* ---------------------------------------------------------------------
+   Numbers that come from rituals
+   --------------------------------------------------------------------- */
+const echoM = () => 1 + 0.5 * S.echoes;
+const rich = () => Math.pow(1.2, S.floor - 1);                   // deeper floors hold more
+const digClick = () => Math.max(1, Math.floor((1 + S.body) * (has('picks') ? 5 : 1) * rich()));
+const bodyCost = () => Math.floor(10 * Math.pow(1.45, S.body));
+const scavEach = () => 0.6 * (has('sacks') ? 2 : 1) * (has('rhythm') ? 2 : 1) * (has('ossuary') ? 3 : 1) * (1 + 0.25 * S.tools) * echoM();
+const golemHaul = () => 30 * (has('ossuary') ? 1.5 : 1) * echoM();
+const digRate = () => (S.skel.dig * scavEach() + S.golems * golemHaul()) * rich();
+const floorSize = () => 1 + 0.12 * (S.floor - 1);
+const exploreClick = () => 4 / floorSize() * (has('echoes') ? 3 : 1);
+const scoutEach = () => 0.5 * (has('maps') ? 2 : 1) * (has('bats') ? 3 : 1) * echoM();
+const scoutRate = () => S.skel.scout * scoutEach() / floorSize();
+const warPower = () => 2 * (has('phalanges') ? 1.5 : 1) * (has('tactics') ? 2 : 1) * (has('banners') ? 2 : 1) * (has('marrowsteel') ? 3 : 1) * echoM();
+const golemMight = () => 20 * (has('gravefire') ? 2 : 1) * echoM();
+const might = () => (3 + 2 * S.body + S.skel.war * warPower() + S.golems * golemMight()) * (has('wrath') ? 2 : 1);
+const maxHp = () => (30 + 10 * S.body + 6 * S.skel.war + 60 * S.golems) * (1 + 0.2 * S.armour) * (has('ribs') ? 1.5 : 1) * echoM();
+const toolCost = () => Math.ceil(6 * Math.pow(1.7, S.tools));
+const armourCost = () => Math.ceil(8 * Math.pow(1.7, S.armour));
+const arcanaMax = () => S.tomes * 1000 * (has('library') ? 5 : 1);
+const arcanaRate = () => S.candles * 3 * (has('candelabra') ? 3 : 1) * echoM();
+// A lich holds an army together far more easily than a skeleton can.
+const raiseCost = (n) => Math.floor(10 + 2 * n + 0.03 * n * n / (S.act >= 2 ? 10 : 1));
+// Each new skeleton costs more the more you already hold together, so losses make the next ones cheaper.
+function raiseCostN(k) { let c = 0; for (let i = 0; i < k; i++) c += raiseCost(S.skel.total + i); return c; }
+const golemCost = () => ({ bones: Math.floor(4000 * Math.pow(1.15, S.golems)), gold: Math.floor(60 * Math.pow(1.15, S.golems)) });
+const idle = () => S.skel.total - S.skel.dig - S.skel.scout - S.skel.war - S.skel.guard - S.skel.soldier;
 
-function setupInput() {
-  addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
-    keys[k] = true;
-    if (e.repeat) return;
-    if (anyModal()) {
-      if ((k === 'escape' || k === 'i' || k === 'tab') && $('mBag').classList.contains('on')) closeBag();
-      else if (k === 'escape' && $('mPause').classList.contains('on')) resume();
-      return;
-    }
-    if (k === ' ' || k === 'shift') dash();
-    if (k === 'e' || k === 'q') raise();
-    if (k === 'i' || k === 'tab') openBag();
-    if (k === 'escape' || k === 'p') openPause();
-  });
-  addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// The things that live on each floor. Every fifth one guards a deeper stair.
+const FOES = [
+  'A nest of tomb rats', 'A blind cave toad', 'A ghoul gone feral', 'A pale cave crab', 'Mother Gnaw, queen of the rats',
+  'A puddle of grey ooze that wants you', 'A band of goblin scavengers', 'A hook-armed lurker', 'A cloud of chitter-bats', 'Ironbelly, the cave troll',
+  'A fungus colony that whispers', 'A patrol of deep gnomes', 'A web of corpse spiders', 'A basalt sentinel', 'The Drowned Abbot',
+  'A pack of shadow hounds', 'A wall of living jelly', 'A mind-eating eel', 'A forgotten war engine', 'Vhorza, the Worm that Waits'
+];
+const ZONES = ['The Upper Ossuary', 'The Flooded Galleries', 'The Fungal Warrens', 'The Drowned Cloister'];
+const DARKS = ['of the Lower Dark', 'of the Hollow Dark', 'of the Starless Dark', 'of the Last Dark'];
+const isBoss = (f) => f % 5 === 0;
+const foeStr = (f) => 30 * Math.pow(1.6, f - 1) * (isBoss(f) ? 1.6 : 1);
+const foeMaxHp = (f) => foeStr(f) * 5 * (isBoss(f) ? 2 : 1);
+const foeDps = (f) => foeStr(f) * 0.3;
+function foeName(f) {
+  const cyc = Math.floor((f - 1) / FOES.length);
+  return FOES[(f - 1) % FOES.length] + (cyc ? ' ' + DARKS[Math.min(cyc, DARKS.length) - 1] + (cyc > DARKS.length ? ' ' + (cyc - DARKS.length + 1) : '') : '');
+}
+const zoneName = (f) => ZONES[Math.floor((f - 1) / 5) % ZONES.length] + (f > 20 ? ', far below' : '');
+const marrowFor = (f) => Math.ceil(4 * Math.pow(1.4, f - 1) * (isBoss(f) ? 4 : 1) * (has('hunger') ? 2 : 1));
 
-  const cv = $('game');
-  cv.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') { if (e.button === 0) { aim.on = true; aim.x = e.clientX; aim.y = e.clientY; } return; }
-    if (stick.id === null) {
-      stick.id = e.pointerId; stick.ox = stick.x = e.clientX; stick.oy = stick.y = e.clientY; stick.dx = stick.dy = 0;
-      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    }
-  });
-  cv.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') { aim.x = e.clientX; aim.y = e.clientY; return; }
-    if (e.pointerId !== stick.id) return;
-    stick.x = e.clientX; stick.y = e.clientY;
-    let dx = stick.x - stick.ox, dy = stick.y - stick.oy;
-    const d = Math.hypot(dx, dy), max = 56;
-    if (d > max) { stick.ox = stick.x - dx / d * max; stick.oy = stick.y - dy / d * max; dx = dx / d * max; dy = dy / d * max; }
-    stick.dx = dx / max; stick.dy = dy / max;
-  });
-  const end = (e) => {
-    if (e.pointerType === 'mouse') { aim.on = false; return; }
-    if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; }
-  };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+// Act II
+const TRAPS = {
+  spike:   { name: 'Spike pits',          power: 5,    base: 40,   growth: 1.09, unlock: () => true },
+  blade:   { name: 'Swinging blades',     power: 30,   base: 400,  growth: 1.09, unlock: () => has('blades') },
+  ceiling: { name: 'Collapsing ceilings', power: 160,  base: 4000, growth: 1.09, unlock: () => has('ceilings') },
+  mimic:   { name: 'Hungry mimics',       power: 900,  base: 30000, growth: 1.09, souls: 60, unlock: () => has('mimics') }
+};
+const MINIONS = {
+  ghoul:  { name: 'Ghouls',      power: 20,   souls: 8,   bones: 400,   growth: 1.07, unlock: () => has('ghouls') },
+  wraith: { name: 'Wraiths',     power: 140,  souls: 60,  bones: 2500,  growth: 1.07, unlock: () => has('wraiths') },
+  drake:  { name: 'Bone drakes', power: 1200, souls: 400, bones: 40000, growth: 1.07, unlock: () => has('drakes') }
+};
+const guardPower = () => 3 * (has('banners') ? 2 : 1) * echoM();
+const trapM = () => (has('cruelty') ? 2 : 1);
+const minionM = () => (has('cruelty') ? 1.5 : 1) * echoM();
+function defence() {
+  let d = S.skel.guard * guardPower();
+  for (const k in TRAPS) d += S.traps[k] * TRAPS[k].power * trapM();
+  for (const k in MINIONS) d += S.minions[k] * MINIONS[k].power * minionM();
+  return d;
+}
+const fixtures = () => Object.values(S.traps).reduce((a, b) => a + b, 0) + Object.values(S.minions).reduce((a, b) => a + b, 0);
+const capacity = () => S.rooms * 10 * (has('necropolis') ? 3 : 1);
+const roomCost = () => Math.floor(150 * Math.pow(2.1, S.rooms - 1));
+const trapCost = (k) => Math.floor(TRAPS[k].base * Math.pow(TRAPS[k].growth, S.traps[k]));
+const minionCost = (k) => {
+  const m = MINIONS[k], f = Math.pow(m.growth, S.minions[k]);
+  return { souls: Math.ceil(m.souls * f), bones: Math.floor(m.bones * f) };
+};
+const lichPower = () => 25 * Math.pow(1.6, S.hone) * (has('wards') ? 2 : 1) * (has('fingers') ? 4 : 1) * echoM();
+const honeCost = () => Math.ceil(6 * Math.pow(1.75, S.hone));
+const partyStrength = (w) => 14 * Math.pow(1.22, w - 1) * (1 + 0.6 * S.towns);
+const waveInterval = () => Math.max(25, 75 * Math.pow(0.88, S.towns));
+const soldierPower = () => 2 * (has('banners') ? 2 : 1) * (has('marrowsteel') ? 3 : 1) * (has('knights') ? 5 : 1) * echoM();
+const legion = () => S.skel.soldier * soldierPower();
 
-  const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-  tap('bDash', dash); tap('bRaise', raise);
-  $('bBag').addEventListener('click', openBag);
-  $('bPause').addEventListener('click', openPause);
-}
-function moveInput() {
-  let x = 0, y = 0;
-  if (keys.a || keys.arrowleft) x -= 1;
-  if (keys.d || keys.arrowright) x += 1;
-  if (keys.w || keys.arrowup) y -= 1;
-  if (keys.s || keys.arrowdown) y += 1;
-  if (x || y) { const d = Math.hypot(x, y); return { x: x / d, y: y / d }; }
-  if (bot) return bot.move;
-  const m = Math.hypot(stick.dx, stick.dy);
-  if (m > 0.15) { const k = Math.min(1, m * 1.25) / m; return { x: stick.dx * k, y: stick.dy * k }; }
-  return { x: 0, y: 0 };
-}
-let bot = null; // test hook: an object with a move vector
+const TOWNS = [
+  { name: 'Ashby',     kind: 'a hamlet of pig farmers',     garrison: 40 },
+  { name: 'Millbrook', kind: 'a mill town with a militia',  garrison: 300 },
+  { name: 'Greywater', kind: 'a walled river port',         garrison: 2200 },
+  { name: 'Thornhold', kind: 'a keep of the Thorn knights', garrison: 8000 },
+  { name: 'Highcrest', kind: 'a cathedral city',            garrison: 25000 },
+  { name: 'Aurelion',  kind: 'the gilded capital',          garrison: 80000 }
+];
+const tribute = () => { let g = 0; for (let i = 0; i < S.towns; i++) g += 1 * Math.pow(4, i); return g; };
+const graveBones = () => { let b = 0; for (let i = 0; i < S.towns; i++) b += 200 * Math.pow(4, i); return b * (has('ossuary') ? 2 : 1); };
 
-/* -------------------------------------------------------------------------
-   Player actions
-   ------------------------------------------------------------------------- */
-function dash() {
-  const p = G && G.p;
-  if (!p || paused || p.dashCd > 0 || p.hp <= 0) return;
-  const mv = moveInput();
-  let dx = mv.x, dy = mv.y;
-  if (!dx && !dy) { dx = p.dx; dy = p.dy; }
-  p.dashVx = dx; p.dashVy = dy; p.dashT = 0.17; p.dashCd = ST.dashCd; p.inv = Math.max(p.inv, 0.25);
-  puff(p.x, p.y, '#e6dfd0', 6);
-  if (ST.u.shroud) ring(p.x, p.y, 10, 0.6, '#e6dfd0');
-}
-function raise() {
-  const p = G && G.p;
-  if (!p || paused || p.raiseCd > 0 || p.hp <= 0) return;
-  p.raiseCd = ST.raiseCd;
-  ring(p.x, p.y, 16, 1.0, '#9fe07a');
-  G.fx.push({ k: 'wave', x: p.x, y: p.y, t: 0, life: 0.45, r: 300, color: '#9fe07a' });
-  let raised = 0;
-  G.corpses.sort((a, b) => dist2(a, p) - dist2(b, p));
-  while (G.corpses.length && G.minions.length < ST.minionCap) {
-    const c = G.corpses[0];
-    if (dist2(c, p) > 300 * 300) break;
-    G.corpses.shift();
-    addMinion(c.x, c.y, c.hero ? 1.8 : 1);
-    raised++;
-  }
-  if (raised) toast(`${raised} corpse${raised > 1 ? 's rise' : ' rises'} to serve you.`, '#9fe07a');
-}
-function addMinion(x, y, power = 1) {
-  if (G.minions.length >= ST.minionCap) return false;
-  const hp = (40 + P.level * 8) * power * dmgScale(G.floor);
-  G.minions.push({ x, y, r: 10, hp, max: hp, power, cd: 0, life: 40, t: rnd(0, 6) });
-  puff(x, y, '#9fe07a', 8);
-  return true;
-}
-const minionDmg = (m) => dpsOf(ST) * 0.18 * m.power * (1 + ST.minionDmg / 100) * (ST.u.tyrant ? 0.7 : 1);
+// Act III
+const WORLD = 40e6;
+const spireKill = () => 60 * (has('spirecraft') ? 2 : 1) * (has('greyplague') ? 5 : 1) * echoM();
+const pitRate = () => 250 * (has('deeppits') ? 2 : 1) * (has('choir') ? 4 : 1) * echoM();
+const spireCost = () => Math.floor(2000 * Math.pow(1.045, S.spires));
+const pitCost = () => Math.floor(40 * Math.pow(1.16, S.pits));
+const hordeM = () => 1 * (has('hordemight') ? 3 : 1) * (has('nightmarch') ? 4 : 1) * echoM();
+const horde = () => S.undead * hordeM();
+const fallen = () => 1 - S.living / WORLD;
+const crusadeStrength = () => 3000 * Math.pow(1 + 30 * fallen(), 1.7) * (1 + 0.15 * S.crusadeWins) * (has('wardens') ? 0.5 : 1);
+const crusadeInterval = () => 120;
 
-function fire(tx, ty) {
-  const p = G.p, wb = ST.wb;
-  const a0 = Math.atan2(ty - p.y, tx - p.x);
-  p.face = a0;
-  const n = ST.count;
-  const dmg = shotDamage();
-  const spread = wb.spread + (n > wb.count ? 0.1 * (n - wb.count) : 0);
-  for (let i = 0; i < n; i++) {
-    const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * spread : (Math.random() - 0.5) * wb.spread);
-    shoot(p.x, p.y, a, dmg, wb);
-  }
-  p.shots++;
-  if (ST.u.echo && p.shots % 4 === 0) for (let i = 0; i < 12; i++) shoot(p.x, p.y, a0 + i * Math.PI / 6, dmg * 0.6, wb);
-}
-function shoot(x, y, a, dmg, wb) {
-  const sp = wb.speed * (1 + ST.speed / 100);
-  G.shots.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg, life: ST.range / sp, pierce: wb.pierce + ST.pierce, bounce: ST.bounce,
-    explode: wb.explode ? wb.explode * (1 + ST.area / 100) : 0, r: wb.size, color: wb.color, hit: [], split: !!ST.u.recursion, grave: !!ST.u.gravecaller });
-}
-function ring(x, y, n, dmgMult, color) {
-  const dmg = shotDamage() * dmgMult;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2;
-    G.shots.push({ x, y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, dmg, life: 0.55, pierce: 1, bounce: 0, explode: 0, r: 4, color, hit: [] });
-  }
-}
+/* ---------------------------------------------------------------------
+   Rituals: one-time projects bought with arcana, insight, gold or souls
+   --------------------------------------------------------------------- */
+const RITUALS = [
+  // Act I
+  { id: 'picks', act: 1, name: 'Knucklebone Picks', d: 'Rummaging turns up five times the bones.', cost: { arcana: 100 }, show: () => true },
+  { id: 'sacks', act: 1, name: 'Shroud Sacks', d: 'Scavengers carry twice as much.', cost: { arcana: 250 }, show: () => S.skel.dig > 0 },
+  { id: 'maps', act: 1, name: 'Chalk Maps', d: 'Scouts mark the walls. They explore twice as fast.', cost: { arcana: 400 }, show: () => S.skel.scout > 0 },
+  { id: 'phalanges', act: 1, name: 'Sharpened Phalanges', d: 'Warriors fight 50% harder.', cost: { arcana: 500 }, show: () => S.skel.war > 0 },
+  { id: 'echoes', act: 1, name: 'Listening to Echoes', d: 'Click your teeth and listen. Exploring by hand goes three times as far.', cost: { arcana: 700 }, show: () => S.deepest >= 2 },
+  { id: 'dreaming', act: 1, name: 'The Dreaming Skull', d: 'When your arcana is full, your mind wanders and gathers insight.', cost: { arcana: 1000 }, show: () => has('picks') },
+  { id: 'ribs', act: 1, name: 'Ribcage Shields', d: 'Every skeleton holds together better. Integrity +50%.', cost: { arcana: 1200 }, show: () => S.kills >= 2 },
+  { id: 'hunger', act: 1, name: 'The Marrow Hunger', d: 'Crack every bone of every kill. Foes yield twice the marrow.', cost: { arcana: 1500 }, show: () => S.kills >= 3 },
+  { id: 'rhythm', act: 1, name: "Gatherer's Rhythm", d: 'Scavengers work twice as fast again.', cost: { arcana: 2000 }, show: () => has('sacks') },
+  { id: 'instinct', act: 1, name: 'Killing Instinct', d: 'Once you are whole again, you go back and fight on your own.', cost: { arcana: 2500, insight: 3 }, show: () => S.deepest >= 4 },
+  { id: 'tactics', act: 1, name: 'Phalanx Tactics', d: 'Warriors lock shields. They fight twice as hard.', cost: { arcana: 3000, insight: 5 }, show: () => has('phalanges') },
+  { id: 'tithe', act: 1, name: 'A Dark Tithe', d: 'Pour marrow down a crack in the floor. Something drinks it. Gain 2 favour.', cost: { gold: 300, arcana: 2000 }, show: () => S.kills >= 6 },
+  { id: 'bats', act: 1, name: 'Bat Familiars', d: 'Each scout carries a bat that sees in the dark. Scouts explore three times as fast.', cost: { arcana: 3500, insight: 8 }, show: () => has('maps') },
+  { id: 'golems', act: 1, name: 'Rite of the Bone Golem', d: 'Bind thousands of bones into one great body that hauls and fights.', cost: { arcana: 5000, insight: 15 }, show: () => S.deepest >= 6 },
+  { id: 'wrath', act: 1, name: 'Grave Wrath', d: 'Your hatred of the living spreads to everything you raise. All might doubles.', cost: { arcana: 6000, insight: 20 }, show: () => S.deepest >= 8 },
+  { id: 'gravefire', act: 1, name: 'Grave-fire Cores', d: 'Golems burn hotter and fight twice as hard.', cost: { arcana: 8000, insight: 30 }, show: () => S.golems >= 1 },
+  { id: 'ascend', act: 1, name: 'The Long Ritual', d: 'Burn your own bones in green fire. Become a lich.', cost: { arcana: 8000, insight: 30, gold: 1500 }, show: () => has('golems') && S.deepest >= 10,
+    fx: ascend },
+  // Act II
+  { id: 'ghouls', act: 2, name: 'Bind the Ghouls', d: 'Hungry things in the sewers will guard your halls for souls and bones.', cost: { arcana: 2000 }, show: () => S.act >= 2 },
+  { id: 'massraise', act: 2, name: 'Mass Raising', d: 'Raise skeletons ten at a time.', cost: { arcana: 2500 }, show: () => S.act >= 2 },
+  { id: 'blades', act: 2, name: 'Clockwork Blades', d: 'A trap that swings. Costs marrow.', cost: { arcana: 3000 }, show: () => S.act >= 2 && S.traps.spike >= 3 },
+  { id: 'banners', act: 2, name: 'Dread Banners', d: 'Warriors, guards and soldiers fight twice as hard.', cost: { arcana: 4000 }, show: () => S.act >= 2 && S.skel.soldier + S.skel.guard > 0 },
+  { id: 'lanterns', act: 2, name: 'Lanterns of the Deep', d: 'Hang soul-lanterns down the stair. Every floor you have reached sends souls up to you.', cost: { arcana: 5000, souls: 20 }, show: () => S.act >= 2 && S.wave >= 2 },
+  { id: 'ossuary', act: 2, name: 'Ossuary Mills', d: 'Scavengers work three times as fast, golems haul more, graveyards yield double.', cost: { arcana: 6000 }, show: () => S.act >= 2 && S.towns >= 1 },
+  { id: 'library', act: 2, name: 'A Library of Skin', d: 'Each tome holds five times as much arcana.', cost: { arcana: 8000, insight: 30 }, show: () => S.act >= 2 },
+  { id: 'wards', act: 2, name: 'Phylactery Wards', d: 'Your sorcery doubles, and defeats cost you half as much.', cost: { arcana: 9000, souls: 60 }, show: () => S.act >= 2 && (S.cracks > 0 || S.wave >= 6) },
+  { id: 'wraiths', act: 2, name: 'Call the Wraiths', d: 'Cold things that drift through walls. Expensive in souls.', cost: { arcana: 12000, insight: 40 }, show: () => has('ghouls') && S.minions.ghoul >= 3 },
+  { id: 'ceilings', act: 2, name: 'Undermined Ceilings', d: 'Whole rooms that come down on the heroes.', cost: { arcana: 14000 }, show: () => has('blades') },
+  { id: 'candelabra', act: 2, name: 'The Black Candelabra', d: 'Each candle gives three times the arcana.', cost: { arcana: 15000, insight: 50 }, show: () => has('library') },
+  { id: 'marrowsteel', act: 2, name: 'Marrowsteel', d: 'Forge armour from heroes’ bones. Warriors and soldiers fight three times as hard.', cost: { arcana: 20000, souls: 150 }, show: () => S.towns >= 2 },
+  { id: 'cruelty', act: 2, name: 'Inventive Cruelty', d: 'Traps deal double, minions half again as much.', cost: { arcana: 25000, insight: 70 }, show: () => has('ceilings') },
+  { id: 'necropolis', act: 2, name: 'The Necropolis', d: 'Hollow out the hill. Every room holds three times the fixtures.', cost: { arcana: 30000, souls: 300 }, show: () => S.rooms >= 4 },
+  { id: 'fingers', act: 2, name: 'Finger of Death', d: 'Point. Your sorcery is four times as strong.', cost: { arcana: 40000, souls: 500 }, show: () => S.hone >= 5 },
+  { id: 'drakes', act: 2, name: 'Wake the Bone Drakes', d: 'There are dragons under the mountain. They were never fully dead.', cost: { arcana: 50000, insight: 120 }, show: () => has('wraiths') && S.towns >= 3 },
+  { id: 'mimics', act: 2, name: 'Breed Mimics', d: 'Chests with teeth. Heroes cannot resist them.', cost: { arcana: 60000, souls: 1000 }, show: () => has('cruelty') && S.towns >= 3 },
+  { id: 'knights', act: 2, name: 'Death Knights', d: 'Fallen paladins ride at the head of your legion. Soldiers fight five times as hard.', cost: { arcana: 90000, souls: 2500, insight: 150 }, show: () => S.towns >= 4 },
+  { id: 'night', act: 2, name: 'The Unending Night', d: 'The kingdom is yours. Put out the sun.', cost: { arcana: 120000, souls: 5000, insight: 200 }, show: () => S.towns >= TOWNS.length,
+    fx: beginNight },
+  // Act III
+  { id: 'spirecraft', act: 3, name: 'Spirecraft', d: 'Spires reach further. Each kills twice as many.', cost: { souls: 2000, insight: 100 }, show: () => S.spires >= 3 },
+  { id: 'deeppits', act: 3, name: 'Deeper Pits', d: 'Pits raise twice as fast.', cost: { souls: 2500, insight: 100 }, show: () => S.pits >= 3 },
+  { id: 'autospire', act: 3, name: 'Spire-wrights', d: 'The horde builds spires on its own, keeping half its number back.', cost: { souls: 4000, insight: 150 }, show: () => S.spires >= 5 },
+  { id: 'autopit', act: 3, name: 'Pit-diggers', d: 'The horde digs pits on its own whenever there are souls to spare.', cost: { souls: 5000, insight: 150 }, show: () => S.pits >= 5 },
+  { id: 'hordemight', act: 3, name: 'Horde Discipline', d: 'The horde fights three times as hard.', cost: { souls: 8000, insight: 200 }, show: () => S.crusadeWins + S.crusadeLosses >= 1 || fallen() > 0.02 },
+  { id: 'choir', act: 3, name: 'The Choir Below', d: 'The dead sing each other up. Pits raise four times as fast.', cost: { souls: 30000, insight: 300 }, show: () => has('deeppits') && fallen() > 0.1 },
+  { id: 'wardens', act: 3, name: 'Eternal Wardens', d: 'Your spires spit fear. The crusade marches at half strength.', cost: { souls: 60000, insight: 400 }, show: () => S.crusadeWins >= 3 },
+  { id: 'greyplague', act: 3, name: 'The Grey Plague', d: 'Breath of the spires carries further. They kill five times as many.', cost: { souls: 120000, insight: 500 }, show: () => has('spirecraft') && fallen() > 0.25 },
+  { id: 'nightmarch', act: 3, name: 'The Night March', d: 'The horde fights four times as hard.', cost: { souls: 300000, insight: 700 }, show: () => has('hordemight') && fallen() > 0.5 }
+];
+const RIT = Object.fromEntries(RITUALS.map((r) => [r.id, r]));
 
-/* -------------------------------------------------------------------------
-   Damage
-   ------------------------------------------------------------------------- */
-function hurtEnemy(e, dmg, opts = {}) {
-  if (e.dead) return;
-  if (e.mods.includes('warded') && e.hp > e.max * 0.5) dmg *= 0.5;
-  e.hp -= dmg; e.flash = 0.08; e.aggro = true; e.lastSeen = { x: G.p.x, y: G.p.y };
-  if (!opts.noText) text(e.x, e.y - e.r, fmt(dmg), opts.crit ? '#ffd45a' : opts.color || '#e6dfd0', opts.crit ? 15 : 12);
-  if (ST.leech && !opts.noLeech) heal(dmg * ST.leech / 100 * (ST.u.bloodpact ? 3 : 1), true);
-  if (e.party && !e.party.alerted) { e.party.alerted = true; for (const h of e.party) h.aggro = true; }
-  if (e.hp <= 0) kill(e, opts);
+function canPay(cost) {
+  return (cost.arcana || 0) <= S.arcana + 1e-9 && (cost.insight || 0) <= S.insight + 1e-9 &&
+    (cost.gold || 0) <= S.gold + 1e-9 && (cost.souls || 0) <= S.souls + 1e-9 && (cost.bones || 0) <= S.bones + 1e-9;
 }
-function heal(n, quiet) {
-  const p = G.p; if (p.hp <= 0) return;
-  const before = p.hp;
-  p.hp = Math.min(ST.maxHp, p.hp + n);
-  if (!quiet && p.hp - before >= 1) text(p.x, p.y - 16, '+' + fmt(p.hp - before), '#9fe07a', 12);
+function pay(cost) {
+  S.arcana -= cost.arcana || 0; S.insight -= cost.insight || 0; S.gold -= cost.gold || 0;
+  S.souls -= cost.souls || 0; S.bones -= cost.bones || 0;
 }
-function onHit(e, s) {
-  let dmg = s.dmg;
-  const crit = Math.random() * 100 < ST.crit;
-  if (crit) dmg *= 1 + ST.critDmg / 100;
-  hurtEnemy(e, dmg, { crit, grave: s.grave });
-  const elem = 1 + ST.elem / 100;
-  if (ST.burn && Math.random() * 100 < ST.burn) { e.burnT = 3; e.burnD = Math.max(e.burnD, dmg * 0.5 * elem); }
-  if (ST.poison && Math.random() * 100 < ST.poison) { e.poisonN = Math.min(10, e.poisonN + 1); e.poisonT = 4; e.poisonD = Math.max(e.poisonD, dmg * 0.12 * elem); }
-  if (ST.frost && Math.random() * 100 < ST.frost && !e.boss) {
-    e.frost++; e.slow = 2;
-    if (e.frost >= 3) { e.frost = 0; e.frozen = 1.2; if (ST.u.frostgrin) blast(e.x, e.y, 90 * (1 + ST.area / 100), dmg, '#bfe6ff'); }
-  }
-  if (ST.shock && Math.random() * 100 < ST.shock) chain(e, dmg * 0.6 * elem, ST.u.storm ? 4 : 1);
-  if (crit && ST.u.cinder) blast(e.x, e.y, 60 * (1 + ST.area / 100), dmg * 0.6, '#ff9a3c');
+function costText(cost) {
+  const p = [];
+  if (cost.arcana) p.push(fmt(cost.arcana) + ' arcana');
+  if (cost.insight) p.push(fmt(cost.insight) + ' insight');
+  if (cost.gold) p.push(money(cost.gold));
+  if (cost.souls) p.push(fmt(cost.souls) + ' souls');
+  if (cost.bones) p.push(fmt(cost.bones) + ' bones');
+  return p.join(' · ');
 }
-function chain(from, dmg, jumps) {
-  let cur = from; const hit = [from];
-  for (let j = 0; j < jumps; j++) {
-    let best = null, bd = 190 * 190;
-    for (const e of G.enemies) { if (e.dead || hit.includes(e)) continue; const d = dist2(e, cur); if (d < bd) { bd = d; best = e; } }
-    if (!best) break;
-    G.fx.push({ k: 'bolt', x: cur.x, y: cur.y, x2: best.x, y2: best.y, t: 0, life: 0.15 });
-    hit.push(best); hurtEnemy(best, dmg, { color: '#bfe0ff', noLeech: true }); cur = best;
-  }
-}
-function blast(x, y, r, dmg, color, opts = {}) {
-  G.fx.push({ k: 'boom', x, y, r, t: 0, life: 0.3, color });
-  if (dmg <= 0) return;
-  for (const e of G.enemies) if (!e.dead && dist2(e, { x, y }) < (r + e.r) ** 2) hurtEnemy(e, dmg, { color, grave: opts.grave });
-}
-function hurtPlayer(dmg, src) {
-  const p = G.p;
-  if (p.inv > 0 || p.hp <= 0 || p.dashT > 0 || godMode) return;
-  dmg *= 1 - ST.armor / 100;
-  p.hp -= dmg; p.inv = 0.22; p.hurtT = 0.2; G.shake = Math.min(8, G.shake + 3);
-  text(p.x, p.y - 18, '-' + fmt(dmg), '#e0624f', 13);
-  if (src && !src.dead && src.hp !== undefined && src.mods && ST.thorns) hurtEnemy(src, dmg * ST.thorns / 100 * 3, { color: '#c9a6ff', noLeech: true });
-  if (src && src.mods && src.mods.includes('vampiric')) src.hp = Math.min(src.max, src.hp + dmg * 2);
-  if (p.hp <= 0) die();
-}
-let godMode = false; // test hook
-function kill(e, opts = {}) {
-  if (e.dead) return;
-  e.dead = true;
-  const f = G.floor;
-  G.floorKills++; P.kills++;
-  gainXp(e.xp * Math.pow(1.11, f - 1) * (1 + ST.xp / 100));
-  P.souls += Math.max(1, Math.round((e.boss ? 60 : e.hero ? 8 : e.elite ? 3 : 1) * Math.pow(1.07, f - 1) * (1 + ST.soulFind / 100)));
-  puff(e.x, e.y, e.color, e.boss ? 40 : 12);
-  if (e.hero) {
-    P.heroKills++;
-    toast(pick([`${e.short} is dead. The bards will not sing of it.`, `${e.short} falls. Another hero for the ossuary.`, `You take ${e.short}’s things. They will not need them.`]), '#e0624f');
-    if (e.party && e.party.every((h) => h.dead)) toast('The whole party is dead. Somewhere on the surface, a guild hall goes quiet.', '#e6dfd0');
-  }
-  if (e.boss) { P.bossKills++; toast(`${e.name} is destroyed. The stairs are open.`, '#ff9a3c'); G.boss = null; }
-  let corpse = null;
-  if (!e.boss && e.ai !== 'bomber') { corpse = { x: e.x, y: e.y, t: 30, hero: !!e.hero, r: e.r }; G.corpses.push(corpse); if (G.corpses.length > 60) G.corpses.shift(); }
-  if (corpse && (ST.u.ossuary || (opts.grave && ST.u.gravecaller)) && addMinion(e.x, e.y, e.hero ? 1.8 : 1)) G.corpses.splice(G.corpses.indexOf(corpse), 1);
-  if (e.mods.includes('volatile')) G.hazards.push({ x: e.x, y: e.y, r: 80, t: 0.8, max: 0.8, dmg: e.dmg * 2.5, color: '#e0623c' });
-  if (e.mods.includes('splitting')) for (let i = 0; i < 2; i++) { const m = spawnMob(e.hero ? 'rat' : e.type, e.x + rnd(-12, 12), e.y + rnd(-12, 12), false); m.hp = m.max = m.max * 0.6; m.r *= 0.8; m.aggro = true; }
-  if (ST.u.censer && e.poisonN > 0) G.clouds.push({ x: e.x, y: e.y, r: 80 * (1 + ST.area / 100), t: 3, dps: e.poisonD * Math.max(3, e.poisonN) });
-  // loot
-  const luck = ST.luck;
-  if (e.boss) {
-    const n = rint(3, 4);
-    for (let i = 0; i < n; i++) dropItem(e.x + rnd(-30, 30), e.y + rnd(-30, 30), randomDrop(f + 1, 1.5, i === 0 ? 2 : 0), e.x, e.y);
-    if (Math.random() < 0.3 + luck / 300) dropItem(e.x, e.y, randomDrop(f + 1, 0, 4));
-  } else if (e.hero) {
-    dropItem(e.x, e.y, randomDrop(f, 0.8, 1));
-    if (Math.random() < 0.35) dropItem(e.x + 10, e.y + 10, randomDrop(f, 0.8), e.x, e.y);
-  } else if (Math.random() < (e.elite ? 0.45 : 0.075) * (1 + luck / 200)) dropItem(e.x, e.y, randomDrop(f, e.elite ? 0.6 : 0));
-  if (Math.random() < (e.boss || e.hero ? 1 : 0.07)) G.drops.push({ x: e.x, y: e.y, orb: true, t: 0 });
-}
-function dropItem(x, y, it, ox, oy) {
-  if (blocked(x, y, 6) && ox !== undefined) { x = ox; y = oy; }
-  G.drops.push({ x, y, item: it, t: 0 });
-  if (it.r >= 4) toast(`A legendary drops: ${it.name}`, RARITY[4].color);
-}
-function gainXp(n) {
-  P.xp += n;
-  while (P.xp >= xpNeed(P.level)) {
-    P.xp -= xpNeed(P.level);
-    P.level++;
-    P.pendingGifts++;
-    const old = ST.maxHp;
-    ST = computeStats();
-    if (G && G.p && G.p.hp > 0) G.p.hp = Math.min(ST.maxHp, G.p.hp + (ST.maxHp - old) + ST.maxHp * 0.3);
-    toast(`Level ${P.level}.`, '#8fc3ff');
-  }
-}
-function die() {
-  G.p.hp = 0;
-  P.deaths++;
-  const lost = Math.floor(P.souls * 0.25);
-  P.souls -= lost;
-  save();
-  $('deathText').textContent = `Floor ${G.floor}. ${lost ? `The dark keeps ${fmt(lost)} of your souls as its price. ` : ''}You pull yourself together at the top of the floor, and the halls have shifted.`;
-  setTimeout(() => showModal('mDeath'), 700);
+function doRitual(id) {
+  const r = RIT[id];
+  if (!r || has(id) || !canPay(r.cost)) return;
+  pay(r.cost);
+  S.done[id] = true;
+  say(`Ritual complete: ${r.name}.`);
+  if (id === 'tithe') S.favour += 2;
+  if (id === 'instinct') S.autoFight = true;
+  if (id === 'autospire') S.autoSpire = true;
+  if (id === 'autopit') S.autoPit = true;
+  if (r.fx) r.fx();
+  ritualKey = '';
+  render();
 }
 
-/* -------------------------------------------------------------------------
-   Effects
-   ------------------------------------------------------------------------- */
-function text(x, y, s, color, size) { if (G.texts.length > 70) G.texts.shift(); G.texts.push({ x: x + rnd(-6, 6), y, s, color, size, t: 0 }); }
-function puff(x, y, color, n) { for (let i = 0; i < n && G.fx.length < 400; i++) { const a = rnd(0, 6.28), sp = rnd(40, 180); G.fx.push({ k: 'p', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rnd(0.25, 0.6), color }); } }
-function toast(msg, color = '#e6dfd0') {
-  const box = $('toasts');
-  const d = document.createElement('div');
-  d.className = 'toast'; d.textContent = msg; d.style.color = color;
-  box.prepend(d);
-  while (box.children.length > 4) box.lastChild.remove();
-  setTimeout(() => d.remove(), 4200);
+/* ---------------------------------------------------------------------
+   Story beats
+   --------------------------------------------------------------------- */
+function ascend() {
+  S.act = 2;
+  S.waveT = 90;
+  say('Your bones burn and do not burn away. Green fire fills your skull. You are a lich.');
+  setTimeout(() => say('Far above, word reaches a town. Somewhere, a bard tunes a lute. Heroes are coming down.'), 2500);
+}
+function beginNight() {
+  S.act = 3;
+  S.living = WORLD;
+  S.corpses = 250000 + S.skel.total * 50 + S.deepest * 5000;
+  S.undead = S.skel.soldier * 20;
+  S.pits = Math.max(S.pits, 1);
+  S.crusadeT = 150;
+  S.crusadeLosses = 0;
+  say('The sun goes out over Aurelion. It does not come back.');
+  setTimeout(() => say('Beyond the mountains there are eleven more kingdoms. Forty million living. For now.'), 2500);
+}
+function theEnd() {
+  S.ended = true; S.act = 4;
+  say('The last light gutters out.');
 }
 
-/* -------------------------------------------------------------------------
-   Update
-   ------------------------------------------------------------------------- */
-function nearestTarget() {
-  const p = G.p;
-  let best = null, bd = (ST.range * 0.98) ** 2;
-  for (const e of G.enemies) {
-    if (e.dead) continue;
-    const d = dist2(e, p);
-    if (d < bd && los(p, e)) { bd = d; best = e; }
-  }
-  return best;
-}
-function update(dt) {
-  G.time += dt;
-  const p = G.p;
-  if (p.hp > 0) updatePlayer(dt);
-  updateMinions(dt);
-  updateEnemies(dt);
-  updateShots(dt);
-  updateEnemyShots(dt);
-  updateHazards(dt);
-  updateDrops(dt);
-  for (const c of G.corpses) c.t -= dt;
-  G.corpses = G.corpses.filter((c) => c.t > 0);
-  for (const f of G.fx) { f.t += dt; if (f.k === 'p') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; } }
-  G.fx = G.fx.filter((f) => f.t < f.life);
-  for (const t of G.texts) { t.t += dt; t.y -= 30 * dt; }
-  G.texts = G.texts.filter((t) => t.t < 0.8);
-  G.shake *= Math.pow(0.02, dt);
-  G.enemies = G.enemies.filter((e) => !e.dead);
-  if (!G.boss && p.hp > 0 && dist2(p, G.stairs) < 24 * 24) { descend(); return; }
-  if (P.pendingGifts > 0 && !anyModal() && p.hp > 0) openGift();
-}
-function updatePlayer(dt) {
-  const p = G.p;
-  p.dashCd = Math.max(0, p.dashCd - dt);
-  p.raiseCd = Math.max(0, p.raiseCd - dt);
-  p.inv = Math.max(0, p.inv - dt); p.hurtT = Math.max(0, p.hurtT - dt);
-  if (!ST.u.bloodpact) heal((ST.regen + ST.maxHp * ST.regenPct / 100) * dt, true);
-  const sp = 175 * (1 + ST.move / 100);
-  if (p.dashT > 0) {
-    p.dashT -= dt;
-    moveEnt(p, p.dashVx * 720 * dt, p.dashVy * 720 * dt);
+/* ---------------------------------------------------------------------
+   Actions
+   --------------------------------------------------------------------- */
+const actions = {
+  bDig() {
+    const n = digClick(); S.bones += n; S.dug += n;
+    if (S.dug === n) say('You scrape through the rubble. A rib. A finger. Good.');
+  },
+  bBody() {
+    const c = bodyCost();
+    if (S.bones < c) return;
+    S.bones -= c; S.body++; S.hp += 10;
+    if (S.body === 1) say('You fit a thicker thighbone into yourself. You feel sturdier, and you can carry more.');
+  },
+  bExplore() { explore(exploreClick(), true); },
+  bFight() { if (S.foe && !S.fighting && S.hp > 0) { S.fighting = true; if (S.kills === 0 && !S.seen.fought) { S.seen.fought = 1; say('You raise your fists. They are only bones. So are you.'); } } },
+  bRetreat() { if (S.fighting) { S.fighting = false; say('You fall back up the stair to pull yourself together.'); } },
+  bTool() { const c = toolCost(); if (S.gold >= c) { S.gold -= c; S.tools++; } },
+  bArmour() { const c = armourCost(); if (S.gold >= c) { S.gold -= c; S.armour++; } },
+  bRaise() { raise(1); },
+  bRaise10() { raise(10); },
+  bGolem() {
+    const c = golemCost();
+    if (S.bones >= c.bones && S.gold >= c.gold) { S.bones -= c.bones; S.gold -= c.gold; S.golems++; if (S.golems === 1) say('The golem stands, three times your height. It picks up a boulder to see if it can.'); }
+  },
+  bCandle() { if (S.favour > 0) { S.favour--; S.candles++; } },
+  bTome() { if (S.favour > 0) { S.favour--; S.tomes++; } },
+  bRoom() { const c = roomCost(); if (S.gold >= c) { S.gold -= c; S.rooms++; say(`You hollow out hall ${S.rooms}.`); } },
+  bHone() { const c = honeCost(); if (S.souls >= c) { S.souls -= c; S.hone++; } },
+  bLure() { if (S.act === 2) S.waveT = 0; },
+  bSpire() { const c = spireCost(); if (S.undead >= c) { S.undead -= c; S.spires++; if (S.spires === 1) say('A spire of fused bodies rises. Grey breath pours from its crown.'); } },
+  bPit() { const c = pitCost(); if (S.souls >= c) { S.souls -= c; S.pits++; } }
+};
+
+/* ---------------------------------------------------------------------
+   The Deep: explore a floor, meet what lives there, go down
+   --------------------------------------------------------------------- */
+let lastFindSay = 0;
+function find(byHand) {
+  const r = Math.random();
+  let msg;
+  if (r < 0.75) {
+    const b = Math.ceil(15 * rich() * (1 + 0.2 * S.body));
+    S.bones += b; S.dug += b;
+    msg = `A collapsed alcove full of the old dead. +${fmt(b)} bones.`;
+  } else if (r < 0.97) {
+    const m = Math.ceil(Math.pow(1.35, S.floor - 1));
+    S.gold += m;
+    msg = `Something died here and nothing finished it. +${money(m)}.`;
+  } else if (S.arcanaOn) {
+    S.arcana = Math.min(arcanaMax(), S.arcana + 200);
+    msg = 'A rotted book, still legible in places. +200 arcana.';
+    lastFindSay = 0;
   } else {
-    const mv = moveInput();
-    if (mv.x || mv.y) { p.dx = mv.x; p.dy = mv.y; }
-    moveEnt(p, mv.x * sp * dt, mv.y * sp * dt);
+    const b = Math.ceil(40 * rich()); S.bones += b; S.dug += b;
+    msg = `A whole skeleton, sitting against a wall as if waiting. +${fmt(b)} bones.`;
   }
-  revealAround();
-  p.fireT -= dt;
-  const rate = ST.fireRate * (ST.u.vanity && p.hp >= ST.maxHp - 0.5 ? 2 : 1);
-  if (p.fireT <= 0) {
-    let tx = null, ty = null;
-    if (aim.on) { const w = screenToWorld(aim.x, aim.y); tx = w.x; ty = w.y; }
-    else { const t = nearestTarget(); if (t) { tx = t.x + t.vx * 0.08; ty = t.y + t.vy * 0.08; } }
-    if (tx !== null) { fire(tx, ty); p.fireT += 1 / rate; if (p.fireT < 0) p.fireT = 0; }
-    else p.fireT = 0;
+  const now = Date.now();
+  if (byHand && now - lastFindSay > 4000) { lastFindSay = now; say(msg); }
+}
+function explore(amount, byHand) {
+  if (S.foe) {
+    // The way down is blocked, but the floor can still be picked over.
+    S.findAcc += amount * 0.5;
+    while (S.findAcc >= 6) { S.findAcc -= 6; find(byHand); }
+    return;
   }
-}
-function updateMinions(dt) {
-  for (const m of G.minions) {
-    m.life -= dt; m.cd -= dt; m.t += dt;
-    let target = null, bd = 380 * 380;
-    for (const e of G.enemies) { if (e.dead) continue; const d = dist2(e, m); if (d < bd) { bd = d; target = e; } }
-    if (dist2(m, G.p) > 520 * 520) { m.x = G.p.x + rnd(-20, 20); m.y = G.p.y + rnd(-20, 20); continue; }
-    const gx = target ? target.x : G.p.x + Math.cos(m.t) * 40, gy = target ? target.y : G.p.y + Math.sin(m.t) * 40;
-    const dx = gx - m.x, dy = gy - m.y, d = Math.hypot(dx, dy) || 1;
-    if (d > (target ? target.r + m.r : 30)) moveEnt(m, dx / d * 190 * dt, dy / d * 190 * dt);
-    else if (target && m.cd <= 0) { m.cd = 0.7; hurtEnemy(target, minionDmg(m), { color: '#9fe07a', noLeech: true }); }
-  }
-  G.minions = G.minions.filter((m) => m.hp > 0 && m.life > 0);
-}
-function enemyTarget(e) {
-  let t = G.p, bd = dist2(e, G.p);
-  for (const m of G.minions) { const d = dist2(e, m); if (d < bd && d < 160 * 160) { bd = d; t = m; } }
-  return t;
-}
-function eShoot(e, a, speed, dmg, opts = {}) {
-  G.eshots.push(Object.assign({ x: e.x, y: e.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg, life: 3, r: 5, color: '#ff6a4a', src: e }, opts));
-}
-function updateEnemies(dt) {
-  const p = G.p;
-  for (const e of G.enemies) {
-    if (e.dead) continue;
-    e.flash = Math.max(0, e.flash - dt);
-    if (e.burnT > 0) { e.burnT -= dt; e.hp -= e.burnD * dt; if (Math.random() < dt * 4) text(e.x, e.y - e.r, fmt(e.burnD * 0.25), '#ff9a3c', 11); }
-    if (e.poisonT > 0) { e.poisonT -= dt; e.hp -= e.poisonD * e.poisonN * dt; if (e.poisonT <= 0) e.poisonN = 0; }
-    if (e.hp <= 0) { kill(e); continue; }
-    e.slow = Math.max(0, e.slow - dt);
-    if (e.frozen > 0) { e.frozen -= dt; continue; }
-    const sm = e.slow > 0 ? 0.6 : 1;
-    const d2p = dist2(e, p);
-    if (!e.aggro && d2p < 400 * 400 && los(e, p)) {
-      e.aggro = true;
-      if (e.hero && e.party && !e.party.taunted) { e.party.taunted = true; toast(`${e.short}: “${pick(TAUNTS[e.cls])}”`, '#f3e7a6'); for (const h of e.party) h.aggro = true; }
-      if (e.boss) toast(`${e.name} wakes.`, '#ff9a3c');
-    }
-    if (!e.aggro || p.hp <= 0) { idleWander(e, dt); continue; }
-    const tgt = enemyTarget(e);
-    const see = los(e, tgt);
-    if (see) e.lastSeen = { x: tgt.x, y: tgt.y };
-    const goal = see ? tgt : (e.lastSeen || tgt);
-    const dx = goal.x - e.x, dy = goal.y - e.y, d = Math.hypot(dx, dy) || 1;
-    const ux = dx / d, uy = dy / d;
-    e.cd -= dt;
-    const touching = Math.sqrt(dist2(e, tgt)) < e.r + (tgt.r || 11) + 2;
-    const meleeHit = (mult = 1) => { if (tgt === p) hurtPlayer(e.dmg * mult, e); else tgt.hp -= e.dmg * mult; };
-    switch (e.ai) {
-      case 'melee':
-        if (!touching) chase(e, ux, uy, e.speed * sm, dt);
-        else if (e.cd <= 0) { e.cd = 0.8; meleeHit(); }
-        break;
-      case 'rogue':
-        e.t2 -= dt;
-        if (e.cd <= 0 && d < 260 && see) { e.cd = 3; e.dashT = 0.25; e.dvx = ux; e.dvy = uy; }
-        if (e.dashT > 0) { e.dashT -= dt; moveEnt(e, e.dvx * 600 * dt, e.dvy * 600 * dt); if (touching) { meleeHit(1.5); e.dashT = 0; } }
-        else if (!touching) chase(e, ux, uy, e.speed * sm, dt);
-        else if (e.t2 <= 0) { e.t2 = 0.6; meleeHit(); }
-        break;
-      case 'charger':
-        if (e.charge > 0) {
-          e.charge -= dt;
-          if (e.charge <= 0.4) { moveEnt(e, e.cvx * 460 * dt, e.cvy * 460 * dt); if (touching && !e.chHit) { e.chHit = true; meleeHit(1.3); } }
-        } else if (see && d < 240 && e.cd <= 0) { e.charge = 0.8; e.cvx = ux; e.cvy = uy; e.cd = 2.2; e.chHit = false; }
-        else if (!touching) chase(e, ux, uy, e.speed * 0.7 * sm, dt);
-        else if ((e.t2 -= dt) <= 0) { e.t2 = 0.9; meleeHit(); }
-        break;
-      case 'bomber':
-        chase(e, ux, uy, e.speed * sm, dt);
-        if (touching) { e.dead = true; G.fx.push({ k: 'boom', x: e.x, y: e.y, r: 70, t: 0, life: 0.3, color: '#e0623c' }); if (dist2(e, p) < 80 * 80) hurtPlayer(e.dmg, null); for (const m of G.minions) if (dist2(e, m) < 80 * 80) m.hp -= e.dmg; G.floorKills++; }
-        break;
-      case 'ranged': case 'ranger': case 'cleric': case 'caster': {
-        const want = e.range * 0.65;
-        if (!see || d > e.range) chase(e, ux, uy, e.speed * sm, dt);
-        else if (d < want * 0.7) chase(e, -ux, -uy, e.speed * 0.8 * sm, dt);
-        else strafe(e, ux, uy, dt);
-        if (see && d < e.range && e.cd <= 0) {
-          e.cd = 1 / e.rate * rnd(0.8, 1.2);
-          const a = Math.atan2(dy, dx);
-          if (e.ai === 'ranger') for (let i = -1; i <= 1; i++) eShoot(e, a + i * 0.16, e.pspeed, e.dmg, { color: '#a5e08a', r: 4 });
-          else if (e.ai === 'caster') eShoot(e, a, e.pspeed, e.dmg * 1.4, { color: '#ffd45a', r: 8, homing: 1.6, life: 4 });
-          else if (e.ai === 'cleric') eShoot(e, a, e.pspeed, e.dmg, { color: '#fff2b0', r: 6 });
-          else eShoot(e, a, e.pspeed, e.dmg, { color: '#c8b089', r: 4 });
-        }
-        if (e.ai === 'cleric') {
-          e.t2 -= dt;
-          if (e.t2 <= 0) { e.t2 = 5; for (const h of e.party || []) if (!h.dead && h.hp < h.max) { h.hp = Math.min(h.max, h.hp + h.max * 0.25); text(h.x, h.y - h.r, 'healed', '#fff2b0', 11); } }
-        }
-        break;
-      }
-      case 'wizard':
-        if (!see || d > e.range) chase(e, ux, uy, e.speed * sm, dt);
-        else strafe(e, ux, uy, dt);
-        if (see && d < e.range && e.cd <= 0) { e.cd = rnd(2.2, 3); G.hazards.push({ x: tgt.x, y: tgt.y, r: 70, t: 1.0, max: 1.0, dmg: e.dmg * 1.6, color: '#ff8a3c' }); }
-        break;
-      case 'boss':
-        bossAI(e, tgt, ux, uy, d, see, dt, sm);
-        break;
-    }
-  }
-  // keep enemies from stacking on each other
-  const list = G.enemies;
-  for (let i = 0; i < list.length; i++) {
-    const a = list[i]; if (!a.aggro || a.dead) continue;
-    for (let j = i + 1; j < list.length; j++) {
-      const b = list[j];
-      const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
-      if (Math.abs(dx) > rr || Math.abs(dy) > rr) continue;
-      const d = Math.hypot(dx, dy) || 0.01;
-      if (d < rr) { const push = (rr - d) / 2; if (!a.boss) moveEnt(a, -dx / d * push, -dy / d * push); if (!b.boss) moveEnt(b, dx / d * push, dy / d * push); }
-    }
+  S.explored += amount; S.findAcc += amount;
+  while (S.findAcc >= 6) { S.findAcc -= 6; find(byHand); }
+  if (S.explored >= 100) {
+    S.explored = 100;
+    S.foe = { hp: foeMaxHp(S.floor) };
+    say(`${foeName(S.floor)} ${isBoss(S.floor) ? 'guards the great stair down' : 'blocks the way down'}.`);
   }
 }
-function chase(e, ux, uy, sp, dt) { e.vx = ux * sp; e.vy = uy * sp; moveEnt(e, ux * sp * dt, uy * sp * dt); }
-function strafe(e, ux, uy, dt) { const s = Math.sin(G.time * 0.9 + e.t2 * 3) > 0 ? 1 : -1; e.vx = -uy * s * 50; e.vy = ux * s * 50; moveEnt(e, -uy * s * e.speed * 0.5 * dt, ux * s * e.speed * 0.5 * dt); }
-function idleWander(e, dt) {
-  e.t2 -= dt;
-  if (e.t2 <= 0) { e.t2 = rnd(1, 3); const a = rnd(0, 6.28); e.wx = Math.cos(a); e.wy = Math.sin(a); if (Math.random() < 0.4) e.wx = e.wy = 0; }
-  if (e.wx || e.wy) moveEnt(e, e.wx * e.speed * 0.25 * dt, e.wy * e.speed * 0.25 * dt);
-  e.vx = e.vy = 0;
+function foeSlain() {
+  const f = S.floor, m = marrowFor(f);
+  S.gold += m; S.kills++;
+  let msg = `${foeName(f)} lies still. +${money(m)}.`;
+  if (isBoss(f)) { S.favour++; msg += ' Something far below is pleased. +1 favour.'; }
+  S.floor++; S.deepest = Math.max(S.deepest, S.floor);
+  S.explored = 0; S.findAcc = 0; S.foe = null; S.fighting = false;
+  say(msg + ` You go down to floor ${S.floor}.`);
+  if (S.kills === 1) say('It had marrow in it. Marrow is worth more than bones. You start a pile.');
 }
-function bossAI(e, tgt, ux, uy, d, see, dt, sm) {
-  e.t2 -= dt; e.phase += dt;
-  const a = Math.atan2(tgt.y - e.y, tgt.x - e.x);
-  const enraged = e.hp < e.max * 0.5;
-  const bite = (mult, every) => { if (d < e.r + 16 && (e.bite = (e.bite || 0) - dt) <= 0) { e.bite = every; if (tgt === G.p) hurtPlayer(e.dmg * mult, e); else tgt.hp -= e.dmg * mult; } };
-  switch (e.boss) {
-    case 'grub':
-      if (d > e.r + 20) chase(e, ux, uy, e.speed * sm, dt);
-      if (e.cd <= 0) { e.cd = enraged ? 2.2 : 3; for (let i = 0; i < 18; i++) eShoot(e, i / 18 * 6.283 + e.phase, 170, e.dmg, { color: '#c9d46a', r: 7 }); }
-      if (e.t2 <= 0) { e.t2 = enraged ? 4 : 6; for (let i = 0; i < 3; i++) { const m = spawnMob('rat', e.x + rnd(-30, 30), e.y + rnd(-30, 30), false); m.aggro = true; } }
-      bite(1.5, 0.9);
-      break;
-    case 'paladin':
-      if (e.charge > 0) { e.charge -= dt; if (e.charge < 0.5) moveEnt(e, e.cvx * 520 * dt, e.cvy * 520 * dt); if (d < e.r + 14 && !e.chHit) { e.chHit = true; if (tgt === G.p) hurtPlayer(e.dmg * 2, e); } }
-      else if (d > e.r + 14) chase(e, ux, uy, e.speed * sm, dt);
-      bite(1.3, 0.8);
-      if (e.cd <= 0) { e.cd = enraged ? 2.8 : 4; for (let i = 0; i < 24; i++) eShoot(e, i / 24 * 6.283, 200, e.dmg, { color: '#fff2b0', r: 6 }); }
-      if (e.t2 <= 0) { e.t2 = 5.5; e.charge = 1.1; e.cvx = ux; e.cvy = uy; e.chHit = false; }
-      if (enraged && !e.healed) { e.healed = true; e.hp += e.max * 0.2; toast('Ser Galen prays. The light answers him.', '#fff2b0'); }
-      break;
-    case 'archmage':
-      if (d < 200) chase(e, -ux, -uy, e.speed * sm, dt); else if (d > 360 || !see) chase(e, ux, uy, e.speed * sm, dt); else strafe(e, ux, uy, dt);
-      if ((e.phase % 5) < 3 && (e.spin = (e.spin || 0) - dt) <= 0) { e.spin = enraged ? 0.09 : 0.13; for (let k = 0; k < 3; k++) eShoot(e, e.phase * 2.2 + k * 2.094, 190, e.dmg * 0.8, { color: '#a7a7ff', r: 6 }); }
-      if (e.cd <= 0) { e.cd = enraged ? 1.6 : 2.4; G.hazards.push({ x: tgt.x, y: tgt.y, r: 85, t: 1.0, max: 1.0, dmg: e.dmg * 2, color: '#8c8cff' }); }
-      if (e.t2 <= 0) {
-        e.t2 = 7;
-        const r = G.stairsRoom;
-        for (let i = 0; i < 10; i++) { const x = (rint(r.x + 1, r.x + r.w - 2) + 0.5) * T, y = (rint(r.y + 1, r.y + r.h - 2) + 0.5) * T; if (!blocked(x, y, e.r)) { puff(e.x, e.y, '#8c8cff', 14); e.x = x; e.y = y; break; } }
-      }
-      break;
-    case 'wyrm':
-      if (d > e.r + 24) chase(e, ux, uy, e.speed * sm, dt);
-      if (e.cd <= 0) { e.cd = enraged ? 0.8 : 1.2; for (let i = -3; i <= 3; i++) eShoot(e, a + i * 0.14, 260, e.dmg, { color: '#e8e0cc', r: 6 }); }
-      if (e.t2 <= 0) { e.t2 = 9; for (let i = 0; i < 4; i++) { const m = spawnMob(G.floor >= 6 ? 'ghoul' : 'rat', e.x + rnd(-40, 40), e.y + rnd(-40, 40), false); m.aggro = true; } }
-      bite(1.8, 1);
-      break;
-  }
+function foeWins() {
+  const lost = Math.floor(S.skel.war * 0.25);
+  S.skel.war -= lost; S.skel.total -= lost;
+  S.fighting = false; S.hp = 0;
+  S.foe.hp = foeMaxHp(S.floor);
+  say(`${foeName(S.floor)} scatters you across the floor.${lost ? ' ' + fmt(lost) + ' warriors do not get up.' : ''} You crawl back together. It licks its wounds.`);
 }
-function updateShots(dt) {
-  for (const s of G.shots) {
-    s.life -= dt;
-    if (s.life <= 0) continue;
-    const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
-    if (solidAt(nx, ny)) {
-      if (s.bounce > 0) {
-        s.bounce--;
-        if (solidAt(nx, s.y)) s.vx = -s.vx; else if (solidAt(s.x, ny)) s.vy = -s.vy; else { s.vx = -s.vx; s.vy = -s.vy; }
-        s.hit = [];
-      } else { s.life = 0; if (s.explode) blast(s.x, s.y, s.explode, s.dmg * 0.8, '#ffd38a', { grave: s.grave }); }
-      continue;
-    }
-    s.x = nx; s.y = ny;
-    for (const e of G.enemies) {
-      if (e.dead || s.hit.includes(e)) continue;
-      if (dist2(s, e) > (e.r + s.r) ** 2) continue;
-      s.hit.push(e);
-      if (s.explode) { blast(s.x, s.y, s.explode, s.dmg, '#ffd38a', { grave: s.grave }); s.life = 0; break; }
-      onHit(e, s);
-      if (s.split) {
-        s.split = false;
-        const a = Math.atan2(s.vy, s.vx), sp = Math.hypot(s.vx, s.vy);
-        for (const da of [-0.5, 0.5]) G.shots.push(Object.assign({}, s, { vx: Math.cos(a + da) * sp, vy: Math.sin(a + da) * sp, hit: [e], dmg: s.dmg * 0.6, split: false, life: Math.max(0.4, Math.min(s.life, 0.6)) }));
-      }
-      if (s.pierce > 0) s.pierce--;
-      else if (s.bounce > 0) {
-        s.bounce--;
-        let best = null, bd = 260 * 260;
-        for (const o of G.enemies) { if (o.dead || s.hit.includes(o)) continue; const d = dist2(o, s); if (d < bd) { bd = d; best = o; } }
-        if (best) { const a = Math.atan2(best.y - s.y, best.x - s.x), sp = Math.hypot(s.vx, s.vy); s.vx = Math.cos(a) * sp; s.vy = Math.sin(a) * sp; s.life = Math.max(s.life, 0.6); }
-        else s.life = 0;
-      } else s.life = 0;
-      break;
-    }
+function fightStep(dt) {
+  if (S.foe && S.fighting) {
+    S.foe.hp -= might() * dt;
+    S.hp -= foeDps(S.floor) * dt;
+    if (S.foe.hp <= 0) foeSlain();
+    else if (S.hp <= 0) foeWins();
   }
-  G.shots = G.shots.filter((s) => s.life > 0);
-  if (G.shots.length > 600) G.shots.splice(0, G.shots.length - 600);
-}
-function updateEnemyShots(dt) {
-  const p = G.p;
-  for (const s of G.eshots) {
-    s.life -= dt;
-    if (s.homing && p.hp > 0) {
-      const a = Math.atan2(p.y - s.y, p.x - s.x), cur = Math.atan2(s.vy, s.vx), sp = Math.hypot(s.vx, s.vy);
-      let da = a - cur; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283;
-      const na = cur + clamp(da, -s.homing * dt, s.homing * dt);
-      s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp;
-    }
-    s.x += s.vx * dt; s.y += s.vy * dt;
-    if (solidAt(s.x, s.y)) { s.life = 0; continue; }
-    if (p.hp > 0 && dist2(s, p) < (p.r + s.r - 2) ** 2) { s.life = 0; hurtPlayer(s.dmg, s.src && !s.src.dead ? s.src : null); continue; }
-    for (const m of G.minions) if (dist2(s, m) < (m.r + s.r) ** 2) { s.life = 0; m.hp -= s.dmg; break; }
-  }
-  G.eshots = G.eshots.filter((s) => s.life > 0);
-}
-function updateHazards(dt) {
-  for (const h of G.hazards) {
-    h.t -= dt;
-    if (h.t <= 0) {
-      G.fx.push({ k: 'boom', x: h.x, y: h.y, r: h.r, t: 0, life: 0.35, color: h.color });
-      if (dist2(h, G.p) < (h.r + G.p.r * 0.5) ** 2) hurtPlayer(h.dmg, null);
-      for (const m of G.minions) if (dist2(h, m) < h.r * h.r) m.hp -= h.dmg;
-      G.shake = Math.min(8, G.shake + 2);
-    }
-  }
-  G.hazards = G.hazards.filter((h) => h.t > 0);
-  for (const c of G.clouds) {
-    c.t -= dt;
-    for (const e of G.enemies) if (!e.dead && dist2(c, e) < c.r * c.r) { e.hp -= c.dps * dt; if (e.hp <= 0) kill(e); }
-  }
-  G.clouds = G.clouds.filter((c) => c.t > 0);
-}
-function updateDrops(dt) {
-  const p = G.p;
-  for (const d of G.drops) {
-    d.t += dt;
-    if (d.gone || p.hp <= 0) continue;
-    const dd = dist2(d, p);
-    if (d.orb) {
-      if (dd < 120 * 120) { const k = Math.min(1, 6 * dt); d.x += (p.x - d.x) * k; d.y += (p.y - d.y) * k; }
-      if (dd < 20 * 20) { d.gone = true; heal(ST.maxHp * 0.15); }
-      continue;
-    }
-    if (dd < 26 * 26 && d.t > 0.3) {
-      if (P.bag.length >= BAG_MAX) { if (!d.warned) { d.warned = true; toast('Your bag is full. Devour something.', '#e0624f'); } continue; }
-      d.gone = true;
-      P.bag.unshift(d.item);
-      const it = d.item;
-      toast(`${RARITY[it.r].name} ${it.slot === 'weapon' ? '' : SLOT_NAME[it.slot].toLowerCase() + ': '}${it.name}`, RARITY[it.r].color);
-      if (isUpgrade(it)) $('bagDot').classList.remove('hidden');
-    }
-  }
-  G.drops = G.drops.filter((d) => !d.gone);
-}
-function descend() {
-  const next = G.floor + 1;
-  P.floor = next; P.best = Math.max(P.best, next);
-  const keepHp = G.p.hp;
-  newFloor(next);
-  G.p.hp = Math.min(ST.maxHp, keepHp + ST.maxHp * 0.25);
-  camX = G.p.x; camY = G.p.y;
-  save();
-  toast(next % 5 === 0 ? `Floor ${next}. Something large is waiting at the bottom.` : `Floor ${next}.`, '#e6dfd0');
+  const mx = maxHp();
+  if (!S.fighting) S.hp = Math.min(mx, S.hp + mx * 0.06 * dt);
+  S.hp = Math.min(S.hp, mx);
+  // Instinct only goes back in when it can win, so it never throws warriors away.
+  if (S.foe && !S.fighting && has('instinct') && S.autoFight && S.hp >= mx * 0.999 && S.foe.hp / might() < S.hp / foeDps(S.floor)) S.fighting = true;
 }
 
-/* -------------------------------------------------------------------------
+function raise(k) {
+  const c = raiseCostN(k);
+  if (S.bones < c) return;
+  S.bones -= c; S.raised += k; S.skel.total += k;
+  if (S.skel.total === 1) say('You arrange the bones. You say a word you do not remember learning. It stands.');
+  else if (S.skel.total === 2) say('Two of you now. Send them to work.');
+}
+
+function job(kind, delta) {
+  if (delta > 0) { const n = Math.min(delta, idle()); S.skel[kind] += n; }
+  else { const n = Math.min(-delta, S.skel[kind]); S.skel[kind] -= n; }
+  if (kind === 'scout' && S.skel.scout > 0 && !S.seen.scouted) { S.seen.scouted = 1; say('A skeleton wanders off into the dark, feeling the walls.'); }
+  render();
+}
+
+function buyTrap(k) {
+  const c = trapCost(k), t = TRAPS[k];
+  if (fixtures() >= capacity() || S.gold < c || S.souls < (t.souls || 0)) return;
+  S.gold -= c; S.souls -= t.souls || 0; S.traps[k]++;
+  render();
+}
+function buyMinion(k) {
+  const c = minionCost(k);
+  if (fixtures() >= capacity() || S.souls < c.souls || S.bones < c.bones) return;
+  S.souls -= c.souls; S.bones -= c.bones; S.minions[k]++;
+  render();
+}
+
+function march(i) {
+  if (i !== S.towns) return;
+  const t = TOWNS[i], L = legion();
+  if (L <= 0) return;
+  const roll = t.garrison * rnd(0.85, 1.15);
+  if (L >= roll) {
+    const lost = Math.min(S.skel.soldier, Math.round(S.skel.soldier * Math.min(0.6, 0.35 * roll / L)));
+    S.skel.soldier -= lost; S.skel.total -= lost;
+    S.towns++;
+    S.souls += Math.ceil(t.garrison / 8);
+    say(`${t.name} falls. ${fmt(lost)} soldiers crumble. Its graveyard is yours, and its butchers will send you marrow.`);
+    if (S.towns === 1) say('The surface has noticed you. Heroes will come down more often now, and stronger.');
+    if (S.towns === TOWNS.length) say('Aurelion’s gilded gates hang open. There is nothing left to march on. Not here.');
+  } else {
+    const lost = Math.ceil(S.skel.soldier * 0.5);
+    S.skel.soldier -= lost; S.skel.total -= lost;
+    say(`The garrison of ${t.name} holds. Half your legion is scattered across the fields.`);
+  }
+  render();
+}
+
+/* ---------------------------------------------------------------------
+   Heroes
+   --------------------------------------------------------------------- */
+const H_FIRST = ['Aldric', 'Isolde', 'Bram', 'Wren', 'Corvin', 'Maelis', 'Tobin', 'Sera', 'Garrick', 'Lys', 'Oswin', 'Thea', 'Rowan', 'Edda', 'Percival', 'Ysolde'];
+const H_EPI = ['the Bright', 'the Fervent', 'Oathsworn', 'of the Dawn', 'the Unbowed', 'Half-Elven', 'the Younger', 'Lightbringer', 'the Bold', 'Twice-Blessed'];
+const H_CLASS = ['cleric', 'paladin', 'ranger', 'rogue', 'wizard', 'fighter', 'bard', 'druid', 'monk', 'warlock'];
+function makeParty(w) {
+  const lead = `${pick(H_FIRST)} ${pick(H_EPI)}`;
+  const n = Math.min(6, 2 + Math.floor(w / 4));
+  const others = [];
+  for (let i = 0; i < n; i++) others.push(pick(H_CLASS));
+  const counts = {};
+  others.forEach((c) => { counts[c] = (counts[c] || 0) + 1; });
+  const parts = Object.entries(counts).map(([c, k]) => (k === 1 ? `a ${c}` : `${k} ${c}s`));
+  const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+  return `${lead}, with ${list}`;
+}
+
+function cull(frac) {
+  const take = (x) => { const raw = x * frac; let k = Math.floor(raw); if (Math.random() < raw - k) k++; return Math.min(x, k); };
+  const g = take(S.skel.guard); S.skel.guard -= g; S.skel.total -= g;
+  let lost = g;
+  for (const k in S.minions) { const n = take(S.minions[k]); S.minions[k] -= n; lost += n; }
+  return lost;
+}
+
+let lastReport = '';
+function heroesArrive() {
+  const w = S.wave + 1;
+  const P = partyStrength(w) * rnd(0.9, 1.1);
+  const party = makeParty(w);
+  const D = defence();
+  const per = D / S.rooms;
+  let hp = P, fellIn = 0, lost = 0;
+  for (let r = 1; r <= S.rooms; r++) {
+    hp -= per * rnd(0.85, 1.15);
+    lost += cull(0.05 * Math.min(1.5, P / Math.max(1, per)));
+    if (hp <= 0) { fellIn = r; break; }
+  }
+  let text;
+  if (fellIn) {
+    text = `${party}. Strength ${fmt(P)}. They died in room ${fellIn}.`;
+    win(w, P);
+  } else if (lichPower() >= hp) {
+    text = `${party}. Strength ${fmt(P)}. They reached your throne. You unmade them yourself.`;
+    win(w, P);
+  } else {
+    S.cracks++;
+    const keep = has('wards') ? 0.95 : 0.9;
+    S.gold *= keep; S.bones *= keep;
+    // The kingdom believes you destroyed, so the next parties are weaker.
+    S.wave = Math.max(0, S.wave - 3);
+    text = `${party}. Strength ${fmt(P)}. They reached your throne and struck your phylactery. You re-form hours later. They took ${Math.round((1 - keep) * 100)}% of your marrow and bones, and the surface thinks you are gone.`;
+    say('A crack runs through your phylactery. The next heroes will be lesser ones, but you will need a deeper dungeon or stronger sorcery.');
+  }
+  if (lost) text += ` You lost ${fmt(lost)} defenders.`;
+  lastReport = `<b>Alarm level ${w}</b>: ${text}`;
+  S.lastReport = lastReport;
+  S.waveT = waveInterval();
+}
+function win(w, P) {
+  S.wave = w; S.broken++;
+  const souls = Math.ceil(3 * Math.pow(1.2, w));
+  S.souls += souls; S.gold += P * 0.5; S.bones += P * 30;
+  if (S.broken % 3 === 0) { S.favour++; say(`Party ${S.broken} broken. Something far below is pleased. +1 favour.`); }
+  else if (S.broken === 1) say('Their bones are good bones. Their souls are better.');
+}
+
+/* ---------------------------------------------------------------------
+   Act III: the crusade
+   --------------------------------------------------------------------- */
+function crusadeArrives() {
+  const C = crusadeStrength() * rnd(0.9, 1.1);
+  const H = horde();
+  let text;
+  if (H >= C) {
+    const lost = Math.min(S.undead, Math.ceil((C / hordeM()) * 0.25));
+    S.undead -= lost; S.crusadeWins++;
+    const souls = Math.ceil(C / 40);
+    S.souls += souls; S.corpses += C / 10;
+    text = `A crusade of strength ${fmt(C)} breaks on the horde. ${fmt(lost)} undead fall. ${fmt(souls)} souls rise.`;
+  } else {
+    const sp = Math.ceil(S.spires * 0.12);
+    S.spires -= sp; S.undead = Math.floor(S.undead * 0.6);
+    S.crusadeLosses = (S.crusadeLosses || 0) + 1;
+    text = `A crusade of strength ${fmt(C)} breaks through. They topple ${fmt(sp)} spires and burn two in five of the horde.`;
+    say('Sunforged banners on the horizon. You will need a greater horde.');
+  }
+  S.lastReport3 = text;
+  S.crusadeT = crusadeInterval();
+}
+
+/* ---------------------------------------------------------------------
+   Simulation
+   --------------------------------------------------------------------- */
+function step(dt) {
+  // bones
+  const dug = (digRate() + graveBones()) * dt;
+  S.bones += dug; S.dug += dug;
+  // the Deep
+  if (S.seen.pDeep && scoutRate() > 0) explore(scoutRate() * dt, false);
+  fightStep(dt);
+  // tribute
+  S.gold += tribute() * dt;
+  if (has('lanterns')) S.souls += 0.02 * S.deepest * dt;
+  // arcana
+  if (S.arcanaOn) {
+    const max = arcanaMax();
+    if (S.arcana >= max - 1e-6 && has('dreaming')) S.insight += 0.02 * Math.sqrt(S.candles) * dt * echoM();
+    S.arcana = Math.min(max, S.arcana + arcanaRate() * dt);
+    while (S.dug >= S.favourAt) {
+      S.favour++; S.favourAt = Math.ceil(S.favourAt * 1.8);
+      say('Your bone pile has grown tall enough to please something far below. +1 dark favour.');
+    }
+  } else if (S.dug >= 150) {
+    S.arcanaOn = true;
+    say('Something stirs in your empty skull. A thought, then another.');
+  }
+  // act II
+  if (S.act === 2) {
+    S.waveT -= dt;
+    if (S.waveT <= 0) heroesArrive();
+  }
+  // act III
+  if (S.act === 3) {
+    const kill = Math.min(S.living, S.spires * spireKill() * dt);
+    S.living -= kill; S.corpses += kill;
+    const up = Math.min(S.corpses, S.pits * pitRate() * dt);
+    S.corpses -= up; S.undead += up;
+    S.souls += up * 0.02;
+    if (has('autospire') && S.autoSpire) {
+      let g = 0;
+      while (S.undead - spireCost() >= S.undead * 0.5 && S.undead >= spireCost() && g++ < 20) { S.undead -= spireCost(); S.spires++; }
+    }
+    if (has('autopit') && S.autoPit) {
+      let g = 0;
+      while (S.souls >= pitCost() && g++ < 20) { S.souls -= pitCost(); S.pits++; }
+    }
+    S.crusadeT -= dt;
+    if (S.crusadeT <= 0) crusadeArrives();
+    if (S.living <= 0.5) { S.living = 0; theEnd(); }
+  }
+}
+
+/* ---------------------------------------------------------------------
    Rendering
-   ------------------------------------------------------------------------- */
-const cv = $('game'), ctx = cv.getContext('2d');
-let VW = 0, VH = 0, Z = 1, DPR = 1, camX = 0, camY = 0;
-function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
-  VW = innerWidth; VH = innerHeight;
-  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
-  Z = clamp(Math.min(VW, VH) / 560, 0.62, 1.15);
+   --------------------------------------------------------------------- */
+function reveal(id) {
+  if (!S.seen[id]) { S.seen[id] = 1; const e = $(id); if (e) { e.classList.remove('hidden'); e.classList.add('fade-in'); } }
 }
-function screenToWorld(sx, sy) { return { x: (sx - VW / 2) / Z + camX, y: (sy - VH / 2) / Z + camY }; }
-function draw() {
-  const p = G.p;
-  camX += (p.x - camX) * 0.2; camY += (p.y - camY) * 0.2;
-  const shx = G.shake > 0.3 ? rnd(-G.shake, G.shake) : 0, shy = G.shake > 0.3 ? rnd(-G.shake, G.shake) : 0;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = '#060505'; ctx.fillRect(0, 0, VW, VH);
-  ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * (VW / 2 - (camX + shx) * Z), DPR * (VH / 2 - (camY + shy) * Z));
-  const vw = VW / Z, vh = VH / Z;
-  const x0 = Math.max(0, Math.floor((camX - vw / 2) / T) - 1), x1 = Math.min(G.W - 1, Math.ceil((camX + vw / 2) / T) + 1);
-  const y0 = Math.max(0, Math.floor((camY - vh / 2) / T) - 1), y1 = Math.min(G.H - 1, Math.ceil((camY + vh / 2) / T) + 1);
-  const g = G.grid, W = G.W;
-  ctx.fillStyle = '#1b1815';
-  ctx.beginPath();
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * W + x]) ctx.rect(x * T, y * T, T, T);
-  ctx.fill();
-  ctx.fillStyle = '#211d19';
-  ctx.beginPath();
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * W + x] && ((x * 7 + y * 13) % 5 === 0)) ctx.rect(x * T + 3, y * T + 3, T - 6, T - 6);
-  ctx.fill();
-  ctx.fillStyle = '#3a342c';
-  ctx.beginPath();
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!g[y * W + x] && y + 1 < G.H && g[(y + 1) * W + x]) ctx.rect(x * T, y * T + T - 9, T, 9);
-  ctx.fill();
-  ctx.strokeStyle = '#2e2923'; ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    if (g[y * W + x]) continue;
-    if (x + 1 < W && g[y * W + x + 1]) { ctx.moveTo(x * T + T, y * T); ctx.lineTo(x * T + T, y * T + T); }
-    if (x > 0 && g[y * W + x - 1]) { ctx.moveTo(x * T, y * T); ctx.lineTo(x * T, y * T + T); }
-    if (y > 0 && g[(y - 1) * W + x]) { ctx.moveTo(x * T, y * T); ctx.lineTo(x * T + T, y * T); }
-  }
-  ctx.stroke();
-  // stairs
-  const st = G.stairs;
-  ctx.save();
-  ctx.translate(st.x, st.y);
-  ctx.fillStyle = G.boss ? '#2a1414' : '#0e0c0a';
-  ctx.fillRect(-18, -18, 36, 36);
-  ctx.strokeStyle = G.boss ? '#7a2a22' : '#8fc3ff'; ctx.lineWidth = 2; ctx.strokeRect(-18, -18, 36, 36);
-  for (let i = 0; i < 4; i++) { ctx.fillStyle = `rgba(143,195,255,${G.boss ? 0.05 : 0.08 + i * 0.06})`; ctx.fillRect(-15 + i * 3, -15 + i * 7, 30 - i * 6, 6); }
-  ctx.restore();
-  for (const c of G.clouds) { ctx.fillStyle = `rgba(130,200,90,${0.18 * Math.min(1, c.t)})`; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.283); ctx.fill(); }
-  ctx.fillStyle = '#4a463e';
-  for (const c of G.corpses) { ctx.globalAlpha = Math.min(1, c.t / 4); ctx.fillRect(c.x - c.r * 0.8, c.y - 2, c.r * 1.6, 4); ctx.fillRect(c.x - 2, c.y - c.r * 0.5, 4, c.r); }
-  ctx.globalAlpha = 1;
-  for (const h of G.hazards) {
-    const k = 1 - h.t / h.max;
-    ctx.strokeStyle = h.color; ctx.lineWidth = 2; ctx.globalAlpha = 0.6;
-    ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = 0.18 + 0.25 * k; ctx.fillStyle = h.color;
-    ctx.beginPath(); ctx.arc(h.x, h.y, h.r * k, 0, 6.283); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-  for (const d of G.drops) {
-    const bob = Math.sin(G.time * 4 + d.x) * 2;
-    if (d.orb) { ctx.fillStyle = '#e0624f'; ctx.beginPath(); ctx.arc(d.x, d.y + bob, 5, 0, 6.283); ctx.fill(); continue; }
-    const c = RARITY[d.item.r].color;
-    if (d.item.r >= 2) { const gr = ctx.createLinearGradient(d.x, d.y - 70, d.x, d.y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, c); ctx.globalAlpha = 0.55; ctx.fillStyle = gr; ctx.fillRect(d.x - 2, d.y - 70, 4, 70); ctx.globalAlpha = 1; }
-    ctx.fillStyle = c;
-    ctx.save(); ctx.translate(d.x, d.y + bob); ctx.rotate(0.785); ctx.fillRect(-5, -5, 10, 10); ctx.restore();
-  }
-  for (const m of G.minions) drawSkeleton(m.x, m.y, m.r, '#bfd9a8', 0, false);
-  for (const e of G.enemies) {
-    if (e.dead) continue;
-    if (e.x < camX - vw / 2 - 60 || e.x > camX + vw / 2 + 60 || e.y < camY - vh / 2 - 60 || e.y > camY + vh / 2 + 60) continue;
-    drawEnemy(e);
-  }
-  if (p.hp > 0) {
-    if (p.inv > 0 && p.dashT <= 0 && Math.floor(G.time * 30) % 2) ctx.globalAlpha = 0.5;
-    drawSkeleton(p.x, p.y, p.r, p.hurtT > 0 ? '#ffb0a0' : '#ece6d8', p.face, true);
-    ctx.globalAlpha = 1;
-  }
-  for (const s of G.shots) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
-  ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5;
-  for (const s of G.eshots) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); ctx.stroke(); }
-  for (const f of G.fx) {
-    const k = f.t / f.life;
-    if (f.k === 'p') { ctx.globalAlpha = 1 - k; ctx.fillStyle = f.color; ctx.fillRect(f.x - 2, f.y - 2, 4, 4); }
-    else if (f.k === 'boom') { ctx.globalAlpha = (1 - k) * 0.7; ctx.strokeStyle = f.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + 0.6 * k), 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.2; ctx.fillStyle = f.color; ctx.fill(); }
-    else if (f.k === 'wave') { ctx.globalAlpha = (1 - k) * 0.6; ctx.strokeStyle = f.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, 6.283); ctx.stroke(); }
-    else if (f.k === 'bolt') { ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#bfe0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo((f.x + f.x2) / 2 + rnd(-10, 10), (f.y + f.y2) / 2 + rnd(-10, 10)); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
-  }
-  ctx.globalAlpha = 1;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  for (const t of G.texts) { ctx.globalAlpha = 1 - t.t / 0.8; ctx.font = `700 ${t.size}px ${MONO}`; ctx.fillStyle = '#000'; ctx.fillText(t.s, t.x + 1, t.y + 1); ctx.fillStyle = t.color; ctx.fillText(t.s, t.x, t.y); }
-  ctx.globalAlpha = 1;
-  // screen space: arrow to stairs once you have seen them
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const sx = (st.x - camX) * Z + VW / 2, sy = (st.y - camY) * Z + VH / 2;
-  if (G.seen[Math.floor(st.y / T) * G.W + Math.floor(st.x / T)] && (sx < 0 || sy < 0 || sx > VW || sy > VH)) {
-    const a = Math.atan2(sy - VH / 2, sx - VW / 2);
-    const r = Math.min(VW, VH) / 2 - 30;
-    ctx.save(); ctx.translate(VW / 2 + Math.cos(a) * r, VH / 2 + Math.sin(a) * r); ctx.rotate(a);
-    ctx.fillStyle = G.boss ? '#e0624f' : '#8fc3ff'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7); ctx.fill(); ctx.restore();
-  }
-  if (stick.id !== null) {
-    ctx.strokeStyle = 'rgba(230,223,208,.25)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 56, 0, 6.283); ctx.stroke();
-    ctx.fillStyle = 'rgba(230,223,208,.25)'; ctx.beginPath(); ctx.arc(stick.ox + stick.dx * 56, stick.oy + stick.dy * 56, 22, 0, 6.283); ctx.fill();
-  }
-}
-function drawSkeleton(x, y, r, color, face, player) {
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, r * 0.9, r, r * 0.4, 0, 0, 6.283); ctx.fill();
-  if (player) { ctx.fillStyle = 'rgba(159,224,122,.10)'; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, 6.283); ctx.fill(); }
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(0, -2, r, 0, 6.283); ctx.fill();
-  ctx.fillRect(-r * 0.55, r * 0.4, r * 1.1, r * 0.55);
-  ctx.fillStyle = '#0b0a09';
-  const ex = Math.cos(face) * r * 0.2, ey = Math.sin(face) * r * 0.15;
-  ctx.beginPath(); ctx.arc(-r * 0.38 + ex, -3 + ey, r * 0.26, 0, 6.283); ctx.arc(r * 0.38 + ex, -3 + ey, r * 0.26, 0, 6.283); ctx.fill();
-  if (player) { ctx.fillStyle = '#9fe07a'; ctx.beginPath(); ctx.arc(-r * 0.38 + ex, -3 + ey, r * 0.11, 0, 6.283); ctx.arc(r * 0.38 + ex, -3 + ey, r * 0.11, 0, 6.283); ctx.fill(); }
-  ctx.fillStyle = '#0b0a09'; ctx.fillRect(-r * 0.3, r * 0.5, 2, r * 0.35); ctx.fillRect(r * 0.1, r * 0.5, 2, r * 0.35);
-  ctx.restore();
-}
-function drawEnemy(e) {
-  ctx.save(); ctx.translate(e.x, e.y);
-  const r = e.r;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, r * 0.85, r, r * 0.4, 0, 0, 6.283); ctx.fill();
-  if (e.elite || e.boss) { ctx.strokeStyle = e.boss ? '#ff9a3c' : '#c07cff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 6.283); ctx.stroke(); }
-  if (e.hero) { ctx.strokeStyle = '#f3e7a6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, 6.283); ctx.stroke(); }
-  const c = e.flash > 0 ? '#ffffff' : e.frozen > 0 ? '#bfe6ff' : (e.ai === 'charger' && e.charge > 0.4) ? '#ff6a4a' : e.color;
-  ctx.fillStyle = c;
-  if (e.hero) {
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#20180f'; ctx.font = `700 ${r}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(HERO_CLASSES[e.cls].label[0], 0, 1);
-  } else if (e.ai === 'ranged' || e.ai === 'caster') {
-    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, r * 0.8); ctx.lineTo(-r, r * 0.8); ctx.closePath(); ctx.fill();
-  } else if (e.type === 'spider') {
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, 6.283); ctx.fill();
-    ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath();
-    for (let i = 0; i < 4; i++) { const a = -0.9 + i * 0.6 + Math.sin(G.time * 10 + i) * 0.1; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 1.4, Math.sin(a) * r * 1.4); ctx.moveTo(0, 0); ctx.lineTo(-Math.cos(a) * r * 1.4, Math.sin(a) * r * 1.4); }
-    ctx.stroke();
-  } else if (e.ai === 'bomber') {
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
-    ctx.fillStyle = Math.floor(G.time * 8) % 2 ? '#ffe08a' : '#000'; ctx.fillRect(-2, -r - 5, 4, 5);
-  } else if (e.boss) {
-    ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, rr = i % 2 ? r : r * 0.82; ctx.lineTo(Math.cos(a + G.time * 0.3) * rr, Math.sin(a + G.time * 0.3) * rr); } ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#1a0e0a'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.15, r * 0.14, 0, 6.283); ctx.arc(r * 0.3, -r * 0.15, r * 0.14, 0, 6.283); ctx.fill();
-  } else {
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.2, r * 0.16, 0, 6.283); ctx.arc(r * 0.35, -r * 0.2, r * 0.16, 0, 6.283); ctx.fill();
-  }
-  if (e.burnT > 0) { ctx.strokeStyle = '#ff9a3c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r + 1, 0, 6.283); ctx.stroke(); }
-  if (e.poisonN > 0) { ctx.fillStyle = '#82c85a'; ctx.fillRect(-r, r + 3, Math.min(e.poisonN, 10) * r / 5, 2); }
-  if (e.hp < e.max && !e.boss) {
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(-r, -r - 8, r * 2, 4);
-    ctx.fillStyle = e.hero ? '#f3e7a6' : e.elite ? '#c07cff' : '#e0624f'; ctx.fillRect(-r, -r - 8, r * 2 * Math.max(0, e.hp / e.max), 4);
-  }
-  if ((e.elite || e.hero) && e.aggro) { ctx.fillStyle = e.hero ? '#f3e7a6' : '#c07cff'; ctx.font = `600 10px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(e.hero ? e.short : e.name, 0, -r - 12); }
-  ctx.restore();
-}
-let minimapBase = null, miniT = 0;
-function drawMini(dt) {
-  miniT -= dt;
-  if (miniT > 0) return;
-  miniT = 0.2;
-  const mc = $('mini'), m = mc.getContext('2d');
-  const W = G.W, H = G.H, s = Math.min(mc.width / W, mc.height / H);
-  if (G.seenDirty || !minimapBase) {
-    G.seenDirty = false;
-    minimapBase = m.createImageData(mc.width, mc.height);
-    const d = minimapBase.data;
-    for (let py = 0; py < mc.height; py++) for (let px = 0; px < mc.width; px++) {
-      const tx = Math.floor(px / s), ty = Math.floor(py / s);
-      if (tx >= W || ty >= H) continue;
-      const i = ty * W + tx;
-      if (!G.seen[i] || !G.grid[i]) continue;
-      const o = (py * mc.width + px) * 4;
-      d[o] = 78; d[o + 1] = 71; d[o + 2] = 62; d[o + 3] = 255;
-    }
-  }
-  m.clearRect(0, 0, mc.width, mc.height);
-  m.putImageData(minimapBase, 0, 0);
-  const dot = (x, y, c, r) => { m.fillStyle = c; m.fillRect(x / T * s - r, y / T * s - r, r * 2, r * 2); };
-  if (G.seen[Math.floor(G.stairs.y / T) * W + Math.floor(G.stairs.x / T)]) dot(G.stairs.x, G.stairs.y, G.boss ? '#e0624f' : '#8fc3ff', 2.5);
-  for (const e of G.enemies) if ((e.hero || e.boss) && G.seen[Math.floor(e.y / T) * W + Math.floor(e.x / T)]) dot(e.x, e.y, e.boss ? '#ff9a3c' : '#f3e7a6', 1.5);
-  dot(G.p.x, G.p.y, '#9fe07a', 2);
-}
-function drawHud() {
-  const p = G.p;
-  $('hpFill').style.width = (100 * Math.max(0, p.hp) / ST.maxHp).toFixed(1) + '%';
-  $('hpText').textContent = `${fmt(Math.max(0, p.hp))} / ${fmt(ST.maxHp)}`;
-  $('xpFill').style.width = (100 * P.xp / xpNeed(P.level)).toFixed(1) + '%';
-  $('hLvl').textContent = P.level;
-  $('hFloor').textContent = G.floor;
-  $('hSouls').textContent = fmt(P.souls);
-  $('hMinions').innerHTML = G.minions.length ? `Risen <b style="color:var(--lich)">${G.minions.length}/${ST.minionCap}</b>` : '';
-  $('hStairs').innerHTML = G.boss ? '<b style="color:var(--blood)">Boss floor</b>' : '';
-  $('dashCd').style.height = (100 * p.dashCd / ST.dashCd) + '%';
-  $('raiseCd').style.height = (100 * p.raiseCd / ST.raiseCd) + '%';
-  const b = G.boss;
-  if (b && b.aggro && !b.dead) { $('bosshp').style.display = 'block'; $('bossName').textContent = b.name; $('bossFill').style.width = (100 * Math.max(0, b.hp) / b.max) + '%'; }
-  else $('bosshp').style.display = 'none';
+function vis(id, on) { $(id).classList.toggle('hidden', !on); }
+function txt(id, s) { const e = $(id); if (e.textContent !== s) e.textContent = s; }
+function dis(id, off) { const e = $(id); if (e.disabled !== off) e.disabled = off; }
+
+const JOBS = [
+  { k: 'dig', name: 'Scavengers', note: () => `${fmt(scavEach() * rich(), 1)} bones/s each` },
+  { k: 'scout', name: 'Scouts', note: () => `${fmt(scoutEach() / floorSize(), 2)}% of a floor/s each` },
+  { k: 'war', name: 'Warriors', note: () => `${fmt(warPower() * (has('wrath') ? 2 : 1), 0)} might each` },
+  { k: 'guard', name: 'Guards', note: () => `${fmt(guardPower(), 0)} defence each`, act: 2 },
+  { k: 'soldier', name: 'Soldiers', note: () => `${fmt(soldierPower(), 0)} might each`, act: 2 }
+];
+function buildJobs() {
+  $('jobs').innerHTML = JOBS.map((j) => `
+    <div class="job" id="job_${j.k}">
+      <span class="name">${j.name} <em id="jn_${j.k}"></em></span>
+      <button class="small" data-job="${j.k}" data-d="-1">&minus;</button>
+      <span class="n" id="jv_${j.k}"></span>
+      <button class="small" data-job="${j.k}" data-d="1">+</button>
+    </div>`).join('');
 }
 
-/* -------------------------------------------------------------------------
-   Menus
-   ------------------------------------------------------------------------- */
-function anyModal() { return !!document.querySelector('.modal.on'); }
-function showModal(id) { $(id).classList.add('on'); paused = true; stick.id = null; stick.dx = stick.dy = 0; aim.on = false; }
-function hideModal(id) { $(id).classList.remove('on'); if (!anyModal()) { paused = false; last = performance.now(); } }
-function openPause() {
-  if (!G || anyModal()) return;
-  $('pauseStats').innerHTML = statsHtml(ST) + `<div>Deepest floor <b>${P.best}</b></div><div>Kills <b>${fmt(P.kills)}</b></div><div>Heroes slain <b>${fmt(P.heroKills)}</b></div><div>Bosses <b>${P.bossKills}</b></div>`;
-  showModal('mPause');
-}
-function resume() { hideModal('mPause'); save(); }
-function statsHtml(s) {
-  const u = Object.keys(s.u).map((k) => UNIQUES[k].name);
-  return `<div>DPS <b>${fmt(dpsOf(s))}</b></div><div>Life <b>${fmt(s.maxHp)}</b></div>
-    <div>Damage <b>+${fmt(s.dmg)}%</b></div><div>Attacks <b>${s.fireRate.toFixed(2)}/s</b></div>
-    <div>Crit <b>${Math.round(s.crit)}% × ${Math.round(150 + s.critDmg - 50)}%</b></div><div>Projectiles <b>${s.count}</b></div>
-    <div>Pierce / bounce <b>${s.pierce + s.wb.pierce} / ${s.bounce}</b></div><div>Reduction <b>${Math.round(s.armor)}%</b></div>
-    <div>Life steal <b>${s.leech.toFixed(1)}%</b></div><div>Move <b>+${Math.round(s.move)}%</b></div>
-    <div>Burn / chill <b>${Math.round(s.burn)} / ${Math.round(s.frost)}%</b></div><div>Poison / shock <b>${Math.round(s.poison)} / ${Math.round(s.shock)}%</b></div>
-    <div>Minions <b>${s.minionCap}</b></div><div>Cooldowns <b>-${Math.round(s.cdr)}%</b></div>
-    ${u.length ? `<div style="grid-column:span 2;color:var(--r4)">${u.join(' · ')}</div>` : ''}`;
+function buildFixtures() {
+  let h = '';
+  for (const k in TRAPS) h += `<div class="job" id="fx_t_${k}"><span class="name">${TRAPS[k].name} <em id="fxn_t_${k}"></em></span><span></span><span class="n" id="fxv_t_${k}"></span><button class="small" data-trap="${k}">+</button></div>`;
+  for (const k in MINIONS) h += `<div class="job" id="fx_m_${k}"><span class="name">${MINIONS[k].name} <em id="fxn_m_${k}"></em></span><span></span><span class="n" id="fxv_m_${k}"></span><button class="small" data-minion="${k}">+</button></div>`;
+  $('fixtures').innerHTML = h;
 }
 
-// Level-up gifts
-function openGift() {
-  const pool = GIFTS.slice();
-  const choices = [];
-  while (choices.length < 3 && pool.length) { const g = wpick(pool); choices.push(g); pool.splice(pool.indexOf(g), 1); }
-  $('giftTitle').textContent = `Level ${P.level - P.pendingGifts + 1}`;
-  $('gifts').innerHTML = choices.map((g) => `<button class="gift ${g.rare ? 'rare' : ''}" data-g="${g.id}"><b>${g.name}</b>${g.d}<br><small>${P.gifts[g.id] ? 'You have ' + P.gifts[g.id] : 'New'}</small></button>`).join('');
-  showModal('mGift');
-}
-function takeGift(id) {
-  P.gifts[id] = (P.gifts[id] || 0) + 1;
-  P.pendingGifts--;
-  const old = ST.maxHp; ST = computeStats();
-  if (ST.maxHp > old) G.p.hp += ST.maxHp - old;
-  G.p.hp = Math.min(G.p.hp, ST.maxHp);
-  save();
-  hideModal('mGift');
-  if (P.pendingGifts > 0) openGift();
-}
-$('gifts').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) takeGift(b.dataset.g); });
-
-// Inventory
-let selected = null; // { from: 'bag'|'equip', id, slot }
-function openBag() { if (!G || anyModal()) return; selected = null; $('bagDot').classList.add('hidden'); renderBag(); showModal('mBag'); }
-function closeBag() { hideModal('mBag'); save(); }
-function itemSub(it) { return `${it.slot === 'weapon' ? WEAPONS[it.w].name : SLOT_NAME[it.slot]} · lv ${it.ilvl}`; }
-function compare(it, slot) {
-  const a = computeStats(), b = computeStats(Object.assign({}, P.equip, { [slot]: it }));
-  return { dps: [dpsOf(a), dpsOf(b)], hp: [a.maxHp, b.maxHp] };
-}
-function isUpgrade(it) {
-  const slots = it.slot === 'ring' ? ['ring1', 'ring2'] : [it.slot];
-  return slots.some((s) => { if (!P.equip[s]) return true; const c = compare(it, s); return c.dps[1] > c.dps[0] * 1.03 || (c.hp[1] > c.hp[0] * 1.05 && c.dps[1] >= c.dps[0] * 0.98); });
-}
-function delta(a, b) {
-  const d = b - a;
-  if (Math.abs(d) < 0.5) return `<span style="color:var(--faint)">${fmt(b)}</span>`;
-  return `${fmt(a)} → <span class="${d > 0 ? 'up' : 'dn'}">${fmt(b)} (${d > 0 ? '+' : ''}${Math.round(d / Math.max(1, a) * 100)}%)</span>`;
-}
-const RMULT = [1, 1.5, 2.5, 4, 7];
-const empowerCost = (it) => Math.ceil(8 * Math.pow(1.12, Math.max(it.ilvl, P.floor)) * RMULT[it.r]);
-const rerollCost = (it) => Math.ceil(12 * Math.pow(1.1, it.ilvl) * RMULT[it.r]);
-const devourValue = (it) => Math.ceil(RARITY[it.r].value * Math.pow(1.08, it.ilvl - 1));
-function itemLines(it) {
-  const l = [];
-  if (it.slot === 'weapon') {
-    const wb = WEAPONS[it.w];
-    const dmg = wb.dmg * Math.pow(1.12, it.ilvl - 1) * RARITY[it.r].mult;
-    l.push(`<li>${fmt(dmg)} damage × ${wb.rate}/s${wb.count > 1 ? ` · ${wb.count} shards` : ''}${wb.pierce ? ` · pierces ${wb.pierce}` : ''}${wb.explode ? ' · explodes' : ''}${wb.leech ? ` · ${wb.leech}% life steal` : ''}</li>`);
-  }
-  for (const a of it.aff) l.push(`<li${a.imp ? ' style="color:var(--dim)"' : ''}>${affText(a.k, affVal(a, it.ilvl))}</li>`);
-  for (const [k, v] of (it.u && UNIQUES[it.u].bonus) || []) l.push(`<li>${affText(k, v)}</li>`);
-  return l.join('');
-}
-function renderBag() {
-  $('bagCount').textContent = `${P.bag.length}/${BAG_MAX}`;
-  $('bagSouls').textContent = fmt(P.souls);
-  $('slots').innerHTML = SLOTS.map((s) => {
-    const it = P.equip[s];
-    const sel = selected && selected.from === 'equip' && selected.slot === s;
-    return `<div class="slot ${s === 'weapon' ? 'weapon' : ''} ${sel ? 'sel' : ''}" data-slot="${s}"><div class="sl">${SLOT_NAME[s]}</div>${it ? `<div class="nm ${RARITY[it.r].cls}">${it.name}</div><div style="font:11px var(--mono);color:var(--faint)">lv ${it.ilvl}</div>` : '<div class="nm" style="color:var(--faint)">empty</div>'}</div>`;
-  }).join('');
-  $('stats').innerHTML = statsHtml(ST);
-  $('bag').innerHTML = P.bag.length ? P.bag.map((it) => {
-    const sel = selected && selected.from === 'bag' && selected.id === it.id;
-    return `<div class="item ${sel ? 'sel' : ''}" data-id="${it.id}"><div class="nm ${RARITY[it.r].cls}">${it.name}</div><div class="sub">${itemSub(it)} ${isUpgrade(it) ? '<span class="up">▲ upgrade</span>' : ''}</div></div>`;
-  }).join('') : '<p>Your bag is empty. Go and kill things.</p>';
-  renderDetail();
-}
-function renderDetail() {
-  const box = $('detail');
-  const it = !selected ? null : selected.from === 'equip' ? P.equip[selected.slot] : P.bag.find((x) => x.id === selected.id);
-  if (!it) { box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
-  let cmp = '', actions = '';
-  if (selected.from === 'bag') {
-    const slots = it.slot === 'ring' ? ['ring1', 'ring2'] : [it.slot];
-    cmp = slots.map((s) => {
-      const c = compare(it, s);
-      const label = it.slot === 'ring' ? `<div style="color:var(--faint);font:12px var(--mono)">Instead of ${P.equip[s] ? P.equip[s].name : 'nothing'}:</div>` : '';
-      return `${label}<div class="cmp">DPS ${delta(c.dps[0], c.dps[1])} · Life ${delta(c.hp[0], c.hp[1])}</div>`;
+let townKey = '';
+function renderTowns() {
+  const key = S.towns + '|' + S.act;
+  if (key !== townKey) {
+    townKey = key;
+    $('towns').innerHTML = TOWNS.map((t, i) => {
+      if (i > S.towns) return '';
+      const fallen = i < S.towns;
+      return `<div class="town ${fallen ? 'fallen' : ''}"><div><div class="tn">${t.name}</div><div class="tg">${t.kind} · garrison ${fmt(t.garrison)}</div></div>
+        ${fallen ? '<span class="tg">yours</span>' : `<button data-march="${i}" id="bMarch">March</button>`}</div>`;
     }).join('');
-    actions = slots.map((s) => `<button class="btn primary" data-act="equip" data-slot="${s}">Equip${it.slot === 'ring' ? (s === 'ring1' ? ' (1st ring)' : ' (2nd ring)') : ''}</button>`).join('') +
-      `<button class="btn danger" data-act="devour">Devour +${fmt(devourValue(it))} souls</button>`;
-  } else if (it.slot !== 'weapon') actions = `<button class="btn" data-act="unequip">Take off</button>`;
-  const canEmpower = it.ilvl < P.floor;
-  if (canEmpower) actions += `<button class="btn" data-act="empower" ${P.souls >= empowerCost(it) ? '' : 'disabled'} title="Raise its level to the floor you are on">Empower to lv ${P.floor} · ${fmt(empowerCost(it))} souls</button>`;
-  actions += `<button class="btn" data-act="reroll" ${P.souls >= rerollCost(it) ? '' : 'disabled'} title="Roll new properties">Reroll · ${fmt(rerollCost(it))} souls</button>`;
-  box.innerHTML = `<div class="nm ${RARITY[it.r].cls}">${it.name}</div><div style="font:12px var(--mono);color:var(--faint)">${RARITY[it.r].name} ${itemSub(it)}</div>
-    <ul>${itemLines(it)}</ul>${it.u ? `<div class="uq">${UNIQUES[it.u].text}</div>` : ''}${cmp}<div class="row" style="margin-top:8px">${actions}</div>`;
-}
-$('mBag').addEventListener('click', (e) => {
-  const act = e.target.closest('[data-act]');
-  if (act) { doItemAction(act.dataset.act, act.dataset.slot); return; }
-  const slotEl = e.target.closest('.slot[data-slot]');
-  if (slotEl) { selected = P.equip[slotEl.dataset.slot] ? { from: 'equip', slot: slotEl.dataset.slot } : null; renderBag(); return; }
-  const itemEl = e.target.closest('.item[data-id]');
-  if (itemEl) { selected = { from: 'bag', id: +itemEl.dataset.id }; renderBag(); $('detail').scrollIntoView({ block: 'nearest' }); }
-});
-function doItemAction(act, slot) {
-  const it = selected.from === 'equip' ? P.equip[selected.slot] : P.bag.find((x) => x.id === selected.id);
-  if (!it) return;
-  const oldMax = ST.maxHp;
-  if (act === 'equip') {
-    const prev = P.equip[slot];
-    P.equip[slot] = it;
-    P.bag.splice(P.bag.indexOf(it), 1);
-    if (prev) P.bag.unshift(prev);
-    selected = { from: 'equip', slot };
-  } else if (act === 'unequip') {
-    if (P.bag.length >= BAG_MAX) { toast('Your bag is full.', '#e0624f'); return; }
-    P.bag.unshift(it); delete P.equip[selected.slot]; selected = { from: 'bag', id: it.id };
-  } else if (act === 'devour') {
-    P.souls += devourValue(it); P.bag.splice(P.bag.indexOf(it), 1); selected = null;
-  } else if (act === 'empower') {
-    const c = empowerCost(it); if (P.souls < c || it.ilvl >= P.floor) return;
-    P.souls -= c; it.ilvl = P.floor;
-  } else if (act === 'reroll') {
-    const c = rerollCost(it); if (P.souls < c) return;
-    P.souls -= c; rollAffixes(it); nameItem(it);
   }
-  ST = computeStats();
-  if (G && G.p) { if (ST.maxHp > oldMax) G.p.hp += ST.maxHp - oldMax; G.p.hp = Math.min(G.p.hp, ST.maxHp); }
-  save();
-  renderBag();
+  const b = $('bMarch');
+  if (b) b.disabled = legion() <= 0;
 }
-$('bDevourJunk').addEventListener('click', () => {
-  let n = 0, s = 0;
-  P.bag = P.bag.filter((it) => { if (it.r <= 1 && !isUpgrade(it)) { n++; s += devourValue(it); return false; } return true; });
-  P.souls += s; selected = null; save(); renderBag();
-  toast(n ? `You devour ${n} items for ${fmt(s)} souls.` : 'Nothing worth devouring.', '#8fc3ff');
-});
-$('bCloseBag').addEventListener('click', closeBag);
-$('bResume').addEventListener('click', resume);
-$('bHelp').addEventListener('click', () => $('helpText').classList.toggle('hidden'));
-$('bWipe').addEventListener('click', () => {
-  if (!confirm('Start again as a fresh skeleton? This deletes your character and gear.')) return;
-  P = freshSave(); ST = computeStats(); newFloor(1); camX = G.p.x; camY = G.p.y; save(); hideModal('mPause');
-  toast('You wake at the bottom of the dungeon. Again.', '#e6dfd0');
-});
-$('bRise').addEventListener('click', () => {
-  newFloor(P.floor);
-  G.p.hp = ST.maxHp; camX = G.p.x; camY = G.p.y;
-  hideModal('mDeath');
-  toast(`Floor ${P.floor}. The halls have shifted.`, '#e6dfd0');
-});
 
-/* -------------------------------------------------------------------------
-   Title and main loop
-   ------------------------------------------------------------------------- */
-function titleScreen() {
-  load();
-  const has = !!P;
-  const btns = $('titleBtns');
-  btns.innerHTML = '';
-  const mk = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; btns.appendChild(b); };
-  if (has) mk(`Continue · floor ${P.floor}, level ${P.level}`, 'primary', () => begin(false));
-  mk(has ? 'New skeleton' : 'Rise', has ? '' : 'primary', () => { if (has && !confirm('Start a new skeleton? This deletes your current one.')) return; begin(true); });
-  const a = document.createElement('a'); a.href = './index.html'; a.className = 'btn'; a.textContent = 'Home'; a.style.cssText = 'text-decoration:none;display:inline-flex;align-items:center'; btns.appendChild(a);
-}
-function begin(fresh) {
-  if (fresh || !P) P = freshSave();
-  ST = computeStats();
-  newFloor(P.floor);
-  camX = G.p.x; camY = G.p.y;
-  save();
-  hideModal('mTitle');
-  toast(fresh ? 'You wake at the bottom of the dungeon. Your hands are only bones.' : `Floor ${P.floor}.`, '#e6dfd0');
-}
-let last = performance.now(), saveT = 0;
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (G) {
-    if (!paused) {
-      update(dt);
-      saveT += dt;
-      if (saveT > 15) { saveT = 0; save(); }
-    }
-    draw();
-    drawMini(dt);
-    drawHud();
+let ritualKey = '';
+function renderRituals() {
+  const list = RITUALS.filter((r) => !has(r.id) && (r.act === S.act || (S.act === 2 && r.act === 1)) && r.show());
+  const key = list.map((r) => r.id).join(',');
+  if (key !== ritualKey) {
+    ritualKey = key;
+    $('rituals').innerHTML = list.map((r) => `<button class="ritual" data-ritual="${r.id}"><b>${r.name}</b><span class="d">${r.d}</span><span class="c">${costText(r.cost)}</span></button>`).join('');
   }
-  requestAnimationFrame(frame);
+  $('rituals').querySelectorAll('[data-ritual]').forEach((b) => { b.disabled = !canPay(RIT[b.dataset.ritual].cost); });
+  vis('nRituals', list.length === 0);
 }
-addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (G && !anyModal()) openPause(); } });
-addEventListener('pagehide', save);
-resize();
-setupInput();
-titleScreen();
-requestAnimationFrame(frame);
+
+function render() {
+  const a = S.act;
+  document.body.classList.toggle('act2', a >= 2);
+  txt('form', a === 1 ? 'You are a skeleton.' : a === 2 ? 'You are a lich.' : a === 3 ? 'You are the night.' : 'You are alone.');
+  if (S.echoes) txt('form', $('form').textContent + ` (echo ${S.echoes})`);
+
+  // headline
+  let head;
+  if (a <= 2) head = `Bones gathered: ${fmt(S.dug)}<small>Floor ${S.floor} of the Deep</small>`;
+  else if (a === 3) head = `The living: ${fmt(S.living)}`;
+  else head = 'The living: 0';
+  if ($('headline').innerHTML !== head) $('headline').innerHTML = head;
+
+  // unlocks
+  if (S.dug >= 10) S.seen.body = 1;
+  if (S.dug >= 20) { if (!S.seen.pDeep) say('Behind a fallen slab there is a stair going down. Then another below it.'); reveal('pDeep'); }
+  if (S.dug >= 60 || S.kills >= 1) reveal('pSkel');
+  if (S.kills >= 1) reveal('pMarket');
+  if (S.arcanaOn) { reveal('pArcana'); reveal('pRituals'); }
+
+  const act12 = a <= 2;
+  vis('pCrypt', act12); vis('pDeep', act12 && S.seen.pDeep); vis('pMarket', act12 && S.seen.pMarket);
+  vis('pSkel', act12 && S.seen.pSkel);
+  vis('pArcana', a <= 3 && S.seen.pArcana); vis('pRituals', a <= 3 && S.seen.pRituals);
+  vis('pDungeon', a === 2); vis('pHeroes', a === 2); vis('pLegion', a === 2);
+  vis('pWorld', a === 3); vis('pSpires', a === 3); vis('pCrusade', a === 3);
+  vis('ending', a === 4);
+
+  if (act12) {
+    txt('vBones', fmt(S.bones));
+    vis('rBoneRate', digRate() + graveBones() > 0); txt('vBoneRate', fmt(digRate() + graveBones(), 1));
+    txt('cDig', `+${fmt(digClick())} bone${digClick() > 1 ? 's' : ''}`);
+    vis('rBody', S.seen.body); vis('bBody', S.seen.body);
+    txt('vBody', `reinforced ${S.body}×`);
+    txt('cBody', fmt(bodyCost()) + ' bones'); dis('bBody', S.bones < bodyCost());
+    vis('nCrypt', S.dug < 300);
+
+    // the Deep
+    txt('hFloor', `Floor ${S.floor}${isBoss(S.floor) ? ' · a great stair' : ''}`);
+    txt('kZone', zoneName(S.floor));
+    txt('vExplored', S.foe ? 'explored' : Math.floor(S.explored) + '% explored');
+    $('barExplore').style.width = S.explored.toFixed(1) + '%';
+    txt('lExplore', S.foe ? 'Search the floor' : 'Explore'); txt('cExplore', S.foe ? 'bones, marrow' : `+${fmt(exploreClick(), 1)}%`);
+    vis('rScoutRate', scoutRate() > 0 && !S.foe); txt('vScoutRate', fmt(scoutRate(), 2) + '%');
+    vis('foeBox', !!S.foe);
+    if (S.foe) {
+      const fm = foeMaxHp(S.floor);
+      txt('kFoe', foeName(S.floor));
+      txt('vFoeHp', `${fmt(Math.max(0, S.foe.hp))} / ${fmt(fm)}`);
+      $('barFoe').style.width = (100 * Math.max(0, S.foe.hp) / fm).toFixed(1) + '%';
+      const tKill = S.foe.hp / might(), tDie = S.hp / foeDps(S.floor);
+      txt('nFoe', S.fighting ? (tKill < tDie ? 'You are winning.' : 'You are losing. Fall back and grow stronger?') :
+        `It hits for ${fmt(foeDps(S.floor), 1)} a second. ${tKill < maxHp() / foeDps(S.floor) ? 'You could take it, whole.' : 'You are not ready for it yet.'}`);
+      dis('bFight', S.fighting || S.hp <= 0); dis('bRetreat', !S.fighting);
+      txt('bFight', S.fighting ? 'Fighting…' : 'Fight');
+      vis('lAutoFight', has('instinct')); $('xAutoFight').checked = S.autoFight;
+    }
+    txt('vMight', fmt(might(), 1));
+    const mx = maxHp();
+    txt('vHp', `${fmt(Math.max(0, S.hp))} / ${fmt(mx)}`);
+    $('barHp').style.width = (100 * Math.max(0, S.hp) / mx).toFixed(1) + '%';
+    txt('vDeepest', String(S.deepest));
+
+    // trophies
+    txt('vGold', money(S.gold)); txt('vKills', fmt(S.kills));
+    txt('vTools', String(S.tools)); txt('nTools', `scavengers +25% each · ${money(toolCost())}`); dis('bTool', S.gold < toolCost());
+    txt('vArmour', String(S.armour)); txt('nArmour', `integrity +20% each · ${money(armourCost())}`); dis('bArmour', S.gold < armourCost());
+
+    txt('vSkel', fmt(S.skel.total)); txt('vIdle', fmt(idle()));
+    const rc = raiseCostN(1); txt('cRaise', fmt(rc) + ' bones'); dis('bRaise', S.bones < rc);
+    vis('bRaise10', has('massraise'));
+    if (has('massraise')) { const r10 = raiseCostN(10); txt('cRaise10', fmt(r10) + ' bones'); dis('bRaise10', S.bones < r10); }
+    for (const j of JOBS) {
+      vis('job_' + j.k, !j.act || a >= j.act);
+      txt('jv_' + j.k, fmt(S.skel[j.k])); txt('jn_' + j.k, j.note());
+    }
+    $('jobs').querySelectorAll('[data-job]').forEach((b) => {
+      b.disabled = +b.dataset.d > 0 ? idle() <= 0 : S.skel[b.dataset.job] <= 0;
+    });
+    vis('golemBox', has('golems'));
+    if (has('golems')) {
+      const g = golemCost(); txt('vGolems', fmt(S.golems));
+      txt('cGolem', `${fmt(g.bones)} bones · ${money(g.gold)}`); dis('bGolem', S.bones < g.bones || S.gold < g.gold);
+    }
+  }
+
+  if (S.arcanaOn && a <= 3) {
+    const max = arcanaMax();
+    txt('vArcana', `${fmt(S.arcana)} / ${fmt(max)}`);
+    $('barArcana').style.width = (100 * S.arcana / max).toFixed(1) + '%';
+    vis('rInsight', has('dreaming')); txt('vInsight', fmt(S.insight, 1));
+    txt('vFavour', String(S.favour));
+    txt('vNextFavour', a <= 2 ? `${fmt(S.favourAt)} bones, or a great-stair kill` + (a === 2 ? `, or ${3 - (S.broken % 3)} more parties` : '') : 'none');
+    txt('vCandles', String(S.candles)); txt('vTomes', String(S.tomes));
+    dis('bCandle', S.favour <= 0); dis('bTome', S.favour <= 0);
+    renderRituals();
+  }
+
+  if (a === 2) {
+    txt('vRooms', String(S.rooms));
+    txt('vCap', `${fmt(fixtures())} / ${fmt(capacity())}`);
+    txt('vDef', fmt(defence()));
+    txt('cRoom', money(roomCost())); dis('bRoom', S.gold < roomCost());
+    const full = fixtures() >= capacity();
+    for (const k in TRAPS) {
+      const t = TRAPS[k], on = t.unlock();
+      vis('fx_t_' + k, on);
+      if (!on) continue;
+      txt('fxv_t_' + k, fmt(S.traps[k]));
+      txt('fxn_t_' + k, `${fmt(t.power * trapM())} each · ${money(trapCost(k))}${t.souls ? ' · ' + t.souls + ' souls' : ''}`);
+      $('fx_t_' + k).querySelector('button').disabled = full || S.gold < trapCost(k) || S.souls < (t.souls || 0);
+    }
+    for (const k in MINIONS) {
+      const m = MINIONS[k], on = m.unlock();
+      vis('fx_m_' + k, on);
+      if (!on) continue;
+      const c = minionCost(k);
+      txt('fxv_m_' + k, fmt(S.minions[k]));
+      txt('fxn_m_' + k, `${fmt(m.power * minionM())} each · ${fmt(c.souls)} souls · ${fmt(c.bones)} bones`);
+      $('fx_m_' + k).querySelector('button').disabled = full || S.souls < c.souls || S.bones < c.bones;
+    }
+
+    txt('vSouls', fmt(S.souls, S.souls < 100 ? 1 : 0));
+    txt('vBroken', fmt(S.broken)); txt('vWave', 'level ' + (S.wave + 1));
+    txt('vNextWave', fmtTime(S.waveT));
+    $('barWave').style.width = (100 * (1 - S.waveT / waveInterval())).toFixed(1) + '%';
+    txt('vParty', '~' + fmt(partyStrength(S.wave + 1)));
+    txt('vLich', fmt(lichPower()));
+    txt('vCracks', String(S.cracks));
+    txt('cHone', fmt(honeCost()) + ' souls'); dis('bHone', S.souls < honeCost());
+    if (S.lastReport && $('report').innerHTML !== S.lastReport) $('report').innerHTML = S.lastReport;
+
+    txt('vLegion', fmt(legion()));
+    txt('vTribute', money(tribute()) + '/s');
+    txt('vGraves', fmt(graveBones()) + '/s');
+    renderTowns();
+  }
+
+  if (a === 3) {
+    txt('vLiving', fmt(S.living));
+    $('barShadow').style.width = (100 * fallen()).toFixed(2) + '%';
+    txt('vShadow', (100 * fallen()).toFixed(2) + '%');
+    txt('vCorpses', fmt(S.corpses)); txt('vUndead', fmt(S.undead)); txt('vHorde', fmt(horde()));
+    txt('vSpires', fmt(S.spires)); txt('vKill', fmt(S.spires * spireKill()));
+    txt('cSpire', fmt(spireCost()) + ' undead'); dis('bSpire', S.undead < spireCost());
+    vis('lAutoSpire', has('autospire')); $('xAutoSpire').checked = S.autoSpire;
+    txt('vPits', fmt(S.pits)); txt('vRaise', fmt(S.pits * pitRate()));
+    txt('cPit', fmt(pitCost()) + ' souls'); dis('bPit', S.souls < pitCost());
+    vis('lAutoPit', has('autopit')); $('xAutoPit').checked = S.autoPit;
+    txt('vSouls3', fmt(S.souls));
+    txt('vNextCrusade', fmtTime(S.crusadeT));
+    $('barCrusade').style.width = (100 * (1 - S.crusadeT / crusadeInterval())).toFixed(1) + '%';
+    txt('vCrusade', '~' + fmt(crusadeStrength()));
+    txt('vCrusadeWins', String(S.crusadeWins));
+    if (S.lastReport3) txt('report3', S.lastReport3);
+  }
+
+  if (a === 4 && !$('endingText').innerHTML) {
+    const mins = Math.round((Date.now() - S.started) / 60000);
+    $('endingText').innerHTML = `
+      <p>Forty million living, and now none.</p>
+      <p>You began as a heap of bones at the top of a stair, rummaging in the rubble. ${fmt(S.dug)} bones. ${fmt(S.deepest)} floors down. ${fmt(S.kills)} things that lived in the dark. ${fmt(S.broken)} parties of heroes. ${fmt(S.crusadeWins)} crusades turned back.</p>
+      <p>The spires breathe out over empty fields. The horde stands where you left it, waiting for a word you have no reason to say.</p>
+      <p>It took ${fmtTime(mins * 60)}.</p>
+      <p style="color:var(--dim);font-style:italic">Somewhere very far away, something small and alive is waiting to be born.</p>`;
+  }
+  txt('stamp', `Saved in this browser · ${S.echoes ? 'echo ' + S.echoes + ' · ' : ''}${new Date(S.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
+}
+
+/* ---------------------------------------------------------------------
+   Input: tap, or hold to repeat (works with mouse and touch)
+   --------------------------------------------------------------------- */
+function wire() {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-hold')) return; // handled by pointer events
+    if (actions[b.id]) { actions[b.id](); render(); return; }
+    if (b.dataset.job) { job(b.dataset.job, +b.dataset.d); return; }
+    if (b.dataset.ritual) { doRitual(b.dataset.ritual); return; }
+    if (b.dataset.trap) { buyTrap(b.dataset.trap); return; }
+    if (b.dataset.minion) { buyMinion(b.dataset.minion); return; }
+    if (b.dataset.march) { march(+b.dataset.march); return; }
+  });
+
+  // hold-to-repeat buttons
+  document.querySelectorAll('[data-hold]').forEach((b) => {
+    let timer = null, delay = null;
+    const stop = () => { clearTimeout(delay); clearInterval(timer); timer = delay = null; };
+    b.addEventListener('pointerdown', (e) => {
+      if (b.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      actions[b.id](); render();
+      stop();
+      delay = setTimeout(() => { timer = setInterval(() => { if (!b.disabled) { actions[b.id](); render(); } }, 90); }, 350);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => b.addEventListener(ev, stop));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); actions[b.id](); render(); } });
+  });
+
+  $('xAutoFight').addEventListener('change', (e) => { S.autoFight = e.target.checked; });
+  $('xAutoSpire').addEventListener('change', (e) => { S.autoSpire = e.target.checked; });
+  $('xAutoPit').addEventListener('change', (e) => { S.autoPit = e.target.checked; });
+
+  $('bSave').addEventListener('click', () => { save(); say('Saved.'); });
+  $('bReset').addEventListener('click', () => {
+    if (!confirm('Start over from a single skeleton? Your echoes are kept.')) return;
+    S = freshState(S.echoes); ritualKey = townKey = ''; save(); location.reload();
+  });
+  $('bExport').addEventListener('click', () => {
+    save(); vis('ioBox', true); $('ioText').value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('ioText').select();
+  });
+  $('bImport').addEventListener('click', () => { vis('ioBox', true); $('ioText').value = ''; $('ioText').focus(); });
+  $('bIoClose').addEventListener('click', () => vis('ioBox', false));
+  $('bIoGo').addEventListener('click', () => {
+    try {
+      const raw = $('ioText').value.trim();
+      const obj = JSON.parse(raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw))));
+      S = migrate(obj); save(); location.reload();
+    } catch (err) { alert('That does not look like a Grave Ambitions save.'); }
+  });
+  $('bRest').addEventListener('click', () => {
+    S = freshState(S.echoes + 1);
+    S.log = ['You open your eyes at the top of a stair. You have done this before.'];
+    save(); location.reload();
+  });
+  $('bStay').addEventListener('click', () => { $('bStay').disabled = true; say('You stay. Nothing moves. It is very quiet.'); });
+}
+
+/* ---------------------------------------------------------------------
+   Save / load / loop
+   --------------------------------------------------------------------- */
+function save() {
+  S.t = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) S = migrate(JSON.parse(raw));
+  } catch (e) { S = freshState(); }
+}
+
+function catchUp() {
+  const away = Math.min(OFFLINE_CAP, (Date.now() - S.t) / 1000);
+  if (away < 5) return;
+  const before = { dug: S.dug, gold: S.gold, souls: S.souls, broken: S.broken, living: S.living, floor: S.floor };
+  quiet = true;
+  let left = away;
+  while (left > 0) { const d = Math.min(1, left); step(d); left -= d; if (S.act === 4) break; }
+  quiet = false;
+  const bits = [];
+  if (S.dug - before.dug >= 1) bits.push(`${fmt(S.dug - before.dug)} bones gathered`);
+  if (S.gold - before.gold >= 1) bits.push(`${money(S.gold - before.gold)}`);
+  if (S.floor > before.floor) bits.push(`${S.floor - before.floor} floors deeper`);
+  if (S.broken > before.broken) bits.push(`${S.broken - before.broken} hero parties broken`);
+  if (S.souls - before.souls >= 1) bits.push(`${fmt(S.souls - before.souls)} souls`);
+  if (S.act === 3 && before.living > S.living) bits.push(`${fmt(before.living - S.living)} of the living fell`);
+  say(`While you were away (${fmtTime(away)}): ${bits.length ? bits.join(', ') : 'nothing stirred'}.`);
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(1, (now - last) / 1000);
+  last = now;
+  if (S.act < 4) step(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function start() {
+  load();
+  buildJobs();
+  buildFixtures();
+  for (const id in S.seen) { const e = $(id); if (e && id.startsWith('p')) e.classList.remove('hidden'); }
+  if (!S.log.length) {
+    S.log = [
+      'You wake in the dark. Something is wrong with your hands. They are only bones.',
+      'The rubble around you is full of other bones. The dungeon goes down a long way.'
+    ];
+  }
+  if (S.lastReport) $('report').innerHTML = S.lastReport;
+  renderLog();
+  catchUp();
+  wire();
+  render();
+  setInterval(save, 10000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+    else { catchUp(); last = performance.now(); }
+  });
+  window.addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+start();
 </script>
 </body>
 </html>
