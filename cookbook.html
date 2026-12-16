@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cookbook</title>
+<meta name="description" content="Recipes saved from short videos, turned into proper ingredients and directions.">
+<meta name="theme-color" content="#f6efe3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6efe3;
+  --card: #fffaf2;
+  --ink: #2b2118;
+  --ink-2: #6b5a4a;
+  --ink-3: #9a8775;
+  --line: #e6d9c5;
+  --line-strong: #d4c2a7;
+  --accent: #c2502b;
+  --accent-soft: #f4dccf;
+  --herb: #4f7a3a;
+  --herb-soft: #e1ecd6;
+  --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px rgba(60, 40, 20, .08);
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: Fraunces, Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  min-height: 100vh;
+}
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 18px calc(40px + env(safe-area-inset-bottom)); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(246, 239, 227, .92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner { max-width: 1100px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 12px; }
+.brand { font: 700 22px/1 var(--serif); letter-spacing: -.01em; margin: 0; flex: 1; }
+.brand small { display: block; font: 500 12px/1.3 var(--sans); color: var(--ink-3); letter-spacing: 0; margin-top: 3px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, .chip:focus-visible, .card:focus-visible, input:focus-visible { outline: 3px solid rgba(194, 80, 43, .35); outline-offset: 2px; }
+
+/* ---------- Search + filters ---------- */
+.search-row { display: flex; gap: 10px; margin: 22px 0 14px; flex-wrap: wrap; }
+.search {
+  flex: 1 1 280px; position: relative;
+}
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.search input {
+  width: 100%; padding: 13px 40px 13px 42px; border-radius: 14px; border: 1px solid var(--line-strong);
+  background: var(--card); font: 16px var(--sans); color: var(--ink); box-shadow: var(--shadow);
+}
+.search input::placeholder { color: var(--ink-3); }
+.clear-search {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; padding: 6px 8px; cursor: pointer; color: var(--ink-3); font-size: 18px; line-height: 1;
+}
+select.sort {
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--card);
+  font: 500 15px var(--sans); color: var(--ink);
+}
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--card); cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;
+}
+.chip .n { font-weight: 500; color: var(--ink-3); font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip[aria-pressed="true"] .n { color: rgba(246, 239, 227, .7); }
+.chip:disabled { opacity: .45; cursor: default; }
+.result-line { color: var(--ink-2); font-size: 14px; margin: 6px 0 14px; min-height: 1.5em; }
+
+/* ---------- Grid of recipe cards ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+@media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .card-title { font-size: 16px; } }
+.card {
+  display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+  cursor: pointer; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(60,40,20,.08), 0 14px 32px rgba(60,40,20,.14); }
+.thumb { position: relative; aspect-ratio: 4 / 5; background: var(--accent-soft); overflow: hidden; }
+.thumb img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; }
+.fav-badge { position: absolute; top: 10px; right: 10px; background: rgba(255,250,242,.92); border-radius: 999px; padding: 4px 8px; font-size: 14px; }
+.card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card-title { font: 700 18px/1.2 var(--serif); margin: 0; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--ink-2); margin-top: auto; }
+.tag { padding: 3px 8px; border-radius: 999px; background: var(--herb-soft); color: var(--herb); font-weight: 600; font-size: 12px; }
+.tag.meal { background: var(--accent-soft); color: var(--accent); }
+.empty { text-align: center; padding: 50px 20px; color: var(--ink-2); }
+.empty h2 { font: 700 22px var(--serif); color: var(--ink); margin: 0 0 6px; }
+
+.howto {
+  margin-top: 34px; padding: 18px 20px; border-radius: 18px; border: 1px dashed var(--line-strong);
+  color: var(--ink-2); font-size: 15px; background: rgba(255,250,242,.6);
+}
+.howto h2 { font: 700 18px var(--serif); color: var(--ink); margin: 0 0 6px; }
+.howto ol { margin: 6px 0 0; padding-left: 20px; }
+
+/* ---------- Recipe view ---------- */
+.recipe { max-width: 760px; margin: 0 auto; }
+.hero {
+  margin: 18px 0 0; border-radius: 22px; overflow: hidden; background: var(--accent-soft);
+  box-shadow: var(--shadow); position: relative; max-height: 70vh; aspect-ratio: 4 / 5;
+}
+.hero img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero .fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; }
+@media (min-width: 760px) { .hero { aspect-ratio: 16 / 10; } }
+.recipe h1 { font: 700 clamp(28px, 5vw, 40px)/1.1 var(--serif); margin: 20px 0 8px; letter-spacing: -.01em; }
+.summary { color: var(--ink-2); margin: 0 0 12px; font-size: 17px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.fact { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+.fact b { color: var(--ink-3); font-weight: 600; margin-right: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.recipe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.section { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-top: 18px; box-shadow: var(--shadow); }
+.section h2 { font: 700 22px var(--serif); margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.section h2 .hint { font: 500 13px var(--sans); color: var(--ink-3); }
+.section h3 { font: 600 14px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 4px; }
+.ing-list, .step-list { list-style: none; margin: 0; padding: 0; }
+.ing-list li { border-bottom: 1px solid var(--line); }
+.ing-list li:last-child { border-bottom: 0; }
+.ing-list label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 2px; cursor: pointer; }
+.ing-list input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--herb); flex: none; }
+.qty { font-weight: 700; }
+.ing-note { color: var(--ink-3); font-size: 14px; }
+.ing-list input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+.step-list { counter-reset: step; }
+.step-list li {
+  counter-increment: step; position: relative; padding: 12px 6px 12px 50px; border-radius: 12px; cursor: pointer;
+}
+.step-list li::before {
+  content: counter(step); position: absolute; left: 6px; top: 10px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700;
+}
+.step-list li:hover { background: rgba(244, 220, 207, .35); }
+.step-list li.done { color: var(--ink-3); }
+.step-list li.done::before { content: "✓"; background: var(--herb-soft); color: var(--herb); }
+.notes { margin: 0; padding-left: 20px; color: var(--ink-2); }
+.notes li { margin: 6px 0; }
+.source {
+  margin-top: 18px; padding: 16px 20px; border-radius: 20px; background: var(--ink); color: var(--paper);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+}
+.source .src-text { flex: 1 1 260px; font-size: 14px; color: rgba(246,239,227,.8); }
+.source .src-text strong { display: block; color: var(--paper); font: 700 17px/1.3 var(--serif); }
+.source a.btn { background: var(--accent); color: #fff; border-color: var(--accent); }
+.back-row { margin-top: 16px; }
+
+/* Recipe square: ingredients down the left, merged step cells to the right */
+.view-toggle { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; background: var(--card); }
+.view-toggle button { border: 0; background: none; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.square-scroll { overflow-x: auto; margin: 6px -4px 0; padding: 4px; }
+table.square { border-collapse: collapse; width: 100%; min-width: 340px; font-size: 14px; line-height: 1.35; background: #fff; }
+table.square td { border: 2px solid var(--herb); padding: 6px 8px; vertical-align: middle; }
+table.square td.ing { width: 46%; }
+table.square td.ing .qty { font-weight: 700; }
+table.square td.before { text-align: center; background: var(--herb-soft); font-weight: 600; }
+table.square td.op { text-align: center; font-weight: 600; color: var(--ink); background: rgba(225, 236, 214, .45); }
+table.square td.op.last { background: var(--accent-soft); color: var(--accent); }
+table.square td.blank { background: #fff; }
+@media (max-width: 560px) {
+  table.square { font-size: 13px; }
+  table.square td { padding: 5px 5px; border-width: 1.5px; }
+  table.square td.ing { width: 32%; }
+  table.square td.op { font-size: 12px; hyphens: manual; overflow-wrap: normal; }
+  table.square .ing-note { font-size: 12px; }
+}
+table.square tr.ticked td.ing { color: var(--ink-3); text-decoration: line-through; }
+table.square td.ing { cursor: pointer; }
+
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media print {
+  .topbar, .recipe-actions, .back-row { display: none !important; }
+  body { background: #fff; }
+  .section, .hero { box-shadow: none; }
+  .hero { max-height: 320px; }
+  .square-scroll { overflow: visible; }
+  .source { background: none; color: var(--ink); border: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1 class="brand"><a href="#" style="color:inherit;text-decoration:none">Cookbook</a><small id="brandSub">Recipes saved from videos</small></h1>
+    <a class="btn" href="./index.html">Home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Listing view -->
+  <section id="listView" aria-label="All recipes">
+    <div class="search-row">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search by name, ingredient or tag…" autocomplete="off" aria-label="Search recipes">
+        <button class="clear-search" id="clearQ" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+      <select id="sort" class="sort" aria-label="Sort recipes">
+        <option value="new">Newest first</option>
+        <option value="az">A to Z</option>
+        <option value="quick">Quickest first</option>
+      </select>
+    </div>
+    <div class="chips" id="mealChips" role="group" aria-label="Filter by type of meal"></div>
+    <div class="result-line" id="resultLine" aria-live="polite"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <h2>No recipes match</h2>
+      <p>Try a different word, or clear the meal type filter.</p>
+    </div>
+
+    <aside class="howto">
+      <h2>Adding a recipe</h2>
+      Send a link to a YouTube short (or any recipe video or page) in the Cookbook thread. Claude reads it and adds it here with:
+      <ol>
+        <li>a picture of the finished dish at the top,</li>
+        <li>the ingredients and directions written out properly,</li>
+        <li>the meal type and tags so search and filters find it,</li>
+        <li>a link back to the original video at the bottom.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <!-- Single recipe view -->
+  <article id="recipeView" class="recipe" hidden></article>
+</main>
+
+<script>
+/*
+ * ============================================================================
+ * RECIPES
+ * One entry per recipe. Newest go at the TOP of the list.
+ *   id          url-safe slug, also the picture file name
+ *   added       date added (YYYY-MM-DD), used for "Newest first"
+ *   meals       one or more MEAL_TYPES ids
+ *   minutes     rough total time, used for "Quickest first" (null if unknown)
+ *   image       ./assets/recipes/<id>.webp (a frame or thumbnail of the dish)
+ *   ingredients list of strings or {qty, item, note}; use {group:'For the sauce'} to start a group
+ *   steps       directions, one string per step
+ *   square      optional "recipe square" view (ingredients down the left, each
+ *               step a merged cell spanning the ingredients it combines):
+ *                 before: ['Preheat oven…']      full-width lines above the grid
+ *                 rows:   ['4 oz butter', …]     defaults to the ingredients list
+ *                 cols:   [[{rows:[first,last], text:'melt'}], …]  one array per
+ *                         column, left to right; row numbers count from 0
+ *   notes       tips, swaps, and anything the video left unclear (amounts Claude
+ *               suggests are marked as suggestions, never passed off as the source's)
+ *   source      {url, title, channel, platform, from} where `from` says where the
+ *               recipe text came from (description, pinned comment, on-screen text…)
+ * ============================================================================
+ */
+const RECIPES = [
+  {
+    id: 'double-chocolate-blended-oats',
+    title: 'Double Chocolate Blended Oats',
+    added: '2026-12-16',
+    meals: ['breakfast', 'dessert'],
+    tags: ['chocolate', 'blended oats', 'no-bake', 'high protein', 'vegan'],
+    minutes: 20,
+    serves: '1 big glass',
+    image: './assets/recipes/double-chocolate-blended-oats.webp',
+    imageAlt: 'A glass of thick chocolate blended oats with a cracked chocolate shell on top',
+    summary: 'Cauliflower, banana, tofu and oats blended with cocoa into a thick chocolate pudding, then topped with a snappy chocolate shell.',
+    ingredients: [
+      { qty: '½ head', item: 'cauliflower', note: 'in florets' },
+      { qty: '1', item: 'ripe banana' },
+      { qty: '¼ block', item: 'tofu' },
+      { item: 'Oats' },
+      { item: 'Cocoa powder' },
+      { item: 'Maple syrup', note: 'or salted caramel drops / sweetener' },
+      { item: 'Salt', note: 'a pinch in the mix, a tiny pinch on top' },
+      { item: 'Vanilla extract' },
+      { item: 'Soy milk' },
+      { item: 'Chocolate chips', note: 'for the shell' }
+    ],
+    steps: [
+      'Boil the cauliflower until soft, then drain.',
+      'Add the cauliflower, banana, oats, tofu, cocoa, sweetener, a pinch of salt, vanilla and soy milk to a blender.',
+      'Blend until completely smooth and thick.',
+      'Pour into a glass and smooth the top.',
+      'Melt the chocolate chips and pour over the top in an even layer.',
+      'Sprinkle a tiny pinch of salt on the chocolate and let it harden (a few minutes in the fridge speeds this up).',
+      'Crack the chocolate shell with a spoon and dig in.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the cauliflower, banana and tofu. A starting point (my suggestion, not the creator\'s): ½ cup oats, 1½ tbsp cocoa, 1 tbsp maple syrup, ½ tsp vanilla, ½ cup soy milk and about 30 g chocolate chips. Add milk a splash at a time if the blender struggles.',
+      'Steamed cauliflower works just as well as boiled; let it cool a little before blending if you want it cold.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 0], text: 'boil until soft, drain' }],
+        [{ rows: [0, 8], text: 'blend until smooth' }],
+        [{ rows: [0, 8], text: 'pour into a glass, smooth the top' }, { rows: [9, 9], text: 'melt' }],
+        [{ rows: [0, 9], text: 'pour chocolate over, pinch of salt, let it set, crack and eat' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/F0CsTZ5qZYI',
+      title: 'Double Chocolate Blended Oats',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'healthy-twix-bars',
+    title: 'Healthy Twix-Style Bars',
+    added: '2026-12-16',
+    meals: ['dessert', 'snack'],
+    tags: ['chocolate', 'caramel', 'no-bake', 'freezer', 'vegan'],
+    minutes: 150,
+    serves: 'about 10 bars',
+    image: './assets/recipes/healthy-twix-bars.webp',
+    imageAlt: 'Sliced bars with a biscuit-like base, a caramel layer and a dark chocolate top',
+    summary: 'A chickpea and rice cake "biscuit" base, a date and white bean caramel, and a salted dark chocolate top. Frozen, then sliced.',
+    ingredients: [
+      { group: 'Base' },
+      { item: 'Chickpeas', note: 'drained' },
+      { item: 'Rice cakes' },
+      { item: 'Dates', note: 'pitted' },
+      { qty: '1', item: 'banana' },
+      { item: 'Vanilla extract' },
+      { item: 'Salt', note: 'a pinch' },
+      { item: 'PB&J powder', note: 'optional' },
+      { group: 'Caramel' },
+      { item: 'Cannellini beans', note: 'drained' },
+      { item: 'Dates', note: 'pitted' },
+      { item: 'Salt', note: 'a pinch' },
+      { group: 'Topping' },
+      { item: 'Vegan dark chocolate' },
+      { item: 'Salt', note: 'a pinch, for the top' }
+    ],
+    steps: [
+      'Blend all the base ingredients into a sticky dough.',
+      'Press the dough firmly into a lined tray or tin.',
+      'Blend the cannellini beans, dates and salt until smooth.',
+      'Spread the caramel evenly over the base.',
+      'Melt the dark chocolate and pour it over the caramel.',
+      'Sprinkle with a pinch of salt.',
+      'Freeze for a couple of hours until firm, then slice into bars.'
+    ],
+    notes: [
+      'The video gives no amounts. A starting point for a small loaf tin (my suggestion, not the creator\'s): base of 1 can chickpeas, 4 rice cakes, 6 dates, 1 banana and 1 tsp vanilla; caramel of 1 can cannellini beans and 8–10 dates; 150 g dark chocolate on top.',
+      'Soak hard dates in hot water for 10 minutes first so they blend smoothly.',
+      'Keep them in the freezer and let them sit for 5 minutes before eating.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 6], text: 'blend into a sticky dough' }, { rows: [7, 9], text: 'blend until smooth' }, { rows: [10, 10], text: 'melt' }],
+        [{ rows: [0, 9], text: 'press base into a lined tray, spread caramel on top' }],
+        [{ rows: [0, 11], text: 'pour chocolate over, sprinkle salt' }],
+        [{ rows: [0, 11], text: 'freeze ~2 hours, slice into bars' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/MBDZPTTGLm8',
+      title: 'Healthy Twix Bars',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'high-protein-mac-and-cheese',
+    title: 'High Protein Mac & Cheese',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['pasta', 'high protein', 'tofu', 'meal prep', 'vegan'],
+    minutes: 40,
+    serves: '4 to 6',
+    image: './assets/recipes/high-protein-mac-and-cheese.webp',
+    imageAlt: 'A bowl of creamy orange macaroni cheese with green peas',
+    summary: 'Steamed squash, carrot and onion blended with two kinds of tofu and nutritional yeast into a thick cheesy sauce, with macaroni and peas.',
+    ingredients: [
+      { item: 'Butternut squash', note: 'peeled and chopped' },
+      { item: 'Carrots', note: 'peeled and chopped' },
+      { item: 'Onion', note: 'chopped' },
+      { qty: '1 block', item: 'extra firm tofu' },
+      { qty: '1 block', item: 'smoked tofu' },
+      { item: 'Soy milk' },
+      { item: 'Nutritional yeast' },
+      { item: 'Garlic powder' },
+      { item: 'Salt' },
+      { qty: '½', item: 'lemon', note: 'juice' },
+      { item: 'Cornstarch' },
+      { item: 'Macaroni' },
+      { item: 'Frozen peas' }
+    ],
+    steps: [
+      'Peel and chop the squash, carrots and onion, then steam until soft.',
+      'Cook the macaroni in salted water and drain.',
+      'Blend the steamed veg with both tofus, nutritional yeast, garlic powder, salt, lemon juice, soy milk and cornstarch until smooth.',
+      'Pour the sauce into a pot and heat, stirring, until it thickens.',
+      'Stir in the macaroni.',
+      'Add the peas and stir until they are warmed through.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the tofu. A starting point (my suggestion, not the creator\'s): about 500 g squash, 2 carrots, 1 onion, 400 g macaroni, 1 cup soy milk, ⅓ cup nutritional yeast, 1 tsp garlic powder, 1 tsp salt, 1 tbsp cornstarch and 1 cup peas.',
+      'The sauce thickens more as it cools; loosen leftovers with a splash of soy milk when reheating.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 2], text: 'peel, chop, steam until soft' }, { rows: [11, 11], text: 'cook, drain' }],
+        [{ rows: [0, 10], text: 'blend until smooth' }],
+        [{ rows: [0, 10], text: 'heat in a pot, stir until thick' }],
+        [{ rows: [0, 11], text: 'stir in macaroni' }],
+        [{ rows: [0, 12], text: 'stir in peas, warm through' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/vh0YGYREx1Q',
+      title: 'High Protein Mac & Cheese',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'cookie-dough-blended-oats',
+    title: 'Cookie Dough Blended Oats',
+    added: '2026-12-16',
+    meals: ['breakfast', 'dessert'],
+    tags: ['blended oats', 'no-bake', 'high protein', 'vegan'],
+    minutes: 10,
+    serves: '1 glass',
+    image: './assets/recipes/cookie-dough-blended-oats.webp',
+    imageAlt: 'A glass of thick cookie dough blended oats with a dark chocolate top',
+    summary: 'Chickpeas, frozen cauliflower, oats, banana and dates blended into a thick cookie-dough pudding, with an optional chocolate top.',
+    ingredients: [
+      { qty: '½ cup', item: 'chickpeas', note: 'drained' },
+      { qty: '1 cup', item: 'frozen cauliflower' },
+      { qty: '½ cup', item: 'oats' },
+      { qty: '1', item: 'ripe banana' },
+      { qty: '1–2', item: 'dates', note: 'pitted' },
+      { qty: '⅓ cup', item: 'unsweetened plant milk' },
+      { qty: '1 tsp', item: 'vanilla extract' },
+      { item: 'Salt', note: 'a pinch' },
+      { item: 'Dark chocolate', note: 'melted, optional' }
+    ],
+    steps: [
+      'Add everything except the chocolate to a blender.',
+      'Blend until smooth and thick.',
+      'Pour into a glass.',
+      'Top with melted dark chocolate if you like.',
+      'Chill for 5 minutes, then eat.'
+    ],
+    notes: [
+      'Some viewers spotted baking powder going in during the video, but it is not in the written recipe and is not needed for a no-bake pudding.',
+      'For more of a cookie dough feel, stir a few chocolate chips in after blending (my suggestion).',
+      'If you are unsure about raw frozen cauliflower, steam it for a few minutes first and cool it.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 7], text: 'blend until smooth' }, { rows: [8, 8], text: 'melt' }],
+        [{ rows: [0, 7], text: 'pour into a glass' }],
+        [{ rows: [0, 8], text: 'pour chocolate on top, chill 5 min' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/_4eSfZoB-oU',
+      title: 'Cookie Dough Blended Oats',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'vegan-potato-bibimbap',
+    title: 'High Volume Vegan Bibimbap',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['Korean-inspired', 'bowl', 'tofu', 'potato', 'vegan'],
+    minutes: 45,
+    serves: '2 bowls',
+    image: './assets/recipes/vegan-potato-bibimbap.webp',
+    imageAlt: 'A bowl of crispy potato topped with rows of mushrooms, broccoli, sprouts, spinach, cucumber, carrot and tofu',
+    summary: 'Bibimbap with crispy grated potato in place of rice, piled with seasoned veg and air-fried tofu, and a sweet gochujang sauce.',
+    ingredients: [
+      { group: 'Veg' },
+      { item: 'Mushrooms', note: 'sliced' },
+      { item: 'Broccoli', note: 'in florets' },
+      { item: 'Bean sprouts' },
+      { item: 'Spinach' },
+      { item: 'Cucumber' },
+      { item: 'Carrots' },
+      { group: 'Protein and base' },
+      { item: 'Extra firm tofu', note: 'diced' },
+      { item: 'Potatoes, grated', note: 'or frozen hash browns' },
+      { item: 'Garlic powder', note: 'for the potatoes' },
+      { group: 'For the mushrooms and spinach' },
+      { item: 'Soy sauce' },
+      { item: 'Coconut sugar', note: 'for the mushrooms' },
+      { group: 'For the bean sprouts' },
+      { qty: '1 clove', item: 'garlic', note: 'minced' },
+      { item: 'Salt' },
+      { item: 'Sesame oil', note: 'a tiny drizzle' },
+      { item: 'Sesame seeds or furikake' },
+      { group: 'Sauce' },
+      { item: 'Gochujang' },
+      { item: 'Soy sauce' },
+      { item: 'Maple syrup' },
+      { item: 'Garlic powder' },
+      { item: 'Rice vinegar' }
+    ],
+    steps: [
+      'Cook the mushrooms in a non-stick pan with soy sauce and coconut sugar until caramelised.',
+      'Steam the broccoli. Blanch the bean sprouts and drain. Wilt the spinach in a pan with a splash of soy sauce.',
+      'Air fry the diced tofu until crispy.',
+      'Slice the cucumber and carrots thinly.',
+      'Cook the grated potato (or hash browns) with garlic powder in a non-stick pan until golden and crisp.',
+      'Toss the bean sprouts with the garlic, salt, sesame oil and sesame seeds or furikake.',
+      'Mix the gochujang, soy sauce, maple syrup, garlic powder and rice vinegar into a sauce.',
+      'Put the potato in a bowl, arrange everything on top, drizzle with the sauce, then mix it all up and eat.'
+    ],
+    notes: [
+      'The video gives no amounts. For 2 bowls (my suggestion, not the creator\'s): 200 g mushrooms with 1 tbsp soy and 1 tsp sugar, ½ head broccoli, 2 handfuls each of sprouts and spinach, ½ cucumber, 1 carrot, 200 g tofu and 2 medium potatoes. Sauce: 1 tbsp gochujang, 1 tbsp soy, 1 tbsp maple, ¼ tsp garlic powder, 1 tsp rice vinegar.',
+      'Squeeze the grated potato dry in a clean tea towel so it crisps instead of steaming.'
+    ],
+    square: {
+      rows: [
+        'Mushrooms + soy sauce + coconut sugar',
+        'Broccoli',
+        'Bean sprouts + garlic, salt, sesame oil, seeds',
+        'Spinach + splash of soy',
+        'Extra firm tofu, diced',
+        'Grated potato + garlic powder',
+        'Cucumber and carrots',
+        'Gochujang, soy, maple, garlic powder, rice vinegar'
+      ],
+      cols: [
+        [
+          { rows: [0, 0], text: 'caramelise in a non-stick pan' },
+          { rows: [1, 1], text: 'steam' },
+          { rows: [2, 2], text: 'blanch, drain, season' },
+          { rows: [3, 3], text: 'wilt in a pan' },
+          { rows: [4, 4], text: 'air fry until crisp' },
+          { rows: [5, 5], text: 'fry until golden' },
+          { rows: [6, 6], text: 'slice thinly' },
+          { rows: [7, 7], text: 'mix into a sauce' }
+        ],
+        [{ rows: [0, 7], text: 'potato in the bowl, everything on top, drizzle sauce, mix and eat' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/hPO-by9yqq0',
+      title: 'High Volume Vegan Bibimbap',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'rice-paper-dumplings',
+    title: 'Rice Paper Dumplings',
+    added: '2026-12-16',
+    meals: ['dinner', 'snack'],
+    tags: ['dumplings', 'rice paper', 'tofu', 'pan-fried', 'vegan'],
+    minutes: 40,
+    serves: 'about 12 dumplings',
+    image: './assets/recipes/rice-paper-dumplings.webp',
+    imageAlt: 'Golden pan-fried rice paper dumplings crusted with sesame seeds',
+    summary: 'A finely chopped veg and tofu filling wrapped in rice paper, pan-fried on a bed of sesame seeds until golden, with a sweet chili soy dip.',
+    ingredients: [
+      { group: 'Filling' },
+      { item: 'Mushrooms' },
+      { item: 'Courgette (zucchini)' },
+      { item: 'Carrot' },
+      { item: 'Cabbage' },
+      { item: 'Tofu' },
+      { item: 'Soy sauce' },
+      { item: 'Garlic powder' },
+      { group: 'Wrapping' },
+      { item: 'Rice paper sheets' },
+      { item: 'Sesame seeds' },
+      { group: 'Dip' },
+      { item: 'Soy sauce' },
+      { item: 'Rice vinegar' },
+      { item: 'Sweet chili sauce' }
+    ],
+    steps: [
+      'Blitz the mushrooms, courgette, carrot, cabbage and tofu finely in a food processor.',
+      'Cook the mixture in a non-stick pan with soy sauce and garlic powder until soft and most of the liquid has gone.',
+      'Dip a sheet of rice paper in water, add a spoonful of filling, and fold it into a parcel. Repeat.',
+      'Sprinkle sesame seeds over a pan and put the dumplings on top.',
+      'Cook until golden and crispy on both sides.',
+      'Mix soy sauce, rice vinegar and sweet chili sauce for the dip, and serve.'
+    ],
+    notes: [
+      'The video gives no amounts. A starting point (my suggestion, not the creator\'s): 200 g mushrooms, 1 courgette, 1 carrot, ¼ small cabbage, 200 g tofu, 1–2 tbsp soy sauce, 1 tsp garlic powder and 10–12 rice paper sheets. Dip: 2 tbsp soy, 1 tbsp rice vinegar, 1 tbsp sweet chili.',
+      'Let the filling cool a little before wrapping, and keep the parcels apart in the pan: wet rice paper sticks to itself.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 4], text: 'blitz finely' }, { rows: [9, 11], text: 'mix' }],
+        [{ rows: [0, 6], text: 'cook in a non-stick pan until soft' }],
+        [{ rows: [0, 7], text: 'dip rice paper in water, fill, fold into parcels' }],
+        [{ rows: [0, 8], text: 'fry on a bed of sesame seeds, golden both sides' }],
+        [{ rows: [0, 11], text: 'serve with the dip' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/QSOj5Cldrug',
+      title: 'Rice Paper Dumplings',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'creamy-cheesy-pasta',
+    title: 'Creamy Cheesy Weight Loss Pasta',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['pasta', 'creamy', 'high protein', 'tofu', 'vegan'],
+    minutes: 35,
+    serves: '4',
+    image: './assets/recipes/creamy-cheesy-pasta.webp',
+    imageAlt: 'A wooden bowl of creamy pasta with spinach, parsley and cherry tomatoes',
+    summary: 'Caramelised mushrooms and onions in a creamy "cheese" sauce of blended courgette, tofu, chickpeas and nutritional yeast, with spinach and pasta.',
+    ingredients: [
+      { qty: '2 boxes', item: 'mushrooms' },
+      { qty: '2', item: 'onions' },
+      { qty: '2', item: 'courgettes (zucchini)' },
+      { item: 'Tofu' },
+      { item: 'Chickpeas', note: 'drained' },
+      { item: 'Nutritional yeast' },
+      { item: 'Veggie bouillon seasoning' },
+      { item: 'Pasta' },
+      { item: 'Spinach' },
+      { item: 'Parsley', note: 'chopped' },
+      { item: 'Cherry tomatoes' }
+    ],
+    steps: [
+      'Slice the mushrooms and onions and cook them in a non-stick pan until caramelised.',
+      'Cook the pasta and drain.',
+      'Blend the courgettes, tofu, chickpeas, nutritional yeast and bouillon seasoning until smooth.',
+      'Pour the sauce into the pan with the mushrooms and onions and cook until thick.',
+      'Stir in the cooked pasta.',
+      'Take the pan off the heat and mix in the spinach until it wilts.',
+      'Top with parsley and cherry tomatoes.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the mushrooms, onions and courgettes. A starting point (my suggestion, not the creator\'s): 200 g tofu, 1 can chickpeas, ⅓ cup nutritional yeast, 1–2 tsp bouillon powder, 400 g pasta and 2 handfuls of spinach.',
+      'If the sauce is too thick to blend, add a splash of water or pasta water.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 1], text: 'slice, cook until caramelised' }, { rows: [2, 6], text: 'blend until smooth' }, { rows: [7, 7], text: 'cook, drain' }],
+        [{ rows: [0, 6], text: 'pour sauce into the pan, cook until thick' }],
+        [{ rows: [0, 7], text: 'stir in pasta' }],
+        [{ rows: [0, 8], text: 'off the heat, mix in spinach' }],
+        [{ rows: [0, 10], text: 'top with parsley and tomatoes' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/qCjpMEvOLw8',
+      title: 'Creamy Cheesy Weight Loss Pasta',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'crispy-hash-browns',
+    title: 'Crispy Hash Browns',
+    added: '2026-12-16',
+    meals: ['breakfast', 'snack'],
+    tags: ['potato', 'fried', 'vegetarian', 'vegan'],
+    minutes: 45,
+    serves: '10 to 12 hash browns',
+    image: './assets/recipes/crispy-hash-browns.webp',
+    imageAlt: 'A golden fried hash brown topped with chopped coriander, dipped in a pink sauce',
+    summary: 'Par-boiled, coarsely grated potato bound with corn flour and seasoned with oregano and chilli, shaped and fried until crunchy.',
+    ingredients: [
+      { qty: '5–6', item: 'long potatoes' },
+      { item: 'Corn flour (cornstarch)', note: 'about 3–4 tbsp, see notes' },
+      { item: 'Salt', note: 'to taste' },
+      { item: 'Black pepper', note: 'to taste' },
+      { item: 'Dried oregano' },
+      { item: 'Chilli flakes' },
+      { item: 'Oil', note: 'for frying' }
+    ],
+    steps: [
+      'Boil the potatoes until they are about 70 to 80% cooked: a knife should go in with some resistance in the centre.',
+      'Let them cool down completely. Warm potato turns mushy when grated.',
+      'Coarsely grate the potatoes on the large holes of a box grater.',
+      'Add the corn flour, salt, black pepper, oregano and chilli flakes.',
+      'Mix gently until everything is evenly coated and the mixture holds together when pressed.',
+      'Shape into flat oval patties, about 1 cm thick.',
+      'Shallow fry in hot oil on both sides until crispy and golden brown.',
+      'Drain on kitchen paper and serve hot.'
+    ],
+    notes: [
+      'The video gives no amounts for the corn flour or seasoning. A starting point (my suggestion, not the creator\'s) is 3–4 tbsp corn flour, 1 tsp salt, ½ tsp pepper, ½ tsp oregano and ½ tsp chilli flakes for 5–6 potatoes; add more corn flour if the patties fall apart.',
+      'Starchy potatoes such as Maris Piper or Russet crisp up best.',
+      'The video serves them with a pink dipping sauce and chopped coriander on top. A quick match is mayonnaise mixed with ketchup or sriracha.',
+      'Shaped patties freeze well: freeze flat on a tray, then fry from frozen.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 0], text: 'boil until 70–80% cooked, cool fully, grate coarsely' }],
+        [{ rows: [0, 5], text: 'mix gently' }],
+        [{ rows: [0, 5], text: 'shape into 1 cm patties' }],
+        [{ rows: [0, 6], text: 'shallow fry both sides until golden, drain' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/94uLhchAsVc',
+      title: 'Crispy hashbrowns recipe',
+      channel: 'Quick Simple Meals',
+      platform: 'YouTube Shorts',
+      from: 'the creator\'s pinned comment under the video'
+    }
+  }
+];
+
+/* Meal types shown as filter chips, in this order. */
+const MEAL_TYPES = [
+  { id: 'breakfast', label: 'Breakfast', emoji: '🍳' },
+  { id: 'lunch', label: 'Lunch', emoji: '🥪' },
+  { id: 'dinner', label: 'Dinner', emoji: '🍝' },
+  { id: 'snack', label: 'Snack', emoji: '🥨' },
+  { id: 'side', label: 'Side', emoji: '🥗' },
+  { id: 'dessert', label: 'Dessert', emoji: '🍰' },
+  { id: 'baking', label: 'Baking', emoji: '🥖' },
+  { id: 'drink', label: 'Drink', emoji: '🥤' },
+  { id: 'sauce', label: 'Sauce & dip', emoji: '🥫' }
+];
+const MEAL_BY_ID = Object.fromEntries(MEAL_TYPES.map((m) => [m.id, m]));
+
+/* ---------------------------------------------------------------------------
+ * Saved in this browser only: favourites, ticked ingredients and steps.
+ * ------------------------------------------------------------------------- */
+const STORE_KEY = 'cookbook-v1';
+function loadStore() {
+  try { return Object.assign({ favs: {}, ticks: {}, ui: {} }, JSON.parse(localStorage.getItem(STORE_KEY)) || {}); }
+  catch { return { favs: {}, ticks: {}, ui: {} }; }
+}
+const store = loadStore();
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }
+
+/* ---------------------------------------------------------------------------
+ * Helpers
+ * ------------------------------------------------------------------------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function ingText(i) { return typeof i === 'string' ? i : [i.qty, i.item, i.note].filter(Boolean).join(' '); }
+function haystack(r) {
+  return norm([
+    r.title, r.summary, (r.tags || []).join(' '),
+    (r.meals || []).map((m) => MEAL_BY_ID[m]?.label).join(' '),
+    (r.ingredients || []).map((i) => (i.group ? i.group : ingText(i))).join(' '),
+    r.source?.channel
+  ].join(' '));
+}
+RECIPES.forEach((r) => { r._hay = haystack(r); });
+function firstEmoji(r) { return MEAL_BY_ID[(r.meals || [])[0]]?.emoji || '🍽️'; }
+function timeLabel(m) {
+  if (!m) return '';
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), rest = m % 60;
+  return rest ? `${h} h ${rest} min` : `${h} h`;
+}
+function picture(r, cls) {
+  const fb = `<div class="fallback" aria-hidden="true">${firstEmoji(r)}</div>`;
+  if (!r.image) return fb;
+  return `${fb}<img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" loading="lazy" onerror="this.remove()">`;
+}
+
+/* ---------------------------------------------------------------------------
+ * Listing: search, meal chips, sort
+ * ------------------------------------------------------------------------- */
+const state = {
+  q: '',
+  meal: store.ui.meal || 'all',
+  sort: store.ui.sort || 'new'
+};
+
+function renderChips() {
+  const counts = {};
+  RECIPES.forEach((r) => (r.meals || []).forEach((m) => { counts[m] = (counts[m] || 0) + 1; }));
+  const favCount = RECIPES.filter((r) => store.favs[r.id]).length;
+  const chips = [{ id: 'all', label: 'All', emoji: '📖', n: RECIPES.length }]
+    .concat(favCount ? [{ id: 'favs', label: 'Favourites', emoji: '♥', n: favCount }] : [])
+    .concat(MEAL_TYPES.map((m) => ({ ...m, n: counts[m.id] || 0 })));
+  if (state.meal === 'favs' && !favCount) state.meal = 'all';
+  $('mealChips').innerHTML = chips.map((c) => `
+    <button type="button" class="chip" data-meal="${c.id}" aria-pressed="${state.meal === c.id}" ${c.n || c.id === 'all' ? '' : 'disabled'}>
+      <span aria-hidden="true">${c.emoji}</span>${esc(c.label)}<span class="n">${c.n}</span>
+    </button>`).join('');
+}
+
+function filtered() {
+  const words = norm(state.q).split(/\s+/).filter(Boolean);
+  let list = RECIPES.filter((r) => {
+    if (state.meal === 'favs' && !store.favs[r.id]) return false;
+    if (state.meal !== 'all' && state.meal !== 'favs' && !(r.meals || []).includes(state.meal)) return false;
+    return words.every((w) => r._hay.includes(w));
+  });
+  if (state.sort === 'az') list = list.slice().sort((a, b) => a.title.localeCompare(b.title));
+  else if (state.sort === 'quick') list = list.slice().sort((a, b) => (a.minutes ?? 1e9) - (b.minutes ?? 1e9));
+  else list = list.slice().sort((a, b) => String(b.added).localeCompare(String(a.added)));
+  return list;
+}
+
+function renderGrid() {
+  const list = filtered();
+  $('grid').innerHTML = list.map((r) => `
+    <a class="card" href="#${encodeURIComponent(r.id)}">
+      <div class="thumb">${picture(r)}${store.favs[r.id] ? '<span class="fav-badge" aria-label="Favourite">♥</span>' : ''}</div>
+      <div class="card-body">
+        <h2 class="card-title">${esc(r.title)}</h2>
+        <div class="card-meta">
+          ${(r.meals || []).map((m) => `<span class="tag meal">${esc(MEAL_BY_ID[m]?.label || m)}</span>`).join('')}
+          ${r.minutes ? `<span>⏱ ${timeLabel(r.minutes)}</span>` : ''}
+        </div>
+      </div>
+    </a>`).join('');
+  $('empty').hidden = list.length > 0 || RECIPES.length === 0;
+  const total = RECIPES.length;
+  const filteredOn = state.q || state.meal !== 'all';
+  $('resultLine').textContent = !total ? 'No recipes yet.'
+    : filteredOn ? `${list.length} of ${total} recipe${total === 1 ? '' : 's'}`
+    : `${total} recipe${total === 1 ? '' : 's'}`;
+}
+
+$('mealChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b || b.disabled) return;
+  state.meal = state.meal === b.dataset.meal && b.dataset.meal !== 'all' ? 'all' : b.dataset.meal;
+  store.ui.meal = state.meal; saveStore();
+  renderChips(); renderGrid();
+});
+$('q').addEventListener('input', () => {
+  state.q = $('q').value;
+  $('clearQ').hidden = !state.q;
+  renderGrid();
+});
+$('clearQ').addEventListener('click', () => { $('q').value = ''; state.q = ''; $('clearQ').hidden = true; renderGrid(); $('q').focus(); });
+$('sort').addEventListener('change', () => { state.sort = $('sort').value; store.ui.sort = state.sort; saveStore(); renderGrid(); });
+
+/* ---------------------------------------------------------------------------
+ * Recipe page
+ * ------------------------------------------------------------------------- */
+let wakeLock = null;
+let wantWake = false; // stays true while the tab is hidden, so the lock is retaken on return
+async function setWakeLock(on) {
+  wantWake = on;
+  try {
+    if (on && 'wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; syncWakeBtn(); });
+    } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; if (on && document.visibilityState === 'visible') wantWake = false; }
+  syncWakeBtn();
+}
+function syncWakeBtn() {
+  const b = $('wakeBtn');
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(wantWake));
+  b.textContent = wantWake ? '☀ Screen stays on' : '☀ Keep screen on';
+}
+
+/* Builds the recipe-square table. Rows are ingredients; each column holds the
+ * steps at that stage, each a cell merged down over the rows it combines. */
+function ingInline(i) {
+  return typeof i === 'string' ? esc(i)
+    : `${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.item)}${i.note ? ` <span class="ing-note">(${esc(i.note)})</span>` : ''}`;
+}
+function squareHtml(r, ticks) {
+  const sq = r.square;
+  if (!sq || !(sq.cols || []).length) return '';
+  const useIng = !sq.rows;
+  const rows = useIng ? (r.ingredients || []).filter((i) => !(i && i.group)) : sq.rows;
+  const n = rows.length, cols = sq.cols, w = cols.length + 1;
+  // grid[row][col] = cell that starts here | 'covered' | undefined (blank)
+  const grid = rows.map(() => Array(cols.length));
+  cols.forEach((col, c) => col.forEach((cell) => {
+    const [a, b] = cell.rows;
+    for (let k = a; k <= Math.min(b, n - 1); k++) grid[k][c] = k === a ? cell : 'covered';
+  }));
+  const out = [];
+  (sq.before || []).forEach((line) => out.push(`<tr><td class="before" colspan="${w}">${esc(line)}</td></tr>`));
+  rows.forEach((row, k) => {
+    const ticked = useIng && ticks.ing[k];
+    let tr = `<tr class="${ticked ? 'ticked' : ''}"><td class="ing" ${useIng ? `data-sq-ing="${k}" title="Tap to tick off"` : ''}>${useIng ? ingInline(row) : esc(row)}</td>`;
+    for (let c = 0; c < cols.length; c++) {
+      const g = grid[k][c];
+      if (g === 'covered') continue;
+      if (g) {
+        const span = Math.min(g.rows[1], n - 1) - g.rows[0] + 1;
+        tr += `<td class="op${c === cols.length - 1 ? ' last' : ''}" rowspan="${span}">${esc(g.text)}</td>`;
+      } else tr += '<td class="blank"></td>';
+    }
+    out.push(tr + '</tr>');
+  });
+  return `<div class="square-scroll"><table class="square"><tbody>${out.join('')}</tbody></table></div>`;
+}
+
+function renderRecipe(r) {
+  const ticks = store.ticks[r.id] || { ing: {}, step: {} };
+  let ingIdx = 0;
+  const ingHtml = [];
+  let open = false;
+  (r.ingredients || []).forEach((i) => {
+    if (i && i.group) {
+      if (open) ingHtml.push('</ul>');
+      ingHtml.push(`<h3>${esc(i.group)}</h3><ul class="ing-list">`);
+      open = true; return;
+    }
+    if (!open) { ingHtml.push('<ul class="ing-list">'); open = true; }
+    const k = ingIdx++;
+    const body = ingInline(i);
+    ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}</span></label></li>`);
+  });
+  if (open) ingHtml.push('</ul>');
+
+  const s = r.source || {};
+  const fav = !!store.favs[r.id];
+  const sq = squareHtml(r, ticks);
+  const view = sq && store.ui.view === 'square' ? 'square' : 'list';
+  $('recipeView').innerHTML = `
+    <div class="back-row"><a class="btn" href="#">← All recipes</a></div>
+    <div class="hero">${picture(r)}</div>
+    <h1>${esc(r.title)}</h1>
+    ${r.summary ? `<p class="summary">${esc(r.summary)}</p>` : ''}
+    <div class="facts">
+      ${(r.meals || []).map((m) => `<span class="tag meal">${esc(MEAL_BY_ID[m]?.label || m)}</span>`).join(' ')}
+      ${(r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}
+    </div>
+    <div class="facts" style="margin-top:10px">
+      ${r.minutes ? `<span class="fact"><b>Time</b>${timeLabel(r.minutes)}</span>` : ''}
+      ${r.serves ? `<span class="fact"><b>Makes</b>${esc(r.serves)}</span>` : ''}
+    </div>
+    <div class="recipe-actions">
+      ${sq ? `<div class="view-toggle" role="group" aria-label="Recipe layout">
+        <button type="button" data-view="list" aria-pressed="${view === 'list'}">☰ List</button>
+        <button type="button" data-view="square" aria-pressed="${view === 'square'}">▦ Recipe square</button>
+      </div>` : ''}
+      <button class="btn" type="button" id="favBtn" aria-pressed="${fav}">${fav ? '♥ Favourite' : '♡ Favourite'}</button>
+      <button class="btn" type="button" id="wakeBtn" aria-pressed="false" ${'wakeLock' in navigator ? '' : 'hidden'}>☀ Keep screen on</button>
+      <button class="btn" type="button" id="resetBtn">↺ Untick all</button>
+    </div>
+
+    ${sq ? `<section class="section" aria-labelledby="sqH" ${view === 'square' ? '' : 'hidden'} data-part="square">
+      <h2 id="sqH">Recipe square <span class="hint">read left to right; tap an ingredient to tick it</span></h2>
+      ${sq}
+    </section>` : ''}
+
+    <section class="section" aria-labelledby="ingH" ${view === 'list' ? '' : 'hidden'} data-part="list">
+      <h2 id="ingH">Ingredients <span class="hint">tick off as you go</span></h2>
+      ${ingHtml.join('')}
+    </section>
+
+    <section class="section" aria-labelledby="stepH" ${view === 'list' ? '' : 'hidden'} data-part="list">
+      <h2 id="stepH">Directions <span class="hint">tap a step when it's done</span></h2>
+      <ol class="step-list">
+        ${(r.steps || []).map((st, k) => `<li data-step="${k}" class="${ticks.step[k] ? 'done' : ''}" tabindex="0">${esc(st)}</li>`).join('')}
+      </ol>
+    </section>
+
+    ${(r.notes || []).length ? `
+    <section class="section" aria-labelledby="noteH">
+      <h2 id="noteH">Notes</h2>
+      <ul class="notes">${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+    </section>` : ''}
+
+    ${s.url ? `
+    <footer class="source">
+      <div class="src-text">
+        <strong>${esc(s.title || 'Original recipe')}</strong>
+        ${esc([s.channel, s.platform].filter(Boolean).join(' · '))}${s.from ? `<br>Written up from ${esc(s.from)}.` : ''}
+      </div>
+      <a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Watch the original ↗</a>
+    </footer>` : ''}
+    <div class="back-row"><a class="btn" href="#">← All recipes</a></div>
+  `;
+
+  const persist = () => { store.ticks[r.id] = ticks; saveStore(); };
+  $('recipeView').querySelectorAll('input[data-ing]').forEach((cb) => cb.addEventListener('change', () => {
+    if (cb.checked) ticks.ing[cb.dataset.ing] = 1; else delete ticks.ing[cb.dataset.ing];
+    persist();
+  }));
+  $('recipeView').querySelectorAll('li[data-step]').forEach((li) => {
+    const toggle = () => {
+      const k = li.dataset.step;
+      if (ticks.step[k]) delete ticks.step[k]; else ticks.step[k] = 1;
+      li.classList.toggle('done', !!ticks.step[k]);
+      persist();
+    };
+    li.addEventListener('click', toggle);
+    li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+  $('recipeView').querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    store.ui.view = b.dataset.view; saveStore();
+    $('recipeView').querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('recipeView').querySelectorAll('[data-part]').forEach((x) => { x.hidden = x.dataset.part !== b.dataset.view; });
+  }));
+  $('recipeView').querySelectorAll('td[data-sq-ing]').forEach((td) => td.addEventListener('click', () => {
+    const k = td.dataset.sqIng;
+    if (ticks.ing[k]) delete ticks.ing[k]; else ticks.ing[k] = 1;
+    td.parentElement.classList.toggle('ticked', !!ticks.ing[k]);
+    const cb = $('recipeView').querySelector(`input[data-ing="${k}"]`);
+    if (cb) cb.checked = !!ticks.ing[k];
+    persist();
+  }));
+  $('recipeView').querySelectorAll('input[data-ing]').forEach((cb) => cb.addEventListener('change', () => {
+    const td = $('recipeView').querySelector(`td[data-sq-ing="${cb.dataset.ing}"]`);
+    if (td) td.parentElement.classList.toggle('ticked', cb.checked);
+  }));
+  $('favBtn').addEventListener('click', () => {
+    if (store.favs[r.id]) delete store.favs[r.id]; else store.favs[r.id] = Date.now();
+    saveStore();
+    const on = !!store.favs[r.id];
+    $('favBtn').setAttribute('aria-pressed', String(on));
+    $('favBtn').textContent = on ? '♥ Favourite' : '♡ Favourite';
+  });
+  $('wakeBtn').addEventListener('click', () => setWakeLock(!wantWake));
+  $('resetBtn').addEventListener('click', () => {
+    delete store.ticks[r.id]; saveStore(); renderRecipe(r);
+  });
+  syncWakeBtn();
+}
+
+/* ---------------------------------------------------------------------------
+ * Router: #<recipe id> opens a recipe, anything else shows the list
+ * ------------------------------------------------------------------------- */
+let listScroll = 0;
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const r = id && RECIPES.find((x) => x.id === id);
+  if (r) {
+    if (!$('listView').hidden) listScroll = window.scrollY;
+    $('listView').hidden = true;
+    $('recipeView').hidden = false;
+    renderRecipe(r);
+    document.title = `${r.title} · Cookbook`;
+    window.scrollTo(0, 0);
+  } else {
+    if (wantWake) setWakeLock(false);
+    $('recipeView').hidden = true;
+    $('listView').hidden = false;
+    document.title = 'Cookbook';
+    renderChips(); renderGrid();
+    window.scrollTo(0, listScroll);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  // The browser drops the wake lock when the tab is hidden; take it again on return.
+  if (document.visibilityState === 'visible' && wantWake && !wakeLock && !$('recipeView').hidden) setWakeLock(true);
+});
+window.addEventListener('hashchange', route);
+$('sort').value = state.sort;
+route();
+</script>
+</body>
+</html>
