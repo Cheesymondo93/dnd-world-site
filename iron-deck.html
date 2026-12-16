@@ -175,9 +175,10 @@ a { color: var(--accent); }
 .card.shiny { box-shadow: 0 .5em 1.4em rgba(0,0,0,.45), 0 0 1.2em rgba(250,204,21,.55); }
 .card .shiny-tag { position: absolute; top: -.55em; right: .8em; z-index: 3; font-size: .55em; font-weight: 800; padding: .15em .6em; border-radius: 1em; background: linear-gradient(90deg,#f0abfc,#fde68a,#67e8f9); color: #1f1300; letter-spacing: .08em; box-shadow: 0 .2em .5em rgba(0,0,0,.4); }
 @keyframes holo { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
-.card.back { background: linear-gradient(135deg, #f4f6f8, #aab2bd 22%, #ffffff 45%, #8d96a3 70%, #e7ebef); }
-.card.back .card-in { display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, #84cc16 0 18%, #1a2e05 19% 22%, transparent 23%), repeating-conic-gradient(from 0deg, #E8553A 0 72deg, #3B82C4 72deg 144deg, #D9A800 144deg 216deg, #D9468F 216deg 288deg, #A0703C 288deg 360deg); }
-.card.back .card-in span { font-family: var(--display); font-size: 1.5em; color: #fff; letter-spacing: .1em; transform: rotate(-12deg); text-shadow: 0 .1em .3em rgba(0,0,0,.8); background: rgba(0,0,0,.45); padding: .1em .5em; border-radius: .3em; }
+.card.back { background: linear-gradient(135deg, #4a4f57, #2a2e34 40%, #3d4249 70%, #23262b); }
+.card.back .card-in { display: grid; place-items: center; border: 1px solid rgba(255,255,255,.07);
+  background: radial-gradient(circle at 50% 50%, rgba(163,230,53,.16) 0 16%, transparent 16.5%), radial-gradient(circle at 50% 50%, transparent 0 20%, rgba(255,255,255,.12) 20.5% 21.5%, transparent 22%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 5px, transparent 5px 10px), linear-gradient(160deg, #22262b, #16181c); }
+.card.back .card-in span { font-family: var(--display); font-size: 1.25em; color: #c9ced4; letter-spacing: .16em; }
 .card.clickable { cursor: pointer; }
 .card.clickable:hover { transform: translateY(-4px); }
 .card.dim { opacity: .5; filter: saturate(.45); }
@@ -268,6 +269,17 @@ details.howto li + li { margin-top: 4px; }
 .deckrow .g { width: 10px; height: 10px; transform: rotate(45deg); border-radius: 2px; flex: none; }
 .input { padding: .55em .8em; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(0,0,0,.25); }
 .input:focus { outline: none; border-color: var(--accent); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg .chip { cursor: pointer; }
+.kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.kit .chip { justify-content: flex-start; padding: .55em .8em; border-radius: 10px; }
+.pf h3 { font-family: var(--display); font-size: 1.15rem; margin: 18px 0 6px; letter-spacing: .02em; }
+.pf .sub { margin: 10px 0 0 4px; padding-left: 12px; border-left: 2px solid var(--line-strong); display: grid; gap: 10px; }
+.pf .two { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.placebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.wopts { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+.timerbox { text-align: center; margin: 4px 0 14px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: rgba(0,0,0,.18); }
+.timerbox .phase { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
 .warn { color: #fcd34d; font-size: .82rem; }
 .err { color: var(--danger); font-size: .82rem; }
 .bar { height: 8px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -501,8 +513,69 @@ E('legraise', 'Hanging Leg Raise', ['core', 'pull'], 'core', 'hang', 'bar', 2, '
 E('sprint', 'Sprint Intervals', ['core'], 'cardio', 'run', 'none', 2, 'R', 2, 'burst', 6, 'reps', '20 seconds flat out, walk back to recover.');
 E('lsit', 'L-sit', ['core'], 'core', 'lsit', 'none', 3, 'E', 2, 'energy2', 20, 'secs', 'Shoulders down, legs locked straight.');
 E('dragon', 'Dragon Flag', ['core'], 'core', 'dragon', 'bench', 3, 'L', 3, 'finisher', 5, 'reps', 'Body rigid as a plank, lower slowly.');
+// Gym machines
+E('legpress', 'Leg Press', ['legs'], 'quads', 'sit', 'legpress', 1, 'C', 2, 'draw2', 12, 'reps', 'Feet shoulder width, lower until your knees reach 90 degrees.');
+E('legext', 'Leg Extension', ['legs'], 'quads', 'sit', 'legmachine', 1, 'C', 1, 'cheap', 12, 'reps', 'Pause at the top, lower slowly.');
+E('legcurl', 'Lying Leg Curl', ['legs'], 'hams', 'superman', 'legmachine', 1, 'U', 1, 'recover', 12, 'reps', 'Hips pressed into the pad, heels to glutes.');
+E('chestpress', 'Machine Chest Press', ['push'], 'chest', 'press', 'chestpress', 1, 'C', 2, 'draw1', 12, 'reps', 'Handles at mid-chest, press smoothly.');
+E('cablefly', 'Cable Fly', ['push'], 'chest', 'raise', 'cable', 2, 'U', 1, 'superset', 12, 'reps', 'Soft elbows, hug a big tree.');
+E('pushdown', 'Tricep Pushdown', ['push'], 'triceps', 'curl', 'cable', 1, 'C', 1, 'energy1', 12, 'reps', 'Elbows pinned to your sides, only the forearms move.');
+E('latpull', 'Lat Pulldown', ['pull'], 'back', 'pull', 'latpull', 1, 'C', 2, 'draw2', 10, 'reps', 'Chest up, pull the bar to your collarbone.');
+E('cablerow', 'Seated Cable Row', ['pull'], 'back', 'row', 'cable', 1, 'C', 2, 'draw1', 10, 'reps', 'Sit tall, squeeze the shoulder blades together.');
 const effortOf = ex => 20 + ex.cost * 10 + ex.tier * 10 + RAR_ORDER.indexOf(ex.rar) * 10;
 const EXI = Object.fromEntries(EX.map((e, i) => [e.id, { ...e, no: i + 1 }]));
+
+/* ---------- Equipment: what each exercise needs, and what you have at home and at the gym ---------- */
+const EQUIP = { dumbbell: 'Dumbbells', kettlebell: 'Kettlebells', barbell: 'Barbell and plates', bench: 'Bench', bar: 'Pull-up bar', bars: 'Dip bars', box: 'Box or sturdy step', band: 'Resistance bands', rope: 'Skipping rope',
+  cable: 'Cable machine', latpull: 'Lat pulldown', legpress: 'Leg press', legmachine: 'Leg extension / curl', chestpress: 'Chest press machine' };
+const FREE_EQ = ['dumbbell', 'kettlebell', 'barbell', 'bench', 'bar', 'bars', 'box', 'band', 'rope'];
+const MACHINE_EQ = ['cable', 'latpull', 'legpress', 'legmachine', 'chestpress'];
+const ALT_EQ = { goblet: ['dumbbell'], kbswing: ['dumbbell'], rdl: ['dumbbell'], facepull: ['cable'], pullapart: ['cable'] };
+const EXTRA_EQ = { bss: ['bench'], bench: ['bench'] };
+const ONE_DB = new Set(['dbrow', 'triext', 'goblet', 'kbswing']);   // done with a single dumbbell
+const WEIGHTED = new Set(['barbell', 'dumbbell', 'kettlebell', ...MACHINE_EQ]);
+const BANDS = [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy'], ['xheavy', 'Extra heavy']];
+const PLACES = { home: 'Home', gym: 'Gym' };
+const incOf = ex => ex.equip === 'barbell' ? 2.5 : ex.equip === 'kettlebell' ? 4 : MACHINE_EQ.includes(ex.equip) ? 5 : 1;
+const uniqSort = a => [...new Set((a || []).map(Number).filter(x => x > 0).map(x => +x.toFixed(2)))].sort((x, y) => x - y);
+const parseList = str => uniqSort(String(str || '').split(/[^0-9.]+/).filter(Boolean));
+function blankGear() {
+  return { home: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, false])), db1: [], dbPairMode: 'half', dbOne: 0, dbPairs: [], kb: [], bar: 20, plates: [], bands: [] },
+    gym: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, true])) } };
+}
+function pairWeights(g) { return g.dbPairMode === 'one' ? uniqSort([g.dbOne]) : g.dbPairMode === 'custom' ? uniqSort(g.dbPairs) : uniqSort(g.db1.map(w => w / 2)); }
+function barLoads(g) {
+  let sums = new Set([0]);
+  (g.plates || []).forEach(pl => { [...sums].forEach(x => { if (sums.size < 400) sums.add(+(x + 2 * pl).toFixed(2)); }); });
+  return uniqSort([...sums].map(x => (+g.bar || 0) + x));
+}
+const needsOf = ex => [ex.equip, ...(ALT_EQ[ex.id] || [])].filter(e => e !== 'none');
+function canDo(ex, place) {
+  const g = S && S.gear && S.gear[place];
+  if (!g) return true;
+  if (!(EXTRA_EQ[ex.id] || []).every(e => g.has[e])) return false;
+  const n = needsOf(ex);
+  return !n.length || n.some(e => g.has[e]);
+}
+function missingFor(ex, place) {
+  const g = S.gear[place]; const miss = (EXTRA_EQ[ex.id] || []).filter(e => !g.has[e]);
+  const n = needsOf(ex); if (n.length && !n.some(e => g.has[e])) miss.unshift(n.map(e => EQUIP[e].toLowerCase()).join(' or '));
+  return miss.map(m => EQUIP[m] ? EQUIP[m].toLowerCase() : m).join(' and ');
+}
+/* Weights you own for this exercise (home only). null = type any weight. */
+function weightOpts(ex, place) {
+  if (place !== 'home' || !S.gear) return null;
+  const g = S.gear.home; let out = [];
+  [ex.equip, ...(ALT_EQ[ex.id] || [])].filter(e => g.has[e]).forEach(e => {
+    if (e === 'dumbbell') out = out.concat(ONE_DB.has(ex.id) ? [...g.db1, ...pairWeights(g)] : pairWeights(g));
+    if (e === 'kettlebell') out = out.concat(g.kb);
+    if (e === 'barbell') out = out.concat(barLoads(g));
+  });
+  out = uniqSort(out);
+  return out.length ? out : null;
+}
+const isWeighted = ex => [ex.equip, ...(ALT_EQ[ex.id] || [])].some(e => WEIGHTED.has(e));
+const pairLabel = (ex, place) => ex.equip === 'dumbbell' && !ONE_DB.has(ex.id) ? 'kg each hand' : 'kg';
 EX.forEach((e, i) => { e.no = i + 1; });
 
 /* ---------- Characters and locations (all original) ---------- */
@@ -687,6 +760,8 @@ function figureSVG(ex, ch, shiny) {
   if (ex.equip === 'box') s += `<rect x="116" y="96" width="38" height="22" rx="2" fill="#a16207" stroke="#713f12" stroke-width="1.5"/>`;
   if (ex.pose === 'lsit') s += `<path d="M90 112h12M98 112h12" stroke="#cbd5e1" stroke-width="3"/><path d="M92 112v6M108 112v6" stroke="#64748b" stroke-width="2"/>`;
   if (ex.pose === 'facepull') s += ln(hF, [200, 30], '#f43f5e', 2);
+  if (ex.equip === 'cable' || ex.equip === 'latpull') s += ln(hF, [hF[0] + 6, 0], '#94a3b8', 1.4);
+  if (['legpress', 'legmachine', 'chestpress'].includes(ex.equip)) s += `<rect x="74" y="96" width="52" height="8" rx="3" fill="#334155"/><path d="M86 104v14M114 104v14" stroke="#475569" stroke-width="3"/>`;
   if (ex.equip === 'rope') s += `<path d="M${hB[0]} ${hB[1]}Q100 -14 ${hF[0]} ${hF[1]}" stroke="#f43f5e" stroke-width="1.6" fill="none"/>`;
   s += `<ellipse cx="${hip[0]}" cy="119" rx="28" ry="3" fill="rgba(0,0,0,.35)"/>`;
   // back limbs
@@ -781,6 +856,7 @@ let S = null;          // the save
 let editing = null;    // deck builder draft
 let binderFilter = 'all';
 let tickTimer = null;
+let pf = null;         // draft of the about-you / kit form
 let wakeLock = null;
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -793,7 +869,8 @@ function pickW(items, wf) { const tot = items.reduce((t, x) => t + wf(x), 0); le
 function blankSave() {
   return { v: 1, coins: 0, xp: 0, nextUid: 1, cards: {}, decks: [], packs: { starter: 0, standard: 0, elite: 0, shiny: 0 }, onboarded: false, starterOpened: 0,
     history: [], best: {}, run: null, seen: {}, claimed: {}, lastDaily: '', created: Date.now(),
-    ui: { tab: 'train', day: 'legs', deck: {}, style: 'hypertrophy' }, settings: { sound: true } };
+    profile: { done: false, name: '', exp: 'beginner', goal: 'hypertrophy', bw: 0, places: ['home', 'gym'] }, gear: blankGear(),
+    ui: { tab: 'train', day: 'legs', deck: {}, style: 'hypertrophy', place: 'home' }, settings: { sound: true } };
 }
 function addCard(ex, ch, loc, shiny) {
   const uid = 'c' + (S.nextUid++);
@@ -807,18 +884,20 @@ function newGame() {
   save();
 }
 const STARTER_PACKS = 8;
+const deckKey = (place, day) => place + ':' + day;
+const myPlaces = () => (S.profile && S.profile.places && S.profile.places.length) ? S.profile.places : ['gym'];
 function buildStarterDecks() {
-  DAYS.forEach(d => {
-    if (S.decks.some(x => x.day === d.id)) return;
-    const deck = { id: 'd' + d.id + Date.now().toString(36), name: d.name + ' Starter', day: d.id, cards: autoBuild(d.id, 10) };
+  myPlaces().forEach(pl => DAYS.forEach(d => {
+    if (S.decks.some(x => x.day === d.id && x.place === pl)) return;
+    const deck = { id: 'd' + pl + d.id + Date.now().toString(36), name: `${d.name} ${PLACES[pl]} Starter`, day: d.id, place: pl, cards: autoBuild(d.id, 10, pl) };
     S.decks.push(deck);
-    S.ui.deck[d.id] = deck.id;
-  });
+    S.ui.deck[deckKey(pl, d.id)] = deck.id;
+  }));
   S.onboarded = true;
 }
-function legalCount(day) {
+function legalCount(day, place = myPlaces()[0]) {
   const per = {}; let n = 0, flex = 0;
-  Object.values(S.cards).forEach(c => { const ex = EXI[c.ex]; if (!legalFor(ex, day) || (per[ex.id] || 0) >= COPY_MAX) return; if (isFlex(ex, day)) { if (flex >= FLEX_MAX) return; flex++; } per[ex.id] = (per[ex.id] || 0) + 1; n++; });
+  Object.values(S.cards).forEach(c => { const ex = EXI[c.ex]; if (!legalFor(ex, day) || !canDo(ex, place) || (per[ex.id] || 0) >= COPY_MAX) return; if (isFlex(ex, day)) { if (flex >= FLEX_MAX) return; flex++; } per[ex.id] = (per[ex.id] || 0) + 1; n++; });
   return n;
 }
 function load() {
@@ -836,6 +915,14 @@ function migrate(p) {
   S.ui = Object.assign(blankSave().ui, p.ui || {});
   S.packs = Object.assign(blankSave().packs, p.packs || {});
   if (p.onboarded === undefined) S.onboarded = true; // saves from before the booster-pack start
+  // Saves from before home/gym: profile and kit start blank, old decks become gym decks
+  S.profile = Object.assign(blankSave().profile, p.profile || {});
+  const bg = blankGear();
+  S.gear = { home: Object.assign(bg.home, (p.gear || {}).home || {}), gym: Object.assign(bg.gym, (p.gear || {}).gym || {}) };
+  S.gear.home.has = Object.assign(blankGear().home.has, S.gear.home.has); S.gear.gym.has = Object.assign(blankGear().gym.has, S.gear.gym.has);
+  S.decks.forEach(d => { if (!d.place) d.place = 'gym'; });
+  Object.keys(S.ui.deck).forEach(k => { if (!k.includes(':')) { S.ui.deck[deckKey('gym', k)] = S.ui.deck[k]; delete S.ui.deck[k]; } });
+  if (!PLACES[S.ui.place]) S.ui.place = 'gym';
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: storage is full or blocked.'); } }
 
@@ -873,13 +960,13 @@ function deckProblems(deck) {
   if (cards.length > DECK_MAX) out.push(`At most ${DECK_MAX} cards.`);
   const per = {};
   let flex = 0;
-  cards.forEach(u => { const ex = EXI[S.cards[u].ex]; per[ex.id] = (per[ex.id] || 0) + 1; if (isFlex(ex, deck.day)) flex++; if (!legalFor(ex, deck.day)) out.push(`${ex.name} can't go in a ${DAY[deck.day].name} deck.`); });
+  cards.forEach(u => { const ex = EXI[S.cards[u].ex]; per[ex.id] = (per[ex.id] || 0) + 1; if (isFlex(ex, deck.day)) flex++; if (!legalFor(ex, deck.day)) out.push(`${ex.name} can't go in a ${DAY[deck.day].name} deck.`); if (deck.place && !canDo(ex, deck.place)) out.push(`${ex.name} needs ${missingFor(ex, deck.place)}, which isn't in your ${PLACES[deck.place].toLowerCase()} kit.`); });
   Object.entries(per).forEach(([id, n]) => { if (n > COPY_MAX) out.push(`At most ${COPY_MAX} copies of ${EXI[id].name}.`); });
   if (flex > FLEX_MAX) out.push(`At most ${FLEX_MAX} core/cardio cards in a ${DAY[deck.day].name} deck.`);
   return out;
 }
-function autoBuild(day, size = 12) {
-  const pool = Object.keys(S.cards).filter(u => legalFor(EXI[S.cards[u].ex], day));
+function autoBuild(day, size = 12, place) {
+  const pool = Object.keys(S.cards).filter(u => legalFor(EXI[S.cards[u].ex], day) && (!place || canDo(EXI[S.cards[u].ex], place)));
   const score = u => { const c = S.cards[u], ex = EXI[c.ex]; return (isFlex(ex, day) ? 0 : 100) + RAR_ORDER.indexOf(ex.rar) * 10 + (c.shiny ? 5 : 0) + Math.random(); };
   pool.sort((a, b) => score(b) - score(a));
   const out = [], per = {};
@@ -959,14 +1046,16 @@ async function clearArt() {
   await new Promise(res => { const tx = db.transaction('art', 'readwrite'); tx.objectStore('art').clear(); tx.oncomplete = res; tx.onerror = res; });
   ART.forEach(u => URL.revokeObjectURL(u)); ART.clear();
 }
+function artKeys(c) { const out = []; for (const sh of c.shiny ? ['__shiny', ''] : ['']) for (const k of [`${c.ex}__${c.ch}__${c.loc}`, `${c.ex}__${c.ch}`, c.ex]) out.push(k + sh); return out; }
 function customArt(c) {
   if (!ART.size) return null;
-  for (const sh of c.shiny ? ['__shiny', ''] : ['']) for (const k of [`${c.ex}__${c.ch}__${c.loc}`, `${c.ex}__${c.ch}`, c.ex]) { const u = ART.get(k + sh); if (u) return u; }
+  for (const k of artKeys(c)) { const u = ART.get(k); if (u) return u; }
   return null;
 }
 /* Card art baked into the site (assets/iron-deck/<exercise>.webp). Art loaded in the Binder wins over it. */
 const BAKED_ART = new Set(['arnold','backsquat','bench','boxjump','bridge','bss','curl','dbrow','deadlift','diamond','dips','floorpress','frontsquat','goblet','hammer','hspu','incline','lateral','lunge','nordic','ohp','pike','pistol','pullapart','pushup','rdl','squat','triext','wallsit']);
-const bakedArt = c => BAKED_ART.has(c.ex) ? `assets/iron-deck/${c.ex}.webp` : null;
+// File names follow the same pattern as loaded art: squat, squat__vega, squat__vega__dojo, squat__shiny ...
+const bakedArt = c => { const k = artKeys(c).find(k => BAKED_ART.has(k)); return k ? `assets/iron-deck/${k}.webp` : null; };
 function artFor(c) { const u = customArt(c) || bakedArt(c); return u ? `<img src="${u}" alt="" loading="lazy">` : artSVG(c.ex, c.ch, c.loc, c.shiny); }
 
 /* =========================================================================
@@ -987,7 +1076,7 @@ function render() {
   renderTop();
   const v = $('#view');
   const t = S.ui.tab;
-  if (t === 'train') v.innerHTML = S.run ? runHTML() : setupHTML();
+  if (t === 'train') v.innerHTML = S.run ? runHTML() : (!S.profile.done || pf) ? profileHTML() : setupHTML();
   else if (t === 'decks') v.innerHTML = editing ? editorHTML() : decksHTML();
   else if (t === 'binder') v.innerHTML = binderHTML();
   else if (t === 'packs') v.innerHTML = packsHTML();
@@ -1008,20 +1097,95 @@ function onboardHTML() {
   </div>
   <div class="panel" style="margin-top:14px">${typeKeyHTML()}</div>`;
 }
+function placeBarHTML() {
+  const pls = myPlaces();
+  return `<div class="placebar"><span class="small muted">Training at</span><span class="seg">${pls.map(p => `<button class="chip${S.ui.place === p ? ' on' : ''}" data-act="pickPlace" data-place="${p}">${p === 'home' ? '🏠' : '🏋️'} ${PLACES[p]}</button>`).join('')}</span><span class="grow"></span><button class="btn sm ghost" data-act="pfOpen">${S.profile.name ? esc(S.profile.name) + ' · ' : ''}Edit your kit</button></div>`;
+}
+const pfDraft = () => pf || (pf = JSON.parse(JSON.stringify({ profile: S.profile, gear: S.gear })));
+function pfInput(el) {
+  const D = pfDraft(), k = el.dataset.pf, g = D.gear.home;
+  if (k === 'name') D.profile.name = el.value.slice(0, 30);
+  if (k === 'bw') D.profile.bw = parseFloat(el.value) || 0;
+  if (k === 'db1') g.db1 = parseList(el.value);
+  if (k === 'dbOne') g.dbOne = parseFloat(el.value) || 0;
+  if (k === 'dbPairs') g.dbPairs = parseList(el.value);
+  if (k === 'kb') g.kb = parseList(el.value);
+  if (k === 'bar') g.bar = parseFloat(el.value) || 0;
+  if (k === 'plates') g.plates = String(el.value).split(/[^0-9.]+/).filter(Boolean).map(Number).filter(x => x > 0).sort((a, b) => a - b);
+}
+const GOALS = [['strength', 'Get stronger'], ['hypertrophy', 'Build muscle'], ['endurance', 'Fitness & endurance']];
+const EXPS = [['beginner', 'New to training'], ['intermediate', 'Train now and then'], ['advanced', 'Train regularly']];
+function profileHTML() {
+  const D = pfDraft(), P = D.profile, H = D.gear.home, G = D.gear.gym, first = !S.profile.done;
+  const seg = (k, opts) => `<span class="seg">${opts.map(([v, n]) => `<button class="chip${P[k] === v ? ' on' : ''}" data-act="pfSet" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</span>`;
+  const kit = (place, list) => `<div class="kit">${list.map(e => `<button class="chip${D.gear[place].has[e] ? ' on' : ''}" data-act="pfEq" data-p="${place}" data-e="${e}">${D.gear[place].has[e] ? '✓ ' : ''}${EQUIP[e]}</button>`).join('')}</div>`;
+  const list = a => (a || []).join(', ');
+  const was = S.gear; S.gear = D.gear;  // count with the draft kit
+  const nHome = EX.filter(e => canDo(e, 'home')).length, nGym = EX.filter(e => canDo(e, 'gym')).length;
+  const pairs = pairWeights(H), loads = barLoads(H);
+  S.gear = was;
+  return `<div class="panel pf" style="margin-top:14px">
+    <h2 style="font-size:1.8rem">${first ? 'Welcome to Iron Deck' : 'You and your kit'}</h2>
+    <p class="muted">${first ? 'Tell us a little about yourself and what you train with. Your decks only use exercises you have the kit for, and weights are suggested from what you own. You can change all of this later.' : 'Change anything here. Decks that use kit you no longer have will ask to be fixed.'}</p>
+    <h3>About you</h3>
+    <div class="two"><div class="field"><label for="pfName">Name</label><input id="pfName" class="input" data-pf="name" maxlength="30" value="${esc(P.name)}" placeholder="What should we call you?"></div>
+      <div class="field"><label for="pfBw">Bodyweight (kg, optional)</label><input id="pfBw" class="input" data-pf="bw" type="number" inputmode="decimal" min="0" value="${P.bw || ''}"></div></div>
+    <div class="field" style="margin-top:10px"><label>Experience</label>${seg('exp', EXPS)}</div>
+    <div class="field" style="margin-top:10px"><label>Main goal</label>${seg('goal', GOALS)}</div>
+    <h3>Where do you train?</h3>
+    <span class="seg">${Object.entries(PLACES).map(([p, n]) => `<button class="chip${P.places.includes(p) ? ' on' : ''}" data-act="pfPlace" data-place="${p}">${P.places.includes(p) ? '✓ ' : ''}${p === 'home' ? '🏠' : '🏋️'} At ${n.toLowerCase() === 'gym' ? 'the gym' : 'home'}</button>`).join('')}</span>
+    <p class="small faint" style="margin-top:6px">Each place gets its own decks. Switch between them on the Train tab.</p>
+    ${P.places.includes('home') ? `<h3>🏠 Your home kit <span class="small muted" style="font-family:var(--body)">${nHome} of ${EX.length} exercises</span></h3>
+    <p class="small muted">Tap everything you have. Bodyweight exercises are always in.</p>
+    ${kit('home', FREE_EQ)}
+    ${H.has.dumbbell ? `<div class="sub"><b>Dumbbells</b>
+      <div class="field"><label for="pfDb1">Single dumbbell weights you own (kg)</label><input id="pfDb1" class="input" data-pf="db1" value="${list(H.db1)}" placeholder="e.g. 5, 7.5, 10, 20"></div>
+      <div class="field"><label>For exercises with a dumbbell in each hand</label><span class="seg">
+        <button class="chip${H.dbPairMode === 'half' ? ' on' : ''}" data-act="pfPair" data-v="half">Half of my single weights</button>
+        <button class="chip${H.dbPairMode === 'one' ? ' on' : ''}" data-act="pfPair" data-v="one">I have one matching pair</button>
+        <button class="chip${H.dbPairMode === 'custom' ? ' on' : ''}" data-act="pfPair" data-v="custom">Let me list my pairs</button></span></div>
+      ${H.dbPairMode === 'one' ? `<div class="field"><label for="pfDbOne">Weight of each dumbbell in the pair (kg)</label><input id="pfDbOne" class="input" data-pf="dbOne" type="number" inputmode="decimal" min="0" value="${H.dbOne || ''}"></div>`
+        : H.dbPairMode === 'custom' ? `<div class="field"><label for="pfDbPairs">Matching pairs you own (kg each)</label><input id="pfDbPairs" class="input" data-pf="dbPairs" value="${list(H.dbPairs)}" placeholder="e.g. 4, 8, 12"></div>` : ''}
+      <div class="small faint">Pairs: ${pairs.length ? pairs.map(w => w + ' kg').join(', ') + ' each' : 'none yet'}</div></div>` : ''}
+    ${H.has.kettlebell ? `<div class="sub"><b>Kettlebells</b><div class="field"><label for="pfKb">Kettlebell weights you own (kg)</label><input id="pfKb" class="input" data-pf="kb" value="${list(H.kb)}" placeholder="e.g. 8, 12, 16"></div></div>` : ''}
+    ${H.has.barbell ? `<div class="sub"><b>Barbell</b><div class="two"><div class="field"><label for="pfBar">Bar weight (kg)</label><input id="pfBar" class="input" data-pf="bar" type="number" inputmode="decimal" min="0" value="${H.bar || ''}"></div>
+      <div class="field"><label for="pfPlates">Plates you own, one number per pair (kg each)</label><input id="pfPlates" class="input" data-pf="plates" value="${list(H.plates)}" placeholder="e.g. 1.25, 2.5, 5, 10, 10"></div></div>
+      <div class="small faint">You can load ${loads.length > 1 ? `${loads[0]} to ${loads[loads.length - 1]} kg (${loads.length} options)` : `${loads[0] || 0} kg`}.</div></div>` : ''}
+    ${H.has.band ? `<div class="sub"><b>Resistance bands</b><span class="seg">${BANDS.map(([b, n]) => `<button class="chip${H.bands.includes(b) ? ' on' : ''}" data-act="pfBand" data-b="${b}">${n}</button>`).join('')}</span></div>` : ''}` : ''}
+    ${P.places.includes('gym') ? `<h3>🏋️ Your gym <span class="small muted" style="font-family:var(--body)">${nGym} of ${EX.length} exercises</span></h3>
+    <p class="small muted">Untick anything your gym doesn't have. Weights at the gym are up to you on the day.</p>
+    <div class="small faint" style="margin-top:6px">Free weights and stations</div>${kit('gym', FREE_EQ)}
+    <div class="small faint" style="margin-top:10px">Machines</div>${kit('gym', MACHINE_EQ)}
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pfAll" data-p="gym" data-on="1">Tick all</button><button class="btn sm ghost" data-act="pfAll" data-p="gym" data-on="0">Untick all</button></div>` : ''}
+    <div class="row" style="margin-top:20px"><button class="btn primary lg" data-act="pfSave" ${P.places.length ? '' : 'disabled'}>${first ? 'Save and continue' : 'Save'}</button>${first ? '' : '<button class="btn ghost" data-act="pfCancel">Cancel</button>'}${P.places.length ? '' : '<span class="err small">Pick at least one place.</span>'}</div>
+  </div>`;
+}
+function profileSave() {
+  const D = pfDraft(), first = !S.profile.done;
+  document.querySelectorAll('[data-pf]').forEach(pfInput);
+  S.profile = Object.assign(D.profile, { done: true }); S.gear = D.gear; pf = null;
+  if (first) S.ui.style = S.profile.goal;
+  if (!myPlaces().includes(S.ui.place)) S.ui.place = myPlaces()[0];
+  let made = 0;
+  if (S.onboarded) { const before = S.decks.length; buildStarterDecks(); made = S.decks.length - before; }
+  save(); render(); window.scrollTo(0, 0);
+  toast(made ? `Saved. ${made} new starter deck(s) built for your kit.` : 'Saved.');
+}
 function setupHTML() {
   if (!S.onboarded) return onboardHTML();
-  const day = S.ui.day;
-  const decks = S.decks.filter(d => d.day === day);
-  let deckId = S.ui.deck[day];
+  if (!myPlaces().includes(S.ui.place)) S.ui.place = myPlaces()[0];
+  const day = S.ui.day, place = S.ui.place;
+  const decks = S.decks.filter(d => d.day === day && d.place === place);
+  let deckId = S.ui.deck[deckKey(place, day)];
   if (!decks.find(d => d.id === deckId)) deckId = decks[0] && decks[0].id;
   const deck = decks.find(d => d.id === deckId);
   const probs = deck ? deckProblems(deck) : ['No deck of this type yet.'];
   const est = deck && !probs.length ? estimate(deck.cards, S.ui.style) : null;
-  return `
+  return `${placeBarHTML()}
   <div class="section-title"><h2>1. Choose a deck type</h2></div>
-  <div class="days">${DAYS.map(d => `<button class="day${d.id === day ? ' on' : ''}" style="--dc:${d.color}" data-act="pickDay" data-day="${d.id}"><b>${d.name}</b><small>${d.blurb}</small><small class="faint">${S.decks.filter(x => x.day === d.id).length} deck(s)</small></button>`).join('')}</div>
+  <div class="days">${DAYS.map(d => `<button class="day${d.id === day ? ' on' : ''}" style="--dc:${d.color}" data-act="pickDay" data-day="${d.id}"><b>${d.name}</b><small>${d.blurb}</small><small class="faint">${S.decks.filter(x => x.day === d.id && x.place === place).length} ${PLACES[place].toLowerCase()} deck(s)</small></button>`).join('')}</div>
   <div class="section-title"><h2>2. Choose a deck</h2><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${day}">+ New ${DAY[day].name} deck</button></div>
-  ${decks.length ? `<div class="decklist">${decks.map(d => { const p = deckProblems(d); return `<button class="deck-tile${d.id === deckId ? ' on' : ''}" data-act="pickDeck" data-id="${d.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(d.name)}</b><span class="small muted">${d.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('')}</div>` : '<p class="muted">No decks of this type yet. Make one in the Decks tab.</p>'}
+  ${decks.length ? `<div class="decklist">${decks.map(d => { const p = deckProblems(d); return `<button class="deck-tile${d.id === deckId ? ' on' : ''}" data-act="pickDeck" data-id="${d.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(d.name)}</b><span class="small muted">${d.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('')}</div>` : `<p class="muted">No ${PLACES[place].toLowerCase()} decks of this type yet. Make one with the button above.</p>`}
   <div class="section-title"><h2>3. Pick a style</h2></div>
   <div class="styles">${Object.values(STYLES).map(st => `<button class="style${st.id === S.ui.style ? ' on' : ''}" data-act="pickStyle" data-style="${st.id}"><b>${st.name}</b><div class="small muted">${st.desc}</div><div class="small faint">${st.sets} sets · ${st.rest}s rest between sets</div></button>`).join('')}</div>
   <div class="panel" style="margin-top:16px">
@@ -1065,11 +1229,12 @@ function draw(n) {
   return got;
 }
 function startRun() {
-  const deck = S.decks.find(d => d.id === S.ui.deck[S.ui.day]) || S.decks.find(d => d.day === S.ui.day);
+  const place = S.ui.place;
+  const deck = S.decks.find(d => d.id === S.ui.deck[deckKey(place, S.ui.day)] && d.place === place) || S.decks.find(d => d.day === S.ui.day && d.place === place);
   if (!deck || deckProblems(deck).length) return;
   const cards = deck.cards.filter(u => S.cards[u]);
   const est = estimate(cards, S.ui.style);
-  S.run = { deckId: deck.id, deckName: deck.name, day: deck.day, style: S.ui.style, startedAt: Date.now(),
+  S.run = { deckId: deck.id, deckName: deck.name, day: deck.day, place: deck.place, style: S.ui.style, startedAt: Date.now(),
     parRounds: est.parRounds, parSec: est.parSec, total: cards.length, round: 1, energy: MAX_ENERGY,
     draw: shuffle(cards.slice()), hand: [], done: [], mods: { cheap: 0, superset: null, overload: 0, recover: 0 },
     playedThisRound: 0, bonusCoins: 0, active: null, rest: null };
@@ -1078,12 +1243,17 @@ function startRun() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function lastFor(exId) { return (S.best[exId] || {}).last || null; }
-function suggestWeight(exId, reps) {
+function suggestWeight(exId, reps, place) {
   const ex = EXI[exId], last = lastFor(exId);
-  if (!['barbell', 'dumbbell', 'kettlebell'].includes(ex.equip)) return 0;
-  const inc = ex.equip === 'barbell' ? 2.5 : ex.equip === 'kettlebell' ? 4 : 2;
+  if (!isWeighted(ex)) return 0;
+  const opts = weightOpts(ex, place);
+  if (opts) {   // at home: only weights you actually own
+    if (!last || !last.w) return opts[{ intermediate: Math.floor(opts.length / 3), advanced: Math.floor(opts.length / 2) }[S.profile.exp] || 0];
+    if (last.hit && last.reps >= reps) return opts.find(o => o > last.w) ?? opts[opts.length - 1];
+    return [...opts].reverse().find(o => o <= last.w) ?? opts[0];
+  }
   if (!last || !last.w) return 0;
-  return last.hit && last.reps >= reps ? +(last.w + inc).toFixed(1) : last.w;
+  return last.hit && last.reps >= reps ? +(last.w + incOf(ex)).toFixed(1) : last.w;
 }
 function playCard(uid) {
   const R = S.run;
@@ -1096,18 +1266,19 @@ function playCard(uid) {
   R.mods.cheap = 0; R.mods.superset = null; R.mods.overload = 0;
   const r = rx(ex.id, R.style, extra);
   R.hand = R.hand.filter(u => u !== uid);
-  R.active = { uid, sets: r.sets, setsDone: 0, reps: r.reps, w: suggestWeight(ex.id, r.reps), log: [], paid: cost, before, overloaded: extra > 0 };
+  R.active = { uid, sets: r.sets, setsDone: 0, reps: r.reps, w: suggestWeight(ex.id, r.reps, R.place), log: [], paid: cost, before, overloaded: extra > 0 };
   closeModal(); save(); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function cancelActive() {
   const R = S.run, A = R.active; if (!A) return;
-  R.energy += A.paid; R.mods = A.before; R.hand.push(A.uid); R.active = null; R.rest = null;
+  R.energy += A.paid; R.mods = A.before; R.hand.push(A.uid); R.active = null; R.rest = null; R.timer = null;
   save(); render();
 }
-function setDone() {
+function setDone(held) {
   const R = S.run, A = R.active; if (!A) return;
-  const w = parseFloat(($('#inW') || {}).value) || 0, reps = parseInt(($('#inR') || {}).value, 10) || A.reps;
+  R.timer = null;
+  const w = parseFloat(($('#inW') || {}).value) || A.w || 0, reps = held != null ? held : parseInt(($('#inR') || {}).value, 10) || A.reps;
   A.w = w; A.log.push({ reps, w }); A.setsDone++;
   if (A.setsDone >= A.sets) { finishCard(); return; }
   R.rest = { kind: 'set', until: Date.now() + STYLES[R.style].rest * 1000, total: STYLES[R.style].rest };
@@ -1125,6 +1296,7 @@ function finishCard() {
   const target = A.reps;
   const hit = A.log.length >= A.sets && A.log.every(l => l.reps >= target);
   const xp = Math.round(effortOf(ex) / 5 * A.log.length * (A.overloaded ? 2 : 1));
+  R.timer = null;
   R.done.push({ uid: A.uid, ex: ex.id, sets: A.log.length, reps: target, log: A.log, w: A.w, xp, cost: A.paid });
   const b = S.best[ex.id] || (S.best[ex.id] = { plays: 0, maxW: 0 });
   b.plays++; b.maxW = Math.max(b.maxW || 0, A.w || 0); b.last = { w: A.w, reps: target, hit, style: R.style, at: Date.now() };
@@ -1182,7 +1354,7 @@ function finishRun() {
   const lvAfter = level(S.xp);
   if (lvAfter >= 4 && lvBefore < 4) rewards.push('Elite Packs unlocked in the shop');
   if (lvAfter >= 3 && lvBefore < 3) rewards.push('Tier III exercises can now drop from packs');
-  const entry = { at: R.startedAt, day: R.day, deck: R.deckName, style: R.style, sec: Math.round(sec), parSec: R.parSec, rounds: R.round, parRounds: R.parRounds, stars, underPar, coins, xp,
+  const entry = { at: R.startedAt, day: R.day, place: R.place, deck: R.deckName, style: R.style, sec: Math.round(sec), parSec: R.parSec, rounds: R.round, parRounds: R.parRounds, stars, underPar, coins, xp,
     cards: R.done.map(d => ({ ex: d.ex, sets: d.sets, reps: d.reps, w: d.w, log: d.log })) };
   S.history.unshift(entry);
   if (S.history.length > 300) S.history.length = 300;
@@ -1222,7 +1394,8 @@ function runHTML() {
       <div class="row" style="justify-content:center"><button class="btn" data-act="addRest">+15s</button><button class="btn primary lg" data-act="nextRound">Start round ${R.round + 1}</button></div></div>`;
   } else if (R.active) {
     const A = R.active, c = S.cards[A.uid], ex = EXI[c.ex], last = lastFor(ex.id);
-    const weighted = ['barbell', 'dumbbell', 'kettlebell'].includes(ex.equip);
+    const weighted = isWeighted(ex), opts = weightOpts(ex, R.place), inc = incOf(ex);
+    const T = R.timer, timed = ex.unit === 'secs';
     main = `<div class="panel active-panel">
       ${cardHTML(A.uid, { style: R.style, extraSets: A.sets - st.sets, cost: A.paid })}
       <div>
@@ -1232,10 +1405,14 @@ function runHTML() {
         ${last ? `<p class="small faint">Last time: ${last.w ? last.w + ' kg × ' : ''}${last.reps} ${last.hit ? '(all sets hit' + (weighted ? ', weight goes up' : '') + ')' : '(not every set hit)'}</p>` : ''}
         <div class="setdots">${Array.from({ length: A.sets }, (_, i) => `<span class="setdot${i < A.setsDone ? ' done' : i === A.setsDone ? ' now' : ''}">${i < A.setsDone ? '✓' : i + 1}</span>`).join('')}</div>
         ${R.rest && R.rest.kind === 'set' ? `<div style="text-align:center"><p class="muted">Rest before set ${A.setsDone + 1}</p>${restRing(R.rest)}<div class="row" style="justify-content:center"><button class="btn" data-act="addRest">+15s</button><button class="btn primary" data-act="skipRest">Start set ${A.setsDone + 1}</button></div></div>` : `
+        ${timed ? `<div class="timerbox">${T ? `<div class="phase" data-tick="tphase">${T.phase === 'ready' ? 'Get ready' : 'Hold it'}</div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/><circle data-tick="tring" cx="60" cy="60" r="52" stroke="${T.phase === 'ready' ? '#facc15' : '#a3e635'}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t" data-tick="tmr"></div></div>
+          <button class="btn" data-act="timerStop">${T.phase === 'ready' ? 'Cancel' : 'Stop and log the time'}</button>`
+          : `<button class="btn primary lg" data-act="timerStart">▶ Start ${A.reps}s timer</button><div class="small faint" style="margin-top:6px">3-2-1 beeps to start, a countdown at the end, and the set is logged for you.</div>`}</div>` : ''}
         <div class="row" style="align-items:flex-end;margin-bottom:12px">
-          ${weighted ? `<div class="field"><label for="inW">Weight (kg)</label><span class="stepper"><button type="button" data-act="step" data-t="inW" data-d="-${ex.equip === 'barbell' ? 2.5 : ex.equip === 'kettlebell' ? 4 : 1}">−</button><input id="inW" type="number" inputmode="decimal" step="0.5" min="0" value="${A.w || ''}" placeholder="0"><button type="button" data-act="step" data-t="inW" data-d="${ex.equip === 'barbell' ? 2.5 : ex.equip === 'kettlebell' ? 4 : 1}">+</button></span></div>` : ''}
+          ${weighted ? `<div class="field"><label for="inW">Weight (${pairLabel(ex, R.place)})</label><span class="stepper"><button type="button" data-act="${opts ? 'wStep' : 'step'}" data-t="inW" data-d="-${inc}">−</button><input id="inW" type="number" inputmode="decimal" step="0.5" min="0" value="${A.w || ''}" placeholder="0"><button type="button" data-act="${opts ? 'wStep' : 'step'}" data-t="inW" data-d="${inc}">+</button></span></div>` : ''}
           <div class="field"><label for="inR">${ex.unit === 'secs' ? 'Seconds held' : 'Reps done'}</label><span class="stepper"><button type="button" data-act="step" data-t="inR" data-d="-1">−</button><input id="inR" type="number" inputmode="numeric" min="0" value="${(A.log[A.log.length - 1] || {}).reps || A.reps}"><button type="button" data-act="step" data-t="inR" data-d="1">+</button></span></div>
         </div>
+        ${weighted && opts ? `<div class="wopts"><span class="small faint" style="align-self:center">Your weights:</span>${opts.map(o => `<button class="chip${o === A.w ? ' on' : ''}" data-act="setW" data-w="${o}">${o}</button>`).join('')}</div>` : ''}
         <div class="row"><button class="btn primary lg" data-act="setDone">Set ${A.setsDone + 1} done</button><button class="btn" data-act="allSets">All sets done</button><button class="btn ghost" data-act="cancelActive">Put back</button></div>`}
       </div></div>`;
   } else {
@@ -1244,7 +1421,7 @@ function runHTML() {
       <span class="row"><button class="btn danger sm" data-act="abandon">Abandon</button><button class="btn ${R.hand.some(canPlay) ? '' : 'primary'}" data-act="endRound">End round &amp; rest</button></span></div>`;
   }
   return `
-  <div class="section-title"><h2>${esc(R.deckName)}</h2><span class="chip">${DAY[R.day].name}</span><span class="chip">${st.name}</span></div>
+  <div class="section-title"><h2>${esc(R.deckName)}</h2><span class="chip">${DAY[R.day].name}</span>${R.place ? `<span class="chip">${PLACES[R.place]}</span>` : ''}<span class="chip">${st.name}</span></div>
   <div class="hud">
     <div class="box"><small>Time / par</small><b data-tick="elapsed">0:00</b> <span class="small faint">/ ${fmtTime(R.parSec)}</span></div>
     <div class="box"><small>Round / par</small><b class="${R.round > R.parRounds ? 'over' : ''}">${R.round}</b> <span class="small faint">/ ${R.parRounds}</span></div>
@@ -1278,17 +1455,18 @@ function inspect(uid) {
  * DECKS
  * ========================================================================= */
 function decksHTML() {
-  return `${DAYS.map(d => {
-    const decks = S.decks.filter(x => x.day === d.id);
-    return `<div class="section-title"><h2>${d.name} decks</h2><span class="faint small">${d.blurb}</span><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${d.id}">+ New deck</button></div>
+  if (!myPlaces().includes(S.ui.place)) S.ui.place = myPlaces()[0];
+  return `${placeBarHTML()}${DAYS.map(d => {
+    const decks = S.decks.filter(x => x.day === d.id && x.place === S.ui.place);
+    return `<div class="section-title"><h2>${d.name} decks · ${PLACES[S.ui.place]}</h2><span class="faint small">${d.blurb}</span><span class="grow"></span><button class="btn sm" data-act="newDeck" data-day="${d.id}">+ New deck</button></div>
       <div class="decklist">${decks.map(x => { const p = deckProblems(x); return `<button class="deck-tile" data-act="editDeck" data-id="${x.id}"><span class="stack"><i></i><i></i><i></i></span><span><b>${esc(x.name)}</b><span class="small muted">${x.cards.length} cards${p.length ? ' · <span class="err">needs fixing</span>' : ''}</span></span></button>`; }).join('') || '<p class="faint small">No decks yet.</p>'}</div>`;
   }).join('')}
   <p class="small faint" style="margin-top:18px">Rules: ${DECK_MIN}–${DECK_MAX} cards, up to ${COPY_MAX} copies of each exercise, up to ${FLEX_MAX} core/cardio cards in Legs, Push and Pull decks. Full Body decks can use anything.</p>`;
 }
 function startEdit(id, day) {
   const d = id ? S.decks.find(x => x.id === id) : null;
-  editing = d ? { id: d.id, name: d.name, day: d.day, cards: d.cards.filter(u => S.cards[u]), q: '' }
-    : { id: null, name: `My ${DAY[day].name} deck`, day, cards: [], q: '' };
+  editing = d ? { id: d.id, name: d.name, day: d.day, place: d.place || 'gym', cards: d.cards.filter(u => S.cards[u]), q: '' }
+    : { id: null, name: `My ${PLACES[S.ui.place]} ${DAY[day].name} deck`, day, place: S.ui.place, cards: [], q: '' };
   S.ui.tab = 'decks'; closeModal(); render();
 }
 function editorHTML() {
@@ -1296,13 +1474,13 @@ function editorHTML() {
   const probs = deckProblems(E);
   const inDeck = new Set(E.cards);
   const q = E.q.trim().toLowerCase();
-  const pool = Object.keys(S.cards).filter(u => !inDeck.has(u) && legalFor(EXI[S.cards[u].ex], E.day) && (!q || EXI[S.cards[u].ex].name.toLowerCase().includes(q) || MUSCLE[EXI[S.cards[u].ex].muscle].toLowerCase().includes(q)));
+  const pool = Object.keys(S.cards).filter(u => !inDeck.has(u) && legalFor(EXI[S.cards[u].ex], E.day) && canDo(EXI[S.cards[u].ex], E.place) && (!q || EXI[S.cards[u].ex].name.toLowerCase().includes(q) || MUSCLE[EXI[S.cards[u].ex].muscle].toLowerCase().includes(q)));
   pool.sort((a, b) => { const A = EXI[S.cards[a].ex], B = EXI[S.cards[b].ex]; return (isFlex(A, E.day) - isFlex(B, E.day)) || A.no - B.no || (S.cards[b].shiny - S.cards[a].shiny); });
   const rows = E.cards.slice().sort((a, b) => EXI[S.cards[a].ex].no - EXI[S.cards[b].ex].no);
   const est = E.cards.length ? estimate(E.cards, S.ui.style) : null;
   const muscles = {};
   E.cards.forEach(u => { const m = EXI[S.cards[u].ex].muscle; muscles[m] = (muscles[m] || 0) + 1; });
-  return `<div class="section-title"><h2>${E.id ? 'Edit deck' : 'New deck'}</h2><span class="chip">${DAY[E.day].name}</span></div>
+  return `<div class="section-title"><h2>${E.id ? 'Edit deck' : 'New deck'}</h2><span class="chip">${DAY[E.day].name}</span><span class="chip">${PLACES[E.place]}</span></div>
   <div class="builder">
     <div class="panel">
       <div class="field"><label for="deckName">Deck name</label><input id="deckName" class="input" maxlength="40" value="${esc(E.name)}"></div>
@@ -1315,7 +1493,7 @@ function editorHTML() {
     <div>
       <div class="section-title" style="margin-top:0"><h2>Card pool</h2><span class="muted small">tap a card to add it, tap a row in the deck to take it out</span></div>
       <div class="row" style="margin-bottom:12px"><input id="deckSearch" class="input grow" placeholder="Search your cards (name or muscle)" value="${esc(E.q)}"><span class="small faint">${pool.length} available</span></div>
-      <div class="grid-cards" style="--cw:132px">${pool.map(u => cardHTML(u, { act: 'deckAdd' })).join('') || '<p class="faint">No more legal cards. Open packs to get more.</p>'}</div>
+      <div class="grid-cards" style="--cw:132px">${pool.map(u => cardHTML(u, { act: 'deckAdd' })).join('') || `<p class="faint">No more cards you can use here. Open packs to get more${E.place === 'home' ? ', or add kit in Edit your kit' : ''}.</p>`}</div>
     </div>
   </div>`;
 }
@@ -1474,7 +1652,7 @@ function logHTML() {
   </tbody></table></div>` : ''}
   <div class="section-title"><h2>Save</h2></div>
   <div class="panel"><p class="small muted">Your collection and history live in this browser only. Export a backup to move it to another device.</p>
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="export">Export save</button><label class="btn">Import save<input type="file" accept="application/json,.json" id="importFile" hidden></label><label class="row small"><input type="checkbox" id="soundToggle" ${S.settings.sound ? 'checked' : ''}> Beep when rest ends</label><span class="grow"></span><button class="btn danger sm" data-act="reset">Reset everything</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="export">Export save</button><label class="btn">Import save<input type="file" accept="application/json,.json" id="importFile" hidden></label><label class="row small"><input type="checkbox" id="soundToggle" ${S.settings.sound ? 'checked' : ''}> Beeps for timers and rest</label><button class="btn" data-act="pfOpen">Edit your kit</button><span class="grow"></span><button class="btn danger sm" data-act="reset">Reset everything</button></div>
   </div>`;
 }
 
@@ -1534,7 +1712,15 @@ const ART_POSE = {
   legraise: ['Hanging from a bar with straight arms, straight legs raised to hip height or higher in an L', 'side view'],
   sprint: ['Full sprint, front knee high, opposite arm driving forward, body leaning in, speed lines', 'dutch tilt action view'],
   lsit: ['Hands on low parallettes, arms locked, body lifted off the floor, legs held straight out in an L', 'side view'],
-  dragon: ['Lying on a bench gripping it behind the head, body rigid and straight, raised from the shoulders to point diagonally at the sky', 'low side view']
+  dragon: ['Lying on a bench gripping it behind the head, body rigid and straight, raised from the shoulders to point diagonally at the sky', 'low side view'],
+  legpress: ['Seated in a 45-degree leg press machine, back flat on the pad, feet shoulder width on the footplate, knees bent to 90 degrees, hands on the side handles', 'side view'],
+  legext: ['Seated on a leg extension machine, back against the pad, lower legs kicked out straight under the roller pad, quads flexed, hands gripping the seat handles', 'side view'],
+  legcurl: ['Lying face down on a leg curl machine, hips pressed into the pad, heels curled up toward the glutes under the roller pad, gripping the front handles', 'side view'],
+  chestpress: ['Seated upright in a chest press machine, back on the pad, pushing both handles forward from mid-chest with arms almost straight', 'three-quarter view'],
+  cablefly: ['Standing between two cable towers, one foot forward, arms sweeping together in a wide hugging arc so the handles meet in front of the chest, elbows softly bent', 'front three-quarter view'],
+  pushdown: ['Standing tall at a cable tower, elbows pinned to the sides, pushing a short bar attachment straight down until the arms are fully straight, triceps flexed', 'side view'],
+  latpull: ['Seated at a lat pulldown machine, thighs under the pads, chest lifted, pulling the long bar down to the collarbone with elbows driving down and back', 'rear three-quarter view'],
+  cablerow: ['Seated at a low cable row, feet on the foot plate, knees soft, torso upright, pulling a V-handle into the belly with shoulder blades squeezed together', 'side view'],
 };
 const ART_CHAR = {
   brick: 'Brick, a stocky broad-shouldered man with light-tan skin, a thick dark-brown beard and short hair, red sleeveless tee, black shorts, black lifting shoes, a lifting belt',
@@ -1655,9 +1841,21 @@ function confirmInline(key) {
 /* =========================================================================
  * TIMERS, WAKE LOCK, SOUND
  * ========================================================================= */
-let alerted = 0;
+let alerted = 0, restBeep = '';
 function tick() {
   const R = S.run; if (!R) return;
+  if (R.timer) {
+    const T = R.timer, left = (T.until - Date.now()) / 1000, sec = Math.ceil(left);
+    const t = document.querySelector('[data-tick="tmr"]'), ring = document.querySelector('[data-tick="tring"]');
+    if (t) t.textContent = T.phase === 'ready' ? Math.max(1, sec) : fmtTime(Math.max(0, left));
+    if (ring) ring.setAttribute('stroke-dashoffset', (326.7 * (1 - Math.max(0, left) / T.total)).toFixed(1));
+    if (sec > 0 && sec <= 3 && T.lastBeep !== T.phase + sec) { T.lastBeep = T.phase + sec; tone(660, .12); }
+    if (left <= 0) {
+      if (T.phase === 'ready') { Object.assign(T, { phase: 'work', start: Date.now(), until: Date.now() + T.target * 1000, total: T.target }); tone(1046, .35); save(); render(); }
+      else { R.timer = null; tone(1046, .7); if (navigator.vibrate) navigator.vibrate([300, 100, 300]); setDone(T.target); toast('Time! Set logged.'); }
+      return;
+    }
+  }
   const el = document.querySelector('[data-tick="elapsed"]');
   if (el) { const sec = (Date.now() - R.startedAt) / 1000; el.textContent = fmtTime(sec); el.classList.toggle('over', sec > R.parSec); }
   if (R.rest) {
@@ -1665,17 +1863,21 @@ function tick() {
     const t = document.querySelector('[data-tick="rest"]'), ring = document.querySelector('[data-tick="ring"]');
     if (t) t.textContent = left > 0 ? fmtTime(left) : 'Go!';
     if (ring) ring.setAttribute('stroke-dashoffset', (326.7 * (1 - Math.max(0, left) / R.rest.total)).toFixed(1));
+    const rs = Math.ceil(left);
+    if (rs > 0 && rs <= 3 && restBeep !== R.rest.until + ':' + rs) { restBeep = R.rest.until + ':' + rs; tone(660, .1); }
     if (left <= 0 && alerted !== R.rest.until) { alerted = R.rest.until; beep(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   }
 }
-function beep() {
+/* One shared audio context, unlocked by the first tap (phones block sound until then) */
+let AC = null;
+function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+document.addEventListener('pointerdown', () => { if (S && S.settings.sound) audio(); }, { passive: true });
+function tone(freq, dur, at = 0) {
   if (!S.settings.sound) return;
-  try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    [0, .22].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.18, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .18); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .2); });
-    setTimeout(() => ac.close(), 800);
-  } catch (e) { /* sound is optional */ }
+  const ac = audio(); if (!ac) return;
+  try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.frequency.value = freq; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur + .02); } catch (e) { /* sound is optional */ }
 }
+function beep() { tone(880, .18); tone(880, .18, .22); }
 async function requestWake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
 function releaseWake() { try { if (wakeLock) wakeLock.release(); } catch (e) { /* ignore */ } wakeLock = null; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && S.run) { requestWake(); render(); } });
@@ -1686,7 +1888,22 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const ACT = {
   tab: el => { S.ui.tab = el.dataset.tab; save(); render(); window.scrollTo(0, 0); },
   pickDay: el => { S.ui.day = el.dataset.day; save(); render(); },
-  pickDeck: el => { S.ui.deck[S.ui.day] = el.dataset.id; save(); render(); },
+  pickDeck: el => { S.ui.deck[deckKey(S.ui.place, S.ui.day)] = el.dataset.id; save(); render(); },
+  pickPlace: el => { S.ui.place = el.dataset.place; editing = null; save(); render(); },
+  pfOpen: () => { pf = JSON.parse(JSON.stringify({ profile: S.profile, gear: S.gear })); S.ui.tab = 'train'; render(); window.scrollTo(0, 0); },
+  pfSet: el => { pfDraft().profile[el.dataset.k] = el.dataset.v; render(); },
+  pfPlace: el => { const P = pfDraft().profile, p = el.dataset.place; P.places = P.places.includes(p) ? P.places.filter(x => x !== p) : [...P.places, p].sort(); render(); },
+  pfEq: el => { const h = pfDraft().gear[el.dataset.p].has; h[el.dataset.e] = !h[el.dataset.e]; render(); },
+  pfAll: el => { const h = pfDraft().gear[el.dataset.p].has, on = el.dataset.on === '1'; Object.keys(h).forEach(k => { h[k] = on; }); render(); },
+  pfPair: el => { pfDraft().gear.home.dbPairMode = el.dataset.v; render(); },
+  pfBand: el => { const g = pfDraft().gear.home, b = el.dataset.b; g.bands = g.bands.includes(b) ? g.bands.filter(x => x !== b) : [...g.bands, b]; render(); },
+  pfSave: () => profileSave(),
+  pfCancel: () => { pf = null; render(); },
+  setW: el => { const i = $('#inW'); if (i) i.value = el.dataset.w; if (S.run && S.run.active) S.run.active.w = +el.dataset.w; save(); render(); },
+  wStep: el => { const R = S.run, ex = EXI[S.cards[R.active.uid].ex], opts = weightOpts(ex, R.place) || [], cur = parseFloat(($('#inW') || {}).value) || 0, up = parseFloat(el.dataset.d) > 0;
+    const v = up ? (opts.find(o => o > cur) ?? opts[opts.length - 1]) : ([...opts].reverse().find(o => o < cur) ?? opts[0]); R.active.w = v; save(); render(); },
+  timerStart: () => { audio(); S.run.timer = { phase: 'ready', until: Date.now() + 3000, total: 3, target: S.run.active.reps }; save(); render(); },
+  timerStop: () => { const T = S.run.timer; if (!T) return; S.run.timer = null; if (T.phase === 'work') setDone(Math.max(1, Math.round((Date.now() - T.start) / 1000))); else { save(); render(); } },
   pickStyle: el => { S.ui.style = el.dataset.style; save(); render(); },
   startRun: () => startRun(),
   inspect: el => inspect(el.dataset.uid),
@@ -1708,14 +1925,14 @@ const ACT = {
   editDeck: el => startEdit(el.dataset.id),
   deckAdd: el => { readEditorName(); editing.cards.push(el.dataset.uid); render(); },
   deckRemove: el => { readEditorName(); editing.cards = editing.cards.filter(u => u !== el.dataset.uid); render(); },
-  deckAuto: () => { readEditorName(); editing.cards = autoBuild(editing.day, 12); render(); },
+  deckAuto: () => { readEditorName(); editing.cards = autoBuild(editing.day, 12, editing.place); render(); },
   deckCancel: () => { editing = null; render(); },
   deckSave: () => {
     readEditorName();
     if (deckProblems(editing).length) return;
     const name = editing.name.trim() || 'Untitled deck';
     if (editing.id) Object.assign(S.decks.find(d => d.id === editing.id), { name, cards: editing.cards.slice() });
-    else { const id = 'd' + Date.now().toString(36); S.decks.push({ id, name, day: editing.day, cards: editing.cards.slice() }); S.ui.deck[editing.day] = id; }
+    else { const id = 'd' + Date.now().toString(36); S.decks.push({ id, name, day: editing.day, place: editing.place, cards: editing.cards.slice() }); S.ui.deck[deckKey(editing.place, editing.day)] = id; }
     editing = null; save(); toast('Deck saved.'); render();
   },
   deckDelete: () => {
@@ -1743,7 +1960,7 @@ const ACT = {
     copyText(out.join('\n\n'), `${out.length} prompts copied.`);
   },
   clearArt: () => { clearArt().then(() => { render(); toast('Loaded art removed.'); }); },
-  reset: () => { if (!confirmInline('reset')) return; localStorage.removeItem(SAVE_KEY); editing = null; newGame(); render(); toast('Fresh start. Your starter packs are waiting.'); }
+  reset: () => { if (!confirmInline('reset')) return; localStorage.removeItem(SAVE_KEY); editing = null; pf = null; newGame(); render(); toast('Fresh start. Your starter packs are waiting.'); }
 };
 function readEditorName() { const i = $('#deckName'); if (i && editing) editing.name = i.value; }
 document.addEventListener('click', ev => {
@@ -1759,6 +1976,7 @@ document.addEventListener('input', ev => {
     const i = $('#deckSearch'); if (i) { i.focus(); i.setSelectionRange(pos, pos); }
   }
   if (ev.target.id === 'inW' && S.run && S.run.active) S.run.active.w = parseFloat(ev.target.value) || 0;
+  if (ev.target.dataset && ev.target.dataset.pf) pfInput(ev.target);
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'artFiles' && ev.target.files.length) {
@@ -1770,6 +1988,7 @@ document.addEventListener('change', ev => {
     render();
   }
   if (ev.target.id === 'soundToggle') { S.settings.sound = ev.target.checked; save(); }
+  if (ev.target.dataset && ev.target.dataset.pf) { pfInput(ev.target); setTimeout(render, 0); } // deferred: a blur during render fires change
   if (ev.target.id === 'importFile' && ev.target.files[0]) {
     ev.target.files[0].text().then(txt => {
       const p = JSON.parse(txt);
@@ -1785,7 +2004,7 @@ load();
 render();
 loadArt().then(() => { if (ART.size) render(); });
 if (S.run) requestWake();
-tickTimer = setInterval(tick, 500);
+tickTimer = setInterval(tick, 250);
 </script>
 </body>
 </html>
