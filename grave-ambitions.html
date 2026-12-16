@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Grave Ambitions</title>
-<meta name="description" content="A minimalist idle game. Begin as a lowly skeleton, carve bone charms, raise more skeletons, become a lich, build a dungeon, break the heroes who come for you, and let the night swallow the world.">
+<meta name="description" content="A minimalist idle game. Begin as a lowly skeleton, gather bones in an endless dungeon, raise more skeletons, fight what lives on each floor, become a lich, build a dungeon, break the heroes who come for you, and let the night swallow the world.">
 <meta name="theme-color" content="#0d0c0b">
 <style>
 :root {
@@ -117,44 +117,45 @@ textarea { width: 100%; min-height: 90px; background: #100f0d; color: var(--text
 
   <div class="grid">
     <div class="col">
-      <!-- ACT I: crypt -->
+      <!-- ACT I: the Deep -->
       <section id="pCrypt">
-        <h2>The Crypt</h2>
+        <h2>The Deep</h2>
         <div class="row"><span class="k">Bones</span><span class="v" id="vBones"></span></div>
-        <div class="row" id="rBoneRate"><span class="k">Dug per second</span><span class="v" id="vBoneRate"></span></div>
-        <div class="row"><span class="k">Charms on hand</span><span class="v" id="vCharms"></span></div>
-        <div class="row" id="rCarveRate"><span class="k">Carved per second</span><span class="v" id="vCarveRate"></span></div>
+        <div class="row" id="rBoneRate"><span class="k">Gathered per second</span><span class="v" id="vBoneRate"></span></div>
+        <div class="row hidden" id="rBody"><span class="k">Your frame</span><span class="v" id="vBody"></span></div>
         <div class="btns">
-          <button id="bDig" data-hold>Dig <span class="c" id="cDig">+1 bone</span></button>
-          <button id="bCarve" data-hold>Carve a charm <span class="c">1 bone</span></button>
-          <button id="bHawk" data-hold>Hawk a charm <span class="c" id="cHawk"></span></button>
+          <button id="bDig" data-hold>Rummage <span class="c" id="cDig">+1 bone</span></button>
+          <button id="bBody" class="hidden">Reinforce yourself <span class="c" id="cBody"></span></button>
         </div>
         <p class="note" id="nCrypt">Hold a button to keep working.</p>
       </section>
 
-      <section id="pMarket" class="hidden">
-        <h2>The Market</h2>
-        <div class="row"><span class="k">Gold</span><span class="v gold" id="vGold"></span></div>
-        <div class="row"><span class="k">Price per charm</span>
-          <span style="display:flex;gap:6px;align-items:center">
-            <button class="small" id="bPriceDn" data-hold>&minus;</button>
-            <span class="v gold" id="vPrice" style="min-width:4.2em"></span>
-            <button class="small" id="bPriceUp" data-hold>+</button>
-          </span>
+      <section id="pDeep" class="hidden">
+        <h2 id="hFloor">Floor 1</h2>
+        <div class="row"><span class="k" id="kZone"></span><span class="v" id="vExplored"></span></div>
+        <div class="bar"><i id="barExplore"></i></div>
+        <div class="btns"><button id="bExplore" data-hold><span id="lExplore">Explore</span> <span class="c" id="cExplore"></span></button></div>
+        <div class="row" id="rScoutRate"><span class="k">Scouted per second</span><span class="v" id="vScoutRate"></span></div>
+        <div id="foeBox" class="hidden" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
+          <div class="row"><span class="k" id="kFoe"></span><span class="v blood" id="vFoeHp"></span></div>
+          <div class="bar blood"><i id="barFoe"></i></div>
+          <p class="note" style="margin:0 0 4px" id="nFoe"></p>
+          <div class="btns"><button id="bFight">Fight</button><button id="bRetreat">Fall back</button></div>
+          <label class="switch hidden" id="lAutoFight"><input type="checkbox" id="xAutoFight"> Fight on your own, whole again, when you can win</label>
         </div>
-        <div class="row"><span class="k">Town's appetite</span><span class="v" id="vDemand"></span></div>
-        <div class="row"><span class="k">Sold per second</span><span class="v" id="vSoldRate"></span></div>
-        <div class="row"><span class="k">Whispers in taverns</span><span class="v" id="vWhispers"></span></div>
-        <div class="btns"><button id="bWhisper">Spread a rumour <span class="c" id="cWhisper"></span></button></div>
-        <p class="note">Charms only sell as fast as the town wants them and your peddlers can carry them.</p>
+        <div class="row" style="margin-top:6px"><span class="k">Your might</span><span class="v lich" id="vMight"></span></div>
+        <div class="row"><span class="k">Your integrity</span><span class="v" id="vHp"></span></div>
+        <div class="bar lich"><i id="barHp"></i></div>
+        <div class="row"><span class="k">Deepest floor</span><span class="v" id="vDeepest"></span></div>
       </section>
 
-      <section id="pBroker" class="hidden">
-        <h2>The Gravedigger</h2>
-        <div class="row"><span class="k">Sack of bones</span><span class="v" id="vCrate"></span></div>
-        <div class="btns"><button id="bCrate">Buy a sack <span class="c" id="cCrate"></span></button></div>
-        <label class="switch hidden" id="lAutoCrate"><input type="checkbox" id="xAutoCrate"> Buy a sack whenever bones run low</label>
-        <p class="note">He asks no questions. His prices wander.</p>
+      <section id="pMarket" class="hidden">
+        <h2>Trophies</h2>
+        <div class="row"><span class="k">Marrow</span><span class="v gold" id="vGold"></span></div>
+        <div class="row"><span class="k">Things you have killed</span><span class="v" id="vKills"></span></div>
+        <div class="job"><span class="name">Bone tools <em id="nTools"></em></span><span></span><span class="n" id="vTools"></span><button class="small" id="bTool">+</button></div>
+        <div class="job"><span class="name">Bone armour <em id="nArmour"></em></span><span></span><span class="n" id="vArmour"></span><button class="small" id="bArmour">+</button></div>
+        <p class="note">Marrow is what is left worth having once a thing stops moving. Deeper floors hold richer things.</p>
       </section>
     </div>
 
@@ -171,12 +172,12 @@ textarea { width: 100%; min-height: 90px; background: #100f0d; color: var(--text
         <div id="golemBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
           <div class="row"><span class="k">Bone golems</span><span class="v" id="vGolems"></span></div>
           <div class="btns"><button id="bGolem">Assemble a golem <span class="c" id="cGolem"></span></button></div>
-          <p class="note" style="margin-top:0">Each golem carves charms tirelessly.</p>
+          <p class="note" style="margin-top:0">Each golem hauls bones and fights like twenty.</p>
         </div>
       </section>
 
       <section id="pDungeon" class="hidden">
-        <h2>The Dungeon</h2>
+        <h2>Your Halls</h2>
         <div class="row"><span class="k">Rooms</span><span class="v" id="vRooms"></span></div>
         <div class="row"><span class="k">Fixtures</span><span class="v" id="vCap"></span></div>
         <div class="row"><span class="k">Defence</span><span class="v lich" id="vDef"></span></div>
@@ -245,7 +246,7 @@ textarea { width: 100%; min-height: 90px; background: #100f0d; color: var(--text
       <section id="pLegion" class="hidden">
         <h2>The Legion</h2>
         <div class="row"><span class="k">Legion might</span><span class="v lich" id="vLegion"></span></div>
-        <div class="row"><span class="k">Tribute in gold</span><span class="v gold" id="vTribute"></span></div>
+        <div class="row"><span class="k">Marrow sent by towns</span><span class="v gold" id="vTribute"></span></div>
         <div class="row"><span class="k">Bones from graveyards</span><span class="v" id="vGraves"></span></div>
         <div id="towns"></div>
       </section>
@@ -288,10 +289,10 @@ textarea { width: 100%; min-height: 90px; background: #100f0d; color: var(--text
 'use strict';
 /* =====================================================================
    Grave Ambitions. A minimalist idle game.
-   Save key: localStorage 'grave-ambitions-v1'. Bump SAVE_VERSION and
+   Save key: localStorage 'grave-ambitions-deep-v1'. Bump SAVE_VERSION and
    extend migrate() if the state shape changes.
    ===================================================================== */
-const KEY = 'grave-ambitions-v1';
+const KEY = 'grave-ambitions-deep-v1';
 const SAVE_VERSION = 1;
 const OFFLINE_CAP = 8 * 3600; // seconds of catch-up when you come back
 
@@ -312,7 +313,7 @@ function fmt(n, dp = 0) {
   }
   return (neg ? '-' : '') + s;
 }
-const money = (n) => n < 1000 ? n.toFixed(2) + 'g' : fmt(n) + 'g';
+const money = (n) => (n < 10 ? fmt(n, 1) : fmt(n)) + ' marrow';
 function fmtTime(s) {
   s = Math.max(0, Math.ceil(s));
   if (s < 60) return s + 's';
@@ -328,13 +329,14 @@ function freshState(echoes = 0) {
   return {
     v: SAVE_VERSION, t: Date.now(), started: Date.now(), echoes,
     act: 1, ended: false,
-    bones: 25, gold: 0, charms: 0, sold: 0, carved: 0, dug: 0,
-    price: 0.25, whispers: 0,
+    bones: 0, gold: 0, dug: 0,   // gold is marrow; dug is bones gathered in all
+    body: 0, hp: 30,
+    floor: 1, deepest: 1, explored: 0, findAcc: 0, foe: null, fighting: false, autoFight: false, kills: 0,
+    tools: 0, armour: 0,
     seen: {},                 // panels revealed
-    skel: { total: 0, dig: 0, carve: 0, peddle: 0, guard: 0, soldier: 0 },
+    skel: { total: 0, dig: 0, scout: 0, war: 0, guard: 0, soldier: 0 },
     raised: 0, golems: 0,
-    crate: 10, autoCrate: false,
-    arcanaOn: false, arcana: 0, candles: 1, tomes: 1, favour: 0, favourAt: 1000, insight: 0,
+    arcanaOn: false, arcana: 0, candles: 1, tomes: 1, favour: 0, favourAt: 400, insight: 0,
     done: {},
     // act II
     souls: 0, wave: 0, broken: 0, waveT: 75, cracks: 0, hone: 0, rooms: 1,
@@ -382,31 +384,57 @@ function renderLog() {
    Numbers that come from rituals
    --------------------------------------------------------------------- */
 const echoM = () => 1 + 0.5 * S.echoes;
-const digClick = () => (has('picks') ? 5 : 1) * (has('ossuary') ? 4 : 1);
-const digRate = () => S.skel.dig * 0.6 * (has('spades') ? 2 : 1) * (has('ossuary') ? 3 : 1) * echoM();
-const carverRate = () => 1 * (1 + (has('phalanges') ? 0.5 : 0) + (has('rhythm') ? 1 : 0) + (has('etching') ? 1.5 : 0)) * echoM();
-const golemRate = () => 40 * (has('gravefire') ? 2 : 1) * (has('ossuary') ? 1.5 : 1) * echoM();
-const carveRate = () => S.skel.carve * carverRate() + S.golems * golemRate();
-const peddlerCap = () => 1.5 * (has('hoods') ? 2 : 1) * (has('patter') ? 2 : 1) * echoM();
-const marketCap = () => S.skel.peddle * peddlerCap() + S.towns * 60 * (has('patter') ? 2 : 1);
-const demandM = () => (has('rumours') ? 1.5 : 1) * (has('craze') ? 2 : 1) * (1 + S.towns * 0.5);
-const demand = () => 6 * Math.pow(1.2, S.whispers) * Math.pow(0.25 / S.price, 1.25) * demandM();
-const salesRate = () => Math.min(marketCap(), demand());
-const whisperCost = () => 30 * Math.pow(1.75, S.whispers);
-const crateBones = () => has('plaguepit') ? 400 : 100;
+const rich = () => Math.pow(1.2, S.floor - 1);                   // deeper floors hold more
+const digClick = () => Math.max(1, Math.floor((1 + S.body) * (has('picks') ? 5 : 1) * rich()));
+const bodyCost = () => Math.floor(10 * Math.pow(1.45, S.body));
+const scavEach = () => 0.6 * (has('sacks') ? 2 : 1) * (has('rhythm') ? 2 : 1) * (has('ossuary') ? 3 : 1) * (1 + 0.25 * S.tools) * echoM();
+const golemHaul = () => 30 * (has('ossuary') ? 1.5 : 1) * echoM();
+const digRate = () => (S.skel.dig * scavEach() + S.golems * golemHaul()) * rich();
+const floorSize = () => 1 + 0.12 * (S.floor - 1);
+const exploreClick = () => 4 / floorSize() * (has('echoes') ? 3 : 1);
+const scoutEach = () => 0.5 * (has('maps') ? 2 : 1) * (has('bats') ? 3 : 1) * echoM();
+const scoutRate = () => S.skel.scout * scoutEach() / floorSize();
+const warPower = () => 2 * (has('phalanges') ? 1.5 : 1) * (has('tactics') ? 2 : 1) * (has('banners') ? 2 : 1) * (has('marrowsteel') ? 3 : 1) * echoM();
+const golemMight = () => 20 * (has('gravefire') ? 2 : 1) * echoM();
+const might = () => (3 + 2 * S.body + S.skel.war * warPower() + S.golems * golemMight()) * (has('wrath') ? 2 : 1);
+const maxHp = () => (30 + 10 * S.body + 6 * S.skel.war + 60 * S.golems) * (1 + 0.2 * S.armour) * (has('ribs') ? 1.5 : 1) * echoM();
+const toolCost = () => Math.ceil(6 * Math.pow(1.7, S.tools));
+const armourCost = () => Math.ceil(8 * Math.pow(1.7, S.armour));
 const arcanaMax = () => S.tomes * 1000 * (has('library') ? 5 : 1);
 const arcanaRate = () => S.candles * 3 * (has('candelabra') ? 3 : 1) * echoM();
-const raiseCost = (n) => Math.floor(10 + 0.5 * n + 0.03 * Math.pow(n, 1.5));
-function raiseCostN(k) { let c = 0; for (let i = 0; i < k; i++) c += raiseCost(S.raised + i); return c; }
-const golemCost = () => ({ bones: Math.floor(1500 * Math.pow(1.12, S.golems)), gold: Math.floor(300 * Math.pow(1.12, S.golems)) });
-const idle = () => S.skel.total - S.skel.dig - S.skel.carve - S.skel.peddle - S.skel.guard - S.skel.soldier;
+// A lich holds an army together far more easily than a skeleton can.
+const raiseCost = (n) => Math.floor(10 + 2 * n + 0.03 * n * n / (S.act >= 2 ? 10 : 1));
+// Each new skeleton costs more the more you already hold together, so losses make the next ones cheaper.
+function raiseCostN(k) { let c = 0; for (let i = 0; i < k; i++) c += raiseCost(S.skel.total + i); return c; }
+const golemCost = () => ({ bones: Math.floor(4000 * Math.pow(1.15, S.golems)), gold: Math.floor(60 * Math.pow(1.15, S.golems)) });
+const idle = () => S.skel.total - S.skel.dig - S.skel.scout - S.skel.war - S.skel.guard - S.skel.soldier;
+
+// The things that live on each floor. Every fifth one guards a deeper stair.
+const FOES = [
+  'A nest of tomb rats', 'A blind cave toad', 'A ghoul gone feral', 'A pale cave crab', 'Mother Gnaw, queen of the rats',
+  'A puddle of grey ooze that wants you', 'A band of goblin scavengers', 'A hook-armed lurker', 'A cloud of chitter-bats', 'Ironbelly, the cave troll',
+  'A fungus colony that whispers', 'A patrol of deep gnomes', 'A web of corpse spiders', 'A basalt sentinel', 'The Drowned Abbot',
+  'A pack of shadow hounds', 'A wall of living jelly', 'A mind-eating eel', 'A forgotten war engine', 'Vhorza, the Worm that Waits'
+];
+const ZONES = ['The Upper Ossuary', 'The Flooded Galleries', 'The Fungal Warrens', 'The Drowned Cloister'];
+const DARKS = ['of the Lower Dark', 'of the Hollow Dark', 'of the Starless Dark', 'of the Last Dark'];
+const isBoss = (f) => f % 5 === 0;
+const foeStr = (f) => 30 * Math.pow(1.6, f - 1) * (isBoss(f) ? 1.6 : 1);
+const foeMaxHp = (f) => foeStr(f) * 5 * (isBoss(f) ? 2 : 1);
+const foeDps = (f) => foeStr(f) * 0.3;
+function foeName(f) {
+  const cyc = Math.floor((f - 1) / FOES.length);
+  return FOES[(f - 1) % FOES.length] + (cyc ? ' ' + DARKS[Math.min(cyc, DARKS.length) - 1] + (cyc > DARKS.length ? ' ' + (cyc - DARKS.length + 1) : '') : '');
+}
+const zoneName = (f) => ZONES[Math.floor((f - 1) / 5) % ZONES.length] + (f > 20 ? ', far below' : '');
+const marrowFor = (f) => Math.ceil(4 * Math.pow(1.4, f - 1) * (isBoss(f) ? 4 : 1) * (has('hunger') ? 2 : 1));
 
 // Act II
 const TRAPS = {
-  spike:   { name: 'Spike pits',          power: 5,    base: 120,   growth: 1.09, unlock: () => true },
-  blade:   { name: 'Swinging blades',     power: 30,   base: 1500,  growth: 1.09, unlock: () => has('blades') },
-  ceiling: { name: 'Collapsing ceilings', power: 160,  base: 15000, growth: 1.09, unlock: () => has('ceilings') },
-  mimic:   { name: 'Hungry mimics',       power: 900,  base: 120000, growth: 1.09, souls: 60, unlock: () => has('mimics') }
+  spike:   { name: 'Spike pits',          power: 5,    base: 40,   growth: 1.09, unlock: () => true },
+  blade:   { name: 'Swinging blades',     power: 30,   base: 400,  growth: 1.09, unlock: () => has('blades') },
+  ceiling: { name: 'Collapsing ceilings', power: 160,  base: 4000, growth: 1.09, unlock: () => has('ceilings') },
+  mimic:   { name: 'Hungry mimics',       power: 900,  base: 30000, growth: 1.09, souls: 60, unlock: () => has('mimics') }
 };
 const MINIONS = {
   ghoul:  { name: 'Ghouls',      power: 20,   souls: 8,   bones: 400,   growth: 1.07, unlock: () => has('ghouls') },
@@ -424,7 +452,7 @@ function defence() {
 }
 const fixtures = () => Object.values(S.traps).reduce((a, b) => a + b, 0) + Object.values(S.minions).reduce((a, b) => a + b, 0);
 const capacity = () => S.rooms * 10 * (has('necropolis') ? 3 : 1);
-const roomCost = () => Math.floor(400 * Math.pow(2.1, S.rooms - 1));
+const roomCost = () => Math.floor(150 * Math.pow(2.1, S.rooms - 1));
 const trapCost = (k) => Math.floor(TRAPS[k].base * Math.pow(TRAPS[k].growth, S.traps[k]));
 const minionCost = (k) => {
   const m = MINIONS[k], f = Math.pow(m.growth, S.minions[k]);
@@ -445,8 +473,8 @@ const TOWNS = [
   { name: 'Highcrest', kind: 'a cathedral city',            garrison: 25000 },
   { name: 'Aurelion',  kind: 'the gilded capital',          garrison: 80000 }
 ];
-const tribute = () => { let g = 0; for (let i = 0; i < S.towns; i++) g += 3 * Math.pow(4, i); return g; };
-const graveBones = () => { let b = 0; for (let i = 0; i < S.towns; i++) b += 6 * Math.pow(4, i); return b * (has('ossuary') ? 2 : 1); };
+const tribute = () => { let g = 0; for (let i = 0; i < S.towns; i++) g += 1 * Math.pow(4, i); return g; };
+const graveBones = () => { let b = 0; for (let i = 0; i < S.towns; i++) b += 200 * Math.pow(4, i); return b * (has('ossuary') ? 2 : 1); };
 
 // Act III
 const WORLD = 40e6;
@@ -465,36 +493,37 @@ const crusadeInterval = () => 120;
    --------------------------------------------------------------------- */
 const RITUALS = [
   // Act I
-  { id: 'picks', act: 1, name: 'Knucklebone Picks', d: 'Digging by hand turns up 5 bones.', cost: { arcana: 150 }, show: () => true },
-  { id: 'spades', act: 1, name: 'Grave Spades', d: 'Diggers work twice as fast.', cost: { arcana: 300 }, show: () => S.skel.dig > 0 },
-  { id: 'phalanges', act: 1, name: 'Sharpened Phalanges', d: 'Carvers work 50% faster.', cost: { arcana: 500 }, show: () => S.skel.carve > 0 },
-  { id: 'hoods', act: 1, name: 'Deeper Hoods', d: 'Peddlers frighten fewer customers. Each carries twice as much.', cost: { arcana: 700 }, show: () => S.skel.peddle > 0 },
-  { id: 'dreaming', act: 1, name: 'The Dreaming Skull', d: 'When your arcana is full, your mind wanders and gathers insight.', cost: { arcana: 1000 }, show: () => S.tomes >= 1 && S.done.picks },
-  { id: 'rumours', act: 1, name: 'Hollow Rumours', d: 'Tell the town the charms ward off something worse. Appetite +50%.', cost: { arcana: 1500 }, show: () => S.whispers >= 2 },
-  { id: 'rhythm', act: 1, name: "Whittler's Rhythm", d: 'Carvers work faster again (+100%).', cost: { arcana: 2000 }, show: () => has('phalanges') },
-  { id: 'contract', act: 1, name: "The Gravedigger's Contract", d: 'He will leave sacks at the crypt door whenever you run low.', cost: { arcana: 2200 }, show: () => S.seen.pBroker },
-  { id: 'patter', act: 1, name: 'Rattling Patter', d: 'Peddlers learn a sales pitch. Each carries twice as much.', cost: { arcana: 2500 }, show: () => has('hoods') },
-  { id: 'plaguepit', act: 1, name: 'A Plague-pit Survey', d: 'The gravedigger knows where the old plague pits are. Sacks hold 400 bones.', cost: { arcana: 3500 }, show: () => has('contract') },
-  { id: 'etching', act: 1, name: 'Masterwork Etching', d: 'Carvers work faster still (+150%).', cost: { arcana: 4500, insight: 5 }, show: () => has('rhythm') },
-  { id: 'craze', act: 1, name: 'The Charm Craze', d: 'Every child in town must have one. Appetite doubles.', cost: { insight: 12 }, show: () => has('dreaming') && has('rumours') },
-  { id: 'golems', act: 1, name: 'Rite of the Bone Golem', d: 'Bind a thousand bones into a single tireless carver.', cost: { arcana: 5000, insight: 15 }, show: () => has('etching') },
-  { id: 'tithe', act: 1, name: 'A Dark Tithe', d: 'Something below the crypt accepts gold. Gain 2 favour.', cost: { gold: 2500, arcana: 2000 }, show: () => S.sold >= 20000 },
-  { id: 'gravefire', act: 1, name: 'Grave-fire Cores', d: 'Golems burn hotter and carve twice as fast.', cost: { arcana: 8000, insight: 30 }, show: () => S.golems >= 1 },
-  { id: 'ascend', act: 1, name: 'The Long Ritual', d: 'Shed the last of your marrow. Become a lich.', cost: { arcana: 8000, insight: 30, gold: 8000 }, show: () => has('golems'),
+  { id: 'picks', act: 1, name: 'Knucklebone Picks', d: 'Rummaging turns up five times the bones.', cost: { arcana: 100 }, show: () => true },
+  { id: 'sacks', act: 1, name: 'Shroud Sacks', d: 'Scavengers carry twice as much.', cost: { arcana: 250 }, show: () => S.skel.dig > 0 },
+  { id: 'maps', act: 1, name: 'Chalk Maps', d: 'Scouts mark the walls. They explore twice as fast.', cost: { arcana: 400 }, show: () => S.skel.scout > 0 },
+  { id: 'phalanges', act: 1, name: 'Sharpened Phalanges', d: 'Warriors fight 50% harder.', cost: { arcana: 500 }, show: () => S.skel.war > 0 },
+  { id: 'echoes', act: 1, name: 'Listening to Echoes', d: 'Click your teeth and listen. Exploring by hand goes three times as far.', cost: { arcana: 700 }, show: () => S.deepest >= 2 },
+  { id: 'dreaming', act: 1, name: 'The Dreaming Skull', d: 'When your arcana is full, your mind wanders and gathers insight.', cost: { arcana: 1000 }, show: () => has('picks') },
+  { id: 'ribs', act: 1, name: 'Ribcage Shields', d: 'Every skeleton holds together better. Integrity +50%.', cost: { arcana: 1200 }, show: () => S.kills >= 2 },
+  { id: 'hunger', act: 1, name: 'The Marrow Hunger', d: 'Crack every bone of every kill. Foes yield twice the marrow.', cost: { arcana: 1500 }, show: () => S.kills >= 3 },
+  { id: 'rhythm', act: 1, name: "Gatherer's Rhythm", d: 'Scavengers work twice as fast again.', cost: { arcana: 2000 }, show: () => has('sacks') },
+  { id: 'instinct', act: 1, name: 'Killing Instinct', d: 'Once you are whole again, you go back and fight on your own.', cost: { arcana: 2500, insight: 3 }, show: () => S.deepest >= 4 },
+  { id: 'tactics', act: 1, name: 'Phalanx Tactics', d: 'Warriors lock shields. They fight twice as hard.', cost: { arcana: 3000, insight: 5 }, show: () => has('phalanges') },
+  { id: 'tithe', act: 1, name: 'A Dark Tithe', d: 'Pour marrow down a crack in the floor. Something drinks it. Gain 2 favour.', cost: { gold: 300, arcana: 2000 }, show: () => S.kills >= 6 },
+  { id: 'bats', act: 1, name: 'Bat Familiars', d: 'Each scout carries a bat that sees in the dark. Scouts explore three times as fast.', cost: { arcana: 3500, insight: 8 }, show: () => has('maps') },
+  { id: 'golems', act: 1, name: 'Rite of the Bone Golem', d: 'Bind thousands of bones into one great body that hauls and fights.', cost: { arcana: 5000, insight: 15 }, show: () => S.deepest >= 6 },
+  { id: 'wrath', act: 1, name: 'Grave Wrath', d: 'Your hatred of the living spreads to everything you raise. All might doubles.', cost: { arcana: 6000, insight: 20 }, show: () => S.deepest >= 8 },
+  { id: 'gravefire', act: 1, name: 'Grave-fire Cores', d: 'Golems burn hotter and fight twice as hard.', cost: { arcana: 8000, insight: 30 }, show: () => S.golems >= 1 },
+  { id: 'ascend', act: 1, name: 'The Long Ritual', d: 'Burn your own bones in green fire. Become a lich.', cost: { arcana: 8000, insight: 30, gold: 1500 }, show: () => has('golems') && S.deepest >= 10,
     fx: ascend },
   // Act II
   { id: 'ghouls', act: 2, name: 'Bind the Ghouls', d: 'Hungry things in the sewers will guard your halls for souls and bones.', cost: { arcana: 2000 }, show: () => S.act >= 2 },
   { id: 'massraise', act: 2, name: 'Mass Raising', d: 'Raise skeletons ten at a time.', cost: { arcana: 2500 }, show: () => S.act >= 2 },
-  { id: 'blades', act: 2, name: 'Clockwork Blades', d: 'A trap that swings. Costs gold.', cost: { arcana: 3000 }, show: () => S.act >= 2 && S.traps.spike >= 3 },
-  { id: 'banners', act: 2, name: 'Dread Banners', d: 'Skeleton guards and soldiers fight twice as hard.', cost: { arcana: 4000 }, show: () => S.act >= 2 && S.skel.soldier + S.skel.guard > 0 },
-  { id: 'cursed', act: 2, name: 'Cursed Charms', d: 'Each charm sold carries back a sliver of its owner. Charms yield souls.', cost: { arcana: 5000, souls: 20 }, show: () => S.act >= 2 && S.wave >= 2 },
-  { id: 'ossuary', act: 2, name: 'Ossuary Mills', d: 'Diggers work three times as fast, golems faster, graveyards yield double.', cost: { arcana: 6000 }, show: () => S.act >= 2 && S.towns >= 1 },
+  { id: 'blades', act: 2, name: 'Clockwork Blades', d: 'A trap that swings. Costs marrow.', cost: { arcana: 3000 }, show: () => S.act >= 2 && S.traps.spike >= 3 },
+  { id: 'banners', act: 2, name: 'Dread Banners', d: 'Warriors, guards and soldiers fight twice as hard.', cost: { arcana: 4000 }, show: () => S.act >= 2 && S.skel.soldier + S.skel.guard > 0 },
+  { id: 'lanterns', act: 2, name: 'Lanterns of the Deep', d: 'Hang soul-lanterns down the stair. Every floor you have reached sends souls up to you.', cost: { arcana: 5000, souls: 20 }, show: () => S.act >= 2 && S.wave >= 2 },
+  { id: 'ossuary', act: 2, name: 'Ossuary Mills', d: 'Scavengers work three times as fast, golems haul more, graveyards yield double.', cost: { arcana: 6000 }, show: () => S.act >= 2 && S.towns >= 1 },
   { id: 'library', act: 2, name: 'A Library of Skin', d: 'Each tome holds five times as much arcana.', cost: { arcana: 8000, insight: 30 }, show: () => S.act >= 2 },
   { id: 'wards', act: 2, name: 'Phylactery Wards', d: 'Your sorcery doubles, and defeats cost you half as much.', cost: { arcana: 9000, souls: 60 }, show: () => S.act >= 2 && (S.cracks > 0 || S.wave >= 6) },
   { id: 'wraiths', act: 2, name: 'Call the Wraiths', d: 'Cold things that drift through walls. Expensive in souls.', cost: { arcana: 12000, insight: 40 }, show: () => has('ghouls') && S.minions.ghoul >= 3 },
   { id: 'ceilings', act: 2, name: 'Undermined Ceilings', d: 'Whole rooms that come down on the heroes.', cost: { arcana: 14000 }, show: () => has('blades') },
   { id: 'candelabra', act: 2, name: 'The Black Candelabra', d: 'Each candle gives three times the arcana.', cost: { arcana: 15000, insight: 50 }, show: () => has('library') },
-  { id: 'marrowsteel', act: 2, name: 'Marrowsteel', d: 'Forge armour from heroes’ bones. Soldiers fight three times as hard.', cost: { arcana: 20000, souls: 150 }, show: () => S.towns >= 2 },
+  { id: 'marrowsteel', act: 2, name: 'Marrowsteel', d: 'Forge armour from heroes’ bones. Warriors and soldiers fight three times as hard.', cost: { arcana: 20000, souls: 150 }, show: () => S.towns >= 2 },
   { id: 'cruelty', act: 2, name: 'Inventive Cruelty', d: 'Traps deal double, minions half again as much.', cost: { arcana: 25000, insight: 70 }, show: () => has('ceilings') },
   { id: 'necropolis', act: 2, name: 'The Necropolis', d: 'Hollow out the hill. Every room holds three times the fixtures.', cost: { arcana: 30000, souls: 300 }, show: () => S.rooms >= 4 },
   { id: 'fingers', act: 2, name: 'Finger of Death', d: 'Point. Your sorcery is four times as strong.', cost: { arcana: 40000, souls: 500 }, show: () => S.hone >= 5 },
@@ -540,7 +569,7 @@ function doRitual(id) {
   S.done[id] = true;
   say(`Ritual complete: ${r.name}.`);
   if (id === 'tithe') S.favour += 2;
-  if (id === 'contract') S.autoCrate = true;
+  if (id === 'instinct') S.autoFight = true;
   if (id === 'autospire') S.autoSpire = true;
   if (id === 'autopit') S.autoPit = true;
   if (r.fx) r.fx();
@@ -554,13 +583,13 @@ function doRitual(id) {
 function ascend() {
   S.act = 2;
   S.waveT = 90;
-  say('Your marrow burns away. Green fire fills your skull. You are a lich.');
-  setTimeout(() => say('Word reaches the town. Somewhere, a bard tunes a lute. Heroes are coming.'), 2500);
+  say('Your bones burn and do not burn away. Green fire fills your skull. You are a lich.');
+  setTimeout(() => say('Far above, word reaches a town. Somewhere, a bard tunes a lute. Heroes are coming down.'), 2500);
 }
 function beginNight() {
   S.act = 3;
   S.living = WORLD;
-  S.corpses = 250000 + S.skel.total * 50;
+  S.corpses = 250000 + S.skel.total * 50 + S.deepest * 5000;
   S.undead = S.skel.soldier * 20;
   S.pits = Math.max(S.pits, 1);
   S.crusadeT = 150;
@@ -577,48 +606,106 @@ function theEnd() {
    Actions
    --------------------------------------------------------------------- */
 const actions = {
-  bDig() { const n = digClick(); S.bones += n; S.dug += n; reveal('pCrypt'); },
-  bCarve() { if (S.bones >= 1) { S.bones -= 1; S.charms += 1; S.carved += 1; } },
-  bHawk() {
-    if (S.charms >= 1) {
-      S.charms -= 1; S.sold += 1; S.gold += S.price;
-      if (S.sold === 1) say('A farmer’s wife buys a charm from the hooded figure at the crossroads. She does not look too closely.');
-    }
+  bDig() {
+    const n = digClick(); S.bones += n; S.dug += n;
+    if (S.dug === n) say('You scrape through the rubble. A rib. A finger. Good.');
   },
-  bPriceUp() { S.price = Math.round((S.price + (S.price >= 10 ? 1 : S.price >= 1 ? 0.1 : 0.01)) * 100) / 100; },
-  bPriceDn() { S.price = Math.max(0.01, Math.round((S.price - (S.price > 10 ? 1 : S.price > 1 ? 0.1 : 0.01)) * 100) / 100); },
-  bWhisper() { const c = whisperCost(); if (S.gold >= c) { S.gold -= c; S.whispers++; say(pick(RUMOURS)); } },
-  bCrate() { buyCrate(true); },
+  bBody() {
+    const c = bodyCost();
+    if (S.bones < c) return;
+    S.bones -= c; S.body++; S.hp += 10;
+    if (S.body === 1) say('You fit a thicker thighbone into yourself. You feel sturdier, and you can carry more.');
+  },
+  bExplore() { explore(exploreClick(), true); },
+  bFight() { if (S.foe && !S.fighting && S.hp > 0) { S.fighting = true; if (S.kills === 0 && !S.seen.fought) { S.seen.fought = 1; say('You raise your fists. They are only bones. So are you.'); } } },
+  bRetreat() { if (S.fighting) { S.fighting = false; say('You fall back up the stair to pull yourself together.'); } },
+  bTool() { const c = toolCost(); if (S.gold >= c) { S.gold -= c; S.tools++; } },
+  bArmour() { const c = armourCost(); if (S.gold >= c) { S.gold -= c; S.armour++; } },
   bRaise() { raise(1); },
   bRaise10() { raise(10); },
   bGolem() {
     const c = golemCost();
-    if (S.bones >= c.bones && S.gold >= c.gold) { S.bones -= c.bones; S.gold -= c.gold; S.golems++; if (S.golems === 1) say('The golem stands. It picks up a knife and begins to carve.'); }
+    if (S.bones >= c.bones && S.gold >= c.gold) { S.bones -= c.bones; S.gold -= c.gold; S.golems++; if (S.golems === 1) say('The golem stands, three times your height. It picks up a boulder to see if it can.'); }
   },
   bCandle() { if (S.favour > 0) { S.favour--; S.candles++; } },
   bTome() { if (S.favour > 0) { S.favour--; S.tomes++; } },
-  bRoom() { const c = roomCost(); if (S.gold >= c) { S.gold -= c; S.rooms++; say(`You hollow out room ${S.rooms}.`); } },
+  bRoom() { const c = roomCost(); if (S.gold >= c) { S.gold -= c; S.rooms++; say(`You hollow out hall ${S.rooms}.`); } },
   bHone() { const c = honeCost(); if (S.souls >= c) { S.souls -= c; S.hone++; } },
   bLure() { if (S.act === 2) S.waveT = 0; },
   bSpire() { const c = spireCost(); if (S.undead >= c) { S.undead -= c; S.spires++; if (S.spires === 1) say('A spire of fused bodies rises. Grey breath pours from its crown.'); } },
   bPit() { const c = pitCost(); if (S.souls >= c) { S.souls -= c; S.pits++; } }
 };
 
-const RUMOURS = [
-  'In the Drowned Rat, someone swears the charm kept the wolves off.',
-  'A tinker says bone charms are all the fashion in the capital.',
-  'A priest preaches against the charms. Sales rise.',
-  'A child is cured of the cough. A charm was under her pillow.',
-  'The miller’s cow gave twice the milk. He had a charm.',
-  'They say the hooded peddlers never blink.'
-];
-
-function buyCrate(manual) {
-  if (S.gold < S.crate) return false;
-  S.gold -= S.crate; S.bones += crateBones();
-  S.crate += 0.6 + S.crate * 0.02;
-  if (manual && !S.seen.boughtCrate) { S.seen.boughtCrate = 1; say('The gravedigger counts your coins twice. He leaves the sack and walks away fast.'); }
-  return true;
+/* ---------------------------------------------------------------------
+   The Deep: explore a floor, meet what lives there, go down
+   --------------------------------------------------------------------- */
+let lastFindSay = 0;
+function find(byHand) {
+  const r = Math.random();
+  let msg;
+  if (r < 0.75) {
+    const b = Math.ceil(15 * rich() * (1 + 0.2 * S.body));
+    S.bones += b; S.dug += b;
+    msg = `A collapsed alcove full of the old dead. +${fmt(b)} bones.`;
+  } else if (r < 0.97) {
+    const m = Math.ceil(Math.pow(1.35, S.floor - 1));
+    S.gold += m;
+    msg = `Something died here and nothing finished it. +${money(m)}.`;
+  } else if (S.arcanaOn) {
+    S.arcana = Math.min(arcanaMax(), S.arcana + 200);
+    msg = 'A rotted book, still legible in places. +200 arcana.';
+    lastFindSay = 0;
+  } else {
+    const b = Math.ceil(40 * rich()); S.bones += b; S.dug += b;
+    msg = `A whole skeleton, sitting against a wall as if waiting. +${fmt(b)} bones.`;
+  }
+  const now = Date.now();
+  if (byHand && now - lastFindSay > 4000) { lastFindSay = now; say(msg); }
+}
+function explore(amount, byHand) {
+  if (S.foe) {
+    // The way down is blocked, but the floor can still be picked over.
+    S.findAcc += amount * 0.5;
+    while (S.findAcc >= 6) { S.findAcc -= 6; find(byHand); }
+    return;
+  }
+  S.explored += amount; S.findAcc += amount;
+  while (S.findAcc >= 6) { S.findAcc -= 6; find(byHand); }
+  if (S.explored >= 100) {
+    S.explored = 100;
+    S.foe = { hp: foeMaxHp(S.floor) };
+    say(`${foeName(S.floor)} ${isBoss(S.floor) ? 'guards the great stair down' : 'blocks the way down'}.`);
+  }
+}
+function foeSlain() {
+  const f = S.floor, m = marrowFor(f);
+  S.gold += m; S.kills++;
+  let msg = `${foeName(f)} lies still. +${money(m)}.`;
+  if (isBoss(f)) { S.favour++; msg += ' Something far below is pleased. +1 favour.'; }
+  S.floor++; S.deepest = Math.max(S.deepest, S.floor);
+  S.explored = 0; S.findAcc = 0; S.foe = null; S.fighting = false;
+  say(msg + ` You go down to floor ${S.floor}.`);
+  if (S.kills === 1) say('It had marrow in it. Marrow is worth more than bones. You start a pile.');
+}
+function foeWins() {
+  const lost = Math.floor(S.skel.war * 0.25);
+  S.skel.war -= lost; S.skel.total -= lost;
+  S.fighting = false; S.hp = 0;
+  S.foe.hp = foeMaxHp(S.floor);
+  say(`${foeName(S.floor)} scatters you across the floor.${lost ? ' ' + fmt(lost) + ' warriors do not get up.' : ''} You crawl back together. It licks its wounds.`);
+}
+function fightStep(dt) {
+  if (S.foe && S.fighting) {
+    S.foe.hp -= might() * dt;
+    S.hp -= foeDps(S.floor) * dt;
+    if (S.foe.hp <= 0) foeSlain();
+    else if (S.hp <= 0) foeWins();
+  }
+  const mx = maxHp();
+  if (!S.fighting) S.hp = Math.min(mx, S.hp + mx * 0.06 * dt);
+  S.hp = Math.min(S.hp, mx);
+  // Instinct only goes back in when it can win, so it never throws warriors away.
+  if (S.foe && !S.fighting && has('instinct') && S.autoFight && S.hp >= mx * 0.999 && S.foe.hp / might() < S.hp / foeDps(S.floor)) S.fighting = true;
 }
 
 function raise(k) {
@@ -626,13 +713,13 @@ function raise(k) {
   if (S.bones < c) return;
   S.bones -= c; S.raised += k; S.skel.total += k;
   if (S.skel.total === 1) say('You arrange the bones. You say a word you do not remember learning. It stands.');
-  else if (S.skel.total === 2) say('Two of you now. Put them to work.');
+  else if (S.skel.total === 2) say('Two of you now. Send them to work.');
 }
 
 function job(kind, delta) {
   if (delta > 0) { const n = Math.min(delta, idle()); S.skel[kind] += n; }
   else { const n = Math.min(-delta, S.skel[kind]); S.skel[kind] -= n; }
-  if (kind === 'peddle' && S.skel.peddle > 0 && !S.seen.peddled) { S.seen.peddled = 1; say('A skeleton in a borrowed cloak walks into town with a tray of charms.'); }
+  if (kind === 'scout' && S.skel.scout > 0 && !S.seen.scouted) { S.seen.scouted = 1; say('A skeleton wanders off into the dark, feeling the walls.'); }
   render();
 }
 
@@ -659,8 +746,8 @@ function march(i) {
     S.skel.soldier -= lost; S.skel.total -= lost;
     S.towns++;
     S.souls += Math.ceil(t.garrison / 8);
-    say(`${t.name} falls. ${fmt(lost)} soldiers crumble. Its graveyard is yours, and its people will pay.`);
-    if (S.towns === 1) say('The kingdom has noticed. The heroes will come more often now, and stronger.');
+    say(`${t.name} falls. ${fmt(lost)} soldiers crumble. Its graveyard is yours, and its butchers will send you marrow.`);
+    if (S.towns === 1) say('The surface has noticed you. Heroes will come down more often now, and stronger.');
     if (S.towns === TOWNS.length) say('Aurelion’s gilded gates hang open. There is nothing left to march on. Not here.');
   } else {
     const lost = Math.ceil(S.skel.soldier * 0.5);
@@ -722,7 +809,7 @@ function heroesArrive() {
     S.gold *= keep; S.bones *= keep;
     // The kingdom believes you destroyed, so the next parties are weaker.
     S.wave = Math.max(0, S.wave - 3);
-    text = `${party}. Strength ${fmt(P)}. They reached your throne and struck your phylactery. You re-form hours later. They took ${Math.round((1 - keep) * 100)}% of your gold and bones, and the kingdom thinks you are gone.`;
+    text = `${party}. Strength ${fmt(P)}. They reached your throne and struck your phylactery. You re-form hours later. They took ${Math.round((1 - keep) * 100)}% of your marrow and bones, and the surface thinks you are gone.`;
     say('A crack runs through your phylactery. The next heroes will be lesser ones, but you will need a deeper dungeon or stronger sorcery.');
   }
   if (lost) text += ` You lost ${fmt(lost)} defenders.`;
@@ -733,8 +820,8 @@ function heroesArrive() {
 function win(w, P) {
   S.wave = w; S.broken++;
   const souls = Math.ceil(3 * Math.pow(1.2, w));
-  S.souls += souls; S.gold += P * 2; S.bones += P * 3;
-  if (S.broken % 3 === 0) { S.favour++; say(`Party ${S.broken} broken. Something below the crypt is pleased. +1 favour.`); }
+  S.souls += souls; S.gold += P * 0.5; S.bones += P * 30;
+  if (S.broken % 3 === 0) { S.favour++; say(`Party ${S.broken} broken. Something far below is pleased. +1 favour.`); }
   else if (S.broken === 1) say('Their bones are good bones. Their souls are better.');
 }
 
@@ -769,32 +856,22 @@ function step(dt) {
   // bones
   const dug = (digRate() + graveBones()) * dt;
   S.bones += dug; S.dug += dug;
-  // carving
-  const c = Math.min(carveRate() * dt, S.bones);
-  S.bones -= c; S.charms += c; S.carved += c;
-  // selling
-  const s = Math.min(salesRate() * dt, S.charms);
-  S.charms -= s; S.sold += s; S.gold += s * S.price;
-  if (has('cursed')) S.souls += s * 0.004;
+  // the Deep
+  if (S.seen.pDeep && scoutRate() > 0) explore(scoutRate() * dt, false);
+  fightStep(dt);
   // tribute
   S.gold += tribute() * dt;
-  // gravedigger's prices wander back toward 10g
-  S.crate += ((10 - S.crate) * 0.015 + rnd(-0.12, 0.12)) * dt;
-  S.crate = Math.min(40, Math.max(5, S.crate));
-  if (S.autoCrate && has('contract')) {
-    let guard = 0;
-    while (S.bones < Math.max(50, carveRate() * 2) && S.gold >= S.crate && guard++ < 20) buyCrate(false);
-  }
+  if (has('lanterns')) S.souls += 0.02 * S.deepest * dt;
   // arcana
   if (S.arcanaOn) {
     const max = arcanaMax();
     if (S.arcana >= max - 1e-6 && has('dreaming')) S.insight += 0.02 * Math.sqrt(S.candles) * dt * echoM();
     S.arcana = Math.min(max, S.arcana + arcanaRate() * dt);
-    while (S.sold >= S.favourAt) {
-      S.favour++; S.favourAt = Math.ceil(S.favourAt * 1.5);
-      say('Your charms have spread far enough to please something. +1 dark favour.');
+    while (S.dug >= S.favourAt) {
+      S.favour++; S.favourAt = Math.ceil(S.favourAt * 1.8);
+      say('Your bone pile has grown tall enough to please something far below. +1 dark favour.');
     }
-  } else if (S.sold >= 300) {
+  } else if (S.dug >= 150) {
     S.arcanaOn = true;
     say('Something stirs in your empty skull. A thought, then another.');
   }
@@ -835,9 +912,9 @@ function txt(id, s) { const e = $(id); if (e.textContent !== s) e.textContent = 
 function dis(id, off) { const e = $(id); if (e.disabled !== off) e.disabled = off; }
 
 const JOBS = [
-  { k: 'dig', name: 'Diggers', note: () => `${fmt(0.6 * (has('spades') ? 2 : 1) * (has('ossuary') ? 3 : 1) * echoM(), 1)} bones/s each` },
-  { k: 'carve', name: 'Carvers', note: () => `${fmt(carverRate(), 1)} charms/s each` },
-  { k: 'peddle', name: 'Peddlers', note: () => `carry ${fmt(peddlerCap(), 1)}/s each to town` },
+  { k: 'dig', name: 'Scavengers', note: () => `${fmt(scavEach() * rich(), 1)} bones/s each` },
+  { k: 'scout', name: 'Scouts', note: () => `${fmt(scoutEach() / floorSize(), 2)}% of a floor/s each` },
+  { k: 'war', name: 'Warriors', note: () => `${fmt(warPower() * (has('wrath') ? 2 : 1), 0)} might each` },
   { k: 'guard', name: 'Guards', note: () => `${fmt(guardPower(), 0)} defence each`, act: 2 },
   { k: 'soldier', name: 'Soldiers', note: () => `${fmt(soldierPower(), 0)} might each`, act: 2 }
 ];
@@ -894,20 +971,20 @@ function render() {
 
   // headline
   let head;
-  if (a <= 2) head = `Charms sold: ${fmt(S.sold)}`;
+  if (a <= 2) head = `Bones gathered: ${fmt(S.dug)}<small>Floor ${S.floor} of the Deep</small>`;
   else if (a === 3) head = `The living: ${fmt(S.living)}`;
   else head = 'The living: 0';
-  txt('headline', head);
+  if ($('headline').innerHTML !== head) $('headline').innerHTML = head;
 
   // unlocks
-  if (S.dug >= 5 || S.carved > 0) S.seen.carveHint = 1;
-  if (S.carved >= 3) reveal('pMarket');
-  if (S.gold >= 5 || S.sold >= 25) reveal('pSkel');
-  if (S.skel.total >= 3 || S.sold >= 120) reveal('pBroker');
+  if (S.dug >= 10) S.seen.body = 1;
+  if (S.dug >= 20) { if (!S.seen.pDeep) say('Behind a fallen slab there is a stair going down. Then another below it.'); reveal('pDeep'); }
+  if (S.dug >= 60 || S.kills >= 1) reveal('pSkel');
+  if (S.kills >= 1) reveal('pMarket');
   if (S.arcanaOn) { reveal('pArcana'); reveal('pRituals'); }
 
   const act12 = a <= 2;
-  vis('pCrypt', act12); vis('pMarket', act12 && S.seen.pMarket); vis('pBroker', act12 && S.seen.pBroker);
+  vis('pCrypt', act12); vis('pDeep', act12 && S.seen.pDeep); vis('pMarket', act12 && S.seen.pMarket);
   vis('pSkel', act12 && S.seen.pSkel);
   vis('pArcana', a <= 3 && S.seen.pArcana); vis('pRituals', a <= 3 && S.seen.pRituals);
   vis('pDungeon', a === 2); vis('pHeroes', a === 2); vis('pLegion', a === 2);
@@ -917,25 +994,42 @@ function render() {
   if (act12) {
     txt('vBones', fmt(S.bones));
     vis('rBoneRate', digRate() + graveBones() > 0); txt('vBoneRate', fmt(digRate() + graveBones(), 1));
-    txt('vCharms', fmt(S.charms));
-    vis('rCarveRate', carveRate() > 0); txt('vCarveRate', fmt(carveRate(), 1));
-    txt('cDig', `+${digClick()} bone${digClick() > 1 ? 's' : ''}`);
-    txt('cHawk', money(S.price));
-    dis('bCarve', S.bones < 1); dis('bHawk', S.charms < 1);
-    vis('bHawk', S.carved > 0);
-    vis('bCarve', S.dug > 0 || S.carved > 0);
-    vis('nCrypt', S.sold < 40);
+    txt('cDig', `+${fmt(digClick())} bone${digClick() > 1 ? 's' : ''}`);
+    vis('rBody', S.seen.body); vis('bBody', S.seen.body);
+    txt('vBody', `reinforced ${S.body}×`);
+    txt('cBody', fmt(bodyCost()) + ' bones'); dis('bBody', S.bones < bodyCost());
+    vis('nCrypt', S.dug < 300);
 
-    txt('vGold', money(S.gold));
-    txt('vPrice', money(S.price));
-    txt('vDemand', fmt(demand(), 1) + '/s');
-    txt('vSoldRate', fmt(Math.min(salesRate(), S.charms > 1 ? Infinity : carveRate()), 1));
-    txt('vWhispers', String(S.whispers));
-    txt('cWhisper', money(whisperCost())); dis('bWhisper', S.gold < whisperCost());
+    // the Deep
+    txt('hFloor', `Floor ${S.floor}${isBoss(S.floor) ? ' · a great stair' : ''}`);
+    txt('kZone', zoneName(S.floor));
+    txt('vExplored', S.foe ? 'explored' : Math.floor(S.explored) + '% explored');
+    $('barExplore').style.width = S.explored.toFixed(1) + '%';
+    txt('lExplore', S.foe ? 'Search the floor' : 'Explore'); txt('cExplore', S.foe ? 'bones, marrow' : `+${fmt(exploreClick(), 1)}%`);
+    vis('rScoutRate', scoutRate() > 0 && !S.foe); txt('vScoutRate', fmt(scoutRate(), 2) + '%');
+    vis('foeBox', !!S.foe);
+    if (S.foe) {
+      const fm = foeMaxHp(S.floor);
+      txt('kFoe', foeName(S.floor));
+      txt('vFoeHp', `${fmt(Math.max(0, S.foe.hp))} / ${fmt(fm)}`);
+      $('barFoe').style.width = (100 * Math.max(0, S.foe.hp) / fm).toFixed(1) + '%';
+      const tKill = S.foe.hp / might(), tDie = S.hp / foeDps(S.floor);
+      txt('nFoe', S.fighting ? (tKill < tDie ? 'You are winning.' : 'You are losing. Fall back and grow stronger?') :
+        `It hits for ${fmt(foeDps(S.floor), 1)} a second. ${tKill < maxHp() / foeDps(S.floor) ? 'You could take it, whole.' : 'You are not ready for it yet.'}`);
+      dis('bFight', S.fighting || S.hp <= 0); dis('bRetreat', !S.fighting);
+      txt('bFight', S.fighting ? 'Fighting…' : 'Fight');
+      vis('lAutoFight', has('instinct')); $('xAutoFight').checked = S.autoFight;
+    }
+    txt('vMight', fmt(might(), 1));
+    const mx = maxHp();
+    txt('vHp', `${fmt(Math.max(0, S.hp))} / ${fmt(mx)}`);
+    $('barHp').style.width = (100 * Math.max(0, S.hp) / mx).toFixed(1) + '%';
+    txt('vDeepest', String(S.deepest));
 
-    txt('vCrate', `${fmt(crateBones())} bones for ${money(S.crate)}`);
-    txt('cCrate', money(S.crate)); dis('bCrate', S.gold < S.crate);
-    vis('lAutoCrate', has('contract')); $('xAutoCrate').checked = S.autoCrate;
+    // trophies
+    txt('vGold', money(S.gold)); txt('vKills', fmt(S.kills));
+    txt('vTools', String(S.tools)); txt('nTools', `scavengers +25% each · ${money(toolCost())}`); dis('bTool', S.gold < toolCost());
+    txt('vArmour', String(S.armour)); txt('nArmour', `integrity +20% each · ${money(armourCost())}`); dis('bArmour', S.gold < armourCost());
 
     txt('vSkel', fmt(S.skel.total)); txt('vIdle', fmt(idle()));
     const rc = raiseCostN(1); txt('cRaise', fmt(rc) + ' bones'); dis('bRaise', S.bones < rc);
@@ -961,7 +1055,7 @@ function render() {
     $('barArcana').style.width = (100 * S.arcana / max).toFixed(1) + '%';
     vis('rInsight', has('dreaming')); txt('vInsight', fmt(S.insight, 1));
     txt('vFavour', String(S.favour));
-    txt('vNextFavour', a <= 2 ? `${fmt(S.favourAt)} sold` + (a === 2 ? ` or ${3 - (S.broken % 3)} more parties` : '') : 'none');
+    txt('vNextFavour', a <= 2 ? `${fmt(S.favourAt)} bones, or a great-stair kill` + (a === 2 ? `, or ${3 - (S.broken % 3)} more parties` : '') : 'none');
     txt('vCandles', String(S.candles)); txt('vTomes', String(S.tomes));
     dis('bCandle', S.favour <= 0); dis('bTome', S.favour <= 0);
     renderRituals();
@@ -1030,7 +1124,7 @@ function render() {
     const mins = Math.round((Date.now() - S.started) / 60000);
     $('endingText').innerHTML = `
       <p>Forty million living, and now none.</p>
-      <p>You began as a heap of bones in a damp crypt, carving trinkets for farmers' wives. ${fmt(S.sold)} charms. ${fmt(S.broken)} parties of heroes. ${fmt(S.crusadeWins)} crusades turned back.</p>
+      <p>You began as a heap of bones at the top of a stair, rummaging in the rubble. ${fmt(S.dug)} bones. ${fmt(S.deepest)} floors down. ${fmt(S.kills)} things that lived in the dark. ${fmt(S.broken)} parties of heroes. ${fmt(S.crusadeWins)} crusades turned back.</p>
       <p>The spires breathe out over empty fields. The horde stands where you left it, waiting for a word you have no reason to say.</p>
       <p>It took ${fmtTime(mins * 60)}.</p>
       <p style="color:var(--dim);font-style:italic">Somewhere very far away, something small and alive is waiting to be born.</p>`;
@@ -1069,7 +1163,7 @@ function wire() {
     b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); actions[b.id](); render(); } });
   });
 
-  $('xAutoCrate').addEventListener('change', (e) => { S.autoCrate = e.target.checked; });
+  $('xAutoFight').addEventListener('change', (e) => { S.autoFight = e.target.checked; });
   $('xAutoSpire').addEventListener('change', (e) => { S.autoSpire = e.target.checked; });
   $('xAutoPit').addEventListener('change', (e) => { S.autoPit = e.target.checked; });
 
@@ -1092,7 +1186,7 @@ function wire() {
   });
   $('bRest').addEventListener('click', () => {
     S = freshState(S.echoes + 1);
-    S.log = ['You open your eyes in a damp crypt. You have done this before.'];
+    S.log = ['You open your eyes at the top of a stair. You have done this before.'];
     save(); location.reload();
   });
   $('bStay').addEventListener('click', () => { $('bStay').disabled = true; say('You stay. Nothing moves. It is very quiet.'); });
@@ -1115,14 +1209,15 @@ function load() {
 function catchUp() {
   const away = Math.min(OFFLINE_CAP, (Date.now() - S.t) / 1000);
   if (away < 5) return;
-  const before = { sold: S.sold, gold: S.gold, souls: S.souls, broken: S.broken, living: S.living };
+  const before = { dug: S.dug, gold: S.gold, souls: S.souls, broken: S.broken, living: S.living, floor: S.floor };
   quiet = true;
   let left = away;
   while (left > 0) { const d = Math.min(1, left); step(d); left -= d; if (S.act === 4) break; }
   quiet = false;
   const bits = [];
-  if (S.sold - before.sold >= 1) bits.push(`${fmt(S.sold - before.sold)} charms sold`);
+  if (S.dug - before.dug >= 1) bits.push(`${fmt(S.dug - before.dug)} bones gathered`);
   if (S.gold - before.gold >= 1) bits.push(`${money(S.gold - before.gold)}`);
+  if (S.floor > before.floor) bits.push(`${S.floor - before.floor} floors deeper`);
   if (S.broken > before.broken) bits.push(`${S.broken - before.broken} hero parties broken`);
   if (S.souls - before.souls >= 1) bits.push(`${fmt(S.souls - before.souls)} souls`);
   if (S.act === 3 && before.living > S.living) bits.push(`${fmt(before.living - S.living)} of the living fell`);
@@ -1146,7 +1241,7 @@ function start() {
   if (!S.log.length) {
     S.log = [
       'You wake in the dark. Something is wrong with your hands. They are only bones.',
-      'There is a graveyard above you. There are more bones in it.'
+      'The rubble around you is full of other bones. The dungeon goes down a long way.'
     ];
   }
   if (S.lastReport) $('report').innerHTML = S.lastReport;
