@@ -1053,7 +1053,7 @@ function customArt(c) {
   return null;
 }
 /* Card art baked into the site (assets/iron-deck/<exercise>.webp). Art loaded in the Binder wins over it. */
-const BAKED_ART = new Set(['arnold','backsquat','bench','boxjump','bridge','bss','curl','dbrow','deadlift','diamond','dips','floorpress','frontsquat','goblet','hammer','hspu','incline','lateral','lunge','nordic','ohp','pike','pistol','pullapart','pushup','rdl','squat','triext','wallsit']);
+const BAKED_ART = new Set(['archer','arnold','backsquat','bbrow','bench','boxjump','bridge','bss','chinup','clap','curl','dbrow','deadlift','diamond','dips','facepull','floorpress','frontsquat','goblet','hammer','hspu','incline','invrow','lateral','lunge','nordic','ohp','pike','pistol','pullapart','pullup','pushup','rdl','squat','stepup','superman','triext','wallsit']);
 // File names follow the same pattern as loaded art: squat, squat__vega, squat__vega__dojo, squat__shiny ...
 const bakedArt = c => { const k = artKeys(c).find(k => BAKED_ART.has(k)); return k ? `assets/iron-deck/${k}.webp` : null; };
 function artFor(c) { const u = customArt(c) || bakedArt(c); return u ? `<img src="${u}" alt="" loading="lazy">` : artSVG(c.ex, c.ch, c.loc, c.shiny); }
