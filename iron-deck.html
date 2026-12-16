@@ -472,7 +472,7 @@ E('arnold', 'Arnold Press', ['push'], 'shoulders', 'press', 'dumbbell', 2, 'U', 
 E('dips', 'Dips', ['push'], 'triceps', 'dip', 'bars', 2, 'U', 2, 'chain', 10, 'reps', 'Slight forward lean, shoulders down and back.');
 E('bench', 'Bench Press', ['push'], 'chest', 'bench', 'barbell', 2, 'R', 3, 'draw2', 8, 'reps', 'Feet planted, touch low chest, drive up.');
 E('ohp', 'Overhead Press', ['push'], 'shoulders', 'press', 'barbell', 2, 'R', 3, 'overload', 6, 'reps', 'Squeeze glutes, push your head through at the top.');
-E('clap', 'Clap Push-up', ['push'], 'chest', 'pushup', 'none', 3, 'E', 2, 'energy2', 8, 'reps', 'Explode off the floor, land with soft elbows.');
+E( 'Clap Push-up', ['push'], 'chest', 'pushup', 'none', 3, 'E', 2, 'energy2', 8, 'reps', 'Explode off the floor, land with soft elbows.');
 E('archer', 'Archer Push-up', ['push'], 'chest', 'pushup', 'none', 3, 'E', 2, 'chain', 6, 'each', 'Shift onto one arm, keep the other straight.');
 E('hspu', 'Handstand Push-up', ['push'], 'shoulders', 'handstand', 'none', 3, 'L', 3, 'finisher', 5, 'reps', 'Against a wall, head to a cushion, press tall.');
 // Pull
@@ -965,7 +965,7 @@ function customArt(c) {
   return null;
 }
 /* Card art baked into the site (assets/iron-deck/<exercise>.webp). Art loaded in the Binder wins over it. */
-const BAKED_ART = new Set(['arnold','backsquat','bench','boxjump','bridge','bss','clap','curl','dbrow','deadlift','diamond','dips','floorpress','frontsquat','goblet','hammer','hspu','incline','lateral','lunge','nordic','ohp','pike','pistol','pullapart','pushup','rdl','squat','triext','wallsit']);
+const BAKED_ART = new Set(['arnold','backsquat','bench','boxjump','bridge','bss','curl','dbrow','deadlift','diamond','dips','floorpress','frontsquat','goblet','hammer','hspu','incline','lateral','lunge','nordic','ohp','pike','pistol','pullapart','pushup','rdl','squat','triext','wallsit']);
 const bakedArt = c => BAKED_ART.has(c.ex) ? `assets/iron-deck/${c.ex}.webp` : null;
 function artFor(c) { const u = customArt(c) || bakedArt(c); return u ? `<img src="${u}" alt="" loading="lazy">` : artSVG(c.ex, c.ch, c.loc, c.shiny); }
 
