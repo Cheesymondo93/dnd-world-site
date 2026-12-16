@@ -274,6 +274,416 @@ table.square td.ing { cursor: pointer; }
  */
 const RECIPES = [
   {
+    id: 'double-chocolate-blended-oats',
+    title: 'Double Chocolate Blended Oats',
+    added: '2026-12-16',
+    meals: ['breakfast', 'dessert'],
+    tags: ['chocolate', 'blended oats', 'no-bake', 'high protein', 'vegan'],
+    minutes: 20,
+    serves: '1 big glass',
+    image: './assets/recipes/double-chocolate-blended-oats.webp',
+    imageAlt: 'A glass of thick chocolate blended oats with a cracked chocolate shell on top',
+    summary: 'Cauliflower, banana, tofu and oats blended with cocoa into a thick chocolate pudding, then topped with a snappy chocolate shell.',
+    ingredients: [
+      { qty: '½ head', item: 'cauliflower', note: 'in florets' },
+      { qty: '1', item: 'ripe banana' },
+      { qty: '¼ block', item: 'tofu' },
+      { item: 'Oats' },
+      { item: 'Cocoa powder' },
+      { item: 'Maple syrup', note: 'or salted caramel drops / sweetener' },
+      { item: 'Salt', note: 'a pinch in the mix, a tiny pinch on top' },
+      { item: 'Vanilla extract' },
+      { item: 'Soy milk' },
+      { item: 'Chocolate chips', note: 'for the shell' }
+    ],
+    steps: [
+      'Boil the cauliflower until soft, then drain.',
+      'Add the cauliflower, banana, oats, tofu, cocoa, sweetener, a pinch of salt, vanilla and soy milk to a blender.',
+      'Blend until completely smooth and thick.',
+      'Pour into a glass and smooth the top.',
+      'Melt the chocolate chips and pour over the top in an even layer.',
+      'Sprinkle a tiny pinch of salt on the chocolate and let it harden (a few minutes in the fridge speeds this up).',
+      'Crack the chocolate shell with a spoon and dig in.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the cauliflower, banana and tofu. A starting point (my suggestion, not the creator\'s): ½ cup oats, 1½ tbsp cocoa, 1 tbsp maple syrup, ½ tsp vanilla, ½ cup soy milk and about 30 g chocolate chips. Add milk a splash at a time if the blender struggles.',
+      'Steamed cauliflower works just as well as boiled; let it cool a little before blending if you want it cold.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 0], text: 'boil until soft, drain' }],
+        [{ rows: [0, 8], text: 'blend until smooth' }],
+        [{ rows: [0, 8], text: 'pour into a glass, smooth the top' }, { rows: [9, 9], text: 'melt' }],
+        [{ rows: [0, 9], text: 'pour chocolate over, pinch of salt, let it set, crack and eat' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/F0CsTZ5qZYI',
+      title: 'Double Chocolate Blended Oats',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'healthy-twix-bars',
+    title: 'Healthy Twix-Style Bars',
+    added: '2026-12-16',
+    meals: ['dessert', 'snack'],
+    tags: ['chocolate', 'caramel', 'no-bake', 'freezer', 'vegan'],
+    minutes: 150,
+    serves: 'about 10 bars',
+    image: './assets/recipes/healthy-twix-bars.webp',
+    imageAlt: 'Sliced bars with a biscuit-like base, a caramel layer and a dark chocolate top',
+    summary: 'A chickpea and rice cake "biscuit" base, a date and white bean caramel, and a salted dark chocolate top. Frozen, then sliced.',
+    ingredients: [
+      { group: 'Base' },
+      { item: 'Chickpeas', note: 'drained' },
+      { item: 'Rice cakes' },
+      { item: 'Dates', note: 'pitted' },
+      { qty: '1', item: 'banana' },
+      { item: 'Vanilla extract' },
+      { item: 'Salt', note: 'a pinch' },
+      { item: 'PB&J powder', note: 'optional' },
+      { group: 'Caramel' },
+      { item: 'Cannellini beans', note: 'drained' },
+      { item: 'Dates', note: 'pitted' },
+      { item: 'Salt', note: 'a pinch' },
+      { group: 'Topping' },
+      { item: 'Vegan dark chocolate' },
+      { item: 'Salt', note: 'a pinch, for the top' }
+    ],
+    steps: [
+      'Blend all the base ingredients into a sticky dough.',
+      'Press the dough firmly into a lined tray or tin.',
+      'Blend the cannellini beans, dates and salt until smooth.',
+      'Spread the caramel evenly over the base.',
+      'Melt the dark chocolate and pour it over the caramel.',
+      'Sprinkle with a pinch of salt.',
+      'Freeze for a couple of hours until firm, then slice into bars.'
+    ],
+    notes: [
+      'The video gives no amounts. A starting point for a small loaf tin (my suggestion, not the creator\'s): base of 1 can chickpeas, 4 rice cakes, 6 dates, 1 banana and 1 tsp vanilla; caramel of 1 can cannellini beans and 8–10 dates; 150 g dark chocolate on top.',
+      'Soak hard dates in hot water for 10 minutes first so they blend smoothly.',
+      'Keep them in the freezer and let them sit for 5 minutes before eating.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 6], text: 'blend into a sticky dough' }, { rows: [7, 9], text: 'blend until smooth' }, { rows: [10, 10], text: 'melt' }],
+        [{ rows: [0, 9], text: 'press base into a lined tray, spread caramel on top' }],
+        [{ rows: [0, 11], text: 'pour chocolate over, sprinkle salt' }],
+        [{ rows: [0, 11], text: 'freeze ~2 hours, slice into bars' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/MBDZPTTGLm8',
+      title: 'Healthy Twix Bars',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'high-protein-mac-and-cheese',
+    title: 'High Protein Mac & Cheese',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['pasta', 'high protein', 'tofu', 'meal prep', 'vegan'],
+    minutes: 40,
+    serves: '4 to 6',
+    image: './assets/recipes/high-protein-mac-and-cheese.webp',
+    imageAlt: 'A bowl of creamy orange macaroni cheese with green peas',
+    summary: 'Steamed squash, carrot and onion blended with two kinds of tofu and nutritional yeast into a thick cheesy sauce, with macaroni and peas.',
+    ingredients: [
+      { item: 'Butternut squash', note: 'peeled and chopped' },
+      { item: 'Carrots', note: 'peeled and chopped' },
+      { item: 'Onion', note: 'chopped' },
+      { qty: '1 block', item: 'extra firm tofu' },
+      { qty: '1 block', item: 'smoked tofu' },
+      { item: 'Soy milk' },
+      { item: 'Nutritional yeast' },
+      { item: 'Garlic powder' },
+      { item: 'Salt' },
+      { qty: '½', item: 'lemon', note: 'juice' },
+      { item: 'Cornstarch' },
+      { item: 'Macaroni' },
+      { item: 'Frozen peas' }
+    ],
+    steps: [
+      'Peel and chop the squash, carrots and onion, then steam until soft.',
+      'Cook the macaroni in salted water and drain.',
+      'Blend the steamed veg with both tofus, nutritional yeast, garlic powder, salt, lemon juice, soy milk and cornstarch until smooth.',
+      'Pour the sauce into a pot and heat, stirring, until it thickens.',
+      'Stir in the macaroni.',
+      'Add the peas and stir until they are warmed through.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the tofu. A starting point (my suggestion, not the creator\'s): about 500 g squash, 2 carrots, 1 onion, 400 g macaroni, 1 cup soy milk, ⅓ cup nutritional yeast, 1 tsp garlic powder, 1 tsp salt, 1 tbsp cornstarch and 1 cup peas.',
+      'The sauce thickens more as it cools; loosen leftovers with a splash of soy milk when reheating.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 2], text: 'peel, chop, steam until soft' }, { rows: [11, 11], text: 'cook, drain' }],
+        [{ rows: [0, 10], text: 'blend until smooth' }],
+        [{ rows: [0, 10], text: 'heat in a pot, stir until thick' }],
+        [{ rows: [0, 11], text: 'stir in macaroni' }],
+        [{ rows: [0, 12], text: 'stir in peas, warm through' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/vh0YGYREx1Q',
+      title: 'High Protein Mac & Cheese',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'cookie-dough-blended-oats',
+    title: 'Cookie Dough Blended Oats',
+    added: '2026-12-16',
+    meals: ['breakfast', 'dessert'],
+    tags: ['blended oats', 'no-bake', 'high protein', 'vegan'],
+    minutes: 10,
+    serves: '1 glass',
+    image: './assets/recipes/cookie-dough-blended-oats.webp',
+    imageAlt: 'A glass of thick cookie dough blended oats with a dark chocolate top',
+    summary: 'Chickpeas, frozen cauliflower, oats, banana and dates blended into a thick cookie-dough pudding, with an optional chocolate top.',
+    ingredients: [
+      { qty: '½ cup', item: 'chickpeas', note: 'drained' },
+      { qty: '1 cup', item: 'frozen cauliflower' },
+      { qty: '½ cup', item: 'oats' },
+      { qty: '1', item: 'ripe banana' },
+      { qty: '1–2', item: 'dates', note: 'pitted' },
+      { qty: '⅓ cup', item: 'unsweetened plant milk' },
+      { qty: '1 tsp', item: 'vanilla extract' },
+      { item: 'Salt', note: 'a pinch' },
+      { item: 'Dark chocolate', note: 'melted, optional' }
+    ],
+    steps: [
+      'Add everything except the chocolate to a blender.',
+      'Blend until smooth and thick.',
+      'Pour into a glass.',
+      'Top with melted dark chocolate if you like.',
+      'Chill for 5 minutes, then eat.'
+    ],
+    notes: [
+      'Some viewers spotted baking powder going in during the video, but it is not in the written recipe and is not needed for a no-bake pudding.',
+      'For more of a cookie dough feel, stir a few chocolate chips in after blending (my suggestion).',
+      'If you are unsure about raw frozen cauliflower, steam it for a few minutes first and cool it.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 7], text: 'blend until smooth' }, { rows: [8, 8], text: 'melt' }],
+        [{ rows: [0, 7], text: 'pour into a glass' }],
+        [{ rows: [0, 8], text: 'pour chocolate on top, chill 5 min' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/_4eSfZoB-oU',
+      title: 'Cookie Dough Blended Oats',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'vegan-potato-bibimbap',
+    title: 'High Volume Vegan Bibimbap',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['Korean-inspired', 'bowl', 'tofu', 'potato', 'vegan'],
+    minutes: 45,
+    serves: '2 bowls',
+    image: './assets/recipes/vegan-potato-bibimbap.webp',
+    imageAlt: 'A bowl of crispy potato topped with rows of mushrooms, broccoli, sprouts, spinach, cucumber, carrot and tofu',
+    summary: 'Bibimbap with crispy grated potato in place of rice, piled with seasoned veg and air-fried tofu, and a sweet gochujang sauce.',
+    ingredients: [
+      { group: 'Veg' },
+      { item: 'Mushrooms', note: 'sliced' },
+      { item: 'Broccoli', note: 'in florets' },
+      { item: 'Bean sprouts' },
+      { item: 'Spinach' },
+      { item: 'Cucumber' },
+      { item: 'Carrots' },
+      { group: 'Protein and base' },
+      { item: 'Extra firm tofu', note: 'diced' },
+      { item: 'Potatoes, grated', note: 'or frozen hash browns' },
+      { item: 'Garlic powder', note: 'for the potatoes' },
+      { group: 'For the mushrooms and spinach' },
+      { item: 'Soy sauce' },
+      { item: 'Coconut sugar', note: 'for the mushrooms' },
+      { group: 'For the bean sprouts' },
+      { qty: '1 clove', item: 'garlic', note: 'minced' },
+      { item: 'Salt' },
+      { item: 'Sesame oil', note: 'a tiny drizzle' },
+      { item: 'Sesame seeds or furikake' },
+      { group: 'Sauce' },
+      { item: 'Gochujang' },
+      { item: 'Soy sauce' },
+      { item: 'Maple syrup' },
+      { item: 'Garlic powder' },
+      { item: 'Rice vinegar' }
+    ],
+    steps: [
+      'Cook the mushrooms in a non-stick pan with soy sauce and coconut sugar until caramelised.',
+      'Steam the broccoli. Blanch the bean sprouts and drain. Wilt the spinach in a pan with a splash of soy sauce.',
+      'Air fry the diced tofu until crispy.',
+      'Slice the cucumber and carrots thinly.',
+      'Cook the grated potato (or hash browns) with garlic powder in a non-stick pan until golden and crisp.',
+      'Toss the bean sprouts with the garlic, salt, sesame oil and sesame seeds or furikake.',
+      'Mix the gochujang, soy sauce, maple syrup, garlic powder and rice vinegar into a sauce.',
+      'Put the potato in a bowl, arrange everything on top, drizzle with the sauce, then mix it all up and eat.'
+    ],
+    notes: [
+      'The video gives no amounts. For 2 bowls (my suggestion, not the creator\'s): 200 g mushrooms with 1 tbsp soy and 1 tsp sugar, ½ head broccoli, 2 handfuls each of sprouts and spinach, ½ cucumber, 1 carrot, 200 g tofu and 2 medium potatoes. Sauce: 1 tbsp gochujang, 1 tbsp soy, 1 tbsp maple, ¼ tsp garlic powder, 1 tsp rice vinegar.',
+      'Squeeze the grated potato dry in a clean tea towel so it crisps instead of steaming.'
+    ],
+    square: {
+      rows: [
+        'Mushrooms + soy sauce + coconut sugar',
+        'Broccoli',
+        'Bean sprouts + garlic, salt, sesame oil, seeds',
+        'Spinach + splash of soy',
+        'Extra firm tofu, diced',
+        'Grated potato + garlic powder',
+        'Cucumber and carrots',
+        'Gochujang, soy, maple, garlic powder, rice vinegar'
+      ],
+      cols: [
+        [
+          { rows: [0, 0], text: 'caramelise in a non-stick pan' },
+          { rows: [1, 1], text: 'steam' },
+          { rows: [2, 2], text: 'blanch, drain, season' },
+          { rows: [3, 3], text: 'wilt in a pan' },
+          { rows: [4, 4], text: 'air fry until crisp' },
+          { rows: [5, 5], text: 'fry until golden' },
+          { rows: [6, 6], text: 'slice thinly' },
+          { rows: [7, 7], text: 'mix into a sauce' }
+        ],
+        [{ rows: [0, 7], text: 'potato in the bowl, everything on top, drizzle sauce, mix and eat' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/hPO-by9yqq0',
+      title: 'High Volume Vegan Bibimbap',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'rice-paper-dumplings',
+    title: 'Rice Paper Dumplings',
+    added: '2026-12-16',
+    meals: ['dinner', 'snack'],
+    tags: ['dumplings', 'rice paper', 'tofu', 'pan-fried', 'vegan'],
+    minutes: 40,
+    serves: 'about 12 dumplings',
+    image: './assets/recipes/rice-paper-dumplings.webp',
+    imageAlt: 'Golden pan-fried rice paper dumplings crusted with sesame seeds',
+    summary: 'A finely chopped veg and tofu filling wrapped in rice paper, pan-fried on a bed of sesame seeds until golden, with a sweet chili soy dip.',
+    ingredients: [
+      { group: 'Filling' },
+      { item: 'Mushrooms' },
+      { item: 'Courgette (zucchini)' },
+      { item: 'Carrot' },
+      { item: 'Cabbage' },
+      { item: 'Tofu' },
+      { item: 'Soy sauce' },
+      { item: 'Garlic powder' },
+      { group: 'Wrapping' },
+      { item: 'Rice paper sheets' },
+      { item: 'Sesame seeds' },
+      { group: 'Dip' },
+      { item: 'Soy sauce' },
+      { item: 'Rice vinegar' },
+      { item: 'Sweet chili sauce' }
+    ],
+    steps: [
+      'Blitz the mushrooms, courgette, carrot, cabbage and tofu finely in a food processor.',
+      'Cook the mixture in a non-stick pan with soy sauce and garlic powder until soft and most of the liquid has gone.',
+      'Dip a sheet of rice paper in water, add a spoonful of filling, and fold it into a parcel. Repeat.',
+      'Sprinkle sesame seeds over a pan and put the dumplings on top.',
+      'Cook until golden and crispy on both sides.',
+      'Mix soy sauce, rice vinegar and sweet chili sauce for the dip, and serve.'
+    ],
+    notes: [
+      'The video gives no amounts. A starting point (my suggestion, not the creator\'s): 200 g mushrooms, 1 courgette, 1 carrot, ¼ small cabbage, 200 g tofu, 1–2 tbsp soy sauce, 1 tsp garlic powder and 10–12 rice paper sheets. Dip: 2 tbsp soy, 1 tbsp rice vinegar, 1 tbsp sweet chili.',
+      'Let the filling cool a little before wrapping, and keep the parcels apart in the pan: wet rice paper sticks to itself.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 4], text: 'blitz finely' }, { rows: [9, 11], text: 'mix' }],
+        [{ rows: [0, 6], text: 'cook in a non-stick pan until soft' }],
+        [{ rows: [0, 7], text: 'dip rice paper in water, fill, fold into parcels' }],
+        [{ rows: [0, 8], text: 'fry on a bed of sesame seeds, golden both sides' }],
+        [{ rows: [0, 11], text: 'serve with the dip' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/QSOj5Cldrug',
+      title: 'Rice Paper Dumplings',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
+    id: 'creamy-cheesy-pasta',
+    title: 'Creamy Cheesy Weight Loss Pasta',
+    added: '2026-12-16',
+    meals: ['dinner', 'lunch'],
+    tags: ['pasta', 'creamy', 'high protein', 'tofu', 'vegan'],
+    minutes: 35,
+    serves: '4',
+    image: './assets/recipes/creamy-cheesy-pasta.webp',
+    imageAlt: 'A wooden bowl of creamy pasta with spinach, parsley and cherry tomatoes',
+    summary: 'Caramelised mushrooms and onions in a creamy "cheese" sauce of blended courgette, tofu, chickpeas and nutritional yeast, with spinach and pasta.',
+    ingredients: [
+      { qty: '2 boxes', item: 'mushrooms' },
+      { qty: '2', item: 'onions' },
+      { qty: '2', item: 'courgettes (zucchini)' },
+      { item: 'Tofu' },
+      { item: 'Chickpeas', note: 'drained' },
+      { item: 'Nutritional yeast' },
+      { item: 'Veggie bouillon seasoning' },
+      { item: 'Pasta' },
+      { item: 'Spinach' },
+      { item: 'Parsley', note: 'chopped' },
+      { item: 'Cherry tomatoes' }
+    ],
+    steps: [
+      'Slice the mushrooms and onions and cook them in a non-stick pan until caramelised.',
+      'Cook the pasta and drain.',
+      'Blend the courgettes, tofu, chickpeas, nutritional yeast and bouillon seasoning until smooth.',
+      'Pour the sauce into the pan with the mushrooms and onions and cook until thick.',
+      'Stir in the cooked pasta.',
+      'Take the pan off the heat and mix in the spinach until it wilts.',
+      'Top with parsley and cherry tomatoes.'
+    ],
+    notes: [
+      'The video gives no amounts beyond the mushrooms, onions and courgettes. A starting point (my suggestion, not the creator\'s): 200 g tofu, 1 can chickpeas, ⅓ cup nutritional yeast, 1–2 tsp bouillon powder, 400 g pasta and 2 handfuls of spinach.',
+      'If the sauce is too thick to blend, add a splash of water or pasta water.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 1], text: 'slice, cook until caramelised' }, { rows: [2, 6], text: 'blend until smooth' }, { rows: [7, 7], text: 'cook, drain' }],
+        [{ rows: [0, 6], text: 'pour sauce into the pan, cook until thick' }],
+        [{ rows: [0, 7], text: 'stir in pasta' }],
+        [{ rows: [0, 8], text: 'off the heat, mix in spinach' }],
+        [{ rows: [0, 10], text: 'top with parsley and tomatoes' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/qCjpMEvOLw8',
+      title: 'Creamy Cheesy Weight Loss Pasta',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'the video description'
+    }
+  },
+  {
     id: 'crispy-hash-browns',
     title: 'Crispy Hash Browns',
     added: '2026-12-16',
