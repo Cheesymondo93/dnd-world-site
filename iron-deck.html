@@ -591,13 +591,17 @@ const EXTRA_EQ = { bss: ['bench'], bench: ['bench'] };
 const ONE_DB = new Set(['dbrow', 'triext', 'goblet', 'kbswing']);   // done with a single dumbbell
 const WEIGHTED = new Set(['barbell', 'dumbbell', 'kettlebell', ...MACHINE_EQ]);
 const BANDS = [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy'], ['xheavy', 'Extra heavy']];
-const PLACES = { home: 'Home', gym: 'Gym' };
+const PLACES = { home: 'Home', gym: 'Gym', body: 'Bodyweight' };
+const PLACE_ICON = { home: '🏠', gym: '🏋️', body: '🤸' };
+const PLACE_AT = { home: 'At home', gym: 'At the gym', body: 'Bodyweight only' };
+const BODY_OK = new Set(['invrow']);   // inverted rows work under a sturdy table
 const incOf = ex => ex.equip === 'barbell' ? 2.5 : ex.equip === 'kettlebell' ? 4 : MACHINE_EQ.includes(ex.equip) ? 5 : 1;
 const uniqSort = a => [...new Set((a || []).map(Number).filter(x => x > 0).map(x => +x.toFixed(2)))].sort((x, y) => x - y);
 const parseList = str => uniqSort(String(str || '').split(/[^0-9.]+/).filter(Boolean));
 function blankGear() {
   return { home: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, false])), db1: [], dbPairMode: 'half', dbOne: 0, dbPairs: [], kb: [], bar: 20, plates: [], bands: [] },
-    gym: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, true])) } };
+    gym: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, true])) },
+    body: { has: Object.fromEntries([...FREE_EQ, ...MACHINE_EQ].map(e => [e, false])) } };
 }
 function pairWeights(g) { return g.dbPairMode === 'one' ? uniqSort([g.dbOne]) : g.dbPairMode === 'custom' ? uniqSort(g.dbPairs) : uniqSort(g.db1.map(w => w / 2)); }
 function barLoads(g) {
@@ -609,11 +613,13 @@ const needsOf = ex => [ex.equip, ...(ALT_EQ[ex.id] || [])].filter(e => e !== 'no
 function canDo(ex, place) {
   const g = S && S.gear && S.gear[place];
   if (!g) return true;
+  if (place === 'body') return BODY_OK.has(ex.id) || (!needsOf(ex).length && !(EXTRA_EQ[ex.id] || []).length);
   if (!(EXTRA_EQ[ex.id] || []).every(e => g.has[e])) return false;
   const n = needsOf(ex);
   return !n.length || n.some(e => g.has[e]);
 }
 function missingFor(ex, place) {
+  if (place === 'body') return 'equipment';
   const g = S.gear[place]; const miss = (EXTRA_EQ[ex.id] || []).filter(e => !g.has[e]);
   const n = needsOf(ex); if (n.length && !n.some(e => g.has[e])) miss.unshift(n.map(e => EQUIP[e].toLowerCase()).join(' or '));
   return miss.map(m => EQUIP[m] ? EQUIP[m].toLowerCase() : m).join(' and ');
@@ -995,9 +1001,20 @@ function wheelSVG() {
 const STARTER_PACKS = 8;
 const deckKey = (place, day) => place + ':' + day;
 const myPlaces = () => (S.profile && S.profile.places && S.profile.places.length) ? S.profile.places : ['gym'];
+/* Bodyweight decks have a small pool, so new players get free copies of the basic no-kit cards a deck needs */
+function topUpBodyweight(day) {
+  const pool = EX.filter(e => canDo(e, 'body') && legalFor(e, day)).sort((x, y) => isFlex(x, day) - isFlex(y, day) || x.tier - y.tier || RAR_ORDER.indexOf(x.rar) - RAR_ORDER.indexOf(y.rar));
+  let guard = 40;
+  while (legalCount(day, 'body') < DECK_MIN && guard--) {
+    const have = id => Object.values(S.cards).filter(c => c.ex === id).length;
+    const ex = pool.find(e => have(e.id) < COPY_MAX); if (!ex) break;
+    addCard(ex.id, pickW(CHARS, x => x.w).id, 'home', false); S.bodyGift = (S.bodyGift || 0) + 1;
+  }
+}
 function buildStarterDecks() {
   myPlaces().forEach(pl => DAYS.forEach(d => {
     if (S.decks.some(x => x.day === d.id && x.place === pl)) return;
+    if (pl === 'body') topUpBodyweight(d.id);
     const deck = { id: 'd' + pl + d.id + Date.now().toString(36), name: `${d.name} ${PLACES[pl]} Starter`, day: d.id, place: pl, cards: autoBuild(d.id, 10, pl) };
     S.decks.push(deck);
     S.ui.deck[deckKey(pl, d.id)] = deck.id;
@@ -1027,7 +1044,7 @@ function migrate(p) {
   // Saves from before home/gym: profile and kit start blank, old decks become gym decks
   S.profile = Object.assign(blankSave().profile, p.profile || {});
   const bg = blankGear();
-  S.gear = { home: Object.assign(bg.home, (p.gear || {}).home || {}), gym: Object.assign(bg.gym, (p.gear || {}).gym || {}) };
+  S.gear = { home: Object.assign(bg.home, (p.gear || {}).home || {}), gym: Object.assign(bg.gym, (p.gear || {}).gym || {}), body: bg.body };
   S.gear.home.has = Object.assign(blankGear().home.has, S.gear.home.has); S.gear.gym.has = Object.assign(blankGear().gym.has, S.gear.gym.has);
   S.decks.forEach(d => { if (!d.place) d.place = 'gym'; });
   Object.keys(S.ui.deck).forEach(k => { if (!k.includes(':')) { S.ui.deck[deckKey('gym', k)] = S.ui.deck[k]; delete S.ui.deck[k]; } });
@@ -1251,7 +1268,7 @@ function onboardHTML() {
 }
 function placeBarHTML() {
   const pls = myPlaces();
-  return `<div class="placebar"><span class="small muted">Training at</span><span class="seg">${pls.map(p => `<button class="chip${S.ui.place === p ? ' on' : ''}" data-act="pickPlace" data-place="${p}">${p === 'home' ? '🏠' : '🏋️'} ${PLACES[p]}</button>`).join('')}</span><span class="grow"></span><button class="btn sm ghost" data-act="pfOpen">${S.profile.name ? esc(S.profile.name) + ' · ' : ''}Edit your kit</button></div>`;
+  return `<div class="placebar"><span class="small muted">Training at</span><span class="seg">${pls.map(p => `<button class="chip${S.ui.place === p ? ' on' : ''}" data-act="pickPlace" data-place="${p}">${PLACE_ICON[p]} ${PLACES[p]}</button>`).join('')}</span><span class="grow"></span><button class="btn sm ghost" data-act="pfOpen">${S.profile.name ? esc(S.profile.name) + ' · ' : ''}Edit your kit</button></div>`;
 }
 const pfDraft = () => pf || (pf = JSON.parse(JSON.stringify({ profile: S.profile, gear: S.gear })));
 function pfInput(el) {
@@ -1285,7 +1302,7 @@ function profileHTML() {
     <div class="field" style="margin-top:10px"><label>Experience</label>${seg('exp', EXPS)}</div>
     <div class="field" style="margin-top:10px"><label>Main goal</label>${seg('goal', GOALS)}</div>
     <h3>Where do you train?</h3>
-    <span class="seg">${Object.entries(PLACES).map(([p, n]) => `<button class="chip${P.places.includes(p) ? ' on' : ''}" data-act="pfPlace" data-place="${p}">${P.places.includes(p) ? '✓ ' : ''}${p === 'home' ? '🏠' : '🏋️'} At ${n.toLowerCase() === 'gym' ? 'the gym' : 'home'}</button>`).join('')}</span>
+    <span class="seg">${Object.entries(PLACES).map(([p, n]) => `<button class="chip${P.places.includes(p) ? ' on' : ''}" data-act="pfPlace" data-place="${p}">${P.places.includes(p) ? '✓ ' : ''}${PLACE_ICON[p]} ${PLACE_AT[p]}</button>`).join('')}</span>
     <p class="small faint" style="margin-top:6px">Each place gets its own decks. Switch between them on the Train tab.</p>
     ${P.places.includes('home') ? `<h3>🏠 Your home kit <span class="small muted" style="font-family:var(--body)">${nHome} of ${EX.length} exercises</span></h3>
     <p class="small muted">Tap everything you have. Bodyweight exercises are always in.</p>
@@ -1309,6 +1326,8 @@ function profileHTML() {
     <div class="small faint" style="margin-top:6px">Free weights and stations</div>${kit('gym', FREE_EQ)}
     <div class="small faint" style="margin-top:10px">Machines</div>${kit('gym', MACHINE_EQ)}
     <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="pfAll" data-p="gym" data-on="1">Tick all</button><button class="btn sm ghost" data-act="pfAll" data-p="gym" data-on="0">Untick all</button></div>` : ''}
+    ${P.places.includes('body') ? `<h3>🤸 Bodyweight only <span class="small muted" style="font-family:var(--body)">${EX.filter(e => canDo(e, 'body')).length} of ${EX.length} exercises</span></h3>
+    <p class="small muted">No kit at all: push-ups, squats, planks, burpees and the like, for when you're travelling or short on time. Inverted rows use a sturdy table. You get its own decks, and any basic cards they are missing are given to you free.</p>` : ''}
     <div class="row" style="margin-top:20px"><button class="btn primary lg" data-act="pfSave" ${P.places.length ? '' : 'disabled'}>${first ? 'Save and continue' : 'Save'}</button>${first ? '' : '<button class="btn ghost" data-act="pfCancel">Cancel</button>'}${P.places.length ? '' : '<span class="err small">Pick at least one place.</span>'}</div>
   </div>`;
 }
@@ -1319,9 +1338,11 @@ function profileSave() {
   if (first) S.ui.style = S.profile.goal;
   if (!myPlaces().includes(S.ui.place)) S.ui.place = myPlaces()[0];
   let made = 0;
+  const gift0 = S.bodyGift || 0;
   if (S.onboarded) { const before = S.decks.length; buildStarterDecks(); made = S.decks.length - before; }
+  const gift = (S.bodyGift || 0) - gift0;
   save(); render(); window.scrollTo(0, 0);
-  toast(made ? `Saved. ${made} new starter deck(s) built for your kit.` : 'Saved.');
+  toast(made ? `Saved. ${made} new starter deck(s) built for your kit.${gift ? ` ${gift} free bodyweight cards added to fill them.` : ''}` : 'Saved.');
 }
 function foePickerHTML(sel, deck) {
   const tile = o => { const un = foeUnlocked(o), beat = S.battle.beaten[o.id];
@@ -2145,7 +2166,7 @@ const ACT = {
   pickPlace: el => { S.ui.place = el.dataset.place; editing = null; save(); render(); },
   pfOpen: () => { pf = JSON.parse(JSON.stringify({ profile: S.profile, gear: S.gear })); S.ui.tab = 'train'; render(); window.scrollTo(0, 0); },
   pfSet: el => { pfDraft().profile[el.dataset.k] = el.dataset.v; render(); },
-  pfPlace: el => { const P = pfDraft().profile, p = el.dataset.place; P.places = P.places.includes(p) ? P.places.filter(x => x !== p) : [...P.places, p].sort(); render(); },
+  pfPlace: el => { const P = pfDraft().profile, p = el.dataset.place; P.places = Object.keys(PLACES).filter(x => x === p ? !P.places.includes(p) : P.places.includes(x)); render(); },
   pfEq: el => { const h = pfDraft().gear[el.dataset.p].has; h[el.dataset.e] = !h[el.dataset.e]; render(); },
   pfAll: el => { const h = pfDraft().gear[el.dataset.p].has, on = el.dataset.on === '1'; Object.keys(h).forEach(k => { h[k] = on; }); render(); },
   pfPair: el => { pfDraft().gear.home.dbPairMode = el.dataset.v; render(); },
