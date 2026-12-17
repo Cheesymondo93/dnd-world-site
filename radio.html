@@ -115,10 +115,27 @@ ol.steps { padding-left: 20px; line-height: 1.7; font-size: 14px; }
 .tabs button.on { background: rgba(var(--accent), .2); border-color: rgb(var(--accent)); }
 .hidden { display: none !important; }
 .dm-dock { margin-top: 14px; }
+/* Compact mode used inside other pages, such as the Iron Deck pull-down */
+html.embed body { background: var(--bg); }
+html.embed .wrap { padding: 8px; }
+html.embed .logo small, html.embed .clock, html.embed #btnEdit, html.embed #btnDM, html.embed #btnNew, html.embed .deck > section:nth-child(2), html.embed .dm-dock { display: none !important; }
+html.embed .logo .mark { width: 30px; height: 30px; }
+html.embed header.top { gap: 8px; }
+html.embed .toolbar { width: auto; margin-left: auto; }
+html.embed .dial { grid-auto-columns: minmax(150px, 1fr); padding: 8px 2px 6px; }
+html.embed .station .tag { display: none; }
+html.embed .station .freq { font-size: 20px; }
+html.embed .deck { grid-template-columns: 1fr; margin-top: 0; }
+html.embed .card { padding: 12px; }
+html.embed .onair-name { font-size: 20px; }
+html.embed #naTag { display: none; }
+html.embed .speaker { min-height: 70px; }
+html.embed .caption { font-size: 15px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222842; border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: 92vw; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed');</script>
 <div class="wrap">
   <header class="top">
     <a class="logo" href="./index.html" title="Back to the home page">
@@ -245,6 +262,10 @@ ol.steps { padding-left: 20px; line-height: 1.7; font-size: 14px; }
       <label>Without Spotify, pretend each song lasts (seconds)</label>
       <input type="number" id="previewSec" min="3" max="600">
       <span class="note">Lets you hear the presenters before Spotify is connected.</span>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="keepAlive" style="width:auto;margin-right:6px">Keep playing when I switch tabs or lock my phone</label>
+      <span class="note">Plays a very faint radio hiss while you're tuned in. Browsers put silent tabs to sleep, and the hiss stops that. Talk sounds best in the background with an OpenAI or ElevenLabs voice, because some phones pause the free browser voices when the tab is hidden.</span>
     </div>
     <div class="row">
       <button class="btn" id="btnClearCache">Delete saved voice clips</button>
@@ -1027,7 +1048,7 @@ const STORE_KEY = 'airwaves-radio-v1';
 const TOKEN_KEY = 'airwaves-radio-spotify-v1';
 const DEFAULT_SETTINGS = {
   stationId: 'slow-focus', clientId: '', deviceId: '', engine: 'browser', openaiKey: '', openaiModel: 'gpt-4o-mini-tts',
-  elevenKey: '', elevenModel: 'eleven_flash_v2_5', tuneMode: 'join', previewSec: 12, talkVolume: 1,
+  elevenKey: '', elevenModel: 'eleven_flash_v2_5', tuneMode: 'join', previewSec: 12, talkVolume: 1, keepAlive: true,
   voices: {}, stations: {}, customStations: [], deleted: [], trackCache: {}, dm: { place: 'the bandit camp', threat: 'goblins', npc: 'Sir Doran', reward: '50 gold' }, bulletinLog: []
 };
 let S = load();
@@ -1387,6 +1408,24 @@ function sting(kind) {
 const run = { token: 0, active: false, stationId: null, skip: false, breakIn: [], afterSong: [], phase: 'off', song: null };
 let wakeLock = null;
 
+// Background keep-alive. Chrome throttles and, on Android, freezes tabs that have made no sound for a while,
+// which would stop the radio from handing back to the presenters after a Spotify song. A very quiet noise
+// keeps the tab counted as playing audio (true silence does not count). It goes through Web Audio rather
+// than an <audio> element, because on Android a media element takes "audio focus" and would pause Spotify.
+let hissNode = null;
+function keepAliveOn() {
+  if (S.keepAlive === false || hissNode) return;
+  try {
+    const ctx = audioCtx(); const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
+    let b = 0; for (let i = 0; i < len; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 0.05; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.connect(ctx.destination); src.start();
+    hissNode = src;
+  } catch (e) { console.warn('keep-alive failed', e); }
+}
+function keepAliveOff() { if (hissNode) { try { hissNode.stop(); } catch { } hissNode = null; } }
+
 async function tuneIn(id) {
   stop(true);
   audioCtx();
@@ -1394,6 +1433,7 @@ async function tuneIn(id) {
   S.stationId = st.id; save();
   const tok = ++run.token;
   Object.assign(run, { active: true, stationId: st.id, skip: false, phase: 'tuning' });
+  keepAliveOn();
   applyTheme(st); renderAll(); updateButtons();
   try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { }
   if (st.talkOnly) setStatus('');
@@ -1416,6 +1456,7 @@ async function tuneIn(id) {
 function stop(silent) {
   run.token++; run.active = false; run.phase = 'off'; run.song = null;
   cancelSpeech(); talkAudio.pause();
+  if (!silent) keepAliveOff();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (!silent && connected()) spotifyPause();
   if (wakeLock) { wakeLock.release().catch(() => { }); wakeLock = null; }
@@ -1668,7 +1709,7 @@ const OPENAI_VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova
 function renderVoices() {
   const st = station(S.stationId);
   $('engineSel').value = S.engine; $('openaiKey').value = S.openaiKey; $('openaiModel').value = S.openaiModel;
-  $('elevenKey').value = S.elevenKey; $('elevenModel').value = S.elevenModel; $('tuneMode').value = S.tuneMode; $('previewSec').value = S.previewSec;
+  $('elevenKey').value = S.elevenKey; $('elevenModel').value = S.elevenModel; $('tuneMode').value = S.tuneMode; $('previewSec').value = S.previewSec; $('keepAlive').checked = S.keepAlive !== false;
   $('keyOpenai').classList.toggle('hidden', S.engine !== 'openai'); $('keyEleven').classList.toggle('hidden', S.engine !== 'elevenlabs');
   $('engineNote').innerHTML = {
     browser: 'Free and works offline, using the voices your device already has. They sound robotic, and Android has fewer of them. Change pitch and speed to tell the cast apart.',
@@ -1826,7 +1867,27 @@ $('btnTune').onclick = () => {
 $('btnSkip').onclick = () => { run.skip = true; cancelSpeech(); };
 $('talkVol').value = S.talkVolume;
 $('talkVol').oninput = e => { S.talkVolume = +e.target.value; talkAudio.volume = S.talkVolume; save(); };
-$('btnSpotify').onclick = openSpotify;
+const EMBED = document.documentElement.classList.contains('embed');
+$('btnSpotify').onclick = () => {
+  if (EMBED && !connected()) { window.open('./radio.html', '_blank', 'noopener'); toast('Connect Spotify in the full Airwaves page that just opened, then come back here.', 6000); return; }
+  openSpotify();
+};
+if (EMBED) { const l = document.querySelector('.logo'); l.target = '_blank'; l.href = './radio.html'; l.title = 'Open the full Airwaves page'; }
+// Tell a host page (such as Iron Deck) what's on air, for its pull-down bar.
+function postNowPlaying() {
+  if (window.parent === window) return;
+  const st = station(run.stationId || S.stationId);
+  const text = run.active ? ($('songBox').classList.contains('hidden') ? ($('who').firstChild?.textContent || '').trim() + ' on air' : `${$('songTitle').textContent} · ${$('songArtist').textContent}`) : 'Off air';
+  try { window.parent.postMessage({ airwaves: { on: run.active, station: `${st.name} ${st.freq}`, text, color: st.color } }, location.origin); } catch { }
+}
+setInterval(postNowPlaying, 1500);
+window.addEventListener('storage', e => { if (e.key === TOKEN_KEY) updateSpotifyDot(); });
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || !e.data.airwavesCmd) return;
+  const c = e.data.airwavesCmd;
+  if (c === 'toggle') run.active ? stop() : tuneIn(S.stationId);
+  if (c === 'skip' && run.active) { run.skip = true; cancelSpeech(); }
+});
 $('btnVoices').onclick = () => { renderVoices(); $('dlgVoices').showModal(); };
 $('btnEdit').onclick = () => openEditor(S.stationId);
 $('btnNew').onclick = newStation;
@@ -1842,6 +1903,7 @@ $('deviceSel').onchange = e => { S.deviceId = e.target.value; save(); if (S.devi
 $('engineSel').onchange = e => { S.engine = e.target.value; save(); renderVoices(); };
 for (const [id, k] of [['openaiKey', 'openaiKey'], ['openaiModel', 'openaiModel'], ['elevenKey', 'elevenKey'], ['elevenModel', 'elevenModel']]) $(id).onchange = e => { S[k] = e.target.value.trim(); save(); };
 $('tuneMode').onchange = e => { S.tuneMode = e.target.value; save(); };
+$('keepAlive').onchange = e => { S.keepAlive = e.target.checked; save(); if (run.active) S.keepAlive ? keepAliveOn() : keepAliveOff(); };
 $('previewSec').onchange = e => { S.previewSec = Math.max(3, Math.min(600, +e.target.value || 12)); save(); };
 $('castList').addEventListener('change', e => { const el = e.target; if (!el.dataset.k) return; setVoiceField(el.dataset.k, el.dataset.f, el.dataset.num !== undefined ? +el.value : el.value); });
 $('castList').addEventListener('click', async e => {
@@ -1883,10 +1945,17 @@ $('dmDock').addEventListener('click', e => {
   }
 });
 document.addEventListener('visibilitychange', async () => {
+  if (run.active && S.keepAlive !== false) { audioCtx(); keepAliveOn(); }
   if (document.visibilityState === 'visible' && run.active && !wakeLock && 'wakeLock' in navigator) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch { } }
 });
 if ('mediaSession' in navigator) {
-  try { navigator.mediaSession.setActionHandler('nexttrack', () => { run.skip = true; cancelSpeech(); }); navigator.mediaSession.setActionHandler('pause', () => stop()); } catch { }
+  const ms = navigator.mediaSession;
+  for (const [a, fn] of [
+    ['nexttrack', () => { run.skip = true; cancelSpeech(); }],
+    ['pause', () => stop()],
+    ['stop', () => stop()],
+    ['play', () => { if (!run.active) tuneIn(S.stationId); }]
+  ]) { try { ms.setActionHandler(a, fn); } catch { } }
 }
 
 // ============================================================================
