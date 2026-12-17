@@ -1629,7 +1629,7 @@ function runHTML() {
   } else if (R.active) {
     const A = R.active, c = S.cards[A.uid], ex = EXI[c.ex], last = lastFor(ex.id);
     const weighted = isWeighted(ex), opts = weightOpts(ex, R.place), inc = incOf(ex);
-    const T = R.timer, timed = ex.unit === 'secs';
+    const T = R.timer, timed = ex.unit === 'secs', ivl = !!INTERVAL[ex.id], paced = !timed && !ivl;
     main = `<div class="panel active-panel">
       ${cardHTML(A.uid, { style: R.style, extraSets: A.sets - st.sets, cost: A.paid })}
       <div>
@@ -1642,6 +1642,8 @@ function runHTML() {
         ${timed ? `<div class="timerbox">${T ? `<div class="phase" data-tick="tphase">${T.phase === 'ready' ? 'Get ready' : 'Hold it'}</div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/><circle data-tick="tring" cx="60" cy="60" r="52" stroke="${T.phase === 'ready' ? '#facc15' : '#a3e635'}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t" data-tick="tmr"></div></div>
           <button class="btn" data-act="timerStop">${T.phase === 'ready' ? 'Cancel' : 'Stop and log the time'}</button>`
           : `<button class="btn primary lg" data-act="timerStart">▶ Start ${A.reps}s timer</button><div class="small faint" style="margin-top:6px">3-2-1 beeps to start, a countdown at the end, and the set is logged for you.</div>`}</div>` : ''}
+        ${ivl ? intervalBoxHTML(A, T) : ''}
+        ${paced ? paceBoxHTML(A, T, ex) : ''}
         <div class="row" style="align-items:flex-end;margin-bottom:12px">
           ${weighted ? `<div class="field"><label for="inW">Weight (${pairLabel(ex, R.place)})</label><span class="stepper"><button type="button" data-act="${opts ? 'wStep' : 'step'}" data-t="inW" data-d="-${inc}">−</button><input id="inW" type="number" inputmode="decimal" step="0.5" min="0" value="${A.w || ''}" placeholder="0"><button type="button" data-act="${opts ? 'wStep' : 'step'}" data-t="inW" data-d="${inc}">+</button></span></div>` : ''}
           <div class="field"><label for="inR">${ex.unit === 'secs' ? 'Seconds held' : 'Reps done'}</label><span class="stepper"><button type="button" data-act="step" data-t="inR" data-d="-1">−</button><input id="inR" type="number" inputmode="numeric" min="0" value="${(A.log[A.log.length - 1] || {}).reps || A.reps}"><button type="button" data-act="step" data-t="inR" data-d="1">+</button></span></div>
@@ -2102,9 +2104,77 @@ function confirmInline(key) {
 /* =========================================================================
  * TIMERS, WAKE LOCK, SOUND
  * ========================================================================= */
+/* Guided timers: sprint intervals and a rep pace metronome */
+const INTERVAL = { sprint: { work: 20, rest: 40 } };
+const ivlSet = id => Object.assign({}, INTERVAL[id], ((S.settings.ivl || {})[id]) || {});
+const paceOf = (ex) => ((S.settings.pace || {})[ex.id]) || (ex.pose === 'jump' || ex.pose === 'jack' || ex.muscle === 'cardio' ? 1.5 : ex.equip === 'none' ? 2.5 : 3);
+function timerRing(T, color) {
+  return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/><circle data-tick="tring" cx="60" cy="60" r="52" stroke="${color}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="t" data-tick="tmr"></div></div>`;
+}
+function intervalBoxHTML(A, T) {
+  const ex = EXI[S.cards[A.uid].ex], I = ivlSet(ex.id);
+  if (T && T.kind === 'interval') return `<div class="timerbox"><div class="phase" data-tick="tphase"></div>${timerRing(T, T.phase === 'work' ? '#f97316' : T.phase === 'walk' ? '#38bdf8' : '#facc15')}
+    <button class="btn" data-act="timerStop">${T.phase === 'ready' ? 'Cancel' : 'Stop and log the sprints done'}</button></div>`;
+  return `<div class="timerbox"><b>Interval timer</b><div class="row" style="justify-content:center;margin:8px 0">
+    <div class="field"><label>Sprint</label><span class="stepper"><button type="button" data-act="ivlSet" data-k="work" data-d="-5">−</button><input readonly value="${I.work}s"><button type="button" data-act="ivlSet" data-k="work" data-d="5">+</button></span></div>
+    <div class="field"><label>Walk</label><span class="stepper"><button type="button" data-act="ivlSet" data-k="rest" data-d="-5">−</button><input readonly value="${I.rest}s"><button type="button" data-act="ivlSet" data-k="rest" data-d="5">+</button></span></div></div>
+    <button class="btn primary lg" data-act="ivlStart">▶ Start ${A.reps} × ${I.work}s sprints</button>
+    <div class="small faint" style="margin-top:6px">${I.work}s flat out, ${I.rest}s walking back, ${A.reps} times. Beeps count you in and out of each sprint, and the set is logged at the end.</div></div>`;
+}
+function paceBoxHTML(A, T, ex) {
+  const per = paceOf(ex), each = ex.unit === 'each';
+  if (T && T.kind === 'pace') return `<div class="timerbox"><div class="phase" data-tick="tphase"></div>${timerRing(T, '#a78bfa')}
+    <button class="btn" data-act="timerStop">${T.phase === 'ready' ? 'Cancel' : 'Stop and log the reps done'}</button></div>`;
+  return `<details class="timerbox pacebox"${S.settings.paceOpen ? ' open' : ''}><summary><b>Pace timer</b> <span class="small faint">a steady beat for each rep</span></summary>
+    <div class="row" style="justify-content:center;margin:8px 0"><div class="field"><label>Seconds per rep</label><span class="stepper"><button type="button" data-act="paceSet" data-d="-0.5">−</button><input readonly value="${per}s"><button type="button" data-act="paceSet" data-d="0.5">+</button></span></div></div>
+    <button class="btn primary" data-act="paceStart">▶ Start ${A.reps}${each ? ' each side' : ''} at ${per}s a rep</button>
+    <div class="small faint" style="margin-top:6px">A high beep starts each rep (lower), a low beep at halfway (lift).${each ? ' A double beep tells you to switch sides.' : ''} The set is logged when the last rep ends.</div></details>`;
+}
+function stopTimer(T) {
+  if (T.kind === 'interval') return T.phase === 'ready' ? null : Math.max(0, T.round - (T.phase === 'work' ? 1 : 0));
+  if (T.kind === 'pace') return T.phase === 'ready' ? null : Math.floor((Date.now() - T.start) / 1000 / T.per / (T.each ? 2 : 1));
+  return T.phase === 'work' ? Math.max(1, Math.round((Date.now() - T.start) / 1000)) : null;
+}
+function tickGuided(R, T) {
+  const t = document.querySelector('[data-tick="tmr"]'), ring = document.querySelector('[data-tick="tring"]'), ph = document.querySelector('[data-tick="tphase"]');
+  const setRing = f => { if (ring) ring.setAttribute('stroke-dashoffset', (326.7 * (1 - Math.max(0, Math.min(1, f)))).toFixed(1)); };
+  if (T.kind === 'pace' && T.phase === 'pace') {
+    const el = (Date.now() - T.start) / 1000, beat = Math.floor(el / T.per), half = el % T.per >= T.per / 2;
+    if (beat >= T.beats) { R.timer = null; tone(1046, .6); if (navigator.vibrate) navigator.vibrate([300, 100, 300]); setDone(R.active.reps); toast('Last rep! Set logged.'); return true; }
+    if (T.lastBeat !== beat) { T.lastBeat = beat; T.lastHalf = false; if (T.each && beat === T.beats / 2) { tone(988, .1); tone(988, .1, .15); } else tone(880, .08, 0, 'triangle', .25); }
+    if (half && !T.lastHalf) { T.lastHalf = true; tone(523, .08, 0, 'triangle', .2); }
+    const side = T.each ? (beat < T.beats / 2 ? 'Left side · ' : 'Right side · ') : '';
+    const rep = T.each ? beat % (T.beats / 2) + 1 : beat + 1, of = T.each ? T.beats / 2 : T.beats;
+    if (t) t.innerHTML = `${rep}<small style="font-size:.45em;opacity:.6"> / ${of}</small>`;
+    if (ph) ph.textContent = side + (half ? 'Up' : 'Down');
+    setRing((el % T.per) / T.per);
+    return true;
+  }
+  if (T.kind !== 'interval') return false;
+  const left = (T.until - Date.now()) / 1000, sec = Math.ceil(left);
+  if (t) t.textContent = T.phase === 'ready' ? Math.max(1, sec) : fmtTime(Math.max(0, left));
+  if (ph) ph.textContent = T.phase === 'ready' ? 'Get ready' : T.phase === 'work' ? `Sprint ${T.round} of ${T.target}!` : `Walk back · sprint ${T.round + 1} next`;
+  setRing(left / T.total);
+  if (sec > 0 && sec <= 3 && T.lastBeep !== T.phase + T.round + ':' + sec) { T.lastBeep = T.phase + T.round + ':' + sec; tone(660, .12); }
+  if (left > 0) return true;
+  const go = (phase, dur) => { Object.assign(T, { phase, until: Date.now() + dur * 1000, total: dur }); save(); render(); };
+  if (T.phase === 'ready' || T.phase === 'walk') { T.round++; tone(1046, .35); if (navigator.vibrate) navigator.vibrate(200); go('work', T.work); }
+  else if (T.round >= T.target) { R.timer = null; tone(1046, .7); if (navigator.vibrate) navigator.vibrate([300, 100, 300]); setDone(T.target); toast('All sprints done! Set logged.'); }
+  else { tone(440, .4); if (navigator.vibrate) navigator.vibrate([100, 80, 100]); go('walk', T.rest); }
+  return true;
+}
 let alerted = 0, restBeep = '';
 function tick() {
   const R = S.run; if (!R) return;
+  if (R.timer && R.timer.kind && R.timer.phase !== 'ready' && tickGuided(R, R.timer)) return;
+  if (R.timer && R.timer.kind === 'interval' && tickGuided(R, R.timer)) return;
+  if (R.timer && R.timer.kind === 'pace' && R.timer.phase === 'ready') {
+    const T = R.timer, left = (T.until - Date.now()) / 1000, sec = Math.ceil(left), t = document.querySelector('[data-tick="tmr"]'), ph = document.querySelector('[data-tick="tphase"]');
+    if (t) t.textContent = Math.max(1, sec); if (ph) ph.textContent = 'Get ready';
+    if (sec > 0 && T.lastBeep !== sec) { T.lastBeep = sec; tone(660, .12); }
+    if (left <= 0) { Object.assign(T, { phase: 'pace', start: Date.now() }); save(); render(); }
+    return;
+  }
   if (R.timer) {
     const T = R.timer, left = (T.until - Date.now()) / 1000, sec = Math.ceil(left);
     const t = document.querySelector('[data-tick="tmr"]'), ring = document.querySelector('[data-tick="tring"]');
@@ -2177,7 +2247,11 @@ const ACT = {
   wStep: el => { const R = S.run, ex = EXI[S.cards[R.active.uid].ex], opts = weightOpts(ex, R.place) || [], cur = parseFloat(($('#inW') || {}).value) || 0, up = parseFloat(el.dataset.d) > 0;
     const v = up ? (opts.find(o => o > cur) ?? opts[opts.length - 1]) : ([...opts].reverse().find(o => o < cur) ?? opts[0]); R.active.w = v; save(); render(); },
   timerStart: () => { audio(); S.run.timer = { phase: 'ready', until: Date.now() + 3000, total: 3, target: S.run.active.reps }; save(); render(); },
-  timerStop: () => { const T = S.run.timer; if (!T) return; S.run.timer = null; if (T.phase === 'work') setDone(Math.max(1, Math.round((Date.now() - T.start) / 1000))); else { save(); render(); } },
+  timerStop: () => { const T = S.run.timer; if (!T) return; S.run.timer = null; const n = stopTimer(T); if (n != null) setDone(n); else { save(); render(); } },
+  ivlStart: () => { audio(); const I = ivlSet(EXI[S.cards[S.run.active.uid].ex].id); S.run.timer = { kind: 'interval', phase: 'ready', round: 0, until: Date.now() + 3000, total: 3, target: S.run.active.reps, work: I.work, rest: I.rest }; save(); render(); },
+  ivlSet: el => { const id = EXI[S.cards[S.run.active.uid].ex].id, I = ivlSet(id); I[el.dataset.k] = Math.max(5, Math.min(180, I[el.dataset.k] + +el.dataset.d)); S.settings.ivl = Object.assign({}, S.settings.ivl, { [id]: I }); save(); render(); },
+  paceStart: () => { audio(); const ex = EXI[S.cards[S.run.active.uid].ex], each = ex.unit === 'each'; S.settings.paceOpen = true; S.run.timer = { kind: 'pace', phase: 'ready', until: Date.now() + 3000, total: 3, per: paceOf(ex), each, beats: S.run.active.reps * (each ? 2 : 1) }; save(); render(); },
+  paceSet: el => { const ex = EXI[S.cards[S.run.active.uid].ex]; S.settings.paceOpen = true; S.settings.pace = Object.assign({}, S.settings.pace, { [ex.id]: Math.max(1, Math.min(8, paceOf(ex) + +el.dataset.d)) }); save(); render(); },
   pickStyle: el => { S.ui.style = el.dataset.style; save(); render(); },
   startRun: () => startRun(),
   inspect: el => inspect(el.dataset.uid),
