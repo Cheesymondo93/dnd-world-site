@@ -2289,5 +2289,47 @@ loadArt().then(() => { if (ART.size) render(); });
 if (S.run) requestWake();
 tickTimer = setInterval(tick, 250);
 </script>
+
+<!-- Airwaves pull-down: the radio keeps running in this page, so it plays during a workout without switching tabs. -->
+<style>
+#aw-tab { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 58; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 420px); padding: 4px 12px 5px; border: 1px solid rgba(255,255,255,.14); border-top: 0; border-radius: 0 0 14px 14px; background: rgba(12,14,22,.92); color: #e8ebf5; font: 600 12px/1.3 system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); backdrop-filter: blur(8px); transition: top .3s ease; }
+#aw-tab .aw-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; flex: none; }
+#aw-tab.on .aw-dot { background: var(--aw-c, #ff5ca8); box-shadow: 0 0 8px var(--aw-c, #ff5ca8); }
+#aw-tab .aw-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#aw-tab .aw-btn.hidden { display: none; }
+#aw-tab .aw-btn { border: 0; background: rgba(255,255,255,.1); color: inherit; border-radius: 8px; padding: 2px 7px; font: inherit; cursor: pointer; }
+#aw-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 57; height: min(80vh, 620px); background: #0b0d14; border-bottom: 1px solid rgba(255,255,255,.14); box-shadow: 0 12px 40px rgba(0,0,0,.6); transform: translateY(-101%); transition: transform .3s ease; }
+#aw-panel.open { transform: none; }
+#aw-panel iframe { width: 100%; height: 100%; border: 0; display: block; }
+body.aw-open #aw-tab { top: min(80vh, 620px); }
+header.top .top-inner { padding-top: 30px; }
+</style>
+<div id="aw-panel" aria-hidden="true"></div>
+<div id="aw-tab" role="button" tabindex="0" aria-label="Airwaves radio">
+  <span class="aw-dot"></span><span class="aw-txt">📻 Airwaves · tap to open</span>
+  <button class="aw-btn hidden" id="aw-skip" title="Skip" type="button">⏭</button>
+</div>
+<script>
+(function () {
+  const tab = document.getElementById('aw-tab'), panel = document.getElementById('aw-panel'), skip = document.getElementById('aw-skip');
+  let frame = null;
+  function toggle(open) {
+    open = open ?? !panel.classList.contains('open');
+    if (open && !frame) { frame = document.createElement('iframe'); frame.src = './radio.html?embed=1'; frame.title = 'Airwaves radio'; frame.allow = 'autoplay; screen-wake-lock'; panel.appendChild(frame); }
+    panel.classList.toggle('open', open); panel.setAttribute('aria-hidden', String(!open));
+    document.body.classList.toggle('aw-open', open);
+  }
+  tab.addEventListener('click', e => { if (e.target === skip) return; toggle(); });
+  tab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  skip.addEventListener('click', () => frame && frame.contentWindow.postMessage({ airwavesCmd: 'skip' }, location.origin));
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || !e.data.airwaves) return;
+    const a = e.data.airwaves;
+    tab.classList.toggle('on', a.on); tab.style.setProperty('--aw-c', a.color || '#ff5ca8');
+    skip.classList.toggle('hidden', !a.on);
+    tab.querySelector('.aw-txt').textContent = a.on ? `📻 ${a.station} · ${a.text}` : '📻 Airwaves · off air';
+  });
+})();
+</script>
 </body>
 </html>
