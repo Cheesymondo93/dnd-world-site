@@ -274,6 +274,55 @@ table.square td.ing { cursor: pointer; }
  */
 const RECIPES = [
   {
+    id: 'bok-choy-vegan-chicken',
+    title: 'High-Protein Asian Bok Choy & Vegan Chicken',
+    added: '2026-12-18',
+    meals: ['dinner', 'lunch'],
+    tags: ['high protein', 'Asian-inspired', 'stir-fry', 'bok choy', 'vegan'],
+    minutes: 20,
+    serves: '2 to 3',
+    summary: 'Low-fat vegan chicken dry-fried until charred, then cooked with a whole punnet of mushrooms in soy, garlic and a touch of sesame oil. Served with bok choy charred in the same pan.',
+    ingredients: [
+      { group: 'Chicken and mushrooms' },
+      { qty: '2 packs', item: 'The Vegetarian Butcher What the Cluck', note: 'or any vegan chicken under 3% fat' },
+      { qty: '1 punnet', item: 'mushrooms', note: 'the whole pack' },
+      { item: 'Soy sauce' },
+      { item: 'Garlic powder' },
+      { item: 'Sesame oil', note: 'a tiny amount' },
+      { group: 'Bok choy' },
+      { qty: '3 heads', item: 'bok choy', note: 'roots cut off' },
+      { item: 'Soy sauce' }
+    ],
+    steps: [
+      'Heat a non-stick pan with no oil. Add the vegan chicken on its own and fry until charred in places.',
+      'Add the whole punnet of mushrooms and keep cooking so they release their liquid and colour.',
+      'Add soy sauce, garlic powder and a tiny drizzle of sesame oil. Cook until it is sizzling and coated, then tip it all out onto a plate.',
+      'In the same pan, add the bok choy with a splash of soy sauce. Fry until charred in places but still crunchy.',
+      'Serve the bok choy with the chicken and mushrooms on top.'
+    ],
+    notes: [
+      'The creator says the key is a vegan chicken that is under 3% fat. That is why it goes in a dry pan with no oil.',
+      'No amounts were given for the seasoning. A starting point (my suggestion): 2 tbsp soy sauce and 1 tsp garlic powder for the chicken, ½ tsp sesame oil, and 1 tbsp soy sauce for the bok choy.',
+      'Written up from Cheesy\'s notes on the video, because YouTube would not let me read the description.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 0], text: 'dry-fry, no oil, until charred' }],
+        [{ rows: [0, 1], text: 'add mushrooms, cook until their liquid comes out' }],
+        [{ rows: [0, 4], text: 'season, fry until sizzling, set aside' }],
+        [{ rows: [5, 6], text: 'same pan: fry until charred but crunchy' }],
+        [{ rows: [0, 6], text: 'serve chicken and mushrooms on the bok choy' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/qdO-3NKQVGk',
+      title: 'High-Protein Asian Bok Choy & Vegan Chicken',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'Cheesy\'s notes from watching the video'
+    }
+  },
+  {
     id: 'simple-broccoli-soup',
     title: 'Simple Broccoli Soup (Broccoli, Water, Salt)',
     added: '2026-12-18',
