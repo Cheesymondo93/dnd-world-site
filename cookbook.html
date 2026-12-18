@@ -274,6 +274,42 @@ table.square td.ing { cursor: pointer; }
  */
 const RECIPES = [
   {
+    id: 'simple-broccoli-soup',
+    title: 'Simple Broccoli Soup (Broccoli, Water, Salt)',
+    added: '2026-12-18',
+    meals: ['lunch', 'side'],
+    tags: ['soup', 'broccoli', '3 ingredients', 'quick', 'vegan'],
+    minutes: 10,
+    serves: '2 bowls',
+    summary: 'Just broccoli, water and salt. The florets are blanched in heavily salted water until bright green, then blended with some of that water until creamy.',
+    ingredients: [
+      { qty: '2 heads', item: 'broccoli', note: 'cut into florets' },
+      { item: 'Water', note: 'a large pot' },
+      { item: 'Salt', note: 'plenty: the water should taste properly salty' }
+    ],
+    steps: [
+      'Bring a large pot of water to a rolling boil and salt it heavily.',
+      'Add the florets and blanch them for about 2 to 3 minutes, just until they turn vibrant bright green and are tender. Don\'t let them go dull or olive.',
+      'Lift the broccoli straight into the blender.',
+      'Add some of the cooking water, about halfway up the broccoli.',
+      'Blend until smooth and creamy. Taste, and add a splash more cooking water if you want it thinner.',
+      'Serve straight away while it is still bright green.'
+    ],
+    notes: [
+      'The cooking water seasons the soup, so taste it before blending. If it is too salty, top up with a little plain hot water instead.',
+      'Keep a mugful of cooking water back before draining, so you can loosen the soup later.',
+      'The colour fades the longer it sits or reheats, so it is best made fresh.'
+    ],
+    square: {
+      before: ['Bring a large pot of heavily salted water to the boil'],
+      cols: [
+        [{ rows: [0, 2], text: 'blanch 2–3 min until vibrant green' }],
+        [{ rows: [0, 2], text: 'into the blender with cooking water halfway up the broccoli' }],
+        [{ rows: [0, 2], text: 'blend until creamy, serve' }]
+      ]
+    }
+  },
+  {
     id: 'perfect-poached-eggs',
     title: 'Perfect Poached Eggs (Vinegar Pre-Bath Method)',
     added: '2026-12-17',
