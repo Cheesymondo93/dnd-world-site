@@ -274,6 +274,91 @@ table.square td.ing { cursor: pointer; }
  */
 const RECIPES = [
   {
+    id: 'bok-choy-vegan-chicken',
+    title: 'High-Protein Asian Bok Choy & Vegan Chicken',
+    added: '2026-12-18',
+    meals: ['dinner', 'lunch'],
+    tags: ['high protein', 'Asian-inspired', 'stir-fry', 'bok choy', 'vegan'],
+    minutes: 20,
+    serves: '2 to 3',
+    summary: 'Low-fat vegan chicken dry-fried until charred, then cooked with a whole punnet of mushrooms in soy, garlic and a touch of sesame oil. Served with bok choy charred in the same pan.',
+    ingredients: [
+      { group: 'Chicken and mushrooms' },
+      { qty: '2 packs', item: 'The Vegetarian Butcher What the Cluck', note: 'or any vegan chicken under 3% fat' },
+      { qty: '1 punnet', item: 'mushrooms', note: 'the whole pack' },
+      { item: 'Soy sauce' },
+      { item: 'Garlic powder' },
+      { item: 'Sesame oil', note: 'a tiny amount' },
+      { group: 'Bok choy' },
+      { qty: '3 heads', item: 'bok choy', note: 'roots cut off' },
+      { item: 'Soy sauce' }
+    ],
+    steps: [
+      'Heat a non-stick pan with no oil. Add the vegan chicken on its own and fry until charred in places.',
+      'Add the whole punnet of mushrooms and keep cooking so they release their liquid and colour.',
+      'Add soy sauce, garlic powder and a tiny drizzle of sesame oil. Cook until it is sizzling and coated, then tip it all out onto a plate.',
+      'In the same pan, add the bok choy with a splash of soy sauce. Fry until charred in places but still crunchy.',
+      'Serve the bok choy with the chicken and mushrooms on top.'
+    ],
+    notes: [
+      'The creator says the key is a vegan chicken that is under 3% fat. That is why it goes in a dry pan with no oil.',
+      'No amounts were given for the seasoning. A starting point (my suggestion): 2 tbsp soy sauce and 1 tsp garlic powder for the chicken, ½ tsp sesame oil, and 1 tbsp soy sauce for the bok choy.',
+      'Written up from Cheesy\'s notes on the video, because YouTube would not let me read the description.'
+    ],
+    square: {
+      cols: [
+        [{ rows: [0, 0], text: 'dry-fry, no oil, until charred' }],
+        [{ rows: [0, 1], text: 'add mushrooms, cook until their liquid comes out' }],
+        [{ rows: [0, 4], text: 'season, fry until sizzling, set aside' }],
+        [{ rows: [5, 6], text: 'same pan: fry until charred but crunchy' }],
+        [{ rows: [0, 6], text: 'serve chicken and mushrooms on the bok choy' }]
+      ]
+    },
+    source: {
+      url: 'https://www.youtube.com/shorts/qdO-3NKQVGk',
+      title: 'High-Protein Asian Bok Choy & Vegan Chicken',
+      channel: 'Broccoli Mum',
+      platform: 'YouTube Shorts',
+      from: 'Cheesy\'s notes from watching the video'
+    }
+  },
+  {
+    id: 'simple-broccoli-soup',
+    title: 'Simple Broccoli Soup (Broccoli, Water, Salt)',
+    added: '2026-12-18',
+    meals: ['lunch', 'side'],
+    tags: ['soup', 'broccoli', '3 ingredients', 'quick', 'vegan'],
+    minutes: 10,
+    serves: '2 bowls',
+    summary: 'Just broccoli, water and salt. The florets are blanched in heavily salted water until bright green, then blended with some of that water until creamy.',
+    ingredients: [
+      { qty: '2 heads', item: 'broccoli', note: 'cut into florets' },
+      { item: 'Water', note: 'a large pot' },
+      { item: 'Salt', note: 'plenty: the water should taste properly salty' }
+    ],
+    steps: [
+      'Bring a large pot of water to a rolling boil and salt it heavily.',
+      'Add the florets and blanch them for about 2 to 3 minutes, just until they turn vibrant bright green and are tender. Don\'t let them go dull or olive.',
+      'Lift the broccoli straight into the blender.',
+      'Add some of the cooking water, about halfway up the broccoli.',
+      'Blend until smooth and creamy. Taste, and add a splash more cooking water if you want it thinner.',
+      'Serve straight away while it is still bright green.'
+    ],
+    notes: [
+      'The cooking water seasons the soup, so taste it before blending. If it is too salty, top up with a little plain hot water instead.',
+      'Keep a mugful of cooking water back before draining, so you can loosen the soup later.',
+      'The colour fades the longer it sits or reheats, so it is best made fresh.'
+    ],
+    square: {
+      before: ['Bring a large pot of heavily salted water to the boil'],
+      cols: [
+        [{ rows: [0, 2], text: 'blanch 2–3 min until vibrant green' }],
+        [{ rows: [0, 2], text: 'into the blender with cooking water halfway up the broccoli' }],
+        [{ rows: [0, 2], text: 'blend until creamy, serve' }]
+      ]
+    }
+  },
+  {
     id: 'perfect-poached-eggs',
     title: 'Perfect Poached Eggs (Vinegar Pre-Bath Method)',
     added: '2026-12-17',
@@ -683,40 +768,43 @@ const RECIPES = [
     serves: '4',
     image: './assets/recipes/creamy-cheesy-pasta.webp',
     imageAlt: 'A wooden bowl of creamy pasta with spinach, parsley and cherry tomatoes',
-    summary: 'Caramelised mushrooms and onions in a creamy "cheese" sauce of blended courgette, tofu, chickpeas and nutritional yeast, with spinach and pasta.',
+    summary: 'Caramelised mushrooms and onions in a creamy "cheese" sauce of blended courgette, silken tofu, chickpeas, garlic and nutritional yeast, with spinach and pasta.',
     ingredients: [
       { qty: '2 boxes', item: 'mushrooms' },
       { qty: '2', item: 'onions' },
       { qty: '2', item: 'courgettes (zucchini)' },
-      { item: 'Tofu' },
-      { item: 'Chickpeas', note: 'drained' },
+      { item: 'Silken tofu' },
+      { item: 'Chickpeas', note: 'with their water from the can' },
+      { item: 'Garlic' },
       { item: 'Nutritional yeast' },
       { item: 'Veggie bouillon seasoning' },
+      { item: 'Lemon juice or apple cider vinegar' },
       { item: 'Pasta' },
       { item: 'Spinach' },
       { item: 'Parsley', note: 'chopped' },
-      { item: 'Cherry tomatoes' }
+      { item: 'Cherry tomatoes' },
+      { item: 'Lemon', note: 'to squeeze over at the end' }
     ],
     steps: [
       'Slice the mushrooms and onions and cook them in a non-stick pan until caramelised.',
       'Cook the pasta and drain.',
-      'Blend the courgettes, tofu, chickpeas, nutritional yeast and bouillon seasoning until smooth.',
+      'Blend the courgettes, silken tofu, chickpeas and their water, garlic, nutritional yeast, bouillon seasoning and lemon juice (or apple cider vinegar) until smooth.',
       'Pour the sauce into the pan with the mushrooms and onions and cook until thick.',
       'Stir in the cooked pasta.',
       'Take the pan off the heat and mix in the spinach until it wilts.',
-      'Top with parsley and cherry tomatoes.'
+      'Top with parsley and cherry tomatoes, and finish with a squeeze of lemon.'
     ],
     notes: [
-      'The video gives no amounts beyond the mushrooms, onions and courgettes. A starting point (my suggestion, not the creator\'s): 200 g tofu, 1 can chickpeas, ⅓ cup nutritional yeast, 1–2 tsp bouillon powder, 400 g pasta and 2 handfuls of spinach.',
-      'If the sauce is too thick to blend, add a splash of water or pasta water.'
+      'The video gives no amounts beyond the mushrooms, onions and courgettes. A starting point (my suggestion, not the creator\'s): 300 g silken tofu, 1 can chickpeas with their water, 2–3 garlic cloves, ⅓ cup nutritional yeast, 1–2 tsp bouillon powder, 1 tbsp lemon juice or apple cider vinegar, 400 g pasta and 2 handfuls of spinach.',
+      'If the sauce is still too thick to blend, add a splash of water or pasta water.'
     ],
     square: {
       cols: [
-        [{ rows: [0, 1], text: 'slice, cook until caramelised' }, { rows: [2, 6], text: 'blend until smooth' }, { rows: [7, 7], text: 'cook, drain' }],
-        [{ rows: [0, 6], text: 'pour sauce into the pan, cook until thick' }],
-        [{ rows: [0, 7], text: 'stir in pasta' }],
-        [{ rows: [0, 8], text: 'off the heat, mix in spinach' }],
-        [{ rows: [0, 10], text: 'top with parsley and tomatoes' }]
+        [{ rows: [0, 1], text: 'slice, cook until caramelised' }, { rows: [2, 8], text: 'blend until smooth' }, { rows: [9, 9], text: 'cook, drain' }],
+        [{ rows: [0, 8], text: 'pour sauce into the pan, cook until thick' }],
+        [{ rows: [0, 9], text: 'stir in pasta' }],
+        [{ rows: [0, 10], text: 'off the heat, mix in spinach' }],
+        [{ rows: [0, 13], text: 'top with parsley and tomatoes, squeeze of lemon' }]
       ]
     },
     source: {
