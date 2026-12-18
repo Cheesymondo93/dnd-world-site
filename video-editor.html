@@ -228,6 +228,21 @@
   .gcheck li { padding: 4px 0; }
   .gbtn { width: 100%; padding: 10px; font-size: 15px; margin-bottom: 6px; }
   .blk.ov.group { background: linear-gradient(180deg, #15803d, #0f5a2b); }
+  .blk.rc { background: linear-gradient(180deg, #a16207, #713f12); cursor: pointer; }
+  #rcBody .rc-row { display: grid; grid-template-columns: 38px 1fr 52px 26px; gap: 4px 6px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
+  #rcBody .rc-row.on { border-color: #facc15; }
+  #rcBody .rc-row .tm { grid-column: 1 / -1; display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--muted); }
+  #rcBody .rc-row .tm input { width: 56px; flex: 0 0 56px; padding-left: 4px; padding-right: 2px; }
+  #rcBody .rc-row .tm button { padding: 3px 5px; }
+  #rcBody .rc-row input[type=text] { width: 100%; min-width: 0; }
+  #rcBody .rc-row input[type=number] { width: 100%; }
+  #rcBody .slot { width: 38px; height: 38px; border-radius: 6px; background: #0b0b12; border: 1px solid var(--line); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  #rcBody .slot img { max-width: 30px; max-height: 30px; image-rendering: pixelated; }
+  #rcBody .slot.pick { border-color: #facc15; box-shadow: 0 0 0 2px #facc1555; }
+  #rcBody .rc-sprites { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; margin: 6px 0 10px; }
+  #rcBody .rc-sprites button { padding: 3px; height: 44px; display: grid; place-items: center; }
+  #rcBody .rc-sprites img { max-width: 34px; max-height: 34px; image-rendering: pixelated; }
+  #rcBody h4 { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   .blk.music { background: linear-gradient(180deg, #be185d, #831843); cursor: default; }
   .demo { position: relative; display: block; width: 46px; height: 32px; margin: 0 auto 4px; background: #0f0f18; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
   .demo i { position: absolute; left: 18px; top: 11px; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; animation: 1.8s ease-out infinite both; }
@@ -290,6 +305,7 @@
         <button data-tab="assets">Assets</button>
         <button data-tab="shapes">Shapes</button>
         <button data-tab="text">Text</button>
+        <button data-tab="recipe" title="How Craft That: item list and time bar">⛏ Recipe</button>
       </div>
       <div class="pane" id="tab-media">
         <h4>Video files</h4>
@@ -308,6 +324,9 @@
         <h4>Shapes</h4>
         <div class="shape-grid" id="shapeGrid"></div>
         <p class="hint">Shapes can be smooth or pixelated. Change the pixel size in the panel on the right.</p>
+      </div>
+      <div class="pane" id="tab-recipe" hidden>
+        <div id="rcBody"></div>
       </div>
       <div class="pane" id="tab-text" hidden>
         <h4>Text</h4>
@@ -339,6 +358,7 @@
           <option value="eighths">Eighths</option>
         </select>
         <button id="btnSnap" title="Snap dragged items to the grid (hold Alt to skip)">Snap</button>
+        <button id="btnLoop" title="Play round and round, to check the end joins back onto the start">🔁 Loop</button>
         <button id="btnSafe" title="Show where TikTok, Shorts and Reels buttons cover the video">Safe zone</button>
         <select id="zoomSel" title="Preview size">
           <option value="fit">Fit</option>
@@ -796,13 +816,191 @@ function loadAssetImg(assetId) {
   return c;
 }
 
+/* ---------------- "How Craft That" recipe overlay ----------------
+   P.recipe = { on, goal {name, qty, assetId}, side 'left'|'right', clear (keep the video out from
+   under the list), items [{id, name, qty, assetId, t (seconds it is used), te (optional end)}] }.
+   Drawn on every frame (preview and export): a title bar with the goal item, and a column that
+   lists every item with how many you need, each placed beside a top-to-bottom time bar at the
+   moment it is used. */
+const RC_GOLD = '#facc15', RC_DONE = '#4ade80';
+const recipeOn = () => !!(P && P.recipe && P.recipe.on);
+function newRecipe() { return { on: true, goal: { name: 'Goal item', qty: 1, assetId: null }, side: 'left', clear: true, items: [] }; }
+const rcEnd = (it) => (it.te != null && it.te > it.t ? it.te : it.t + 1.5);
+function rcLayout() {
+  const W = P.w, H = P.h, u = W / 1080, portrait = H > W * 1.2;
+  const R = P.recipe, left = R.side !== 'right';
+  const m = Math.round(W * 0.025);
+  const top = portrait ? H * 0.105 : H * 0.04, bottom = portrait ? H * 0.775 : H * 0.84;
+  const head = { x: m, y: top, w: (portrait ? W * 0.86 : W * 0.6) - m, h: portrait ? H * 0.072 : H * 0.13 };
+  const colW = Math.round((portrait ? 0.205 : 0.13) * W);
+  const col = { x: left ? m : W - m - colW, y: head.y + head.h + m * 0.6, w: colW };
+  col.h = bottom - col.y;
+  return { W, H, u: portrait ? u : H / 1080, m, head, col, left };
+}
+/* Where the video goes (output pixels) when the list keeps it clear, or null for the full frame. */
+function rcVideoArea(W, H) {
+  if (!recipeOn() || !P.recipe.clear) return null;
+  const L = rcLayout(), k = W / P.w;
+  const x = L.left ? L.col.x + L.col.w + L.m * 0.5 : 0;
+  const w = L.left ? P.w - x : L.col.x - L.m * 0.5;
+  return { x: Math.round(x * k), y: 0, w: Math.round(w * k), h: H };
+}
+function rcSprite(g, assetId, cx, cy, size, fallback) {
+  const c = assetId ? loadAssetImg(assetId) : null;
+  if (c && c.ok) {
+    const iw = c.img.naturalWidth, ih = c.img.naturalHeight, k = size / Math.max(iw, ih);
+    g.imageSmoothingEnabled = Math.max(iw, ih) > 256;
+    g.drawImage(c.img, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k);
+    g.imageSmoothingEnabled = true;
+  } else {
+    g.fillStyle = 'rgba(255,255,255,.75)';
+    g.font = `700 ${Math.round(size * 0.42)}px Silkscreen, monospace`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText((fallback || '?').trim().slice(0, 2).toUpperCase(), cx, cy);
+  }
+}
+function rcFitFont(g, text, weight, px, family, maxW) {
+  let f = px;
+  g.font = `${weight} ${f}px ${family}`;
+  while (f > 10 && g.measureText(text).width > maxW) { f -= 2; g.font = `${weight} ${f}px ${family}`; }
+  return f;
+}
+function rcSlot(g, x, y, s, u, border) {
+  g.fillStyle = 'rgba(0,0,0,.55)';
+  roundRect(g, x, y, s, s, 8 * u); g.fill();
+  g.lineWidth = 4 * u; g.strokeStyle = border;
+  roundRect(g, x, y, s, s, 8 * u); g.stroke();
+}
+function drawRecipe(g, t) {
+  const R = P.recipe, L = rcLayout(), u = L.u, D = duration();
+  g.save();
+  g.textBaseline = 'middle';
+  /* title bar */
+  const hd = L.head;
+  g.fillStyle = 'rgba(10,10,18,.78)';
+  roundRect(g, hd.x, hd.y, hd.w, hd.h, 16 * u); g.fill();
+  g.lineWidth = 3 * u; g.strokeStyle = 'rgba(250,204,21,.55)';
+  roundRect(g, hd.x, hd.y, hd.w, hd.h, 16 * u); g.stroke();
+  const gs = hd.h - 22 * u;
+  rcSlot(g, hd.x + 11 * u, hd.y + 11 * u, gs, u, RC_GOLD);
+  rcSprite(g, R.goal.assetId, hd.x + 11 * u + gs / 2, hd.y + hd.h / 2, gs * 0.78, R.goal.name);
+  const tx = hd.x + gs + 30 * u, tw = hd.x + hd.w - tx - 16 * u;
+  g.textAlign = 'left';
+  g.fillStyle = RC_GOLD;
+  g.font = `700 ${Math.round(hd.h * 0.2)}px Silkscreen, monospace`;
+  g.fillText('HOW CRAFT THAT', tx, hd.y + hd.h * 0.3);
+  const goalTxt = (R.goal.name || '').toUpperCase() + ((R.goal.qty || 1) > 1 ? ' ×' + R.goal.qty : '');
+  rcFitFont(g, goalTxt, 700, Math.round(hd.h * 0.36), 'Silkscreen, monospace', tw);
+  g.fillStyle = '#000'; g.fillText(goalTxt, tx + 3 * u, hd.y + hd.h * 0.67 + 3 * u);
+  g.fillStyle = '#fff'; g.fillText(goalTxt, tx, hd.y + hd.h * 0.67);
+
+  /* item column */
+  const c = L.col, pad = 12 * u, bw = 14 * u;
+  g.fillStyle = 'rgba(10,10,18,.72)';
+  roundRect(g, c.x, c.y, c.w, c.h, 16 * u); g.fill();
+  g.lineWidth = 2 * u; g.strokeStyle = 'rgba(255,255,255,.14)';
+  roundRect(g, c.x, c.y, c.w, c.h, 16 * u); g.stroke();
+  const y0 = c.y + pad + 4 * u, y1 = c.y + c.h - pad - 4 * u;
+  const barX = L.left ? c.x + c.w - pad - bw : c.x + pad;
+  const yOf = (tt) => y0 + clamp(tt / D, 0, 1) * (y1 - y0);
+  const its = R.items.slice().sort((a, b) => a.t - b.t);
+  /* track, the stretch each item is in use, then progress so far */
+  g.fillStyle = 'rgba(255,255,255,.13)';
+  roundRect(g, barX, y0, bw, y1 - y0, bw / 2); g.fill();
+  for (const it of its) {
+    const a = yOf(it.t), b = Math.max(a + 6 * u, yOf(rcEnd(it)));
+    g.fillStyle = 'rgba(250,204,21,.32)';
+    g.fillRect(barX, a, bw, b - a);
+  }
+  const yNow = yOf(t);
+  const grd = g.createLinearGradient(0, y0, 0, y1);
+  grd.addColorStop(0, RC_GOLD); grd.addColorStop(1, RC_DONE);
+  g.fillStyle = grd;
+  roundRect(g, barX, y0, bw, Math.max(bw, yNow - y0), bw / 2); g.fill();
+  /* item slots: placed at their time, pushed apart so none overlap */
+  const n = its.length, gap = 8 * u;
+  const areaX = L.left ? c.x + pad : barX + bw + 18 * u;
+  const areaW = (L.left ? barX - 18 * u : c.x + c.w - pad) - areaX;
+  const ih = n ? clamp(((y1 - y0) - (n - 1) * gap) / n, 34 * u, Math.min(104 * u, areaW * 0.62)) : 0;
+  const cy = its.map((it) => clamp(yOf(it.t), y0 + ih / 2, y1 - ih / 2));
+  for (let i = 1; i < n; i++) cy[i] = Math.max(cy[i], cy[i - 1] + ih + gap);
+  if (n) cy[n - 1] = Math.min(cy[n - 1], y1 - ih / 2);
+  for (let i = n - 2; i >= 0; i--) cy[i] = Math.min(cy[i], cy[i + 1] - ih - gap);
+  let callout = null;
+  its.forEach((it, i) => {
+    const active = t >= it.t && t < rcEnd(it), done = t >= rcEnd(it);
+    const since = t - it.t;
+    const pop = active ? (since < 0.3 ? 1 + 0.22 * Math.sin(since / 0.3 * Math.PI) : 1.08) : 1;
+    const s = ih * pop;
+    const sx = L.left ? areaX : areaX + areaW - ih;
+    const scx = sx + ih / 2, scy = cy[i];
+    /* line from the slot to its moment on the bar */
+    g.strokeStyle = active ? RC_GOLD : 'rgba(255,255,255,.3)';
+    g.lineWidth = 3 * u;
+    g.beginPath();
+    const ex = L.left ? sx + ih + 4 * u : sx - 4 * u;
+    g.moveTo(ex, scy);
+    g.lineTo(L.left ? barX - 2 * u : barX + bw + 2 * u, yOf(it.t));
+    g.stroke();
+    g.fillStyle = active ? RC_GOLD : done ? RC_DONE : '#fff';
+    g.fillRect(barX - 3 * u, yOf(it.t) - 2 * u, bw + 6 * u, 4 * u);
+    g.globalAlpha = done ? 0.6 : 1;
+    if (active) { g.shadowColor = RC_GOLD; g.shadowBlur = 24 * u; }
+    rcSlot(g, scx - s / 2, scy - s / 2, s, u, active ? RC_GOLD : done ? RC_DONE : 'rgba(255,255,255,.3)');
+    g.shadowBlur = 0;
+    rcSprite(g, it.assetId, scx, scy, s * 0.74, it.name);
+    /* the count, bottom right of the slot */
+    const q = String(it.qty ?? 1);
+    g.font = `700 ${Math.round(s * 0.34)}px Silkscreen, monospace`;
+    g.textAlign = 'right';
+    const qx = scx + s / 2 - 5 * u, qy = scy + s / 2 - s * 0.17;
+    g.fillStyle = '#000'; g.fillText(q, qx + 3 * u, qy + 3 * u);
+    g.fillStyle = '#fff'; g.fillText(q, qx, qy);
+    if (done) {
+      g.strokeStyle = RC_DONE; g.lineWidth = 5 * u; g.lineCap = 'round';
+      const k = s * 0.16, ax = scx + s / 2 - k * 1.2, ay = scy - s / 2 + k * 1.1;
+      g.beginPath(); g.moveTo(ax - k * 0.7, ay); g.lineTo(ax - k * 0.2, ay + k * 0.5); g.lineTo(ax + k * 0.7, ay - k * 0.5); g.stroke();
+      g.lineCap = 'butt';
+    }
+    g.globalAlpha = 1;
+    if (active) callout = { it, y: scy, since };
+  });
+  /* playhead knob */
+  g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 3 * u;
+  g.beginPath(); g.arc(barX + bw / 2, yNow, bw * 0.85, 0, Math.PI * 2); g.fill(); g.stroke();
+  /* name of the item in use, popped out beside the column */
+  if (callout) {
+    const txt = `${callout.it.name} ×${callout.it.qty}`;
+    const fs = Math.round(34 * u);
+    g.font = `700 ${fs}px Silkscreen, monospace`;
+    const w = Math.min(g.measureText(txt).width, P.w * 0.55) + 32 * u, h = fs + 26 * u;
+    const a = clamp(callout.since / 0.2, 0, 1);
+    const x = L.left ? c.x + c.w + 14 * u - (1 - a) * 30 * u : c.x - 14 * u - w + (1 - a) * 30 * u;
+    const y = clamp(callout.y - h / 2, c.y, c.y + c.h - h);
+    g.globalAlpha = a;
+    g.fillStyle = 'rgba(10,10,18,.88)';
+    roundRect(g, x, y, w, h, 12 * u); g.fill();
+    g.lineWidth = 3 * u; g.strokeStyle = RC_GOLD;
+    roundRect(g, x, y, w, h, 12 * u); g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'left';
+    rcFitFont(g, txt, 700, fs, 'Silkscreen, monospace', w - 32 * u);
+    g.fillText(txt, x + 16 * u, y + h / 2 + 1);
+    g.globalAlpha = 1;
+  }
+  g.restore();
+}
+
 /* ---------------- Rendering ---------------- */
-function drawClip(g, ca, W, H) {
+function drawClip(g, ca, W0, H0, area) {
   const m = mediaEls.get(ca.clip.mediaId);
   if (!m || !m.ok) { getVideo(ca.clip.mediaId); return; }
   const v = m.v, vw = v.videoWidth, vh = v.videoHeight;
   if (!vw) return;
   const c = ca.clip;
+  const A = area || { x: 0, y: 0, w: W0, h: H0 };
+  const W = A.w, H = A.h;
+  g.save();
+  if (area) { g.beginPath(); g.rect(A.x, A.y, A.w, A.h); g.clip(); g.translate(A.x, A.y); }
   const fill = Math.max(W / vw, H / vh), fit = Math.min(W / vw, H / vh);
   const drawAt = (scale, blur) => {
     const dw = vw * scale, dh = vh * scale;
@@ -821,6 +1019,7 @@ function drawClip(g, ca, W, H) {
   } else {
     drawAt(fill * (c.zoom || 1), false);
   }
+  g.restore();
 }
 
 function renderFrame(g, t, W, H) {
@@ -838,8 +1037,9 @@ function renderFrame(g, t, W, H) {
   }
   const sx = W / P.w, sy = H / P.h;
   const ca = clipAt(t);
-  if (ca) drawClip(g, ca, W, H);
+  if (ca) drawClip(g, ca, W, H, rcVideoArea(W, H));
   g.scale(sx, sy);
+  if (recipeOn()) drawRecipe(g, t);
   for (const ov of P.ovs) {
     if (ov.hidden) continue;
     if (t < ov.start || t >= ov.end) continue;
@@ -1332,6 +1532,7 @@ function tick(now) {
       T = wallBase.t + (now - wallBase.now) / 1000;
     }
     if (ui.stopAt != null && T >= ui.stopAt) { T = ui.stopAt; ui.stopAt = null; pause(); }
+    else if (T >= duration() && ui.loop) { T = 0; activeClipId = null; wallBase = null; pauseAllVideos(); musicSync(true); }
     else if (T >= duration()) { T = duration(); pause(); }
     else musicSync(false);
     needDraw = true;
@@ -1564,6 +1765,7 @@ async function loadLibrary() {
     }
   }
   renderAssets();
+  if (P && !$('#tab-recipe').hidden) renderRecipeTab();
 }
 
 function handleFiles(files) {
@@ -1585,7 +1787,8 @@ function handleFiles(files) {
 /* ---------------- Left panels ---------------- */
 function switchTab(name) {
   $$('#leftTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-  ['media', 'assets', 'shapes', 'text'].forEach((n) => ($('#tab-' + n).hidden = n !== name));
+  ['media', 'assets', 'shapes', 'text', 'recipe'].forEach((n) => ($('#tab-' + n).hidden = n !== name));
+  if (name === 'recipe') renderRecipeTab();
 }
 function refreshMedia() {
   const el = $('#mediaList');
@@ -1667,6 +1870,127 @@ $('#assetGrid').addEventListener('click', async (e) => {
   addImageOverlay(a);
 });
 $('#assetSearch').addEventListener('input', renderAssets);
+
+/* ---------------- Recipe tab (How Craft That) ---------------- */
+function rcImg(assetId) {
+  const u = assetId && imgCache.get(assetId)?.url;
+  return u ? `<img src="${u}" alt="">` : '<span class="hint">+</span>';
+}
+function renderRecipeTab() {
+  const el = $('#rcBody');
+  if (!el || !P) return;
+  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.matches('input[type=text],input[type=number]')) return;
+  const R = P.recipe;
+  if (!R) {
+    el.innerHTML = `<p class="hint">For <b>How Craft That</b> shorts: a title bar with the thing you are making, and a list down the side of every item you need and how many, sitting on a time bar that runs top to bottom over the video. Each item lights up when it gets used.</p>
+      <div class="row"><button class="primary" data-rc="start">⛏ Add recipe overlay to this video</button></div>
+      <div class="row"><button data-rc="newshort">Start a new How Craft That short</button></div>`;
+    return;
+  }
+  const pick = ui.rcPick;
+  const its = R.items.slice().sort((a, b) => a.t - b.t);
+  const total = its.reduce((a, it) => a + (+it.qty || 0), 0);
+  el.innerHTML = `
+    <div class="row"><label style="width:auto"><input type="checkbox" data-rc="on" ${R.on ? 'checked' : ''}> Show the recipe overlay</label></div>
+    <h4>Making</h4>
+    <div class="rc-row">
+      <button class="slot ${pick && pick.kind === 'goal' ? 'pick' : ''}" data-rc="pickgoal" title="Pick the goal item's sprite">${rcImg(R.goal.assetId)}</button>
+      <input type="text" data-rcf="goal.name" value="${esc(R.goal.name)}" placeholder="What you craft">
+      <input type="number" data-rcf="goal.qty" min="1" value="${R.goal.qty || 1}" title="How many you make">
+      <span></span>
+    </div>
+    <h4>Items you need · ${its.length} kinds, ${total} total</h4>
+    ${its.length ? its.map((it) => `<div class="rc-row ${T >= it.t && T < rcEnd(it) ? 'on' : ''}" data-id="${it.id}">
+      <button class="slot ${pick && pick.id === it.id ? 'pick' : ''}" data-rc="pickitem" title="Change the sprite">${rcImg(it.assetId)}</button>
+      <input type="text" data-rcf="name" value="${esc(it.name)}" placeholder="Item name">
+      <input type="number" data-rcf="qty" min="1" value="${it.qty}" title="How many you need">
+      <button class="icon danger" data-rc="del" title="Remove">✕</button>
+      <div class="tm">at <input type="number" data-rcf="t" min="0" step="0.1" value="${it.t.toFixed(1)}"><button class="icon" data-rc="tnow" title="Set to the playhead">⏱</button>
+        to <input type="number" data-rcf="te" min="0" step="0.1" value="${it.te != null ? it.te.toFixed(1) : ''}" placeholder="+1.5"><button class="icon" data-rc="tenow" title="Set to the playhead">⏱</button>
+        <button class="icon" data-rc="go" title="Jump there">▶</button></div>
+    </div>`).join('') : '<p class="hint">No items yet. Scrub the video to the moment you first use an item, then tap its sprite below.</p>'}
+    <h4>${pick ? (pick.kind === 'goal' ? 'Tap the goal item\'s sprite' : 'Tap the new sprite for this item') + ' · <a href="#" data-rc="cancel">cancel</a>' : 'Tap a sprite to add it at ' + fmtTime(T)}</h4>
+    <div class="rc-sprites">${library.map((a) => `<button data-rc="sprite" data-v="${a.id}" title="${esc(a.name)}"><img src="${imgCache.get(a.id)?.url || ''}" alt=""></button>`).join('') || '<p class="hint" style="grid-column:1/-1">No sprites yet. Import the item pictures (PNG screenshots of each item work best).</p>'}</div>
+    <div class="row"><button data-rc="import">+ Import sprites</button></div>
+    <h4>Layout</h4>
+    <div class="row"><label>List side</label><select data-rcf="side"><option value="left" ${R.side !== 'right' ? 'selected' : ''}>Left</option><option value="right" ${R.side === 'right' ? 'selected' : ''}>Right</option></select></div>
+    ${R.side === 'right' && P.h > P.w ? '<p class="hint">TikTok and Shorts put their like and comment buttons on the right. Turn on Safe zone to check.</p>' : ''}
+    <div class="row"><label style="width:auto"><input type="checkbox" data-rcf="clear" ${R.clear ? 'checked' : ''}> Keep the video out from under the list</label></div>
+    <p class="hint">Use the clip's Fit, Zoom and position in the right panel to frame the gameplay. Turn on 🔁 Loop under the preview to check the ending runs back into the start.</p>
+    <div class="row"><button class="danger" data-rc="remove">Remove recipe overlay</button></div>`;
+}
+function rcQuiet() { clearTimeout(rcTimer); rcTimer = setTimeout(() => { commit({ quiet: true }); renderTimeline(); }, 350); needDraw = true; }
+let rcTimer = null;
+function rcItem(e) { const row = e.target.closest('.rc-row[data-id]'); return row ? P.recipe.items.find((x) => x.id === row.dataset.id) : null; }
+async function rcNewShort() {
+  await saveNow();
+  const p = newProject('How Craft That');
+  p.recipe = newRecipe();
+  loadProjectObj(p);
+  await saveNow();
+  switchTab('recipe');
+  toast('New short ready. Add your recording in the Video tab, then come back here for the items.', 5000);
+}
+$('#rcBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-rc]');
+  if (!b || b.matches('input')) return;
+  e.preventDefault();
+  const act = b.dataset.rc, R = P.recipe;
+  if (act === 'start') { P.recipe = newRecipe(); commit(); renderRecipeTab(); return; }
+  if (act === 'newshort') return rcNewShort();
+  if (act === 'import') {
+    const files = await pickFiles('image/*', true);
+    if (files.length) { await importImages(files); renderRecipeTab(); }
+    return;
+  }
+  if (act === 'remove') { if (!confirm('Remove the recipe overlay and its item list from this video?')) return; P.recipe = null; ui.rcPick = null; commit(); renderRecipeTab(); return; }
+  if (act === 'cancel') { ui.rcPick = null; renderRecipeTab(); return; }
+  if (act === 'pickgoal') { ui.rcPick = ui.rcPick && ui.rcPick.kind === 'goal' ? null : { kind: 'goal' }; renderRecipeTab(); return; }
+  const it = rcItem(e);
+  if (act === 'pickitem') { ui.rcPick = ui.rcPick && ui.rcPick.id === it.id ? null : { kind: 'item', id: it.id }; renderRecipeTab(); return; }
+  if (act === 'del') { R.items = R.items.filter((x) => x !== it); commit(); renderRecipeTab(); return; }
+  if (act === 'tnow') { it.t = snapFrame(T); if (it.te != null && it.te <= it.t) it.te = null; commit(); renderRecipeTab(); return; }
+  if (act === 'tenow') { if (T > it.t) it.te = snapFrame(T); else toast('Move the playhead past when the item is first used'); commit(); renderRecipeTab(); return; }
+  if (act === 'go') { if (playing) pause(); seek(it.t); renderRecipeTab(); return; }
+  if (act === 'sprite') {
+    const a = library.find((x) => x.id === b.dataset.v);
+    if (!a) return;
+    const pk = ui.rcPick;
+    ui.rcPick = null;
+    if (pk && pk.kind === 'goal') {
+      if (!R.goal.name || R.goal.name === 'Goal item') R.goal.name = a.name;
+      R.goal.assetId = a.id;
+    } else if (pk) {
+      const x = R.items.find((y) => y.id === pk.id);
+      if (x) x.assetId = a.id;
+    } else {
+      R.items.push({ id: uid(), name: a.name, qty: 1, assetId: a.id, t: snapFrame(T), te: null });
+      toast(`Added ${a.name} at ${fmtTime(T)}. Set how many you need in the list.`);
+    }
+    commit(); renderRecipeTab();
+  }
+});
+$('#rcBody').addEventListener('input', (e) => {
+  const f = e.target.dataset.rcf;
+  if (!f || !P.recipe) return;
+  const R = P.recipe, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (f === 'goal.name') R.goal.name = v;
+  else if (f === 'goal.qty') R.goal.qty = Math.max(1, Math.round(+v || 1));
+  else if (f === 'side' || f === 'clear') { R[f] = v; commit(); renderRecipeTab(); return; }
+  else {
+    const it = rcItem(e);
+    if (!it) return;
+    if (f === 'name') it.name = v;
+    else if (f === 'qty') it.qty = Math.max(1, Math.round(+v || 1));
+    else if (f === 't') it.t = Math.max(0, +v || 0);
+    else if (f === 'te') it.te = v === '' ? null : Math.max(0, +v || 0);
+  }
+  rcQuiet();
+});
+$('#rcBody').addEventListener('change', (e) => {
+  if (e.target.dataset.rc === 'on') { P.recipe.on = e.target.checked; commit(); return; }
+  if (e.target.dataset.rcf === 't' || e.target.dataset.rcf === 'te') { commit(); renderRecipeTab(); }
+});
 
 function renderShapeButtons() {
   const g = $('#shapeGrid');
@@ -2114,6 +2438,11 @@ function renderTimeline() {
       <div class="eg l" data-edge="l"></div>${esc(c.name)} <span style="opacity:.7">${clipLen(c).toFixed(1)}s</span><div class="eg r" data-edge="r"></div></div>`;
   });
   html += `</div></div>`;
+  if (recipeOn() && P.recipe.items.length) {
+    html += `<div class="tl-row"><div class="tl-label">⛏ <span class="ln">Recipe items</span></div><div class="tl-lane" style="width:${width}px">`;
+    for (const it of P.recipe.items) html += `<div class="blk rc" data-t="${it.t}" style="left:${tlX(it.t)}px;width:${Math.max(6, tlX(rcEnd(it) - it.t))}px" title="${esc(it.name)} ×${it.qty} at ${fmtTime(it.t)}">${esc(it.name)} ×${it.qty}</div>`;
+    html += `</div></div>`;
+  }
   if (P.music) {
     const ml = musicLen();
     html += `<div class="tl-row"><div class="tl-label">🎵 <span class="ln" title="${esc(P.music.name)}">${esc(P.music.name)}</span></div><div class="tl-lane" data-lane="music" style="width:${width}px">
@@ -2197,7 +2526,9 @@ tlInner.addEventListener('pointerdown', (e) => {
     tlInner.setPointerCapture(e.pointerId);
     return;
   }
-  const blk = e.target.closest('.blk');
+  const rcb = e.target.closest('.blk.rc');
+  if (rcb) { if (playing) pause(); seek(+rcb.dataset.t); switchTab('recipe'); return; }
+  const blk = e.target.closest('.blk[data-clip], .blk[data-ov]');
   if (blk) {
     const edge = e.target.dataset.edge || null;
     const t0 = timeFromEvent(e);
@@ -2348,6 +2679,7 @@ function refreshAll() {
   refreshMedia();
   renderInspector();
   renderTimeline();
+  if (!$('#tab-recipe').hidden) renderRecipeTab();
   needDraw = true;
 }
 async function renderProjList() {
@@ -2400,6 +2732,7 @@ $('#btnExportProj').onclick = async () => {
   const walk = (o) => { if (o.type === 'image' && o.assetId) used.add(o.assetId); (o.kids || []).forEach(walk); };
   P.ovs.forEach(walk);
   if (P.bgImage) used.add(P.bgImage.assetId);
+  if (P.recipe) [P.recipe.goal, ...P.recipe.items].forEach((it) => it && it.assetId && used.add(it.assetId));
   const assets = {}, audio = {};
   for (const id of used) {
     const rec = await DB.get('assets', id);
@@ -2684,6 +3017,7 @@ $('#btnPrevF').onclick = () => { if (playing) pause(); seek(snapFrame(T) - frame
 $('#btnNextF').onclick = () => { if (playing) pause(); seek(snapFrame(T) + frameDur()); renderInspector(); };
 $('#gridSel').onchange = (e) => { P.grid.density = e.target.value; commit({ quiet: true }); };
 $('#btnSnap').onclick = () => { ui.snap = !ui.snap; $('#btnSnap').classList.toggle('on', ui.snap); localStorage.setItem('clip-forge-snap', ui.snap ? '1' : '0'); };
+$('#btnLoop').onclick = () => { ui.loop = !ui.loop; $('#btnLoop').classList.toggle('on', ui.loop); };
 $('#btnSafe').onclick = () => { ui.safe = !ui.safe; $('#btnSafe').classList.toggle('on', ui.safe); needDraw = true; };
 $('#zoomSel').onchange = (e) => { ui.zoom = e.target.value; layoutStage(); };
 $('#btnSplit').onclick = splitAtPlayhead;
@@ -3850,6 +4184,7 @@ function gDrawUI(g, k) {
     loadProjectObj(newProject());
   }
   setGuided(/[?&]guided\b/.test(location.search) || localStorage.getItem('clip-forge-mode') === 'guided');
+  if (/[?&]craft\b/.test(location.search)) { if (ui.guided) setGuided(false); switchTab('recipe'); }
   document.fonts.ready.then(() => { layoutCache.clear(); needDraw = true; renderShapeButtons(); renderGuide(); });
   requestAnimationFrame(tick);
 })();
