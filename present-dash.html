@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1d3a">
+<title>Present Dash</title>
+<style>
+  :root {
+    --s: clamp(74px, 11vmin, 96px);
+    --rot: 0deg;
+    --night: #0b1d3a;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: #fff;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  #app { position: fixed; inset: 0; display: grid;
+    grid-template-columns: var(--s) 1fr var(--s); grid-template-rows: var(--s) 1fr var(--s);
+    background: radial-gradient(ellipse at 50% 45%, #1d3f73 0%, #0f2850 55%, #081530 100%); }
+
+  /* ---------- corners ---------- */
+  .corner { display: flex; align-items: center; justify-content: center; z-index: 3; }
+  .cbtn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08); font-size: 24px; display: flex; align-items: center; justify-content: center;
+    text-decoration: none; color: #fff; }
+  .cbtn:active { transform: scale(.92); }
+
+  /* ---------- player seats (each side of the tablet) ---------- */
+  .seat { position: relative; container-type: size; z-index: 2; transition: background .4s, box-shadow .4s; }
+  .seat-in { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh;
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)); display: flex; align-items: center; justify-content: center;
+    gap: 14px; padding: 0 14px; container-type: inline-size; }
+  .seat.left .seat-in { width: 100cqh; height: 100cqw; --r: 90deg; }
+  .seat.right .seat-in { width: 100cqh; height: 100cqw; --r: -90deg; }
+  .seat.top .seat-in { --r: 180deg; }
+  .seat.active { background: linear-gradient(var(--edge), color-mix(in srgb, var(--pc) 55%, transparent), color-mix(in srgb, var(--pc) 15%, transparent));
+    animation: seatGlow 1.6s ease-in-out infinite; }
+  .seat.bottom { --edge: to top; } .seat.top { --edge: to bottom; } .seat.left { --edge: to right; } .seat.right { --edge: to left; }
+  @keyframes seatGlow { 50% { box-shadow: inset 0 0 0 4px var(--pc), 0 0 34px var(--pc); } }
+  .seat.idle .seat-in { opacity: .55; }
+
+  .tok { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--pc); border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .who { flex: 0 1 150px; min-width: 0; line-height: 1.15; }
+  .who b { display: block; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who small { display: block; font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sack { flex: none; display: flex; gap: 4px; }
+  .slot { width: 32px; height: 32px; border-radius: 8px; border: 2px dashed rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .slot.full { border: 2px solid var(--gold); background: rgba(255,209,102,.18); }
+  .conts { flex: none; display: flex; gap: 3px; }
+  .chip { width: 30px; height: 30px; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex;
+    align-items: center; justify-content: center; background: color-mix(in srgb, var(--cc) 30%, transparent);
+    border: 2px solid var(--cc); color: #fff; opacity: .7; }
+  .chip.done { background: var(--cc); opacity: 1; box-shadow: 0 0 8px var(--cc); color: #10223f; }
+  .rollbtn { flex: none; height: 62px; min-width: 96px; padding: 0 14px; border-radius: 18px; border: 3px solid #fff;
+    background: linear-gradient(#ff5d5d, #c81d25); font-size: 21px; font-weight: 800; box-shadow: 0 5px 0 #7d0f14, 0 8px 18px rgba(0,0,0,.4); }
+  .rollbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d0f14; }
+  .rollbtn.wait { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); box-shadow: none; font-size: 15px; font-weight: 600; }
+  .lastroll { flex: none; width: 44px; height: 44px; position: relative; }
+  .badge { font-size: 22px; }
+  @container (max-width: 560px) { .who { display: none; } }
+
+  .joinbtn { height: 60px; padding: 0 26px; border-radius: 30px; border: 3px dashed rgba(255,255,255,.55);
+    background: rgba(255,255,255,.08); font-size: 20px; font-weight: 700; }
+  .joinbtn:active { transform: scale(.96); }
+  .smallbtn { height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.1); font-size: 16px; font-weight: 700; }
+  .snowline { font-size: 22px; letter-spacing: 14px; opacity: .35; }
+
+  /* ---------- board ---------- */
+  #boardWrap { position: relative; min-width: 0; min-height: 0; }
+  #board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .rot { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot)); transition: transform .8s cubic-bezier(.5,1.5,.5,1); }
+  .token { transition: transform .22s ease-in-out; }
+  .dest { cursor: pointer; }
+  .dest .ring { animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 50% { transform: scale(1.18); opacity: .6; } }
+  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .35; } }
+  .newBauble { animation: pop .7s cubic-bezier(.3,1.8,.5,1); transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { from { transform: scale(0); } }
+
+  /* ---------- overlay (words that turn to face the player) ---------- */
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
+  #rotor { transform: rotate(var(--rot)); transition: transform .8s cubic-bezier(.5,1.5,.5,1); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .toast { background: rgba(8,21,48,.88); border: 2px solid rgba(255,255,255,.35); border-radius: 22px; padding: 12px 22px;
+    font-size: 22px; font-weight: 700; text-align: center; max-width: min(460px, 70vmin); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    animation: toastIn .35s cubic-bezier(.3,1.6,.5,1); }
+  .toast .ic { font-size: 36px; display: block; }
+  @keyframes toastIn { from { transform: scale(.5); opacity: 0; } }
+  .card { pointer-events: auto; width: min(340px, 62vmin); background: linear-gradient(#fffaf0, #fde8c8); color: #3a2414;
+    border-radius: 22px; border: 6px solid var(--gold); padding: 18px 20px 20px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    animation: flipIn .55s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes flipIn { from { transform: rotateY(90deg) scale(.6); } }
+  .card .star { font-size: 18px; letter-spacing: 6px; color: #e0a800; }
+  .card .art { font-size: 84px; line-height: 1.1; margin: 4px 0; height: 96px; display: flex; align-items: center; justify-content: center; }
+  .card h2 { margin: 2px 0 6px; font-size: 27px; }
+  .card p { margin: 0 0 14px; font-size: 20px; }
+  .okbtn { height: 56px; min-width: 150px; border-radius: 28px; border: 0; background: linear-gradient(#3ccf6e, #1f8f45);
+    color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 5px 0 #11602c; }
+  .okbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #11602c; }
+  .okbtn.grey { background: #8b8b9a; box-shadow: 0 5px 0 #55555f; }
+  .panel { pointer-events: auto; background: rgba(8,21,48,.95); border: 3px solid rgba(255,255,255,.3); border-radius: 24px;
+    padding: 22px 26px; text-align: center; max-width: min(560px, 82vmin); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .panel h1 { margin: 0 0 6px; font-size: 38px; color: var(--gold); text-shadow: 0 3px 0 #a3362b; }
+  .panel p { font-size: 18px; margin: 6px 0 14px; line-height: 1.35; }
+  .panel .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .rules { text-align: left; font-size: 16px; line-height: 1.4; max-height: 60vmin; overflow: auto; padding-right: 6px; }
+  .rules h3 { margin: 10px 0 4px; color: var(--gold); font-size: 18px; }
+  .rules ul { margin: 0; padding-left: 20px; }
+  .die { width: 150px; height: 150px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+  .die.spin { animation: spin .25s linear infinite; }
+  @keyframes spin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.88); } 100% { transform: rotate(360deg) scale(1); } }
+  .die.land { animation: land .45s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes land { from { transform: scale(1.5); } }
+
+  /* ---------- snow ---------- */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  #snow i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .6;
+    animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate(var(--dx), 105vh); } }
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div id="app">
+  <div class="corner"><a class="cbtn" href="./index.html" aria-label="Home">⌂</a></div>
+  <div class="seat top" data-seat="top"><div class="seat-in"></div></div>
+  <div class="corner"><button class="cbtn" data-act="rules" aria-label="How to play">?</button></div>
+  <div class="seat left" data-seat="left"><div class="seat-in"></div></div>
+  <div id="boardWrap">
+    <svg id="board" viewBox="0 0 1100 760" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="overlay"><div id="rotor"></div></div>
+  </div>
+  <div class="seat right" data-seat="right"><div class="seat-in"></div></div>
+  <div class="corner"><button class="cbtn" data-act="newgame" aria-label="New game">⟲</button></div>
+  <div class="seat bottom" data-seat="bottom"><div class="seat-in"></div></div>
+  <div class="corner"><button class="cbtn" data-act="sound" id="soundBtn" aria-label="Sound">🔔</button></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   PRESENT DASH: a Christmas board game for a tablet lying flat on a table.
+   Each edge of the screen is a player's seat. The board stays still;
+   the words turn to face whoever's go it is.
+   ===================================================================== */
+
+const SAVE_KEY = 'present-dash-v1';
+const SACK_MAX = 3;
+const START_PRESENTS = 2;
+
+const CHARS = [
+  { name: 'Rudolph', emoji: '🦌', color: '#e5383b' },
+  { name: 'Elf', emoji: '🧝', color: '#2bb35b' },
+  { name: 'Snowman', emoji: '⛄', color: '#3a86ff' },
+  { name: 'Penguin', emoji: '🐧', color: '#f4b400' }
+];
+const SEAT_ORDER = ['bottom', 'left', 'top', 'right']; // clockwise round the table
+const SEAT_ROT = { bottom: 0, left: 90, top: 180, right: -90 };
+
+// Board geometry (SVG units, viewBox 1100 x 760)
+const CX = 550, CY = 380, RX = 265, RY = 140, RING_N = 24;
+const WORKSHOP = 18;
+const CONTINENTS = [
+  { name: 'Europe', lines: ['Europe'], short: 'EU', j: 0, ax: 550, ay: 48, rx: 80, ry: 40, fill: '#86c97a' },
+  { name: 'Asia', lines: ['Asia'], short: 'AS', j: 3, ax: 965, ay: 118, rx: 108, ry: 66, fill: '#e9c46a' },
+  { name: 'Australasia', lines: ['Austral-', 'asia'], short: 'AU', j: 9, ax: 965, ay: 642, rx: 100, ry: 62, fill: '#f4a261' },
+  { name: 'Africa', lines: ['Africa'], short: 'AF', j: 12, ax: 550, ay: 712, rx: 80, ry: 40, fill: '#e76f51' },
+  { name: 'South America', lines: ['South', 'America'], short: 'SA', j: 15, ax: 135, ay: 642, rx: 100, ry: 62, fill: '#57cc99' },
+  { name: 'North America', lines: ['North', 'America'], short: 'NA', j: 21, ax: 135, ay: 118, rx: 108, ry: 66, fill: '#80b3ff' }
+];
+// What each Arctic Circle space is (index 0 = top, going clockwise)
+const RING_TYPES = ['jet', 'star', 'plain', 'jet', 'present', 'star', 'plain', 'present', 'star', 'jet', 'plain', 'star',
+  'jet', 'present', 'star', 'jet', 'plain', 'present', 'workshop', 'star', 'plain', 'jet', 'present', 'star'];
+
+const CARDS = {
+  bear: { title: 'Polar bear attack!', text: 'Lose 1 present.', art: '🐻‍❄️' },
+  dust: { title: 'Magic dust!', text: "Fly straight back to the North Pole, to Santa's Workshop.", art: '✨' },
+  sky: { title: 'Skyscraper!', text: 'Miss a go flying up and over!', art: '🏙️' },
+  elf: { title: 'Helpful elf!', text: 'Pick up a lost present. Return to the Arctic Circle.', art: '🧝' },
+  messy: { title: 'Messy bedroom!', text: "You can't deliver your next present!", art: '🛏️' },
+  bauble: { title: 'Bauble!', text: 'Christmas magic, move on 1 space.', art: 'BAUBLE' },
+  ice: { title: 'Melting ice!', text: 'Slippery! Slide back 1 space.', art: '🧊' },
+  present: { title: 'Present!', text: 'Pick up a present.', art: '🎁' }
+};
+const DECK_MIX = { present: 4, bauble: 3, ice: 3, bear: 2, dust: 2, sky: 2, elf: 2, messy: 2 };
+
+/* ---------------- build the board graph ---------------- */
+const NODES = {};   // id -> {x, y, type, c?}
+const ADJ = {};     // id -> [ids]
+function link(a, b) { (ADJ[a] = ADJ[a] || []).push(b); (ADJ[b] = ADJ[b] || []).push(a); }
+
+function ringPoints() {
+  const pt = (t) => [CX + RX * Math.sin(t), CY - RY * Math.cos(t)];
+  const N = 3600, acc = [0]; let prev = pt(0);
+  for (let i = 1; i <= N; i++) { const p = pt(i / N * Math.PI * 2); acc.push(acc[i - 1] + Math.hypot(p[0] - prev[0], p[1] - prev[1])); prev = p; }
+  const out = []; let i = 0;
+  for (let k = 0; k < RING_N; k++) { const target = k / RING_N * acc[N]; while (acc[i] < target) i++; out.push(pt(i / N * Math.PI * 2)); }
+  return out;
+}
+const RING = ringPoints();
+RING.forEach(([x, y], i) => { NODES['r' + i] = { x, y, type: RING_TYPES[i] }; });
+for (let i = 0; i < RING_N; i++) link('r' + i, 'r' + ((i + 1) % RING_N));
+function ellR(rx, ry, ang) { return rx * ry / Math.hypot(ry * Math.cos(ang), rx * Math.sin(ang)); }
+CONTINENTS.forEach((c, ci) => {
+  const J = NODES['r' + c.j];
+  const dx = c.ax - J.x, dy = c.ay - J.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const back = Math.atan2(-uy, -ux); // direction from continent centre toward the path
+  const edge = ellR(c.rx, c.ry, back);
+  const usable = L - edge - 8, step = usable / 3.4;
+  let prev = 'r' + c.j;
+  for (let k = 1; k <= 3; k++) {
+    const id = `p${ci}_${k}`;
+    NODES[id] = { x: J.x + ux * step * k, y: J.y + uy * step * k, type: k === 2 ? 'star' : 'path', c: ci };
+    link(prev, id); prev = id;
+  }
+  c.back = back;
+  const arrive = edge * 0.62;
+  NODES['c' + ci] = { x: c.ax + Math.cos(back) * arrive, y: c.ay + Math.sin(back) * arrive, type: 'cont', c: ci };
+  link(prev, 'c' + ci);
+  c.houses = [55, 125, 235, 305].map((deg) => {
+    const a = back + deg * Math.PI / 180, r = ellR(c.rx, c.ry, a) * 0.6;
+    return [c.ax + Math.cos(a) * r, c.ay + Math.sin(a) * r];
+  });
+});
+{
+  const W = NODES['r' + WORKSHOP];
+  NODES.s1 = { x: W.x + 62, y: W.y, type: 'sled' };
+  NODES.s2 = { x: W.x + 120, y: W.y, type: 'sled' };
+  NODES.tree = { x: CX, y: CY + 100, type: 'tree' };
+  link('r' + WORKSHOP, 's1'); link('s1', 's2'); link('s2', 'tree');
+}
+const ringIdx = (id) => (id[0] === 'r' ? +id.slice(1) : -1);
+
+/* ---------------- state ---------------- */
+let state = freshState();
+let dests = null;   // Map node -> path, while choosing
+let busy = false;
+let rotAngle = 0;
+let sound = localStorage.getItem(SAVE_KEY + '-sound') !== 'off';
+let lastBauble = -1;
+
+function freshState() {
+  return { phase: 'setup', seats: {}, players: [], turn: 0, stage: 'roll', roll: null, deck: [],
+    houses: CONTINENTS.map(() => []), baubles: [], winner: null };
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (s && s.players && s.houses) { state = s; if (state.stage === 'busy') state.stage = 'roll'; }
+  } catch (e) { /* ignore a broken save */ }
+}
+const cur = () => state.players[state.turn];
+const pname = (p) => CHARS[p.char].name;
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newDeck() { const d = []; for (const [k, n] of Object.entries(DECK_MIX)) for (let i = 0; i < n; i++) d.push(k); return shuffle(d); }
+
+/* ---------------- sound + voice ---------------- */
+let actx = null;
+function tone(freq, t0, dur, type = 'sine', vol = 0.18) {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + t0;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) { /* no audio */ }
+}
+const sfx = {
+  tick: () => tone(1320, 0, 0.08, 'triangle', 0.08),
+  rattle: () => { for (let i = 0; i < 6; i++) tone(500 + Math.random() * 500, i * 0.09, 0.05, 'square', 0.05); },
+  bell: () => { tone(1568, 0, 0.6); tone(2093, 0.12, 0.7); },
+  jingle: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.11, 0.5, 'triangle', 0.15)),
+  sad: () => { tone(392, 0, 0.35, 'triangle'); tone(330, 0.3, 0.5, 'triangle'); },
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.15, 0.6, 'triangle', 0.16))
+};
+function speak(text) {
+  if (!sound || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) { /* no voice */ }
+}
+
+/* ---------------- drawing helpers ---------------- */
+function seeded(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function blobPath(cx, cy, rx, ry, seed) {
+  const rnd = seeded(seed + 7), n = 12, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 0.86 + rnd() * 0.24; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+function starPoly(cx, cy, R, r) {
+  const p = [];
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; p.push(`${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`); }
+  return p.join(' ');
+}
+function presentSvg(x, y, s, color) {
+  return `<g transform="translate(${x},${y})"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="2" fill="${color}" stroke="#fff" stroke-width="1.5"/>
+    <rect x="${-s * 0.1}" y="${-s / 2}" width="${s * 0.2}" height="${s}" fill="#fff"/><rect x="${-s / 2}" y="${-s * 0.1}" width="${s}" height="${s * 0.2}" fill="#fff"/>
+    <path d="M0,${-s / 2} q${-s * 0.4},${-s * 0.45} ${-s * 0.35},0 M0,${-s / 2} q${s * 0.4},${-s * 0.45} ${s * 0.35},0" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+}
+const BAUBLE_SVG = `<svg viewBox="0 0 100 100" width="96" height="96"><rect x="42" y="6" width="16" height="12" rx="2" fill="#c9a227"/><circle cx="50" cy="58" r="38" fill="#d62839"/>
+  <path d="M16,50 q17,-12 34,0 t34,0" fill="none" stroke="#ffd166" stroke-width="5"/><path d="M14,66 q18,12 36,0 t36,0" fill="none" stroke="#ffd166" stroke-width="5"/>
+  <circle cx="36" cy="42" r="8" fill="#fff" opacity=".55"/></svg>`;
+
+// Tree bauble spots (up to 24: four players x six continents)
+const TREE_SPOTS = (() => {
+  const rows = [[300, 2], [330, 3], [360, 4], [392, 4], [422, 5], [450, 6]], out = [];
+  rows.forEach(([y, n]) => { const half = (y - 280) * 0.82; for (let i = 0; i < n; i++) out.push([CX - half + (i + 0.5) * (2 * half / n), y + (i % 2 ? 6 : -2)]); });
+  return out;
+})();
+
+function drawStatic() {
+  let s = `<defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+    <pattern id="candy" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="#e63946"/></pattern>
+  </defs>`;
+  // twinkly stars in the sky
+  const rnd = seeded(3);
+  for (let i = 0; i < 70; i++) s += `<circle class="twinkle" style="animation-delay:${(rnd() * 2.4).toFixed(2)}s" cx="${(rnd() * 1100).toFixed(0)}" cy="${(rnd() * 760).toFixed(0)}" r="${(0.6 + rnd() * 1.4).toFixed(1)}" fill="#fff" opacity=".7"/>`;
+  // continents
+  CONTINENTS.forEach((c, ci) => {
+    s += `<path d="${blobPath(c.ax, c.ay, c.rx + 6, c.ry + 6, ci)}" fill="#fff" opacity=".9"/>`;
+    s += `<path d="${blobPath(c.ax, c.ay, c.rx, c.ry, ci)}" fill="${c.fill}" stroke="#2b4a2b" stroke-opacity=".35" stroke-width="2"/>`;
+    c.houses.forEach(([hx, hy]) => {
+      s += `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)})"><path d="M-12,2 L0,-10 L12,2 L12,14 L-12,14Z" fill="#fff7e6" stroke="#7a4b2a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-14,3 L0,-12 L14,3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="-3.5" y="5" width="7" height="9" fill="#7a4b2a"/></g>`;
+    });
+    const fs = c.lines.length > 1 ? 15 : 17;
+    s += `<g class="rot"><text x="${c.ax}" y="${c.ay - (c.lines.length - 1) * fs / 2}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="#10223f" stroke="#fff" stroke-width="3.5" paint-order="stroke">`
+      + c.lines.map((l, i) => `<tspan x="${c.ax}" dy="${i ? fs : 0}">${l}</tspan>`).join('') + `</text></g>`;
+  });
+  // jet streams
+  CONTINENTS.forEach((c, ci) => {
+    const J = NODES['r' + c.j], E = NODES['c' + ci];
+    s += `<line x1="${J.x}" y1="${J.y}" x2="${E.x}" y2="${E.y}" stroke="#7cc6ff" stroke-opacity=".28" stroke-width="34" stroke-linecap="round"/>`;
+    s += `<line x1="${J.x}" y1="${J.y}" x2="${E.x}" y2="${E.y}" stroke="#d9f0ff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+  });
+  // arctic circle band
+  s += `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="url(#glow)" stroke="#cfe9ff" stroke-opacity=".25" stroke-width="52"/>`;
+  s += `<ellipse cx="${CX}" cy="${CY}" rx="${RX - 40}" ry="${RY - 40}" fill="#e8f5ff" fill-opacity=".07"/>`;
+  // sleigh run to the tree
+  const W = NODES['r' + WORKSHOP];
+  s += `<line x1="${W.x}" y1="${W.y}" x2="${CX - 70}" y2="${CY + 70}" stroke="url(#candy)" stroke-width="16" stroke-linecap="round" opacity=".9"/>`;
+  // star card pile
+  s += `<g transform="translate(745,${CY})"><rect x="-38" y="-50" width="76" height="100" rx="10" fill="#c9962b" transform="rotate(8)"/>
+    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#e0a800" transform="rotate(-5)"/>
+    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#fff3c4" stroke="#e0a800" stroke-width="4"/>
+    <polygon points="${starPoly(0, -6, 26, 11)}" fill="#ffb703" stroke="#c77d00" stroke-width="2"/></g>`;
+  s += `<g class="rot"><text x="745" y="${CY + 70}" text-anchor="middle" font-size="16" font-weight="800" fill="#ffe8a3">Star cards</text></g>`;
+  // the Christmas tree (a cut-out "3D" tree: light left half, dark right half)
+  s += `<ellipse cx="${CX}" cy="${CY + 102}" rx="120" ry="20" fill="#fff" opacity=".85"/>`;
+  s += `<rect x="${CX - 11}" y="${CY + 78}" width="22" height="22" fill="#7a4b2a"/>`;
+  [[275, 345, 62], [305, 405, 82], [345, 470, 100]].forEach(([top, base, half]) => {
+    s += `<polygon points="${CX},${top} ${CX - half},${base} ${CX},${base}" fill="#2f9e4f"/><polygon points="${CX},${top} ${CX + half},${base} ${CX},${base}" fill="#1a6b35"/>`;
+    s += `<path d="M${CX - half * 0.8},${base - 8} Q${CX},${base + 6} ${CX + half * 0.8},${base - 8}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>`;
+  });
+  s += `<polygon class="twinkle" points="${starPoly(CX, 268, 22, 9)}" fill="#ffd166" stroke="#fff3c4" stroke-width="2"/>`;
+  // spaces
+  for (const [id, n] of Object.entries(NODES)) {
+    if (n.type === 'cont' || n.type === 'tree') continue;
+    const { x, y } = n;
+    if (n.type === 'workshop') {
+      s += `<circle cx="${x}" cy="${y}" r="31" fill="url(#ws)" stroke="#ffd166" stroke-width="4"/><text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="28">🏠</text>`;
+      s += `<g class="rot"><text x="${x - 2}" y="${y + 50}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" stroke="#7d0f14" stroke-width="3" paint-order="stroke"><tspan x="${x - 2}">Santa's</tspan><tspan x="${x - 2}" dy="15">Workshop</tspan></text></g>`;
+      continue;
+    }
+    const style = {
+      plain: ['#eaf6ff', '#9cc9ee'], path: ['#d7f0ff', '#7cc6ff'], jet: ['#bde3ff', '#2f8fdc'],
+      star: ['#fff1a8', '#e0a800'], present: ['#c5f3cf', '#2a9d55'], sled: ['url(#candy)', '#c9184a']
+    }[n.type];
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="${style[0]}" stroke="${style[1]}" stroke-width="${n.type === 'jet' ? 4 : 3}"/>`;
+    if (n.type === 'star') s += `<polygon points="${starPoly(x, y + 1, 14, 6)}" fill="#ffb703" stroke="#c77d00" stroke-width="1.5"/>`;
+    else if (n.type === 'present') s += presentSvg(x, y + 2, 17, "#e63946");
+    else if (n.type === 'jet') { const c = CONTINENTS.find((cc) => 'r' + cc.j === id), e = NODES['c' + CONTINENTS.indexOf(c)]; const a = Math.atan2(e.y - y, e.x - x) * 180 / Math.PI;
+      s += `<g transform="translate(${x},${y}) rotate(${a.toFixed(0)})"><path d="M-9,-5 L5,-5 L5,-10 L13,0 L5,10 L5,5 L-9,5Z" fill="#2f8fdc"/></g>`; }
+    else if (n.type === 'plain' || n.type === 'path') s += `<text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="18" fill="${style[1]}">❄</text>`;
+  }
+  s += `<g id="dyn"></g><g id="tokens"></g><g id="dests"></g>`;
+  document.getElementById('board').innerHTML = s;
+}
+
+function drawDynamic() {
+  let s = '';
+  // baubles on the tree, one per delivery, in the deliverer's colour
+  state.baubles.forEach((pi, i) => {
+    const [x, y] = TREE_SPOTS[i % TREE_SPOTS.length], col = CHARS[state.players[pi].char].color;
+    s += `<g${i === lastBauble ? ' class="newBauble"' : ''}><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="${(x - 2).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="2" fill="#fff" opacity=".7"/></g>`;
+  });
+  // presents left on houses
+  state.houses.forEach((list, ci) => {
+    list.forEach((pi, k) => { const [hx, hy] = CONTINENTS[ci].houses[k]; s += presentSvg(hx, hy - 20, 14, CHARS[state.players[pi].char].color); });
+  });
+  // winner's presents piled under the tree
+  if (state.phase === 'won' && state.winner != null) {
+    const col = CHARS[state.players[state.winner].char].color;
+    [[-60, 0, 22], [-34, 4, 18], [36, 2, 22], [62, 4, 18], [-48, -16, 16], [48, -16, 16]].forEach(([dx, dy, sz]) => { s += presentSvg(CX + dx, CY + 96 + dy, sz, col); });
+  }
+  document.getElementById('dyn').innerHTML = s;
+
+  // tokens
+  const groups = {};
+  state.players.forEach((p, i) => { (groups[p.pos] = groups[p.pos] || []).push(i); });
+  let t = '';
+  const OFF = [[0, 0]], OFF4 = [[-10, -10], [10, -10], [-10, 10], [10, 10]];
+  state.players.forEach((p, i) => {
+    const n = NODES[p.pos], g = groups[p.pos], k = g.indexOf(i);
+    const [ox, oy] = g.length > 1 ? OFF4[k] : OFF[0];
+    const ch = CHARS[p.char], active = state.phase === 'play' && i === state.turn;
+    t += `<g class="token" id="tok${i}" style="transform:translate(${(n.x + ox).toFixed(1)}px,${(n.y + oy).toFixed(1)}px)">
+      ${active ? `<circle r="21" fill="none" stroke="#fff" stroke-width="3" class="twinkle"/>` : ''}
+      <circle r="16" fill="${ch.color}" stroke="#fff" stroke-width="3"/><text y="1" text-anchor="middle" dominant-baseline="middle" font-size="18">${ch.emoji}</text></g>`;
+  });
+  document.getElementById('tokens').innerHTML = t;
+
+  // destinations to tap
+  let d = '';
+  if (dests && state.stage === 'choose') {
+    const col = CHARS[cur().char].color;
+    for (const id of dests.keys()) {
+      const n = NODES[id], r = id === 'tree' ? 40 : n.type === 'cont' ? 30 : 26;
+      d += `<g class="dest" data-node="${id}"><circle class="ring" cx="${n.x}" cy="${n.y}" r="${r}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="5"/>
+        <circle cx="${n.x}" cy="${n.y}" r="${r + 10}" fill="transparent"/></g>`;
+    }
+  }
+  document.getElementById('dests').innerHTML = d;
+}
+
+/* ---------------- side panels ---------------- */
+function renderSeats() {
+  for (const seat of SEAT_ORDER) {
+    const el = document.querySelector(`.seat[data-seat="${seat}"]`), inner = el.firstElementChild;
+    el.classList.remove('active', 'idle');
+    let html = '';
+    if (state.phase === 'setup') {
+      const ci = state.seats[seat];
+      if (ci == null) {
+        el.style.removeProperty('--pc');
+        html = `<button class="joinbtn" data-act="join" data-seat="${seat}">❄ Tap here to join ❄</button>`;
+      } else {
+        const ch = CHARS[ci];
+        el.style.setProperty('--pc', ch.color);
+        html = `<button class="tok" data-act="cycle" data-seat="${seat}" aria-label="Change character">${ch.emoji}</button>
+          <div class="who"><b>${ch.name}</b><small>Tap your picture to swap</small></div>
+          <button class="smallbtn" data-act="leave" data-seat="${seat}">✕ Leave</button>`;
+      }
+    } else {
+      const pi = state.players.findIndex((p) => p.seat === seat);
+      if (pi < 0) { el.style.removeProperty('--pc'); html = `<div class="snowline">❄❄❄❄❄</div>`; }
+      else {
+        const p = state.players[pi], ch = CHARS[p.char], done = p.delivered.filter(Boolean).length;
+        const active = state.phase === 'play' && pi === state.turn;
+        el.style.setProperty('--pc', ch.color);
+        el.classList.add(active ? 'active' : 'idle');
+        let status = `${done} of 6 delivered`;
+        if (done === 6) status = 'Race home to the tree!';
+        const badges = (p.miss ? '<span class="badge" title="Missing a go">🏙️</span>' : '') + (p.messy ? '<span class="badge" title="Messy bedroom">🛏️</span>' : '');
+        let btn = '';
+        if (active && state.stage === 'roll' && !busy) btn = `<button class="rollbtn" data-act="roll">Roll 🎲</button>`;
+        else if (active && state.stage === 'choose') btn = `<button class="rollbtn wait" disabled>Rolled ${state.roll}<br>Tap a glowing space</button>`;
+        else if (active) btn = `<button class="rollbtn wait" disabled>${state.roll ? 'Rolled ' + state.roll : '…'}</button>`;
+        html = `<div class="tok">${ch.emoji}</div>
+          <div class="who"><b>${ch.name}</b><small>${status}</small></div>
+          <div class="sack" title="Presents in your sack">${Array.from({ length: SACK_MAX }, (_, i) => `<div class="slot${i < p.sack ? ' full' : ''}">${i < p.sack ? '🎁' : ''}</div>`).join('')}</div>
+          <div class="conts">${CONTINENTS.map((c, i) => `<div class="chip${p.delivered[i] ? ' done' : ''}" style="--cc:${c.fill}" title="${c.name}">${p.delivered[i] ? '✓' : c.short}</div>`).join('')}</div>
+          ${badges}${btn}`;
+      }
+    }
+    inner.innerHTML = html;
+  }
+}
+
+/* ---------------- overlay ---------------- */
+const rotor = document.getElementById('rotor');
+function setRotation(seat) {
+  const target = seat ? SEAT_ROT[seat] : 0;
+  let delta = ((target - rotAngle) % 360 + 540) % 360 - 180;
+  rotAngle += delta;
+  document.documentElement.style.setProperty('--rot', rotAngle + 'deg');
+}
+let toastTimer = null;
+function toast(html, icon, ms = 1800) {
+  return new Promise((res) => {
+    clearTimeout(toastTimer);
+    rotor.innerHTML = `<div class="toast">${icon ? `<span class="ic">${icon}</span>` : ''}${html}</div>`;
+    toastTimer = setTimeout(() => { if (rotor.querySelector('.toast')) rotor.innerHTML = ''; res(); }, ms);
+  });
+}
+function clearOverlay() { clearTimeout(toastTimer); rotor.innerHTML = ''; }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function dieSvg(n) {
+  return `<svg class="die" viewBox="0 0 100 100"><polygon points="50,4 96,37 78,93 22,93 4,37" fill="#fff" stroke="#c81d25" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="50,22 76,41 66,73 34,73 24,41" fill="none" stroke="#f3b6b6" stroke-width="2"/>
+    <text x="50" y="56" text-anchor="middle" dominant-baseline="middle" font-size="${n > 9 ? 30 : 36}" font-weight="800" fill="#c81d25">${n}</text></svg>`;
+}
+function showCard(key) {
+  const c = CARDS[key];
+  return new Promise((res) => {
+    clearTimeout(toastTimer);
+    rotor.innerHTML = `<div class="card"><div class="star">★ STAR CARD ★</div><div class="art">${c.art === 'BAUBLE' ? BAUBLE_SVG : c.art}</div>
+      <h2>${c.title}</h2><p>${c.text}</p><button class="okbtn" id="cardOk">OK!</button></div>`;
+    document.getElementById('cardOk').onclick = () => { clearOverlay(); res(); };
+  });
+}
+
+/* ---------------- movement ---------------- */
+function canEnter(p, id) {
+  const n = NODES[id];
+  if (n.type === 'cont') return !p.delivered[n.c] && p.sack > 0;
+  if (n.type === 'sled' || n.type === 'tree') return p.delivered.every(Boolean);
+  return true;
+}
+const isStop = (id) => NODES[id].type === 'cont' || NODES[id].type === 'tree';
+function findDests(p, steps) {
+  const res = new Map();
+  (function walk(node, prev, left, path) {
+    for (const nb of ADJ[node]) {
+      if (nb === prev || !canEnter(p, nb)) continue;
+      const np = path.concat(nb);
+      if (isStop(nb) || left === 1) { if (!res.has(nb)) res.set(nb, np); continue; }
+      walk(nb, node, left - 1, np);
+    }
+  })(p.pos, null, steps, []);
+  return res;
+}
+async function moveAlong(p, path) {
+  for (const id of path) { p.prev = p.pos; p.pos = id; sfx.tick(); drawDynamic(); await sleep(260); }
+}
+
+/* ---------------- turn flow ---------------- */
+function startTurn() {
+  busy = false; dests = null;
+  const p = cur();
+  state.stage = 'roll'; state.roll = null;
+  setRotation(p.seat);
+  save(); render();
+  if (p.miss) {
+    state.stage = 'busy'; busy = true; render();
+    speak(`${pname(p)} is still flying over the skyscraper.`);
+    toast(`${pname(p)} is flying over the skyscraper!<br>Missing this go.`, '🏙️', 2600).then(() => { p.miss = false; endTurn(); });
+    return;
+  }
+  toast(`${CHARS[p.char].emoji} ${pname(p)}'s turn!`, null, 1300);
+}
+function endTurn() {
+  if (state.phase !== 'play') return;
+  state.turn = (state.turn + 1) % state.players.length;
+  startTurn();
+}
+async function doRoll() {
+  if (busy || state.phase !== 'play' || state.stage !== 'roll') return;
+  busy = true; state.stage = 'busy'; render();
+  const p = cur();
+  clearTimeout(toastTimer);
+  rotor.innerHTML = dieSvg(Math.ceil(Math.random() * 12));
+  rotor.firstElementChild.classList.add('spin');
+  sfx.rattle();
+  for (let i = 0; i < 7; i++) { await sleep(110); rotor.firstElementChild.querySelector('text').textContent = Math.ceil(Math.random() * 12); }
+  const n = Math.ceil(Math.random() * 12);
+  state.roll = n;
+  rotor.innerHTML = dieSvg(n); rotor.firstElementChild.classList.add('land');
+  speak(String(n));
+  render();
+  await sleep(900);
+  clearOverlay();
+  const d = findDests(p, n);
+  if (d.size === 0) { await toast('Nowhere to fly this time!', '🌨️', 1800); return endTurn(); }
+  if (d.size === 1) { await sleep(150); await moveAlong(p, [...d.values()][0]); await land(p, 0); return endTurn(); }
+  dests = d; state.stage = 'choose'; busy = false; save(); render();
+  toast('Tap a glowing space to fly there', '✨', 1600);
+}
+async function chooseDest(id) {
+  if (state.stage !== 'choose' || !dests || !dests.has(id)) return;
+  const path = dests.get(id);
+  dests = null; state.stage = 'busy'; busy = true; clearOverlay(); render();
+  const p = cur();
+  await moveAlong(p, path);
+  await land(p, 0);
+  endTurn();
+}
+
+async function land(p, depth) {
+  const n = NODES[p.pos];
+  render();
+  if (n.type === 'cont') {
+    const c = CONTINENTS[n.c];
+    if (p.messy) {
+      p.messy = false; sfx.sad(); speak("Messy bedroom! You can't deliver this time.");
+      await toast(`Messy bedroom in ${c.name}!<br>No delivery this time.`, '🛏️', 2400);
+      return;
+    }
+    if (p.sack > 0 && !p.delivered[n.c]) {
+      p.sack--; p.delivered[n.c] = true;
+      state.houses[n.c].push(state.turn);
+      state.baubles.push(state.turn); lastBauble = state.baubles.length - 1;
+      sfx.jingle(); render();
+      const done = p.delivered.filter(Boolean).length;
+      speak(`Present delivered to ${c.name}!`);
+      await toast(`Present delivered to ${c.name}!<br>${done} of 6`, '🎁', 2200);
+      lastBauble = -1;
+      if (done === 6) {
+        speak("All six delivered! Race back to Santa's Workshop and up the sleigh run to the Christmas tree!");
+        await toast("All 6 delivered!<br>Race back to Santa's Workshop and up the sleigh run to the tree!", '🎄', 3200);
+      }
+    }
+    return;
+  }
+  if (n.type === 'tree') return win(p);
+  if (n.type === 'workshop') {
+    if (p.sack < SACK_MAX) { p.sack = SACK_MAX; sfx.bell(); render(); speak('Santa fills your sack!'); await toast("Santa's Workshop!<br>Your sack is full of presents.", '🏠', 2000); }
+    else await toast("Santa's Workshop!<br>Your sack is already full.", '🏠', 1600);
+    return;
+  }
+  if (n.type === 'present') {
+    if (p.sack < SACK_MAX) { p.sack++; sfx.bell(); render(); await toast('You picked up a present!', '🎁', 1600); }
+    else await toast('Your sack is full!', '🎁', 1400);
+    return;
+  }
+  if (n.type === 'star') {
+    if (!state.deck.length) state.deck = newDeck();
+    const key = state.deck.pop();
+    sfx.bell(); speak(`${CARDS[key].title} ${CARDS[key].text}`);
+    await showCard(key);
+    await applyCard(p, key, depth);
+  }
+}
+
+async function applyCard(p, key, depth) {
+  if (key === 'bear') { if (p.sack > 0) { p.sack--; sfx.sad(); } render(); }
+  else if (key === 'present') { if (p.sack < SACK_MAX) { p.sack++; sfx.bell(); } render(); }
+  else if (key === 'sky') { p.miss = true; render(); }
+  else if (key === 'messy') { p.messy = true; render(); }
+  else if (key === 'elf') {
+    if (p.sack < SACK_MAX) p.sack++;
+    const n = NODES[p.pos];
+    if (ringIdx(p.pos) < 0 && n.c != null) { await sleep(200); p.prev = null; p.pos = 'r' + CONTINENTS[n.c].j; sfx.jingle(); }
+    render();
+  } else if (key === 'dust') {
+    await sleep(200); p.prev = null; p.pos = 'r' + WORKSHOP; sfx.jingle(); render(); await sleep(450);
+    if (depth < 3) await land(p, depth + 1);
+  } else if (key === 'bauble') {
+    const opts = ADJ[p.pos].filter((x) => x !== p.prev && canEnter(p, x));
+    // keep going the way you were flying: on the Arctic Circle stay on the circle
+    const pick = opts.find((x) => ringIdx(x) >= 0 && ringIdx(p.pos) >= 0) || opts[0];
+    if (pick) { await moveAlong(p, [pick]); if (depth < 3) await land(p, depth + 1); }
+  } else if (key === 'ice') {
+    let back = p.prev;
+    if (!back || isStop(back) || !canEnter(p, back)) back = null;
+    if (back) { p.pos = back; p.prev = null; sfx.tick(); render(); await sleep(350); if (depth < 3) await land(p, depth + 1); }
+  }
+}
+
+function win(p, instant) {
+  if (!instant) { state.phase = 'won'; state.winner = state.turn; state.stage = 'busy'; save(); render(); sfx.win(); }
+  if (!instant) speak(`${pname(p)} wins! Merry Christmas!`);
+  if (!instant) { toast(`${CHARS[p.char].emoji} ${pname(p)} made it to the tree!`, '🎄', 2600).then(() => win(p, true)); return; }
+  rotor.innerHTML = `<div class="panel"><h1>🎄 ${pname(p)} wins! 🎄</h1>
+    <p>${CHARS[p.char].emoji} delivered a present to every continent and got home to the Christmas tree first.<br>Merry Christmas!</p>
+    <div class="row"><button class="okbtn" data-act="again">Play again</button></div></div>`;
+}
+
+/* ---------------- setup ---------------- */
+function showSetup() {
+  setRotation(null);
+  const joined = Object.keys(state.seats).length;
+  rotor.innerHTML = `<div class="panel"><h1>🎁 Present Dash 🎄</h1>
+    <p>Fly round the Arctic Circle, zoom down the jet streams and deliver a present to every continent.
+    Then race home to the Christmas tree!</p>
+    <p><b>Lay the tablet flat. Each player taps the edge nearest them to join.</b></p>
+    <div class="row"><button class="okbtn grey" data-act="rules">How to play</button>
+    <button class="okbtn" data-act="start" ${joined ? '' : 'disabled style="opacity:.5"'}>Start${joined ? ` (${joined} player${joined > 1 ? 's' : ''})` : ''}</button></div></div>`;
+}
+function startGame() {
+  const seats = SEAT_ORDER.filter((s) => state.seats[s] != null);
+  if (!seats.length) return;
+  const keepSeats = state.seats;
+  state = freshState();
+  state.seats = keepSeats;
+  state.players = seats.map((seat) => ({ seat, char: keepSeats[seat], pos: 'r' + WORKSHOP, prev: null, sack: START_PRESENTS,
+    delivered: CONTINENTS.map(() => false), miss: false, messy: false }));
+  state.deck = newDeck();
+  state.phase = 'play';
+  state.turn = Math.floor(Math.random() * state.players.length);
+  clearOverlay(); sfx.jingle();
+  startTurn();
+}
+function showRules() {
+  const back = state.phase === 'setup' ? 'setup' : 'close';
+  rotor.innerHTML = `<div class="panel"><h1>How to play</h1><div class="rules">
+    <h3>Goal</h3>Be the first to put a present on every continent (North America, South America, Europe, Africa, Asia and Australasia), then get back to the Christmas tree.
+    <h3>On your go</h3><ul>
+      <li>Tap <b>Roll</b> to throw the 12-sided dice.</li>
+      <li>Move exactly that many spaces round the Arctic Circle or down a jet stream. The glowing spaces show where you can go: tap one.</li>
+      <li>You can't turn back on yourself in the middle of a move.</li>
+      <li>Reaching a continent stops you there. You leave a present on one of its houses, and each house only takes one present.</li></ul>
+    <h3>Spaces</h3><ul>
+      <li>🏠 <b>Santa's Workshop</b>: land here to fill your sack (it holds 3 presents).</li>
+      <li>🎁 <b>Green spaces</b>: pick up 1 present.</li>
+      <li>⭐ <b>Star spaces</b>: take a star card. It might help or hinder you!</li>
+      <li>➜ <b>Blue arrow spaces</b>: the start of a jet stream to a continent.</li></ul>
+    <h3>Getting home</h3>Once all 6 are delivered, the candy-cane sleigh run from Santa's Workshop opens. Fly up it to the tree. You don't need an exact roll to reach a continent or the tree.
+    </div><div class="row" style="margin-top:14px"><button class="okbtn" data-act="${back === 'setup' ? 'setup' : 'closeov'}">Got it!</button></div></div>`;
+}
+function confirmNew() {
+  rotor.innerHTML = `<div class="panel"><h1>New game?</h1><p>This game will be lost.</p>
+    <div class="row"><button class="okbtn grey" data-act="closeov">Keep playing</button><button class="okbtn" data-act="tosetup">New game</button></div></div>`;
+}
+
+/* ---------------- render + input ---------------- */
+function render() {
+  renderSeats();
+  drawDynamic();
+  document.getElementById('soundBtn').textContent = sound ? '🔔' : '🔕';
+}
+
+document.getElementById('app').addEventListener('click', (e) => {
+  const destEl = e.target.closest('.dest');
+  if (destEl) return chooseDest(destEl.dataset.node);
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, seat = b.dataset.seat;
+  if (act === 'join' || act === 'cycle') {
+    const used = Object.entries(state.seats).filter(([s]) => s !== seat).map(([, c]) => c);
+    let c = state.seats[seat] == null ? -1 : state.seats[seat];
+    for (let k = 0; k < CHARS.length; k++) { c = (c + 1) % CHARS.length; if (!used.includes(c)) break; }
+    state.seats[seat] = c; sfx.bell(); save(); render(); showSetup();
+  } else if (act === 'leave') { delete state.seats[seat]; save(); render(); showSetup(); }
+  else if (act === 'start') startGame();
+  else if (act === 'roll') doRoll();
+  else if (act === 'rules') { if (!busy && state.stage !== 'busy' || state.phase === 'setup') showRules(); }
+  else if (act === 'setup') showSetup();
+  else if (act === 'closeov') { clearOverlay(); if (state.phase === 'won') win(state.players[state.winner], true); }
+  else if (act === 'newgame') { if (state.phase === 'setup') return; if (state.phase === 'won') toSetup(); else if (!busy) confirmNew(); }
+  else if (act === 'tosetup' || act === 'again') toSetup();
+  else if (act === 'sound') { sound = !sound; localStorage.setItem(SAVE_KEY + '-sound', sound ? 'on' : 'off'); if (!sound && 'speechSynthesis' in window) speechSynthesis.cancel(); render(); }
+});
+function toSetup() {
+  const seats = state.seats; state = freshState(); state.seats = seats; dests = null; busy = false;
+  save(); render(); showSetup();
+}
+
+/* ---------------- snow ---------------- */
+(() => {
+  const box = document.getElementById('snow'); let h = '';
+  for (let i = 0; i < 36; i++) {
+    const sz = 2 + Math.random() * 5;
+    h += `<i style="left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;opacity:${0.25 + Math.random() * 0.5};--dx:${(Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s"></i>`;
+  }
+  box.innerHTML = h;
+})();
+
+/* ---------------- boot ---------------- */
+drawStatic();
+load();
+render();
+if (state.phase === 'setup') showSetup();
+else if (state.phase === 'won') win(state.players[state.winner], true);
+else {
+  setRotation(cur().seat);
+  if (state.stage === 'choose' && state.roll) { dests = findDests(cur(), state.roll); render(); }
+  else startTurn();
+}
+</script>
+</body>
+</html>
