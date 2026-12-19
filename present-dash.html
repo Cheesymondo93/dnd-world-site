@@ -27,6 +27,9 @@
     background: rgba(255,255,255,.08); font-size: 24px; display: flex; align-items: center; justify-content: center;
     text-decoration: none; color: #fff; }
   .cbtn:active { transform: scale(.92); }
+  .corner.duo { flex-direction: column; gap: 6px; }
+  .corner.duo .cbtn { width: 40px; height: 40px; font-size: 20px; }
+  .fs-hidden { display: none !important; }
 
   /* ---------- player seats (each side of the tablet) ---------- */
   .seat { position: relative; container-type: size; z-index: 2; transition: background .4s, box-shadow .4s; }
@@ -128,7 +131,7 @@
 <body>
 <div id="snow"></div>
 <div id="app">
-  <div class="corner"><a class="cbtn" href="./index.html" aria-label="Home">⌂</a></div>
+  <div class="corner duo"><a class="cbtn" href="./index.html" aria-label="Home">⌂</a><button class="cbtn" data-act="fullscreen" id="fsBtn" aria-label="Full screen">⛶</button></div>
   <div class="seat top" data-seat="top"><div class="seat-in"></div></div>
   <div class="corner"><button class="cbtn" data-act="rules" aria-label="How to play">?</button></div>
   <div class="seat left" data-seat="left"><div class="seat-in"></div></div>
@@ -681,7 +684,8 @@ function showSetup() {
     <p>Fly round the Arctic Circle, zoom down the jet streams and deliver a present to every continent.
     Then race home to the Christmas tree!</p>
     <p><b>Lay the tablet flat. Each player taps the edge nearest them to join.</b></p>
-    <div class="row"><button class="okbtn grey" data-act="rules">How to play</button>
+    <div class="row"><button class="okbtn grey${fsSupported() ? '' : ' fs-hidden'}" data-act="fullscreen">${isFullscreen() ? 'Exit full screen' : '⛶ Full screen'}</button>
+    <button class="okbtn grey" data-act="rules">How to play</button>
     <button class="okbtn" data-act="start" ${joined ? '' : 'disabled style="opacity:.5"'}>Start${joined ? ` (${joined} player${joined > 1 ? 's' : ''})` : ''}</button></div></div>`;
 }
 function startGame() {
@@ -739,7 +743,8 @@ document.getElementById('app').addEventListener('click', (e) => {
     for (let k = 0; k < CHARS.length; k++) { c = (c + 1) % CHARS.length; if (!used.includes(c)) break; }
     state.seats[seat] = c; sfx.bell(); save(); render(); showSetup();
   } else if (act === 'leave') { delete state.seats[seat]; save(); render(); showSetup(); }
-  else if (act === 'start') startGame();
+  else if (act === 'start') { enterFullscreen(); startGame(); }
+  else if (act === 'fullscreen') { if (isFullscreen()) exitFullscreen(); else enterFullscreen(); }
   else if (act === 'roll') doRoll();
   else if (act === 'rules') { if (!busy && state.stage !== 'busy' || state.phase === 'setup') showRules(); }
   else if (act === 'setup') showSetup();
@@ -748,6 +753,31 @@ document.getElementById('app').addEventListener('click', (e) => {
   else if (act === 'tosetup' || act === 'again') toSetup();
   else if (act === 'sound') { sound = !sound; localStorage.setItem(SAVE_KEY + '-sound', sound ? 'on' : 'off'); if (!sound && 'speechSynthesis' in window) speechSynthesis.cancel(); render(); }
 });
+/* ---------------- full screen (Android tablets: hides the browser bars) ---------------- */
+function fsSupported() { const d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function enterFullscreen() {
+  if (isFullscreen() || !fsSupported()) return;
+  const d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+  try {
+    const pr = req.call(d, { navigationUI: 'hide' });
+    // keep the board landscape so tilting the tablet doesn't spin it round
+    if (pr && pr.then) pr.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
+  } catch (e) { /* browser said no */ }
+}
+function exitFullscreen() {
+  try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* ignore */ }
+}
+function onFsChange() {
+  const b = document.getElementById('fsBtn');
+  b.textContent = isFullscreen() ? '🗗' : '⛶';
+  b.setAttribute('aria-label', isFullscreen() ? 'Exit full screen' : 'Full screen');
+  if (state.phase === 'setup' && rotor.querySelector('[data-act="start"]')) showSetup();
+}
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
+if (!fsSupported()) document.getElementById('fsBtn').classList.add('fs-hidden');
+
 function toSetup() {
   const seats = state.seats; state = freshState(); state.seats = seats; dests = null; busy = false;
   save(); render(); showSetup();
