@@ -78,7 +78,11 @@
   #boardWrap { position: relative; min-width: 0; min-height: 0; }
   #board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .rot { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot)); transition: transform .8s cubic-bezier(.5,1.5,.5,1); }
-  .token { transition: transform .22s ease-in-out; }
+  .token { transition: transform .22s ease-in-out; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+  .token .bob { animation: bob .8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-9px); } }
+  .token .halo { animation: halo 1.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes halo { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
   .dest { cursor: pointer; }
   .dest .ring { animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes pulse { 50% { transform: scale(1.18); opacity: .6; } }
@@ -153,7 +157,7 @@
    the words turn to face whoever's go it is.
    ===================================================================== */
 
-const SAVE_KEY = 'present-dash-v1';
+const SAVE_KEY = 'present-dash-v2'; // v2: new board layout (old saves' spaces no longer exist)
 const SACK_MAX = 3;
 const START_PRESENTS = 2;
 
@@ -167,18 +171,26 @@ const SEAT_ORDER = ['bottom', 'left', 'top', 'right']; // clockwise round the ta
 const SEAT_ROT = { bottom: 0, left: 90, top: 180, right: -90 };
 
 // Board geometry (SVG units, viewBox 1100 x 760)
-const CX = 550, CY = 380, RX = 265, RY = 140, RING_N = 24;
+const CX = 550, CY = 380, RX = 220, RY = 120, RING_N = 24;
 const WORKSHOP = 18;
+// Continent outlines are simplified Natural Earth (public domain) coastlines, fitted to the board.
+// land = where the jet stream lands; wps = bends the jet stream winds through on the way out.
 const CONTINENTS = [
-  { name: 'Europe', lines: ['Europe'], short: 'EU', j: 0, ax: 550, ay: 48, rx: 80, ry: 40, fill: '#86c97a' },
-  { name: 'Asia', lines: ['Asia'], short: 'AS', j: 3, ax: 965, ay: 118, rx: 108, ry: 66, fill: '#e9c46a' },
-  { name: 'Australasia', lines: ['Austral-', 'asia'], short: 'AU', j: 9, ax: 965, ay: 642, rx: 100, ry: 62, fill: '#f4a261' },
-  { name: 'Africa', lines: ['Africa'], short: 'AF', j: 12, ax: 550, ay: 712, rx: 80, ry: 40, fill: '#e76f51' },
-  { name: 'South America', lines: ['South', 'America'], short: 'SA', j: 15, ax: 135, ay: 642, rx: 100, ry: 62, fill: '#57cc99' },
-  { name: 'North America', lines: ['North', 'America'], short: 'NA', j: 21, ax: 135, ay: 118, rx: 108, ry: 66, fill: '#80b3ff' }
+  { name: 'Europe', lines: ['Europe'], short: 'EU', j: 1, fill: '#86c97a', d: "M486,205 489,192 487,178 492,173 515,175 517,172 518,159 511,150 505,147 505,143 516,143 515,136 518,138 527,134 528,128 537,124 540,115 553,112 556,109 553,93 562,86 563,94 559,100 564,109 570,106 576,111 589,104 608,107 608,104 603,102 602,92 607,86 613,90 615,82 610,77 628,75 625,88 629,96 639,100 639,104 646,113 641,115 642,121 650,120 656,131 674,137 672,147 654,158 655,161 638,156 631,166 628,184 621,185 621,192 612,193 613,197 608,194 609,203 613,208 613,211 610,210 608,214 610,219 604,217 596,195 595,185 572,161 569,163 570,171 592,196 591,198 586,194 587,204 583,209 581,196 568,186 561,172 556,170 547,177 534,178 534,185 525,190 523,205 514,218 506,218 502,222 498,216 489,216ZM486,110 497,102 501,106 497,120 485,123 488,116ZM503,103 504,100 501,101 499,92 500,85 503,80 511,80 507,87 515,86 510,97 514,97 524,116 529,117 524,130 500,133 509,125 502,122 506,120 505,113 511,113 511,109ZM447,49 436,47 440,44 432,41 438,40 430,37 433,33 439,32 444,36 450,33 467,32 467,36 471,40 466,45ZM569,212 570,209 581,208 579,218ZM603,44 590,55 587,63 593,71 586,80 582,96 578,96 576,101 571,101 561,75 554,82 549,84 544,81 541,60 562,44 578,23 595,11 609,8 615,3 629,2 641,7 636,8 640,12 630,15 630,20 636,24 632,28 636,36 634,41 637,46 636,50 641,54 636,61 628,69 609,73 603,67 602,56 618,37 613,34 606,36Z",
+    label: [585, 135], houses: [[515, 100], [580, 62], [520, 165], [610, 185]], land: [655, 172], wps: [[628, 228], [690, 226], [706, 190]] },
+  { name: 'Asia', lines: ['Asia'], short: 'AS', j: 4, fill: '#e9c46a', d: "M791,222 782,225 779,212 772,201 770,195 762,183 761,174 765,159 757,160 752,159 750,160 746,159 742,155 744,152 742,151 749,146 763,144 770,147 775,147 778,144 766,135 770,132 769,131 772,130 770,129 773,128 774,123 763,120 760,116 755,116 754,114 757,113 753,109 753,107 747,105 745,101 745,98 749,94 746,93 754,87 751,85 752,83 750,81 751,78 749,75 751,73 747,71 748,69 756,67 776,74 777,76 770,78 758,76 762,78 762,82 767,84 766,81 767,80 773,82 775,81 773,79 779,77 783,78 784,76 782,71 788,72 790,73 787,74 787,75 789,76 805,70 807,70 805,72 817,70 820,72 822,70 820,68 821,67 840,72 841,71 836,68 835,64 843,58 849,59 849,61 847,63 849,66 849,70 851,71 846,77 849,77 855,73 853,71 854,70 851,68 853,65 850,63 854,61 854,59 856,60 855,63 858,64 857,62 860,61 869,62 867,57 882,56 880,55 882,53 914,49 922,46 929,49 937,48 944,51 934,55 942,56 943,58 948,56 965,59 965,57 974,57 978,58 979,60 977,61 984,65 986,62 1004,63 1002,60 1005,59 1026,61 1034,65 1048,64 1049,68 1052,68 1068,68 1072,70 1075,70 1073,68 1074,67 1096,70 1096,81 1090,82 1095,86 1094,88 1081,90 1074,95 1070,93 1064,95 1058,95 1055,99 1057,101 1057,105 1055,105 1054,107 1055,109 1051,110 1050,113 1047,114 1043,119 1039,107 1041,103 1043,100 1046,100 1058,91 1060,87 1050,93 1048,90 1042,90 1037,95 1039,97 1030,98 1030,96 1026,95 1009,97 993,109 1000,112 1004,110 1007,116 1004,126 1000,132 992,140 989,142 986,141 975,150 980,158 979,163 973,165 972,159 974,158 969,155 970,151 968,150 960,153 963,148 962,147 953,152 952,153 955,157 963,157 964,158 961,159 956,164 962,173 961,175 963,178 962,182 955,192 949,197 937,201 936,204 935,204 935,201 932,200 925,205 925,207 932,218 933,223 933,228 924,236 924,233 920,231 918,226 914,225 914,223 912,223 910,234 919,245 922,256 915,252 912,242 909,237 908,238 909,228 905,213 901,217 899,216 899,210 892,197 890,197 890,200 882,201 881,204 871,214 867,216 866,231 860,238 851,216 849,201 844,202 835,190 823,191 814,189 812,185 808,187 805,186 800,183 797,177 795,176 792,177 793,181 799,192 799,188 801,189 801,194 806,193 812,187 813,193 817,195 820,198 811,211ZM840,49 816,55 809,60 810,63 814,65 805,65 801,63 803,59 807,57 805,56 811,54 810,53 823,50ZM945,284 931,281 924,279 926,276 932,279 937,278 948,283ZM917,270 909,255 901,245 906,245 921,260 920,262 926,268 925,276 923,276ZM953,258 949,271 946,271 942,269 935,268 933,259 934,254 938,255 938,252 942,251 951,241 956,245 952,251 956,257ZM999,275 989,270 988,271 986,268 989,266 986,266 982,263 986,261 990,262 991,268 994,269 998,265 1006,267 1006,285 1004,283 998,283 1001,280ZM958,259 960,264 966,262 961,265 965,273 964,275 964,272 962,273 960,267 959,268 959,275 957,275 957,270 955,268 958,260 960,256 965,258 970,256 966,259ZM994,168 993,164 983,166 986,168 983,174 980,168 987,162 994,162 996,157 998,158 1003,155 1004,148 1007,146 1008,152 1005,163 998,164ZM1005,140 1007,140 1009,134 1013,138 1016,137 1017,141 1013,141 1011,144 1008,142 1006,145 1004,145ZM1009,133 1008,113 1010,110 1015,125 1011,124 1010,128 1012,133 1010,131Z",
+    label: [890, 125], houses: [[790, 110], [985, 85], [830, 175], [955, 150]], land: [905, 240], wps: [[775, 296], [835, 320], [882, 288]] },
+  { name: 'Australasia', lines: ['Austral-', 'asia'], short: 'AU', j: 9, fill: '#f4a261', d: "M1057,721 1067,708 1069,712 1073,710 1074,712 1067,723 1069,725 1061,727 1057,736 1051,739 1039,737 1040,732ZM951,722 943,724 936,709 944,711 953,710ZM1082,712 1076,712 1079,708 1077,705 1072,703 1076,699 1076,692 1067,678 1074,681 1082,693 1094,694 1091,701 1088,701ZM838,674 821,675 812,680 798,676 801,671 801,663 790,635 792,637 790,632 794,636 790,626 794,612 794,616 806,607 825,602 835,585 837,589 839,588 837,586 841,585 848,574 854,572 860,577 866,578 865,575 871,565 880,563 876,559 879,558 892,564 898,562 900,564 896,569 893,578 915,592 920,585 922,565 926,556 933,576 936,574 939,578 944,598 956,605 959,615 964,616 965,621 976,634 978,645 974,663 963,683 961,692 944,701 937,697 938,695 931,699 917,695 912,686 906,683 906,677 900,681 904,669 896,679 892,677 888,668 874,662 850,666 841,670ZM936,521 942,529 950,532 951,535 947,536 948,539 964,555 951,553 943,542 936,540 930,543 930,547 927,549 919,548 919,515Z",
+    label: [880, 628], houses: [[828, 628], [935, 605], [945, 672], [870, 680]], land: [878, 580], wps: [[728, 515], [790, 505], [845, 478], [882, 525]] },
+  { name: 'Africa', lines: ['Africa'], short: 'AF', j: 12, fill: '#e76f51', d: "M484,643 469,633 464,624 459,621 459,616 456,613 460,606 460,598 458,595 461,587 469,576 479,569 480,562 487,557 490,553 500,554 511,550 534,548 536,550 538,549 537,558 551,563 552,565 562,568 565,566 565,563 569,561 590,567 596,565 599,566 605,566 607,571 605,575 600,570 601,573 610,587 609,589 613,592 615,602 617,604 620,610 632,620 630,622 635,626 654,622 647,640 623,663 620,669 619,674 620,675 620,680 623,687 624,698 620,704 607,713 609,725 601,730 600,739 588,750 581,754 572,753 565,756 560,754 559,747 551,734 548,719 541,708 541,701 546,687 541,670 532,659 535,647 534,645 531,642 524,643 519,638 512,638 501,642 493,641ZM650,700 642,728 638,729 634,728 631,719 635,714 633,706 635,702 640,701 644,698 649,690 651,695 651,702Z",
+    label: [578, 640], houses: [[522, 588], [612, 600], [612, 680], [565, 712]], land: [478, 600], wps: [[510, 536], [452, 540], [430, 588]] },
+  { name: 'South America', lines: ['South', 'America'], short: 'SA', j: 15, fill: '#57cc99', d: "M173,754 156,749 146,742 161,747 164,742 171,741 175,746 186,750 184,752 178,751ZM166,740 159,746 145,739 142,723 148,715 142,714 146,710 147,703 152,704 154,695 151,694 150,699 147,699 152,681 151,672 159,650 159,634 165,601 164,588 140,571 125,538 119,533 118,527 125,517 120,516 123,502 129,499 136,488 133,473 135,470 134,467 142,463 145,456 151,455 158,450 161,451 157,455 158,465 161,462 160,457 165,455 166,451 173,458 181,458 187,461 189,458 199,458 196,459 197,461 204,464 204,467 211,470 219,479 232,480 230,495 236,496 243,487 246,497 249,498 247,506 254,507 254,511 258,508 270,512 271,518 276,516 290,518 302,527 308,529 312,538 310,546 296,564 293,585 286,604 282,608 271,610 258,617 255,621 253,634 233,659 223,661 214,657 213,659 219,663 220,670 216,676 210,679 197,679 198,687 196,689 186,689 186,693 191,693 193,696 185,700 184,707 177,709 175,712 184,717 182,721 169,732 173,739Z",
+    label: [215, 560], houses: [[165, 490], [262, 528], [228, 630], [180, 695]], land: [286, 600], wps: [[372, 512], [350, 560], [322, 612]] },
+  { name: 'North America', lines: ['North', 'America'], short: 'NA', j: 21, fill: '#80b3ff', d: "M116,95 110,85 103,85 86,78 72,75 69,76 70,78 59,82 60,76 62,74 52,81 54,83 52,85 40,93 21,99 42,88 44,82 38,84 34,82 29,83 30,80 28,78 24,79 19,76 17,73 18,71 22,67 33,64 31,62 33,60 21,62 11,57 22,54 24,54 24,56 30,55 15,47 26,43 29,40 45,36 51,38 83,40 103,45 123,40 125,42 127,39 134,43 138,40 139,43 147,42 169,47 165,49 180,48 183,51 186,49 183,47 185,46 191,45 205,50 213,49 213,47 216,46 220,47 220,51 222,48 224,48 226,44 219,40 219,36 223,34 227,34 234,40 231,42 236,43 236,47 240,44 244,46 243,49 246,51 251,45 251,41 259,42 263,46 261,48 263,52 257,54 250,54 246,60 236,65 236,67 232,68 226,75 224,82 229,83 231,89 235,89 252,96 260,97 261,104 267,111 271,106 267,98 272,97 277,91 275,86 271,83 275,79 272,70 285,69 292,74 297,74 298,82 303,85 312,77 321,90 320,92 331,97 336,102 337,108 333,111 325,115 306,115 293,128 300,122 310,119 313,121 310,123 312,130 316,132 320,131 323,127 325,131 309,140 307,140 307,137 312,134 304,134 294,142 294,145 296,147 285,150 290,150 284,151 282,158 280,155 281,160 279,164 278,157 278,161 276,160 278,161 279,170 263,186 267,203 266,209 262,207 256,191 252,192 248,190 239,191 240,194 227,192 217,201 215,220 221,233 225,236 234,233 237,225 246,223 241,244 252,244 257,246 257,265 263,271 268,268 273,269 275,274 273,277 269,270 266,273 266,277 257,272 253,267 252,268 251,267 250,262 245,254 234,252 224,243 219,245 199,235 193,229 194,223 191,218 173,195 171,187 166,184 166,191 182,216 180,218 174,211 173,206 165,200 168,197 164,193 159,180 149,174 138,152 140,133 137,123 142,123 143,127 143,120 129,113 128,107 124,106 120,98ZM201,43 203,44 202,46 192,44 170,46 159,41 173,39 157,39 156,37 162,36 153,35 154,33 195,33 196,37 206,41 206,42ZM264,66 258,63 251,67 250,65 246,65 249,63 250,57 267,64ZM298,231 301,234 300,235 294,235 292,238 289,235 283,235 289,234 287,229ZM272,219 283,228 273,229 275,227 271,223 262,220 262,219 253,222 260,217ZM337,118 344,119 343,122 345,121 345,129 342,128 342,124 338,128 337,128 339,126 336,125 327,125 327,122 334,111 338,110 334,117 336,115 338,116ZM299,39 305,44 299,46 320,53 314,60 305,54 302,55 301,57 309,62 311,66 310,68 299,64 307,71 293,67 282,61 274,63 271,61 273,58 284,58 284,55 288,51 286,48 276,45 278,44 275,42 242,39 239,38 242,36 238,36 238,33 282,33 284,36 289,35Z",
+    label: [195, 135], houses: [[90, 75], [250, 70], [150, 192], [300, 112]], land: [232, 250], wps: [[385, 245], [330, 252], [292, 302], [245, 292]] },
 ];
 // What each Arctic Circle space is (index 0 = top, going clockwise)
-const RING_TYPES = ['jet', 'star', 'plain', 'jet', 'present', 'star', 'plain', 'present', 'star', 'jet', 'plain', 'star',
+const RING_TYPES = ['plain', 'jet', 'star', 'present', 'jet', 'star', 'plain', 'present', 'star', 'jet', 'plain', 'star',
   'jet', 'present', 'star', 'jet', 'plain', 'present', 'workshop', 'star', 'plain', 'jet', 'present', 'star'];
 
 const CARDS = {
@@ -209,33 +221,48 @@ function ringPoints() {
 const RING = ringPoints();
 RING.forEach(([x, y], i) => { NODES['r' + i] = { x, y, type: RING_TYPES[i] }; });
 for (let i = 0; i < RING_N; i++) link('r' + i, 'r' + ((i + 1) % RING_N));
-function ellR(rx, ry, ang) { return rx * ry / Math.hypot(ry * Math.cos(ang), rx * Math.sin(ang)); }
+// smooth curve through points (Catmull-Rom), sampled finely
+function curvePts(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += 0.02) {
+      const t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+const PATH_STEP = 44;
 CONTINENTS.forEach((c, ci) => {
   const J = NODES['r' + c.j];
-  const dx = c.ax - J.x, dy = c.ay - J.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-  const back = Math.atan2(-uy, -ux); // direction from continent centre toward the path
-  const edge = ellR(c.rx, c.ry, back);
-  const usable = L - edge - 8, step = usable / 3.4;
-  let prev = 'r' + c.j;
-  for (let k = 1; k <= 3; k++) {
+  const curve = curvePts([[J.x, J.y], ...c.wps, c.land]);
+  c.curve = curve;
+  const acc = [0];
+  for (let i = 1; i < curve.length; i++) acc.push(acc[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
+  const L = acc[acc.length - 1], n = Math.max(3, Math.round(L / PATH_STEP) - 1);
+  c.steps = n;
+  let prev = 'r' + c.j, i = 0;
+  for (let k = 1; k <= n; k++) {
+    const target = L * k / (n + 1);
+    while (acc[i] < target) i++;
     const id = `p${ci}_${k}`;
-    NODES[id] = { x: J.x + ux * step * k, y: J.y + uy * step * k, type: k === 2 ? 'star' : 'path', c: ci };
+    NODES[id] = { x: curve[i][0], y: curve[i][1], type: (k === Math.ceil(n / 2) || (n >= 6 && k === n - 1)) ? 'star' : 'path', c: ci };
     link(prev, id); prev = id;
   }
-  c.back = back;
-  const arrive = edge * 0.62;
-  NODES['c' + ci] = { x: c.ax + Math.cos(back) * arrive, y: c.ay + Math.sin(back) * arrive, type: 'cont', c: ci };
+  NODES['c' + ci] = { x: c.land[0], y: c.land[1], type: 'cont', c: ci };
   link(prev, 'c' + ci);
-  c.houses = [55, 125, 235, 305].map((deg) => {
-    const a = back + deg * Math.PI / 180, r = ellR(c.rx, c.ry, a) * 0.6;
-    return [c.ax + Math.cos(a) * r, c.ay + Math.sin(a) * r];
-  });
 });
+// The tree sits inside the Arctic Circle, drawn at 70% size around TREE_ORIGIN
+const TREE_ORIGIN = [CX, 382], TREE_SCALE = 0.7;
+const treePt = (x, y) => [TREE_ORIGIN[0] + (x - TREE_ORIGIN[0]) * TREE_SCALE, TREE_ORIGIN[1] + (y - TREE_ORIGIN[1]) * TREE_SCALE];
+const TREE_T = `translate(${TREE_ORIGIN[0]} ${TREE_ORIGIN[1]}) scale(${TREE_SCALE}) translate(${-TREE_ORIGIN[0]} ${-TREE_ORIGIN[1]})`;
 {
-  const W = NODES['r' + WORKSHOP];
-  NODES.s1 = { x: W.x + 62, y: W.y, type: 'sled' };
-  NODES.s2 = { x: W.x + 120, y: W.y, type: 'sled' };
-  NODES.tree = { x: CX, y: CY + 100, type: 'tree' };
+  const W = NODES['r' + WORKSHOP], [tx, ty] = treePt(CX, CY + 96);
+  NODES.s1 = { x: W.x + 52, y: W.y + 20, type: 'sled' };
+  NODES.s2 = { x: W.x + 102, y: W.y + 42, type: 'sled' };
+  NODES.tree = { x: tx, y: ty, type: 'tree' };
   link('r' + WORKSHOP, 's1'); link('s1', 's2'); link('s2', 'tree');
 }
 const ringIdx = (id) => (id[0] === 'r' ? +id.slice(1) : -1);
@@ -326,6 +353,7 @@ const TREE_SPOTS = (() => {
   return out;
 })();
 
+const DECK = [690, 380];
 function drawStatic() {
   let s = `<defs>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient>
@@ -335,44 +363,48 @@ function drawStatic() {
   // twinkly stars in the sky
   const rnd = seeded(3);
   for (let i = 0; i < 70; i++) s += `<circle class="twinkle" style="animation-delay:${(rnd() * 2.4).toFixed(2)}s" cx="${(rnd() * 1100).toFixed(0)}" cy="${(rnd() * 760).toFixed(0)}" r="${(0.6 + rnd() * 1.4).toFixed(1)}" fill="#fff" opacity=".7"/>`;
-  // continents
-  CONTINENTS.forEach((c, ci) => {
-    s += `<path d="${blobPath(c.ax, c.ay, c.rx + 6, c.ry + 6, ci)}" fill="#fff" opacity=".9"/>`;
-    s += `<path d="${blobPath(c.ax, c.ay, c.rx, c.ry, ci)}" fill="${c.fill}" stroke="#2b4a2b" stroke-opacity=".35" stroke-width="2"/>`;
+  // continents: white snowy coast, then the land, then houses and the name
+  CONTINENTS.forEach((c) => {
+    s += `<path d="${c.d}" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round" opacity=".9"/>`;
+    s += `<path d="${c.d}" fill="${c.fill}" stroke="${c.fill}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  // jet streams winding out from the Arctic Circle
+  CONTINENTS.forEach((c) => {
+    const d = 'M' + c.curve.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L');
+    s += `<path d="${d}" fill="none" stroke="#7cc6ff" stroke-opacity=".3" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="${d}" fill="none" stroke="#d9f0ff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+  });
+  CONTINENTS.forEach((c) => {
     c.houses.forEach(([hx, hy]) => {
-      s += `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)})"><path d="M-12,2 L0,-10 L12,2 L12,14 L-12,14Z" fill="#fff7e6" stroke="#7a4b2a" stroke-width="2" stroke-linejoin="round"/>
+      s += `<g transform="translate(${hx},${hy})"><path d="M-12,2 L0,-10 L12,2 L12,14 L-12,14Z" fill="#fff7e6" stroke="#7a4b2a" stroke-width="2" stroke-linejoin="round"/>
         <path d="M-14,3 L0,-12 L14,3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="-3.5" y="5" width="7" height="9" fill="#7a4b2a"/></g>`;
     });
-    const fs = c.lines.length > 1 ? 15 : 17;
-    s += `<g class="rot"><text x="${c.ax}" y="${c.ay - (c.lines.length - 1) * fs / 2}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="#10223f" stroke="#fff" stroke-width="3.5" paint-order="stroke">`
-      + c.lines.map((l, i) => `<tspan x="${c.ax}" dy="${i ? fs : 0}">${l}</tspan>`).join('') + `</text></g>`;
-  });
-  // jet streams
-  CONTINENTS.forEach((c, ci) => {
-    const J = NODES['r' + c.j], E = NODES['c' + ci];
-    s += `<line x1="${J.x}" y1="${J.y}" x2="${E.x}" y2="${E.y}" stroke="#7cc6ff" stroke-opacity=".28" stroke-width="34" stroke-linecap="round"/>`;
-    s += `<line x1="${J.x}" y1="${J.y}" x2="${E.x}" y2="${E.y}" stroke="#d9f0ff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+    // landing spot: where a jet stream drops you on the continent
+    s += `<circle cx="${c.land[0]}" cy="${c.land[1]}" r="19" fill="#fffdf4" stroke="#e0a800" stroke-width="3" stroke-dasharray="5 4"/>` + presentSvg(c.land[0], c.land[1] + 2, 15, '#e63946');
+    const fs = c.lines.length > 1 ? 15 : 17, [lx, ly] = c.label;
+    s += `<g class="rot"><text x="${lx}" y="${ly - (c.lines.length - 1) * fs / 2}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="#10223f" stroke="#fff" stroke-width="3.5" paint-order="stroke">`
+      + c.lines.map((l, i) => `<tspan x="${lx}" dy="${i ? fs : 0}">${l}</tspan>`).join('') + `</text></g>`;
   });
   // arctic circle band
   s += `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="url(#glow)" stroke="#cfe9ff" stroke-opacity=".25" stroke-width="52"/>`;
   s += `<ellipse cx="${CX}" cy="${CY}" rx="${RX - 40}" ry="${RY - 40}" fill="#e8f5ff" fill-opacity=".07"/>`;
   // sleigh run to the tree
   const W = NODES['r' + WORKSHOP];
-  s += `<line x1="${W.x}" y1="${W.y}" x2="${CX - 70}" y2="${CY + 70}" stroke="url(#candy)" stroke-width="16" stroke-linecap="round" opacity=".9"/>`;
+  { const T = NODES.tree; s += `<path d="M${W.x},${W.y} Q${NODES.s1.x + 10},${NODES.s2.y + 6} ${T.x - 30},${T.y - 4}" fill="none" stroke="url(#candy)" stroke-width="16" stroke-linecap="round" opacity=".9"/>`; }
   // star card pile
-  s += `<g transform="translate(745,${CY})"><rect x="-38" y="-50" width="76" height="100" rx="10" fill="#c9962b" transform="rotate(8)"/>
+  s += `<g transform="translate(${DECK[0]},${CY}) scale(.72)"><rect x="-38" y="-50" width="76" height="100" rx="10" fill="#c9962b" transform="rotate(8)"/>
     <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#e0a800" transform="rotate(-5)"/>
     <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#fff3c4" stroke="#e0a800" stroke-width="4"/>
     <polygon points="${starPoly(0, -6, 26, 11)}" fill="#ffb703" stroke="#c77d00" stroke-width="2"/></g>`;
-  s += `<g class="rot"><text x="745" y="${CY + 70}" text-anchor="middle" font-size="16" font-weight="800" fill="#ffe8a3">Star cards</text></g>`;
+  s += `<g class="rot"><text x="${DECK[0]}" y="${CY + 54}" text-anchor="middle" font-size="16" font-weight="800" fill="#ffe8a3">Star cards</text></g>`;
   // the Christmas tree (a cut-out "3D" tree: light left half, dark right half)
-  s += `<ellipse cx="${CX}" cy="${CY + 102}" rx="120" ry="20" fill="#fff" opacity=".85"/>`;
+  s += `<g transform="${TREE_T}"><ellipse cx="${CX}" cy="${CY + 102}" rx="120" ry="20" fill="#fff" opacity=".85"/>`;
   s += `<rect x="${CX - 11}" y="${CY + 78}" width="22" height="22" fill="#7a4b2a"/>`;
   [[275, 345, 62], [305, 405, 82], [345, 470, 100]].forEach(([top, base, half]) => {
     s += `<polygon points="${CX},${top} ${CX - half},${base} ${CX},${base}" fill="#2f9e4f"/><polygon points="${CX},${top} ${CX + half},${base} ${CX},${base}" fill="#1a6b35"/>`;
     s += `<path d="M${CX - half * 0.8},${base - 8} Q${CX},${base + 6} ${CX + half * 0.8},${base - 8}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>`;
   });
-  s += `<polygon class="twinkle" points="${starPoly(CX, 268, 22, 9)}" fill="#ffd166" stroke="#fff3c4" stroke-width="2"/>`;
+  s += `<polygon class="twinkle" points="${starPoly(CX, 268, 22, 9)}" fill="#ffd166" stroke="#fff3c4" stroke-width="2"/></g>`;
   // spaces
   for (const [id, n] of Object.entries(NODES)) {
     if (n.type === 'cont' || n.type === 'tree') continue;
@@ -398,35 +430,43 @@ function drawStatic() {
 }
 
 function drawDynamic() {
-  let s = '';
+  let s = `<g transform="${TREE_T}">`;
   // baubles on the tree, one per delivery, in the deliverer's colour
   state.baubles.forEach((pi, i) => {
     const [x, y] = TREE_SPOTS[i % TREE_SPOTS.length], col = CHARS[state.players[pi].char].color;
-    s += `<g${i === lastBauble ? ' class="newBauble"' : ''}><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="${(x - 2).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="2" fill="#fff" opacity=".7"/></g>`;
-  });
-  // presents left on houses
-  state.houses.forEach((list, ci) => {
-    list.forEach((pi, k) => { const [hx, hy] = CONTINENTS[ci].houses[k]; s += presentSvg(hx, hy - 20, 14, CHARS[state.players[pi].char].color); });
+    s += `<g${i === lastBauble ? ' class="newBauble"' : ''}><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="${(x - 2).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="2.4" fill="#fff" opacity=".7"/></g>`;
   });
   // winner's presents piled under the tree
   if (state.phase === 'won' && state.winner != null) {
     const col = CHARS[state.players[state.winner].char].color;
     [[-60, 0, 22], [-34, 4, 18], [36, 2, 22], [62, 4, 18], [-48, -16, 16], [48, -16, 16]].forEach(([dx, dy, sz]) => { s += presentSvg(CX + dx, CY + 96 + dy, sz, col); });
   }
+  s += '</g>';
+  // presents left on houses
+  state.houses.forEach((list, ci) => {
+    list.forEach((pi, k) => { const [hx, hy] = CONTINENTS[ci].houses[k]; s += presentSvg(hx, hy - 20, 14, CHARS[state.players[pi].char].color); });
+  });
   document.getElementById('dyn').innerHTML = s;
 
-  // tokens
+  // tokens: map pins standing on their space, so they're easy to spot.
+  // Whoever's go it is bounces, is drawn on top and has a pulsing ring round their space.
   const groups = {};
   state.players.forEach((p, i) => { (groups[p.pos] = groups[p.pos] || []).push(i); });
   let t = '';
-  const OFF = [[0, 0]], OFF4 = [[-10, -10], [10, -10], [-10, 10], [10, 10]];
-  state.players.forEach((p, i) => {
-    const n = NODES[p.pos], g = groups[p.pos], k = g.indexOf(i);
-    const [ox, oy] = g.length > 1 ? OFF4[k] : OFF[0];
+  const order = state.players.map((_, i) => i).filter((i) => !(state.phase === 'play' && i === state.turn));
+  if (state.phase === 'play') order.push(state.turn);
+  order.forEach((i) => {
+    const p = state.players[i], n = NODES[p.pos], g = groups[p.pos], k = g.indexOf(i);
+    const ox = g.length > 1 ? (k - (g.length - 1) / 2) * 22 : 0;
     const ch = CHARS[p.char], active = state.phase === 'play' && i === state.turn;
-    t += `<g class="token" id="tok${i}" style="transform:translate(${(n.x + ox).toFixed(1)}px,${(n.y + oy).toFixed(1)}px)">
-      ${active ? `<circle r="21" fill="none" stroke="#fff" stroke-width="3" class="twinkle"/>` : ''}
-      <circle r="16" fill="${ch.color}" stroke="#fff" stroke-width="3"/><text y="1" text-anchor="middle" dominant-baseline="middle" font-size="18">${ch.emoji}</text></g>`;
+    const sc = active ? 1.35 : (g.length > 1 ? 0.85 : 1.05);
+    t += `<g class="token" id="tok${i}" style="transform:translate(${(n.x + ox).toFixed(1)}px,${n.y.toFixed(1)}px)">
+      ${active ? `<circle class="halo" r="26" fill="${ch.color}" fill-opacity=".25" stroke="${ch.color}" stroke-width="4"/>` : ''}
+      <ellipse rx="${10 * sc}" ry="${4 * sc}" fill="#000" opacity=".45"/>
+      <g class="${active ? 'bob' : ''}"><g transform="scale(${sc})">
+        <path d="M0,0 C-5,-10 -19,-19 -19,-34 A19,19 0 1 1 19,-34 C19,-19 5,-10 0,0Z" fill="${ch.color}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        <circle cy="-34" r="14" fill="#fff"/><text y="-33" text-anchor="middle" dominant-baseline="middle" font-size="19">${ch.emoji}</text>
+      </g></g></g>`;
   });
   document.getElementById('tokens').innerHTML = t;
 
