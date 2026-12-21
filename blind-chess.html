@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b26">
+<title>Blind Chess</title>
+<style>
+  :root {
+    --table: #1d2b26; --table-2: #263831; --line: #3c5147;
+    --bone: #efe6d2; --bone-dim: #b9b8a4;
+    --light: #dfd3b6; --dark: #6f8f7b;
+    --silk: #b3262e; --silk-deep: #7f161d;
+    --amber: #f0a92e; --blue: #2f6fd0;
+    --ink: #17120d;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --board: min(100vw - 20px, 100dvh - 328px, 720px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--table); color: var(--bone); }
+  body { font: 16px/1.4 var(--serif); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  svg.pc { width: 100%; height: 100%; display: block; }
+  .pc.w { fill: #fffaf0; stroke: #2a211a; }
+  .pc.b { fill: #221c1a; stroke: #f3ead8; }
+  .pc { stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+
+  .btn { min-height: 48px; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--line); background: var(--table-2); color: var(--bone); }
+  .btn.go { background: var(--silk); border-color: var(--silk); color: #fff; font-weight: 700; }
+  .btn.go:hover { background: #c52f38; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .link { background: none; border: 0; padding: 10px 8px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; color: var(--bone-dim); }
+
+  /* ---------- playing screen ---------- */
+  .play { min-height: 100dvh; display: grid; justify-content: center; align-content: start; gap: 8px;
+    grid-template-columns: var(--board); grid-template-areas: "bar" "news" "far" "board" "near" "act";
+    padding: max(6px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)); }
+  .bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .bar .title { font-weight: 700; }
+  .news { grid-area: news; min-height: 66px; padding: 8px 12px; border-left: 4px solid var(--line); background: var(--table-2); border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.35; }
+  .news.alert { border-color: var(--silk); }
+  .news b.check { color: #ff9c94; }
+  .side { display: flex; align-items: center; gap: 8px; height: 26px; font-size: 15px; }
+  .side.far { grid-area: far; } .side.near { grid-area: near; }
+  .side .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .side .lost { display: flex; min-width: 0; }
+  .side .lost span { width: 20px; height: 20px; margin-right: -7px; flex: none; }
+  .boardbox { grid-area: board; position: relative; width: var(--board); height: var(--board); }
+  .board { display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); width: 100%; height: 100%; border-radius: 4px; overflow: hidden; }
+  .sq { position: relative; border: 0; padding: 0; margin: 0; min-width: 0; min-height: 0; background: var(--light); border-radius: 0; color: var(--ink); }
+  .sq.d { background: var(--dark); }
+  .sq:focus-visible { outline-offset: -3px; z-index: 2; }
+  .sq .p { position: absolute; inset: 4%; pointer-events: none; }
+  .sq.sel { background: #e8bf5a; }
+  .sq.sq-check { box-shadow: inset 0 0 0 4px var(--silk); }
+  .sq.pick { background: #e8bf5a; }
+  .sq.mine { background: #a9c1e8; } .sq.theirs { background: #f0c878; }
+  .sq .co { position: absolute; font: 700 10px/1 system-ui, sans-serif; opacity: .65; pointer-events: none; z-index: 1; }
+  .sq .co.f { right: 3px; bottom: 3px; } .sq .co.r { left: 3px; top: 3px; }
+  .dot { position: absolute; inset: 34%; border-radius: 50%; background: rgba(23,18,13,.5); pointer-events: none; }
+  .dot.hit { inset: 5%; background: none; border: 4px solid rgba(23,18,13,.55); }
+  .dot.guess { inset: 31%; background: rgba(255,250,240,.45); border: 2px dashed rgba(23,18,13,.75); }
+  .dot.guess.hit { inset: 5%; background: none; border-width: 3px; }
+  .dot.no { inset: 28%; background: none; border: 0; }
+  .dot.no::before, .dot.no::after { content: ""; position: absolute; left: 0; right: 0; top: 44%; height: 12%; background: var(--silk); transform: rotate(45deg); }
+  .dot.no::after { transform: rotate(-45deg); }
+  .unknown { position: absolute; inset: 12%; border-radius: 50%; background: var(--silk); color: #fff; display: grid; place-items: center; font: 700 calc(var(--board) / 15)/1 var(--serif); pointer-events: none; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .act { grid-area: act; min-height: 96px; display: flex; flex-direction: column; gap: 8px; }
+  .act .row { display: flex; gap: 10px; align-items: center; }
+  .act .grow { flex: 1; }
+  .act p { font-size: 15px; line-height: 1.35; }
+  .promo { display: flex; gap: 6px; }
+  .promo button { width: 48px; height: 48px; padding: 4px; border-radius: 8px; border: 2px solid transparent; background: var(--dark); }
+  .promo button[aria-pressed=true] { border-color: var(--amber); background: var(--light); }
+  .key { display: inline-block; width: 22px; height: 5px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  .events { display: flex; flex-direction: column; gap: 6px; }
+  .refused .boardbox { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  @media (min-width: 900px) and (min-height: 480px) {
+    :root { --board: min(100vw - 460px, 100dvh - 152px, 820px); }
+    .play { grid-template-columns: var(--board) 340px; column-gap: 32px; align-content: center; grid-template-rows: auto auto auto 1fr auto;
+      grid-template-areas: "far bar" "board news" "board act" "board ." "near ."; }
+    .news { font-size: 17px; padding: 14px 16px; }
+    .act p { font-size: 17px; }
+  }
+  @media (max-height: 479px) and (orientation: landscape) {
+    :root { --board: min(100dvh - 108px, 60vw); }
+    .play { grid-template-columns: var(--board) minmax(220px, 340px); column-gap: 18px; grid-template-rows: auto auto auto 1fr auto;
+      grid-template-areas: "far bar" "board news" "board act" "board ." "near ."; }
+  }
+
+  /* ---------- hand-over screen ---------- */
+  .cover { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 24px; }
+  .cover.w { background: #efe6d2; color: var(--ink); } .cover.b { background: #14110f; color: var(--bone); }
+  .cover h1 { font-size: clamp(34px, 9vw, 60px); line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; }
+  .cover p { font-size: 18px; max-width: 32ch; }
+  .cover .btn { font-size: 19px; min-height: 60px; padding: 14px 28px; max-width: 100%; overflow-wrap: anywhere; }
+  .blindfold { position: relative; width: 150px; height: 150px; }
+  .blindfold .silk { position: absolute; left: -12px; right: -12px; top: 62px; width: 174px; height: 60px; }
+
+  /* ---------- start screen ---------- */
+  .start { max-width: 640px; margin: 0 auto; padding: 14px 20px 48px; display: flex; flex-direction: column; gap: 22px; }
+  .start .hero { display: flex; align-items: center; gap: 24px; }
+  .start .hero .blindfold { flex: none; zoom: .7; }
+  .start h1 { font-size: clamp(38px, 10vw, 60px); line-height: 1; }
+  .start h2 { font-size: 22px; margin-bottom: 8px; }
+  .start .lead { font-size: 19px; }
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .names label { display: block; font-size: 15px; color: var(--bone-dim); }
+  .names input { width: 100%; margin-top: 4px; min-height: 48px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--table-2); color: var(--bone); font-size: 17px; user-select: text; -webkit-user-select: text; }
+  .rules h3 { font-size: 17px; margin: 16px 0 2px; color: var(--amber); }
+  .rules p + p { margin-top: 6px; }
+  .rules table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 15px; }
+  .rules td, .rules th { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-top: 1px solid var(--line); }
+  .rules th { width: 40%; font-weight: 700; }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--table); color: var(--bone); padding: 20px; width: min(560px, calc(100vw - 24px)); max-height: 88dvh; overflow: auto; }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  dialog .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .replay { display: flex; gap: 8px; align-items: center; }
+  .replay .btn { min-width: 52px; padding: 10px; }
+  .replay span { flex: 1; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .refused .boardbox { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="P" viewBox="0 0 45 45"><path d="M18 19.5h9l-1 3c.4 4 2.6 7 5.5 10h-18c2.9-3 5.1-6 5.5-10z"/><circle cx="22.5" cy="14" r="6"/><path d="M10.5 39.5h24v-4c0-1.8-1.2-3-3-3h-18c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="R" viewBox="0 0 45 45"><path d="M11.5 7h5v3.5h3.5V7h5v3.5h3.5V7h5v8.5l-3.5 3v10.5l2.5 3.5h-20l2.5-3.5V18.5l-3.5-3z"/><path d="M15 18.5h15M15 29h15" fill="none"/><path d="M9 39.5h27v-4c0-1.8-1.2-3-3-3H12c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="N" viewBox="0 0 45 45"><path d="M14 32.5c0-7 6.5-8.5 7.5-14-2 1.5-3.5 2.5-5.5 3l-3 3.5-4-2.5c1-5 3.5-8.5 6.5-11.5l.5-5.5 4.5 3.5C30 9 35.5 17.5 33 32.5z"/><circle cx="18.5" cy="13.8" r=".9"/><path d="M27 13.5c2.8 4 3.6 9 3 15" fill="none"/><path d="M10 39.5h26v-4c0-1.8-1.2-3-3-3H13c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="B" viewBox="0 0 45 45"><circle cx="22.5" cy="6.5" r="2.6"/><path d="M22.5 9c5.5 4 8 8 8 12.5 0 3-1.5 5-3.5 6.5l2 4.5H16l2-4.5c-2-1.5-3.5-3.5-3.5-6.5 0-4.5 2.5-8.5 8-12.5z"/><path d="M22.5 14.5v8M18.5 18.5h8M18 28h9" fill="none"/><path d="M10 39.5h25v-4c0-1.8-1.2-3-3-3H13c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="Q" viewBox="0 0 45 45"><path d="M8.5 13.5l6 10.5 1.8-14.5 6.2 13 6.2-13L30.5 24l6-10.5-4.5 19H13z"/><circle cx="8" cy="11.8" r="2.3"/><circle cx="16.2" cy="7.8" r="2.3"/><circle cx="28.8" cy="7.8" r="2.3"/><circle cx="37" cy="11.8" r="2.3"/><path d="M9.5 39.5h26v-4c0-1.8-1.2-3-3-3h-20c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="K" viewBox="0 0 45 45"><path d="M20.7 13V8.6h-3.9V5.2h3.9V2h3.6v3.2h3.9v3.4h-3.9V13z"/><path d="M22.5 15c2.5-5 13-4.5 13 3 0 5-4.5 8-5.5 14.5H15C14 26 9.5 23 9.5 18c0-7.5 10.5-8 13-3z"/><path d="M22.5 15v12" fill="none"/><path d="M9.5 39.5h26v-4c0-1.8-1.2-3-3-3h-20c-1.8 0-3 1.2-3 3z"/></symbol>
+  <symbol id="silk" viewBox="0 0 174 60"><path d="M6 14c44 12 118 12 162 0l3 24c-48 14-120 14-168 0z" fill="#b3262e"/><path d="M4 26c48 13 118 13 166 0M5 33c48 13 116 13 164 0" fill="none" stroke="#7f161d" stroke-width="2"/><path d="M160 20l13 34-13-6-8 9-3-32z" fill="#7f161d"/></symbol>
+</svg>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+
+<script id="engine">
+/* Chess rules plus the blind layer. No DOM in this block, so it can be tested on its own.
+   Squares are 0..63 with a1 = 0, h1 = 7, a8 = 56. White pieces are upper case. */
+const Chess = (() => {
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const file = (s) => s & 7, rank = (s) => s >> 3;
+  const name = (s) => 'abcdefgh'[file(s)] + (rank(s) + 1);
+  const parseSq = (n) => 'abcdefgh'.indexOf(n[0]) + (n[1] - 1) * 8;
+  const isPiece = (p) => p !== '' && p !== '?';
+  const colour = (p) => (!isPiece(p) ? '' : p === p.toUpperCase() ? 'w' : 'b');
+  const other = (c) => (c === 'w' ? 'b' : 'w');
+  const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]], ORTH = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const JUMP = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+  const ALL = DIAG.concat(ORTH);
+  const step = (s, [df, dr]) => {
+    const f = file(s) + df, r = rank(s) + dr;
+    return f < 0 || f > 7 || r < 0 || r > 7 ? -1 : r * 8 + f;
+  };
+
+  function fromFen(fen) {
+    const [rows, t, c, ep, h] = fen.split(' ');
+    const b = Array(64).fill('');
+    rows.split('/').forEach((row, i) => {
+      let f = 0;
+      for (const ch of row) { if (ch > '0' && ch < '9') f += +ch; else b[(7 - i) * 8 + f++] = ch; }
+    });
+    return { b, t, c: c === '-' ? '' : c, ep: ep === '-' ? -1 : parseSq(ep), h: +h || 0 };
+  }
+
+  function attacked(b, s, by) {
+    const own = (p, k) => p === (by === 'w' ? k : k.toLowerCase());
+    const back = by === 'w' ? -1 : 1;
+    for (const df of [-1, 1]) { const q = step(s, [df, back]); if (q >= 0 && own(b[q], 'P')) return true; }
+    for (const d of JUMP) { const q = step(s, d); if (q >= 0 && own(b[q], 'N')) return true; }
+    for (const d of ALL) { const q = step(s, d); if (q >= 0 && own(b[q], 'K')) return true; }
+    for (const [dirs, k] of [[DIAG, 'B'], [ORTH, 'R']]) for (const d of dirs) {
+      let q = step(s, d);
+      while (q >= 0 && b[q] === '') q = step(q, d);
+      if (q >= 0 && (own(b[q], k) || own(b[q], 'Q'))) return true;
+    }
+    return false;
+  }
+  const kingSq = (b, c) => b.indexOf(c === 'w' ? 'K' : 'k');
+  const inCheck = (pos, c = pos.t) => attacked(pos.b, kingSq(pos.b, c), other(c));
+
+  /* Moves that fit the pieces on the board, before asking if the king is safe. */
+  function pseudo(pos) {
+    const { b, t, c, ep } = pos, out = [], foe = other(t);
+    const add = (from, to) => {
+      if (b[from].toUpperCase() === 'P' && (rank(to) === 0 || rank(to) === 7)) for (const promo of 'QRBN') out.push({ from, to, promo });
+      else out.push({ from, to });
+    };
+    for (let s = 0; s < 64; s++) {
+      if (colour(b[s]) !== t) continue;
+      const k = b[s].toUpperCase();
+      if (k === 'P') {
+        const up = t === 'w' ? 1 : -1, one = step(s, [0, up]);
+        if (b[one] === '') {
+          add(s, one);
+          if (rank(s) === (t === 'w' ? 1 : 6) && b[one + 8 * up] === '') add(s, one + 8 * up);
+        }
+        for (const df of [-1, 1]) {
+          const q = step(s, [df, up]);
+          if (q >= 0 && (b[q] === '?' || colour(b[q]) === foe || q === ep)) add(s, q);
+        }
+      } else if (k === 'N' || k === 'K') {
+        for (const d of k === 'N' ? JUMP : ALL) { const q = step(s, d); if (q >= 0 && colour(b[q]) !== t) add(s, q); }
+        if (k === 'K') {
+          const home = t === 'w' ? 4 : 60, [ks, qs] = t === 'w' ? ['K', 'Q'] : ['k', 'q'];
+          if (s === home && !attacked(b, home, foe)) {
+            if (c.includes(ks) && !b[home + 1] && !b[home + 2] && !attacked(b, home + 1, foe)) add(s, home + 2);
+            if (c.includes(qs) && !b[home - 1] && !b[home - 2] && !b[home - 3] && !attacked(b, home - 1, foe)) add(s, home - 2);
+          }
+        }
+      } else {
+        for (const d of k === 'B' ? DIAG : k === 'R' ? ORTH : ALL) {
+          let q = step(s, d);
+          while (q >= 0 && b[q] === '') { add(s, q); q = step(q, d); }
+          if (q >= 0 && colour(b[q]) !== t) add(s, q);
+        }
+      }
+    }
+    return out;
+  }
+
+  const isCastle = (b, m) => b[m.from].toUpperCase() === 'K' && Math.abs(m.to - m.from) === 2;
+
+  function captureOf(pos, m) {
+    if (pos.b[m.to] !== '') return { sq: m.to, piece: pos.b[m.to], ep: false };
+    if (pos.b[m.from].toUpperCase() === 'P' && m.to === pos.ep) {
+      const sq = m.to + (pos.t === 'w' ? -8 : 8);
+      return { sq, piece: pos.b[sq], ep: true };
+    }
+    return null;
+  }
+
+  const RIGHTS = { 0: 'Q', 7: 'K', 4: 'KQ', 56: 'q', 63: 'k', 60: 'kq' };
+  /* Plays m. A null m is a lost turn: nothing moves and the other side is to play. */
+  function apply(pos, m) {
+    if (!m) return { b: pos.b.slice(), t: other(pos.t), c: pos.c, ep: -1, h: pos.h + 1 };
+    const b = pos.b.slice(), p = b[m.from], cap = captureOf(pos, m), pawn = p.toUpperCase() === 'P';
+    if (cap) b[cap.sq] = '';
+    b[m.from] = '';
+    b[m.to] = m.promo ? (pos.t === 'w' ? m.promo : m.promo.toLowerCase()) : p;
+    if (isCastle(pos.b, m)) {
+      const right = m.to > m.from, corner = right ? m.from + 3 : m.from - 4;
+      b[(m.from + m.to) / 2] = b[corner];
+      b[corner] = '';
+    }
+    const gone = (RIGHTS[m.from] || '') + (RIGHTS[m.to] || '');
+    return {
+      b, t: other(pos.t), c: [...pos.c].filter((x) => !gone.includes(x)).join(''),
+      ep: pawn && Math.abs(m.to - m.from) === 16 ? (m.from + m.to) / 2 : -1,
+      h: pawn || cap ? 0 : pos.h + 1
+    };
+  }
+  const legal = (pos) => pseudo(pos).filter((m) => !inCheck(apply(pos, m), pos.t));
+  const same = (a, m) => a.from === m.from && a.to === m.to && (a.promo || '') === (m.promo || '');
+
+  function key(pos) {
+    const ep = pos.ep >= 0 && legal(pos).some((m) => m.to === pos.ep && pos.b[m.from].toUpperCase() === 'P') ? pos.ep : '-';
+    return pos.b.map((p) => p || '.').join('') + pos.t + pos.c + ep;
+  }
+  function bareDraw(b) {
+    const left = [];
+    b.forEach((p, s) => { if (p && p.toUpperCase() !== 'K') left.push([p.toUpperCase(), (file(s) + rank(s)) % 2]); });
+    if (left.length === 0) return true;
+    if (left.length === 1) return 'BN'.includes(left[0][0]);
+    return left.every(([k, shade]) => k === 'B' && shade === left[0][1]);
+  }
+  /* positions: every true position so far, newest last. */
+  function ending(positions) {
+    const pos = positions[positions.length - 1];
+    if (!legal(pos).length) return inCheck(pos) ? { type: 'mate', win: other(pos.t) } : { type: 'stalemate' };
+    if (bareDraw(pos.b)) return { type: 'bare' };
+    if (pos.h >= 100) return { type: 'fifty' };
+    const k = key(pos);
+    if (positions.filter((p) => p.t === pos.t && p.h <= pos.h && key(p) === k).length >= 3) return { type: 'threefold' };
+    return null;
+  }
+
+  /* ---------- the blind layer ---------- */
+
+  /* What the app says out loud about a hidden move: what it took and where, and if it gives check. */
+  function news(before, m) {
+    const cap = m ? captureOf(before, m) : null;
+    return { cap: cap ? { sq: cap.sq, piece: cap.piece, ep: cap.ep, at: m.to } : null, check: inCheck(apply(before, m)) };
+  }
+  const newsKey = (n) => (n.cap ? n.cap.sq + '>' + n.cap.at : '-') + n.check;
+
+  /* The board as the player to move sees it: their own pieces are up to date, the last enemy move is not shown. */
+  function view(before, m) {
+    const v = apply(before, null), n = news(before, m);
+    if (n.cap) { v.b[n.cap.sq] = ''; v.b[n.cap.at] = '?'; }
+    return v;
+  }
+
+  /* Every move the player may try. 'sure' moves are possible on the board they can see. The rest are
+     long shots: legal in at least one position that fits what they have been told. The true position
+     is one of those, so each truly legal move is always here, and the list depends only on what the
+     player already knows, so it gives nothing away. */
+  function options(before, m) {
+    const told = newsKey(news(before, m)), found = new Map();
+    for (const guess of [null, ...legal(before)]) {
+      if (newsKey(news(before, guess)) !== told) continue;
+      for (const o of legal(apply(before, guess))) found.set(o.from + '-' + o.to, { from: o.from, to: o.to, promo: !!o.promo });
+    }
+    const v = view(before, m);
+    for (const o of legal(v)) found.set(o.from + '-' + o.to, { from: o.from, to: o.to, promo: !!o.promo, sure: true });
+    return [...found.values()].map((o) => ({ ...o, sure: !!o.sure }));
+  }
+
+  /* Tries a chosen move on the true board.
+     kind 'move'    it happened as asked
+          'short'   something stood in the way and the piece stopped just before it
+          'stay'    the piece could not move at all, so the turn is lost
+          'refused' the king would be in danger, or castling is off: nothing happens, choose again */
+  function attempt(pos, want) {
+    if (legal(pos).some((m) => same(m, want))) return { kind: 'move', real: want, block: -1 };
+    if (isCastle(pos.b, want)) return { kind: 'refused', why: 'castle' };
+    if (pseudo(pos).some((m) => same(m, want))) return { kind: 'refused', why: 'king' };
+    const df = Math.sign(file(want.to) - file(want.from)), dr = Math.sign(rank(want.to) - rank(want.from));
+    let last = want.from, block = -1;
+    if (!(pos.b[want.from].toUpperCase() === 'P' && df)) {
+      for (let s = want.from; s !== want.to;) { s = step(s, [df, dr]); if (pos.b[s] !== '') { block = s; break; } last = s; }
+    }
+    const real = last === want.from ? null : { from: want.from, to: last };
+    if (inCheck(apply(pos, real), pos.t)) return { kind: 'refused', why: 'king' };
+    return { kind: real ? 'short' : 'stay', real, block };
+  }
+
+  return { START, fromFen, name, parseSq, file, rank, colour, other, pseudo, legal, apply, attacked, inCheck, captureOf, isCastle, ending, news, view, options, attempt, kingSq };
+})();
+</script>
+
+<script>
+const SAVE = 'blind-chess-v1';
+const C = Chess;
+const $app = document.getElementById('app'), $dlg = document.getElementById('dlg');
+const WORD = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+const word = (p) => WORD[p.toUpperCase()];
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* game: { names, phase, log, tries, end }. log holds each turn as { want, real, kind, block }.
+   phase: cover (hand the device over) > turn > result (mover sees the truth) > cover ... > over
+   peek is the cover shown when the page is reopened on a result. */
+let game = load(), positions = [], ui = {};
+if (game) { rebuild(); if (game.phase === 'turn') game.phase = 'cover'; if (game.phase === 'result') game.phase = 'peek'; }
+let lastNames = game ? game.names : { w: '', b: '' };
+
+function load() {
+  try {
+    const g = JSON.parse(localStorage.getItem(SAVE));
+    if (!g || !Array.isArray(g.log) || !g.names) return null;
+    let p = C.fromFen(C.START);
+    for (const r of g.log) p = C.apply(p, r.real);
+    return g;
+  } catch (e) { return null; }
+}
+function save() {
+  try { if (game) localStorage.setItem(SAVE, JSON.stringify(game)); else localStorage.removeItem(SAVE); } catch (e) { /* storage blocked: the game still works */ }
+}
+function rebuild() {
+  positions = [C.fromFen(C.START)];
+  for (const r of game.log) positions.push(C.apply(positions[positions.length - 1], r.real));
+}
+const truth = () => positions[positions.length - 1];
+const nm = (c) => esc(game.names[c]);
+
+/* ---------- describing moves ---------- */
+function describe(i) {
+  const r = game.log[i], pos = positions[i], p = word(pos.b[r.want.from]), from = C.name(r.want.from), aim = C.name(r.want.to);
+  if (r.kind === 'move') {
+    if (C.isCastle(pos.b, r.real)) return r.real.to > r.real.from ? 'castled kingside' : 'castled queenside';
+    const c = C.captureOf(pos, r.real);
+    return `${p} ${from} ${c ? `took the ${word(c.piece)} on ${C.name(c.sq)}${c.ep ? ' en passant' : ''}` : `to ${aim}`}${r.real.promo ? ` and became a ${word(r.real.promo)}` : ''}`;
+  }
+  if (r.kind === 'short') return `${p} ${from} aimed for ${aim}, was blocked by the ${word(pos.b[r.block])} on ${C.name(r.block)} and stopped on ${C.name(r.real.to)}`;
+  if (r.block >= 0) return `${p} on ${from} was blocked by the ${word(pos.b[r.block])} on ${C.name(r.block)} and lost the turn`;
+  return `${p} on ${from} struck at ${aim}, found nothing there and lost the turn`;
+}
+
+/* ---------- drawing ---------- */
+const pic = (p) => `<svg class="pc ${C.colour(p)}" aria-hidden="true"><use href="#${p.toUpperCase()}"/></svg>`;
+const blindfold = (p) => `<div class="blindfold" aria-hidden="true">${pic(p)}<svg class="silk"><use href="#silk"/></svg></div>`;
+
+function boardHtml(b, side, opt = {}) {
+  let h = '';
+  for (let i = 0; i < 64; i++) {
+    const s = side === 'w' ? (7 - (i >> 3)) * 8 + (i & 7) : (i >> 3) * 8 + 7 - (i & 7);
+    const p = b[s], o = opt.targets && opt.targets.get(s), no = opt.refused && opt.refused.has(s);
+    const cls = ['sq', (C.file(s) + C.rank(s)) % 2 ? '' : 'd', opt.cls && opt.cls[s] || ''].join(' ');
+    let label = C.name(s) + ' ' + (p === '?' ? 'unknown enemy piece' : p ? (C.colour(p) === 'w' ? 'white ' : 'black ') + word(p) : 'empty');
+    if (no) label += ', already refused'; else if (o) label += o.sure ? ', possible move' : ', long shot';
+    h += `<button class="${cls}" data-sq="${s}" aria-label="${label}"${opt.live ? '' : ' tabindex="-1"'}>`
+      + ((i & 7) === 0 ? `<span class="co r">${C.rank(s) + 1}</span>` : '') + (i >= 56 ? `<span class="co f">${'abcdefgh'[C.file(s)]}</span>` : '')
+      + (p === '?' ? '<span class="unknown">?</span>' : p ? `<span class="p">${pic(p)}</span>` : '')
+      + (no ? '<span class="dot no"></span>' : o ? `<span class="dot${o.sure ? '' : ' guess'}${p ? ' hit' : ''}"></span>` : '') + '</button>';
+  }
+  return `<div class="boardbox"><div class="board">${h}</div>${opt.arrows ? arrowsHtml(opt.arrows, side) : ''}</div>`;
+}
+function arrowsHtml(list, side) {
+  const at = (s) => side === 'w' ? [C.file(s) + .5, 7.5 - C.rank(s)] : [7.5 - C.file(s), C.rank(s) + .5];
+  return `<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true">` + list.map(({ from, to, col, dash }) => {
+    const [x1, y1] = at(from), [x2, y2] = at(to), a = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(a), s = Math.sin(a);
+    const ex = x2 - c * .42, ey = y2 - s * .42;
+    return `<path d="M${x1 + c * .3} ${y1 + s * .3}L${ex} ${ey}" stroke="${col}" stroke-width=".13" stroke-linecap="round" fill="none" opacity=".9"${dash ? ' stroke-dasharray=".2 .22"' : ''}/>`
+      + `<path d="M${x2 - c * .12} ${y2 - s * .12}L${ex - s * .2} ${ey + c * .2}L${ex + s * .2} ${ey - c * .2}z" fill="${col}" opacity=".95"/>`;
+  }).join('') + '</svg>';
+}
+/* Pieces each colour has lost. Captures are always announced, so this never leaks. */
+function lost(c) {
+  const out = [];
+  game.log.forEach((r, i) => { const x = r.real && C.captureOf(positions[i], r.real); if (x && C.colour(x.piece) === c) out.push(x.piece); });
+  return out.sort((a, b) => 'QRBNP'.indexOf(a.toUpperCase()) - 'QRBNP'.indexOf(b.toUpperCase()));
+}
+const sideHtml = (c, where) => `<div class="side ${where}"><span class="nm">${nm(c)}</span><span class="lost" aria-label="Pieces lost: ${lost(c).map(word).join(', ') || 'none'}">${lost(c).map((p) => `<span>${pic(p)}</span>`).join('')}</span></div>`;
+const barHtml = (title) => `<div class="bar"><span class="title">${title}</span><span><button class="link" data-act="rules">Rules</button><button class="link" data-act="menu">Menu</button></span></div>`;
+
+function render() {
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.sq : undefined;
+  const scr = !game ? startHtml() : { cover: coverHtml, peek: coverHtml, turn: turnHtml, result: resultHtml, over: overHtml }[game.phase]();
+  $app.innerHTML = scr;
+  if (focus !== undefined && game && game.phase === 'turn') { const el = $app.querySelector(`[data-sq="${focus}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+
+const RULES = `<div class="rules">
+  <p>Normal chess on one device, except your opponent's latest move is always hidden from you. You see it only after you have made your own move.</p>
+  <h3>What you see on your turn</h3>
+  <p>Your own pieces are always correct. Enemy pieces are shown where they stood before their latest move, so one of them may be somewhere else.</p>
+  <p>You are always told two things: if one of your pieces was just taken (a red ? marks the square of whatever took it), and if you are in check. You are not told which piece did it, and that piece is still drawn on its old square too.</p>
+  <h3>When your move turns out to be impossible</h3>
+  <table>
+    <tr><th>A hidden piece is in the way</th><td>Your piece stops on the last free square before it. If there is no free square, it stays where it is and your turn is lost. It never takes the blocker.</td></tr>
+    <tr><th>The piece you aimed at has left</th><td>Your piece still moves to that square. A pawn can't move diagonally without taking something, so it stays put and your turn is lost.</td></tr>
+    <tr><th>A hidden piece is on your target square</th><td>You take it, even by accident. The exception is a pawn moving straight ahead, which is blocked as above.</td></tr>
+    <tr><th>Your king would be in danger</th><td>The move is refused and costs nothing. Choose another. This covers staying in check, uncovering your king, and stopping short in a way that leaves your king attacked.</td></tr>
+    <tr><th>Castling is blocked or attacked</th><td>Refused, and costs nothing. Choose another move.</td></tr>
+  </table>
+  <h3>Long shots</h3>
+  <p>A dashed marker is a move that isn't possible on the board you can see, but could be after the hidden move: a pawn striking an empty square, or a piece going through a square an enemy may have left. If you guess wrong, the rules above apply.</p>
+  <h3>How it ends</h3>
+  <p>Checkmate and stalemate are judged on the real board, so the game ends the moment they happen. It is also a draw when the same position comes up three times, after 50 moves each with no capture or pawn move, or when neither side has enough pieces left to win.</p>
+</div>`;
+
+function startHtml() {
+  return `<main class="start"><div><a class="link" style="display:inline-block;padding-left:0" href="./index.html">Home</a></div>
+    <div class="hero">${blindfold('K')}<h1>Blind Chess</h1></div>
+    <p class="lead">Two players, one device. You never see the move your opponent just made.</p>
+    <form id="setup"><div class="names">
+      <label>White<input id="nw" maxlength="16" autocomplete="off" placeholder="White" value="${esc(lastNames.w === 'White' ? '' : lastNames.w)}"></label>
+      <label>Black<input id="nb" maxlength="16" autocomplete="off" placeholder="Black" value="${esc(lastNames.b === 'Black' ? '' : lastNames.b)}"></label></div>
+      <button class="btn go" style="width:100%;margin-top:14px;font-size:19px">Start game</button></form>
+    <section><h2>Rules</h2>${RULES}</section></main>`;
+}
+
+function coverHtml() {
+  const c = game.phase === 'peek' ? C.other(truth().t) : truth().t;
+  return `<main class="cover ${c}">${blindfold(c === 'w' ? 'K' : 'k')}
+    <h1>${game.phase === 'peek' ? `Welcome back, ${nm(c)}` : `Pass to ${nm(c)}`}</h1>
+    <p>${game.phase === 'peek' ? `${nm(C.other(c))}, look away. The next screen shows how the last move went.` : `${nm(C.other(c))}, look away now.`}</p>
+    <button class="btn go" data-act="ready">I'm ${nm(c)}, show the board</button></main>`;
+}
+
+function turnState() {
+  const me = truth().t, i = game.log.length - 1;
+  const before = i >= 0 ? positions[i] : null, m = i >= 0 ? game.log[i].real : null;
+  if (!ui.opts) {
+    ui.opts = before ? C.options(before, m) : [...new Map(C.legal(truth()).map((o) => [o.from + '-' + o.to, { from: o.from, to: o.to, promo: false, sure: true }])).values()];
+    ui.view = before ? C.view(before, m) : truth();
+    ui.news = before ? C.news(before, m) : null;
+  }
+  return me;
+}
+const refusedFrom = (from) => new Set(game.tries.filter((t) => t.from === from).map((t) => t.to));
+
+function turnHtml() {
+  const me = turnState(), foe = C.other(me), v = ui.view, n = ui.news;
+  let txt;
+  if (!n) txt = 'You move first, so nothing is hidden yet.';
+  else {
+    txt = n.check ? '<b class="check">You are in check.</b> ' : '';
+    if (n.cap) txt += `${nm(foe)} took your ${word(n.cap.piece)} on ${C.name(n.cap.sq)}${n.cap.ep ? ' en passant' : ''}. The ? marks whatever took it.`;
+    else txt += `${nm(foe)} has had a turn you can't see. Nothing of yours was taken.`;
+  }
+  const cls = {}, targets = new Map();
+  if (n && n.check) cls[C.kingSq(v.b, me)] = 'sq-check';
+  if (ui.sel != null) {
+    cls[ui.sel] = 'sel';
+    for (const o of ui.opts) if (o.from === ui.sel) targets.set(o.to, o);
+  }
+  if (ui.to != null) cls[ui.to] = 'pick';
+  let act;
+  if (ui.to != null) {
+    const o = targets.get(ui.to), p = v.b[ui.sel], castle = C.isCastle(v.b, o);
+    act = `<p>${castle ? 'Castle' : `${cap1(word(p))} ${C.name(ui.sel)} to ${C.name(ui.to)}`}.${o.sure ? '' : ' Long shot: this only works if the hidden move made it possible.'}</p>`
+      + (o.promo ? `<div class="promo" role="group" aria-label="Promote to">${[...'QRBN'].map((k) => `<button data-promo="${k}" aria-pressed="${ui.promo === k}" aria-label="${WORD[k]}">${pic(me === 'w' ? k : k.toLowerCase())}</button>`).join('')}</div>` : '')
+      + `<div class="row"><button class="btn go grow" data-act="commit">Make this move</button><button class="btn" data-act="unpick">Cancel</button></div>`;
+  } else act = `<p role="status">${ui.msg || (ui.sel != null ? (targets.size ? 'Choose where it goes.' : `That ${word(v.b[ui.sel])} has nowhere to go.`) : 'Tap one of your pieces.')}</p>`;
+  return `<main class="play${ui.shake ? ' refused' : ''}">${barHtml(`${nm(me)} to move`)}<div class="news${n && (n.check || n.cap) ? ' alert' : ''}">${txt}</div>
+    ${sideHtml(foe, 'far')}${boardHtml(v.b, me, { live: true, cls, targets, refused: ui.sel != null ? refusedFrom(ui.sel) : null })}${sideHtml(me, 'near')}<div class="act">${act}</div></main>`;
+}
+
+function moveMarks(i, colr, name) {
+  const r = game.log[i], cls = {}, arrows = [];
+  if (r.real) { cls[r.real.from] = name; cls[r.real.to] = name; arrows.push({ ...r.real, col: colr }); }
+  else cls[r.want.from] = name;
+  return { cls, arrows };
+}
+function resultHtml() {
+  const i = game.log.length - 1, r = game.log[i], me = positions[i].t, foe = C.other(me), pos = positions[i];
+  const seen = i > 0 ? C.view(positions[i - 1], game.log[i - 1].real).b : pos.b;
+  let extra = '';
+  if (r.kind === 'move') {
+    const c = C.captureOf(pos, r.real);
+    if (c && !seen[r.want.to] && !c.ep) extra = ' A lucky hit, it was hidden from you.';
+    else if (!c && seen[r.want.to]) extra = ` The ${word(seen[r.want.to])} had already left.`;
+  }
+  const mine = moveMarks(i, 'var(--blue)', 'mine'), theirs = i > 0 ? moveMarks(i - 1, 'var(--amber)', 'theirs') : { cls: {}, arrows: [] };
+  if (r.kind !== 'move') { mine.arrows.length = 0; mine.arrows.push({ from: r.want.from, to: r.want.to, col: 'var(--blue)', dash: true }); }
+  const check = C.inCheck(truth());
+  return `<main class="play">${barHtml('What really happened')}
+    <div class="news">${i > 0 ? `<span class="key" style="background:var(--amber)"></span>${nm(foe)}'s hidden move: ${describe(i - 1)}.` : 'Nothing was hidden this time.'}</div>
+    ${sideHtml(foe, 'far')}${boardHtml(truth().b, me, { cls: { ...theirs.cls, ...mine.cls }, arrows: [...theirs.arrows, ...mine.arrows] })}${sideHtml(me, 'near')}
+    <div class="act"><p role="status"><span class="key" style="background:var(--blue)"></span>You: ${describe(i)}.${extra}${check ? ' <b>Check!</b>' : ''}</p>
+    <button class="btn go" data-act="done" disabled>Hide the board and pass on</button></div></main>`;
+}
+
+const ENDS = {
+  mate: (e) => [`${nm(e.win)} wins`, 'by checkmate'], resign: (e) => [`${nm(e.win)} wins`, `${nm(C.other(e.win))} resigned`],
+  stalemate: () => ['Draw', `stalemate, ${nm(truth().t)} has no legal move`], bare: () => ['Draw', 'not enough pieces left to checkmate'],
+  fifty: () => ['Draw', '50 moves each without a capture or pawn move'], threefold: () => ['Draw', 'the same position came up three times'], agreed: () => ['Draw', 'agreed by both players']
+};
+function overHtml() {
+  if (ui.at == null) ui.at = game.log.length;
+  const [head, why] = ENDS[game.end.type](game.end), i = ui.at - 1;
+  const marks = i >= 0 ? moveMarks(i, 'var(--blue)', 'mine') : { cls: {}, arrows: [] };
+  return `<main class="play"><div class="bar"><span class="title">${head}</span><button class="link" data-act="rules">Rules</button></div>
+    <div class="news alert"><b>${head}</b>, ${why}. Step back through the game to see every hidden move.</div>
+    ${sideHtml('b', 'far')}${boardHtml(positions[ui.at].b, 'w', marks)}${sideHtml('w', 'near')}
+    <div class="act"><div class="replay"><button class="btn" data-act="prev" aria-label="Previous turn"${ui.at ? '' : ' disabled'}>◀</button><span>Turn ${ui.at} of ${game.log.length}</span><button class="btn" data-act="next" aria-label="Next turn"${ui.at < game.log.length ? '' : ' disabled'}>▶</button></div>
+    <p role="status">${i >= 0 ? `${nm(positions[i].t)}: ${describe(i)}.` : 'Starting position.'}</p>
+    <button class="btn go" data-act="new">New game</button></div></main>`;
+}
+
+/* ---------- playing ---------- */
+function go(phase) {
+  game.phase = phase; ui = {}; save(); render(); scrollTo(0, 0);
+  if (phase === 'result') setTimeout(() => { const b = $app.querySelector('[data-act=done]'); if (b) b.disabled = false; }, 700); // a double tap must not skip the reveal
+}
+function tapSquare(s) {
+  if (!game || game.phase !== 'turn') return;
+  const v = ui.view, me = truth().t;
+  ui.msg = ''; ui.shake = false;
+  const o = ui.sel != null && ui.opts.find((x) => x.from === ui.sel && x.to === s);
+  if (o && !refusedFrom(ui.sel).has(s)) {
+    if (ui.to === s) return commit();
+    ui.to = s; ui.promo = o.promo ? 'Q' : null;
+  } else { ui.sel = C.colour(v.b[s]) === me && ui.sel !== s ? s : null; ui.to = null; }
+  render();
+}
+function commit() {
+  if (ui.sel == null || ui.to == null) return;
+  const want = { from: ui.sel, to: ui.to };
+  if (ui.promo) want.promo = ui.promo;
+  const r = C.attempt(truth(), want);
+  if (r.kind === 'refused') {
+    game.tries.push({ from: want.from, to: want.to });
+    ui.sel = ui.to = null; ui.shake = true;
+    ui.msg = r.why === 'castle' ? 'Refused: you can\'t castle right now. It costs nothing, so choose another move.' : 'Refused: your king would be in danger. It costs nothing, so choose another move.';
+    save(); render(); return;
+  }
+  game.log.push({ want, real: r.real, kind: r.kind, block: r.block });
+  game.tries = [];
+  positions.push(C.apply(truth(), r.real));
+  game.end = C.ending(positions);
+  go(game.end ? 'over' : 'result');
+}
+function ask(html) { $dlg.innerHTML = html; if (!$dlg.open) $dlg.showModal(); $dlg.scrollTop = 0; }
+const mover = () => (game.phase === 'result' ? C.other(truth().t) : truth().t);
+const ACTS = {
+  ready() { go(game.phase === 'peek' ? 'result' : 'turn'); },
+  commit, unpick() { ui.to = null; render(); },
+  done() { go('cover'); },
+  prev() { ui.at--; render(); }, next() { ui.at++; render(); },
+  rules() { ask(`<h2>Rules</h2>${RULES}<div class="row"><button class="btn go" data-act="close">Back to the game</button></div>`); },
+  menu() { ask(`<h2>Menu</h2><div class="row"><button class="btn" data-act="askDraw">Agree a draw</button><button class="btn" data-act="askResign">Resign</button><button class="btn" data-act="askQuit">Abandon game</button><button class="btn go" data-act="close">Keep playing</button></div><p style="margin-top:14px;font-size:15px">The game saves itself, so you can close this page and come back. <a href="./index.html">Go to the home page</a></p>`); },
+  askDraw() { ask(`<h2>Agree a draw?</h2><p>Only if both players say yes. The game ends and the full board is shown.</p><div class="row"><button class="btn go" data-act="draw">We both agree</button><button class="btn" data-act="close">Keep playing</button></div>`); },
+  askResign() { ask(`<h2>${nm(mover())}, resign?</h2><p>${nm(C.other(mover()))} wins and the full board is shown.</p><div class="row"><button class="btn go" data-act="resign">Resign</button><button class="btn" data-act="close">Keep playing</button></div>`); },
+  askQuit() { ask(`<h2>Abandon this game?</h2><p>It is deleted, with no winner.</p><div class="row"><button class="btn go" data-act="new">Abandon</button><button class="btn" data-act="close">Keep playing</button></div>`); },
+  draw() { game.end = { type: 'agreed' }; $dlg.close(); go('over'); },
+  resign() { game.end = { type: 'resign', win: C.other(mover()) }; $dlg.close(); go('over'); },
+  close() { $dlg.close(); },
+  new() { if ($dlg.open) $dlg.close(); lastNames = game.names; game = null; ui = {}; save(); render(); scrollTo(0, 0); }
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act],[data-sq],[data-promo]');
+  if (!el || el.disabled) return;
+  if (el.dataset.act) ACTS[el.dataset.act]();
+  else if (el.dataset.promo) { ui.promo = el.dataset.promo; render(); }
+  else tapSquare(+el.dataset.sq);
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const val = (id, d) => document.getElementById(id).value.trim() || d;
+  game = { names: { w: val('nw', 'White'), b: val('nb', 'Black') }, phase: 'cover', log: [], tries: [], end: null };
+  lastNames = game.names; rebuild(); go('cover');
+});
+if (game && game.phase === 'over' && !game.end) game = null;
+render();
+</script>
+</body>
+</html>
