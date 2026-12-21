@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2a2e">
+<title>Crooked Stars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d2a2e;--panel:#14383c;--panel2:#1d4a4e;--ink:#f8ecd2;--dim:#a9c0b8;--hot:#ff6b4a;--gold:#ffc95c;--line:#2d5c5f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,.disp{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;align-items:center;gap:4px;padding:2px 6px}
+#top h1{flex:1;white-space:nowrap;font-size:clamp(18px,5.2vw,23px);color:var(--gold);padding-left:4px}
+.ib{width:38px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--ink)}
+.ib:active{background:var(--panel2)}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#crews{display:flex;gap:4px;padding:0 6px 5px}
+.crew{flex:1 1 0;border-radius:8px;background:var(--panel);padding:3px 6px 4px;text-align:left;border-bottom:4px solid var(--c);line-height:1.15;opacity:.82}
+.crew.on{opacity:1;background:var(--c);color:#14262a}
+.crew b{display:block;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crew .n{display:flex;flex-wrap:wrap;gap:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.crew .n i{font-style:normal;white-space:nowrap}
+#map{position:relative;overflow:hidden;touch-action:none;background:#0a2025;cursor:grab}
+#inner{position:absolute;left:0;top:0;transform-origin:0 0}
+#inner canvas,#inner img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#inner svg{position:absolute;left:0;top:0;overflow:visible}
+.lab{font-weight:600;fill:#fff4dc;paint-order:stroke;stroke:#07191d;stroke-linejoin:round;text-anchor:middle}
+.lab.want{fill:var(--gold)}
+.can .sl{animation:can 2.4s ease-in-out infinite}
+@keyframes can{50%{stroke:#fff;stroke-width:1.7}}
+.pop{animation:pop .4s backwards cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(0)}}
+.new{animation:nw 1.1s ease-in-out infinite}
+@keyframes nw{50%{opacity:.15}}
+.pulse{animation:pu 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu{from{transform:scale(.75);opacity:1}to{transform:scale(1.6);opacity:0}}
+#panel{background:var(--panel);border-top:2px solid var(--line);padding:6px 8px 8px;overflow:auto;max-height:56vh}
+.say{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:34px;font-size:15px;margin-bottom:5px}
+.say.main{height:44px}.say.main small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say b{font-size:16px}
+.say small{display:block;color:var(--dim);font-size:13px;line-height:1.2}
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;background:var(--panel2);font-weight:700;border:1px solid var(--line);white-space:nowrap}
+.btn.hot{background:var(--hot);color:#2a0d06;border-color:var(--hot)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{min-height:36px;padding:3px 10px;font-size:14px}
+.yard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.card{position:relative;aspect-ratio:10/7;border-radius:7px;overflow:hidden;background:var(--t);border:2px solid var(--k);display:block;width:100%}
+.card svg.art,.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .g{position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:4px;background:var(--k);display:grid;place-items:center}
+.card .g svg{width:11px;height:11px}
+.card .q{position:absolute;right:0;bottom:0;min-width:24px;padding:0 5px;border-radius:7px 0 0 0;background:#0a1f23;font-weight:700;font-size:18px;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
+.hand .card.none{filter:saturate(.25) brightness(.55)}
+.hand .card{cursor:default}
+.yard .card:not(:disabled):active{transform:scale(.95)}
+.yard .card:disabled{opacity:.55;cursor:default}
+.got{animation:got .9s}
+@keyframes got{30%{transform:scale(1.16);box-shadow:0 0 0 4px var(--gold)}}
+.deck{background:repeating-linear-gradient(135deg,#c23f2b 0 8px,#a83021 8px 16px);border-color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1.05}
+.jobsb{aspect-ratio:10/7;width:100%;border-radius:7px;background:var(--gold);color:#2b1d06;font-weight:700;font-size:15px;line-height:1.05}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;text-align:left;background:#f6ead0;color:#2a1c14;border-radius:9px;padding:6px 10px;margin-bottom:6px;border:3px solid transparent}
+.job b{font-size:17px;line-height:1.15}.job small{font-size:14px;line-height:1.2;color:#6b4f3c;grid-column:1}
+.job .v{grid-row:1/3;grid-column:2;font:400 25px Shrikhand,Georgia,serif;color:#b03a22}
+.job.sel{border-color:var(--hot);background:#fff6de}.job.un{opacity:.62}
+.job.ok .v{color:#2f7a3a}.job.fail{opacity:.75}
+.pay{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pay button{display:flex;gap:4px;align-items:center;background:var(--panel2);border:2px solid var(--hot);border-radius:10px;padding:5px 9px;min-height:48px;font-weight:700}
+.pay .card{width:58px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lanes{display:grid;gap:5px;max-height:34vh;overflow:auto;margin-bottom:8px}
+.lanes button{display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border-radius:8px;padding:6px 10px;min-height:44px}
+.lanes i{width:16px;height:16px;border-radius:4px;border:1px solid #fff8;flex:none}.lanes span{flex:1}
+#jobside{display:none}
+#over{position:fixed;inset:0;z-index:20;overflow:auto;background:#0d2a2e;display:none;padding:16px}
+#over.show{display:block}
+.sheet{max-width:760px;margin:0 auto;padding-bottom:24px}
+.sheet h2{font-size:30px;color:var(--gold);margin:18px 0 8px}
+.sheet p,.sheet li{font-size:17px;max-width:66ch}.sheet li{margin:5px 0}.sheet ul{padding-left:20px;margin:6px 0}
+.hero{position:relative;margin:-16px -16px 14px;height:min(38vh,300px);overflow:hidden;background:#0a2025}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero svg.s{position:absolute;width:var(--w);left:var(--x);top:var(--y);transform:rotate(var(--r))}
+.hero h1{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:clamp(46px,12vw,92px);color:var(--gold);text-shadow:0 4px 0 #a83021,0 8px 24px #000a}
+.seat{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--panel);border-radius:10px;border-left:7px solid var(--c);padding:7px 10px;margin-bottom:7px}
+.seat.off{opacity:.55}
+.seat .em{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}
+.seat .em img{width:100%;height:100%;object-fit:cover}
+.seat input{background:none;border:0;border-bottom:1px dashed var(--line);font-weight:700;font-size:18px;padding:3px 0;width:100%;border-radius:0}
+.seat select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px;font-size:16px}
+.seat small{grid-column:2/4;color:var(--dim);font-size:14px;line-height:1.2}
+.ships{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ships div.x{background:var(--panel);border-radius:12px;padding:8px}.ships b{display:block;font-size:18px;margin-top:6px}.ships p{font-size:15px;line-height:1.3;color:var(--dim)}
+.sc{background:var(--panel);border-left:8px solid var(--c);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+.sc .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sc .t b{font-size:21px}.sc .t span{font:400 34px Shrikhand,Georgia,serif;color:var(--gold)}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:4px 0 6px;background:#0a2025}
+.sc ul{list-style:none;padding:0;margin:4px 0 0}.sc li{font-size:15px;margin:2px 0;color:var(--dim)}.sc li.y{color:var(--ink)}
+.pass{min-height:80vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center}
+.pass .em{width:130px;height:130px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+@media(orientation:landscape) and (min-width:700px){
+ #app{grid-template-columns:minmax(0,1fr) clamp(280px,29vw,370px);grid-template-rows:auto auto minmax(0,1fr)}
+ #top{grid-column:1/3}#crews{grid-column:1/3;padding-bottom:6px}
+ #map{grid-row:3}#panel{grid-row:3;grid-column:2;border-top:0;border-left:2px solid var(--line);max-height:none;padding:10px}
+ .yard{grid-template-columns:repeat(3,minmax(0,1fr))}.hand{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hand .jobsb{grid-column:1/4;aspect-ratio:auto;height:44px}.lanes{max-height:none}
+}
+@media(orientation:landscape) and (min-width:700px) and (min-height:800px){#jobside{display:block;margin-top:10px}}
+@media(orientation:landscape) and (min-width:700px) and (max-height:620px){
+ #app{grid-template-rows:auto minmax(0,1fr)}#top{grid-column:1}#crews{grid-row:1;grid-column:2;padding:4px 6px 4px 0}#map,#panel{grid-row:2}
+ .crew{padding:1px 4px}.crew .n i+i+i{display:none}.yard{grid-template-columns:repeat(6,minmax(0,1fr))}.hand{grid-template-columns:repeat(5,minmax(0,1fr))}.hand .jobsb{grid-column:auto;height:auto;aspect-ratio:10/7;font-size:13px}#panel{padding:6px}
+}
+#toast{position:absolute;left:50%;top:14px;translate:-50% 0;background:var(--gold);color:#2b1d06;font:400 26px Shrikhand,Georgia,serif;padding:6px 18px;border-radius:12px;opacity:0;pointer-events:none}#toast.show{animation:toast 2.4s}
+@keyframes toast{0%{opacity:0;scale:.6}12%,80%{opacity:1;scale:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="flame" x1="1" x2="0"><stop offset="0" stop-color="#fff6d8"/><stop offset=".3" stop-color="#ffc25a"/><stop offset="1" stop-color="#ff6b3a" stop-opacity="0"/></linearGradient>
+<linearGradient id="g0" y2="1" x2="0"><stop stop-color="#ef5a48"/><stop offset="1" stop-color="#a3231f"/></linearGradient>
+<linearGradient id="g1" y2="1" x2="0"><stop stop-color="#7cc0f2"/><stop offset="1" stop-color="#1f5fa8"/></linearGradient>
+<linearGradient id="g2" y2="1" x2="0"><stop stop-color="#d9f2c4"/><stop offset="1" stop-color="#7dba66"/></linearGradient>
+<linearGradient id="g3" y2="1" x2="0"><stop stop-color="#ffdf68"/><stop offset="1" stop-color="#cf8f16"/></linearGradient>
+<linearGradient id="g4" y2="1" x2="0"><stop stop-color="#c39be0"/><stop offset="1" stop-color="#643a94"/></linearGradient>
+<linearGradient id="g5" y2="1" x2="0"><stop stop-color="#ffa257"/><stop offset="1" stop-color="#c2521a"/></linearGradient>
+<linearGradient id="g6" y2="1" x2="0"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfc8b8"/></linearGradient>
+<linearGradient id="g7" y2="1" x2="0"><stop stop-color="#5a5763"/><stop offset="1" stop-color="#19181d"/></linearGradient>
+</defs>
+<symbol id="ship0" viewBox="0 0 200 140"><!-- The Butcher's Boy: a flying cleaver -->
+ <path d="M52 54H4v32h48z" fill="url(#flame)"/><path d="M34 46h26v48H34z" fill="#3b2a2c"/><path d="M34 46h26v9H34z" fill="#6b5052"/>
+ <path d="M54 50h52l10 8v26l-10 8H54z" fill="url(#g0)"/><path d="M54 80h62v4l-10 8H54z" fill="#7a1a19"/>
+ <path d="M104 22h72q14 34 6 98h-78z" fill="#d9dcd9"/><path d="M160 22h16q14 34 6 98h-14q6-52-8-98z" fill="#fff"/><path d="M104 104h78l-1 16h-77z" fill="#98a3a5"/>
+ <circle cx="122" cy="40" r="8" fill="#2b3a40"/><path d="M118 62l34 6M116 76l28 14" stroke="#a5b0b1" stroke-width="3" fill="none"/>
+ <path d="M66 50l8-14h20l8 14z" fill="#30444c"/><path d="M72 46l5-8h8l-3 8z" fill="#aee0e6"/><path d="M62 62h8v8h-8zM76 62h8v8h-8zM90 62h8v8h-8z" fill="#ffd27a"/>
+</symbol>
+<symbol id="ship1" viewBox="0 0 200 140"><!-- Cold Kipper: a fishbone tanker -->
+ <path d="M34 62H2v16h32z" fill="url(#flame)"/><path d="M20 34l28 30v12L20 106l8-36z" fill="url(#g1)"/><path d="M28 70l20 6L20 106z" fill="#174a86"/>
+ <path d="M44 66h110v8H44z" fill="#e8f1f4"/>
+ <g fill="none" stroke="#e8f1f4" stroke-width="5" stroke-linecap="round"><path d="M64 70q-4-20-14-26M64 70q-4 20-14 26M90 70q-4-26-15-34M90 70q-4 26-15 34M116 70q-4-28-16-37M116 70q-4 28-16 37M140 70q-3-24-14-33M140 70q-3 24-14 33"/></g>
+ <g fill="url(#g1)"><ellipse cx="76" cy="58" rx="9" ry="13"/><ellipse cx="102" cy="55" rx="10" ry="16"/><ellipse cx="128" cy="57" rx="9" ry="14"/><ellipse cx="76" cy="84" rx="9" ry="12"/><ellipse cx="102" cy="87" rx="10" ry="15"/><ellipse cx="128" cy="85" rx="9" ry="13"/></g>
+ <path d="M144 44q40 4 52 28-14 22-52 26-8-27 0-54z" fill="url(#g1)"/><path d="M144 98q38-4 52-26-24 12-55 8 0 9 3 18z" fill="#174a86"/><circle cx="166" cy="62" r="8" fill="#0d2438"/><circle cx="168" cy="60" r="4" fill="#ffe9a8"/><path d="M178 80l16-6" stroke="#0d2438" stroke-width="3"/>
+</symbol>
+<symbol id="ship2" viewBox="0 0 200 140"><!-- The Allotment: greenhouses on a plank -->
+ <path d="M28 82H0v20h28z" fill="url(#flame)"/><path d="M22 74h22v36H22z" fill="#5b4632"/>
+ <path d="M44 78a27 30 0 0 1 54 0zM92 78a30 40 0 0 1 60 0zM146 78a19 22 0 0 1 38 0z" fill="url(#g2)"/>
+ <g fill="#2f7a3a"><circle cx="60" cy="68" r="9"/><circle cx="76" cy="64" r="12"/><circle cx="110" cy="62" r="12"/><circle cx="128" cy="56" r="15"/><circle cx="162" cy="70" r="8"/></g><g fill="#e0553c"><circle cx="72" cy="60" r="3"/><circle cx="82" cy="68" r="3"/><circle cx="122" cy="50" r="3"/><circle cx="134" cy="62" r="3"/></g>
+ <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"><path d="M44 78a27 30 0 0 1 54 0M71 48v30M92 78a30 40 0 0 1 60 0M122 38v40M96 60h52M146 78a19 22 0 0 1 38 0M165 56v22"/></g>
+ <path d="M36 76h152l8 10-10 20H48L36 94z" fill="#8a6a45"/><path d="M42 94h150l-6 12H48z" fill="#5b4632"/><path d="M54 82h6v6h-6zM70 82h6v6h-6zM86 82h6v6h-6zM102 82h6v6h-6zM118 82h6v6h-6z" fill="#ffe29a"/>
+ <g fill="none" stroke="#3f8f45" stroke-width="4" stroke-linecap="round"><path d="M66 104q-6 12 2 24M96 104q8 10 0 20M136 104q-8 14 4 28M160 104q4 8-2 16"/></g><path d="M168 82h18l4 6h-22z" fill="#bfe8ee"/>
+</symbol>
+<symbol id="ship3" viewBox="0 0 200 140"><!-- Honey Wagon: a hauler made of honeycomb cells -->
+ <path d="M34 54H2v12h32zM34 80H2v12h32z" fill="url(#flame)"/><path d="M28 48h18v50H28z" fill="#3a2d1c"/>
+ <g fill="url(#g3)" stroke="#7a4d0c" stroke-width="3"><path id="hx" d="M62 20l20 11v23L62 65 42 54V31z"/><path d="M103 20l20 11v23l-20 11-20-11V31z"/><path d="M144 20l20 11v23l-20 11-20-11V31z"/><path d="M83 56l20 11v23l-20 11-20-11V67z"/><path d="M124 56l20 11v23l-20 11-20-11V67z"/><path d="M62 92l20 11v14l-20 11-20-11v-14z"/><path d="M103 92l20 11v14l-20 11-20-11v-14z"/></g>
+ <g fill="#8a5710"><circle cx="62" cy="42" r="8"/><circle cx="103" cy="42" r="8"/><circle cx="83" cy="78" r="8"/><circle cx="124" cy="78" r="8"/></g>
+ <path d="M144 58h28q24 6 24 20t-24 18h-28z" fill="url(#g3)"/><path d="M150 58h9v38h-9zM166 58h6l3 1v36l-3 1h-6z" fill="#2c2620"/><path d="M178 64q14 5 14 13h-16z" fill="#bfe8ee"/><path d="M103 126q-2 8 0 12 5-4 2-12zM66 126q-2 6 0 9 4-3 2-9z" fill="#f2b32c"/>
+ <path d="M112 20q8-18 30-16-4 14-20 18z" fill="#fff" fill-opacity=".6"/>
+</symbol>
+<symbol id="ship4" viewBox="0 0 200 140"><!-- The Dowager: a faded liner in a tattered ballgown of sails -->
+ <path d="M30 88H2v12h28z" fill="url(#flame)"/><g fill="url(#g4)"><path d="M98 84Q56 70 30 12q34 8 56 34z"/><path d="M104 84Q82 50 84 4q28 24 34 60z"/><path d="M110 84q4-44 36-76 4 40-14 70z"/><path d="M116 86q20-38 62-46-14 34-46 48z"/></g>
+ <g stroke="#ecd9f7" stroke-width="2" fill="none"><path d="M98 84Q60 60 30 12M106 84Q92 44 84 4M112 84q6-46 34-76M118 86q22-34 60-46"/></g><g fill="#2a1840"><circle cx="66" cy="42" r="5"/><circle cx="98" cy="40" r="4"/><circle cx="136" cy="40" r="5"/><path d="M148 60l12-4-6 10z"/></g>
+ <path d="M22 84h134q30 2 40 12-18 24-60 26H52Q26 116 22 84z" fill="#f0e4ee"/><path d="M24 98h170q-20 22-58 24H52q-22-6-28-24z" fill="#8d62b4"/><path d="M34 106h140" stroke="#e9c768" stroke-width="3"/>
+ <g fill="#4a2d6b"><circle cx="50" cy="92" r="3"/><circle cx="64" cy="92" r="3"/><circle cx="78" cy="92" r="3"/><circle cx="92" cy="92" r="3"/><circle cx="106" cy="92" r="3"/><circle cx="120" cy="92" r="3"/><circle cx="134" cy="92" r="3"/></g><path d="M156 86q20 0 30 8h-30z" fill="#ffdf9a"/>
+</symbol>
+<symbol id="ship5" viewBox="0 0 200 140"><!-- Pinchbeck: a salvage crab -->
+ <path d="M42 56H8v12h34zM42 76H8v12h34z" fill="url(#flame)"/><g fill="none" stroke="#8f3c13" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M104 46l20-26 24 4M104 98l20 24 24-4"/></g>
+ <path d="M140 10q38-8 54 24-22 2-32-6l4 14q-24-4-26-32z" fill="url(#g5)"/><path d="M140 132q38 8 54-24-22-2-32 6l4-14q-24 4-26 32z" fill="url(#g5)"/>
+ <path d="M36 70q6-40 58-40t60 40q-8 40-60 40T36 70z" fill="url(#g5)"/><path d="M37 76q10 34 57 34t59-34q-24 12-58 12T37 76z" fill="#9c3f12"/>
+ <path d="M60 46l12 10M78 38l6 14M58 66h14" stroke="#ffd2a3" stroke-width="4" stroke-linecap="round"/><circle cx="118" cy="62" r="16" fill="#33251e"/><circle cx="118" cy="62" r="11" fill="#bfe8ee"/><path d="M110 58q6-7 13-4" stroke="#fff" stroke-width="3" fill="none"/>
+ <path d="M142 54l16-8M142 84l16 8" stroke="#33251e" stroke-width="5"/><circle cx="160" cy="45" r="5" fill="#ffe9a8"/><circle cx="160" cy="93" r="5" fill="#ffe9a8"/><path d="M52 108l-8 14M74 114l-4 14" stroke="#8f3c13" stroke-width="7" stroke-linecap="round"/>
+</symbol>
+<symbol id="ship6" viewBox="0 0 200 140"><!-- The Choirboy: a bell with organ pipes for engines -->
+ <path d="M30 34H2v8h28zM22 50H0v8h22zM18 66H0v8h18zM22 82H0v8h22zM30 98H2v8h28z" fill="url(#flame)"/>
+ <g fill="#e2c26a"><path d="M28 32h50v12H28zM20 48h58v12H20zM14 64h64v12H14zM20 80h58v12H20zM28 96h50v12H28z"/></g><g fill="#a3822e"><path d="M28 41h50v3H28zM20 57h58v3H20zM14 73h64v3H14zM20 89h58v3H20zM28 105h50v3H28z"/></g>
+ <path d="M70 20q14 10 34 12 46 4 58 38-12 34-58 38-20 2-34 12-10-50 0-100z" fill="url(#g6)"/><path d="M67 84q40 2 94-10-14 31-57 34-20 2-34 12-3-18-3-36z" fill="#b5ad9b"/>
+ <path d="M84 27v86" stroke="#d8b95a" stroke-width="5"/><path d="M160 60q22 0 22 10t-22 10z" fill="#e2c26a"/><g fill="#8fc6d6"><path d="M104 60q0-14 7-14t7 14v14h-14zM126 62q0-12 6-12t6 12v12h-12z"/></g><circle cx="190" cy="70" r="5" fill="#fff6d8"/>
+</symbol>
+<symbol id="ship7" viewBox="0 0 200 140"><!-- The Pallbearer: a coffin carried by six engines -->
+ <g fill="url(#flame)"><path d="M34 14H6v12h28zM82 8H58v12h24zM34 114H6v12h28zM82 120H58v12h24z"/><path d="M128 14h-22v12h22zM128 114h-22v12h22z"/></g>
+ <g stroke="#6f6b7a" stroke-width="6"><path d="M50 26l10 26M100 20v26M146 26l-8 22M50 114l10-26M100 120V94M146 114l-8-22"/></g>
+ <g fill="url(#g7)" stroke="#8a8694" stroke-width="2"><rect x="32" y="10" width="38" height="20" rx="8"/><rect x="80" y="4" width="38" height="20" rx="8"/><rect x="126" y="10" width="38" height="20" rx="8"/><rect x="32" y="110" width="38" height="20" rx="8"/><rect x="80" y="116" width="38" height="20" rx="8"/><rect x="126" y="110" width="38" height="20" rx="8"/></g>
+ <path d="M22 52l116-14 48 20v24l-48 20L22 88z" fill="url(#g7)" stroke="#8a8694" stroke-width="2.5"/><path d="M36 60l100-11 36 15v12l-36 15L36 80z" fill="none" stroke="#8a8694" stroke-width="2"/>
+ <path d="M62 70h48M94 58v24" stroke="#d8b95a" stroke-width="5"/><circle cx="160" cy="70" r="7" fill="#ff4a3a"/><circle cx="162" cy="68" r="2.5" fill="#ffd8c8"/>
+</symbol>
+<symbol id="ship8" viewBox="0 0 200 140"><!-- The Ringer: a bit of everybody -->
+ <path d="M36 40H4v14h32zM36 84H4v14h32z" fill="url(#flame)"/><path d="M28 34h24v26H28z" fill="url(#g3)"/><path d="M28 78h24v26H28z" fill="url(#g7)"/>
+ <path d="M48 30h38v78H48z" fill="url(#g0)"/><path d="M86 24h34v46H86z" fill="url(#g1)"/><path d="M86 70h34v44H86z" fill="url(#g2)"/><path d="M120 24q20 2 34 18v28h-34z" fill="url(#g5)"/><path d="M120 70h34v28q-14 14-34 16z" fill="url(#g4)"/><path d="M154 42q28 10 38 28-10 18-38 28z" fill="url(#g6)"/>
+ <g stroke="#1f1a1a" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" fill="none"><path d="M86 24v90M120 24v90M86 70h68M154 42v56"/></g><path d="M156 56q18 4 24 14h-24z" fill="#8fd4e0"/>
+ <path d="M60 30L50 8h22l12 22z" fill="url(#g6)"/><path d="M62 108l-14 24h26l12-24z" fill="url(#g3)"/><path d="M56 56l18 18M74 56L56 74" stroke="#ffd6c4" stroke-width="5" stroke-linecap="round"/><circle cx="103" cy="47" r="8" fill="#fff6d8"/><path d="M130 84h14v14h-14z" fill="#f6ead0"/>
+</symbol></svg>
+<div id="app">
+ <header id="top"><a class="ib" href="./index.html" aria-label="Home page"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a><h1>Crooked Stars</h1>
+ <button class="ib" data-act="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M20 20l-4.700-4.700M10.500 7.500v6M7.500 10.500h6"/></svg></button><button class="ib" data-act="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M20 20l-4.700-4.700M7.500 10.500h6"/></svg></button>
+ <button class="ib" data-act="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" data-act="menu" aria-label="Menu and rules"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+ <div id="crews"></div>
+ <main id="map"><div id="inner"><canvas id="sky"></canvas><svg id="lanes" role="img" aria-label="Map of the galaxy"></svg></div><div id="toast" role="status"></div></main>
+ <section id="panel"></section>
+</div>
+<div id="over" role="dialog" aria-modal="true"></div>
+<script>
+/* ===================== rules engine (no page code in here) ===================== */
+const WILD = 8, GREY = 8, RAIDERS = 45, LANE_PTS = [0, 1, 2, 4, 7, 10, 15];
+const COLS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'white', 'black', 'wild'];
+
+// name, x, y, planet kind, two colours
+const SYS = [
+  ['Cold Harbour', 8, 10, 'ice', '#bfe4ea', '#5f9fb4'], ['Limpet', 30, 16, 'rock', '#a58f7c', '#54443c'],
+  ['Long Barrow', 52, 8, 'plain', '#9aa07c', '#4b5340'], ['Dogwatch', 78, 12, 'station', '#d9c79a', '#7c6a45'],
+  ['Bellwether', 97, 8, 'bands', '#f3e3c3', '#c79a6a'], ['Nettlebed', 120, 17, 'sea', '#7fbf5a', '#2f6b3a'],
+  ['Throttle', 150, 10, 'bands', '#e08a5a', '#8f3f34'], ['Saltlick', 12, 36, 'plain', '#f4efe4', '#b9ab98'],
+  ['Skint', 31, 43, 'crater', '#b89a72', '#6d5238'], ['Magpie', 48, 29, 'rock', '#8fa3b0', '#3f4d58'],
+  ['Quarrel', 67, 33, 'split', '#d9583f', '#3f7fa0'], ['Gantry', 92, 29, 'station', '#e2904a', '#7d3f22'],
+  ['Tuppence', 108, 40, 'plain', '#d98a50', '#8a4526'], ['Vinegar Hill', 134, 38, 'bands', '#dfe06a', '#93933a'],
+  ['Gallowgate', 153, 33, 'station', '#9aa5ad', '#46525c'], ["Hob's Kettle", 7, 62, 'fire', '#e8532f', '#4d1c1a'],
+  ['Marrowby', 29, 59, 'sea', '#a9c95c', '#58813a'], ['Old Grudge', 47, 53, 'twin', '#c98d7a', '#6f8f9c'],
+  ['Crown Assize', 76, 51, 'city', '#f0cf7a', '#8f6a35'], ['Hullabaloo', 95, 54, 'ring', '#f27aa0', '#9b3561'],
+  ['Little Mercy', 118, 57, 'plain', '#f2c9c0', '#b2706c'], ['Widow Bray', 143, 62, 'ring', '#4a4455', '#211d2b'],
+  ['Muckle Deep', 14, 88, 'sea', '#3f8fc0', '#1d4c7d'], ['Tar Bottom', 36, 80, 'crater', '#4c4440', '#231e1d'],
+  ['Ninepins', 57, 73, 'nine', '#e6dcc4', '#8d8069'], ["Fiddler's End", 73, 89, 'ring', '#59b39a', '#235e55'],
+  ["Mother's Ruin", 87, 77, 'plain', '#f0935a', '#a4414a'], ["Pargeter's Folly", 106, 82, 'half', '#c5b8a4', '#6e6252'],
+  ['Clinker', 130, 79, 'fire', '#ff7a3a', '#3a2a2a'], ['Kingdom Come', 151, 90, 'hole', '#ffd08a', '#0a0608']
+];
+// system, system, length, colour, (second colour for a double lane)
+const LANES = [[11,12,1,7,5],[8,16,1,2],[25,26,1,1,3],[8,17,1,8],[16,17,1,0],[3,4,2,6,4],[9,10,2,0,4],[13,14,2,8],[26,27,2,7],[10,18,2,8,8],[7,8,2,6],[2,9,2,2],[21,28,2,8],[4,11,2,8],[3,11,2,8,8],[8,9,2,1],[16,23,2,1],[23,24,2,5,3],[1,9,2,8],[15,16,2,8],[17,24,3,8,8],[24,25,3,8],[0,1,3,3],[6,14,3,8],[19,20,3,0],[1,2,3,7],[22,23,3,8],[3,10,3,8],[28,29,3,5],[27,28,3,2],[19,26,3,6,4],[12,20,3,8],[4,5,3,1],[13,20,3,4],[20,28,3,8],[11,19,4,8,8],[5,13,4,6],[10,11,4,2,1],[20,21,4,5],[5,12,4,8,8],[13,21,4,8],[0,7,4,8],[2,3,4,8],[7,15,4,1],[1,7,4,8],[15,22,4,7],[11,18,4,0,3],[20,27,4,8],[18,26,5,8,8],[10,17,5,3,6],[7,16,5,7],[17,18,5,2,5],[18,24,5,6,4],[21,29,5,1],[2,10,5,8],[12,13,5,0],[19,27,5,5],[14,21,6,4],[5,6,6,2],[6,13,6,7],[16,22,6,3],[23,25,6,0]];
+const SLOTS = [];
+LANES.forEach((l, lane) => {
+  const id = SLOTS.length, dbl = l.length > 4;
+  SLOTS.push({ id, lane, a: l[0], b: l[1], len: l[2], col: l[3], twin: dbl ? id + 1 : -1, side: dbl ? -1 : 0 });
+  if (dbl) SLOTS.push({ id: id + 1, lane, a: l[0], b: l[1], len: l[2], col: l[4], twin: id, side: 1 });
+});
+// from, to, points, the cargo
+const JOBS = [
+  [0, 6, 21, 'A frozen mammoth called Gerald. Keep him frozen.'], [0, 29, 21, 'One grand piano. Do not ask what is in the piano.'],
+  [14, 22, 20, 'Nine convicts who would rather swim.'], [6, 17, 19, 'Bottled lightning, corks taped down.'],
+  [1, 29, 18, 'A patient widow and her late husband.'], [15, 21, 17, 'Four hundred hot cross buns. Still hot. Very cross.'],
+  [7, 13, 16, 'Chips. The whole operation is chips.'], [5, 23, 15, 'Dock leaves by the tonne. There has been an accident.'],
+  [9, 21, 14, "Somebody's wedding ring. Somebody else's wife."], [16, 28, 13, 'A prize marrow, heavily insured.'],
+  [2, 27, 13, 'Old tomb stones. The ghosts come with them.'], [8, 20, 12, 'Unpaid hospital bills, for burning.'],
+  [4, 15, 12, 'Sixty sheep disguised as rugs.'], [2, 25, 11, "A dead man's violin. He wants it played."],
+  [8, 19, 11, 'Forged raffle tickets. Every one a winner.'], [11, 23, 11, 'A stolen crane, in forty-one suitcases.'],
+  [3, 24, 10, 'Bowling balls that only roll left.'], [12, 24, 10, "The takings. Please don't count them."],
+  [10, 22, 10, "Both sides' cannons, sold twice."], [3, 26, 9, 'Empty bottles out, full ones back.'],
+  [5, 18, 9, 'A juror who sneezes on cue.'], [17, 27, 9, 'A strongly worded letter, ticking.'],
+  [11, 25, 8, 'Rivets, spoons and one missing foreman.'], [18, 20, 8, "The judge's real medical records."],
+  [10, 19, 8, 'Fireworks labelled as soup.'], [4, 9, 7, 'Shiny things. Any shiny things.'],
+  [12, 14, 7, 'A file, baked in a cake.'], [13, 28, 6, 'Pickled eggs, military grade.'],
+  [1, 16, 5, 'A barnacle the size of a cow.'], [26, 28, 5, "Gin. It's just gin."]
+];
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+function newGame(seats) {
+  const deck = [];
+  for (let c = 0; c < 8; c++) for (let i = 0; i < 12; i++) deck.push(c);
+  for (let i = 0; i < 14; i++) deck.push(WILD);
+  const G = { v: 1, deck: shuffle(deck), discard: [], market: [], jobDeck: shuffle(JOBS.map((_, i) => i)), owner: {}, order: 0,
+    players: seats.map(s => ({ name: s.name, crew: s.crew, kind: s.kind, hand: Array(9).fill(0), jobs: [], offer: [], raiders: RAIDERS, pts: 0 })),
+    turn: Math.floor(Math.random() * seats.length), phase: 'setup', drawn: 0, last: null, dry: 0, log: [] };
+  G.players.forEach(p => { for (let i = 0; i < 4; i++) p.hand[pull(G)]++; p.offer = G.jobDeck.splice(0, 3); });
+  fillMarket(G);
+  return G;
+}
+function pull(G) {
+  if (!G.deck.length) { G.deck = shuffle(G.discard); G.discard = []; }
+  return G.deck.length ? G.deck.pop() : null;
+}
+function fillMarket(G) {
+  const top = () => { while (G.market.length < 5) { const c = pull(G); if (c === null) break; G.market.push(c); } };
+  top();
+  // three Ringers face up: the market is cleared and dealt again
+  for (let i = 0; i < 6 && G.market.filter(c => c === WILD).length >= 3; i++) {
+    const rest = G.deck.concat(G.discard, G.market);
+    if (rest.filter(c => c !== WILD).length < 3) break;
+    G.discard.push(...G.market); G.market = []; top();
+  }
+}
+const deckLeft = G => G.deck.length + G.discard.length;
+const canDrawAny = G => deckLeft(G) > 0 || G.market.some(c => G.drawn === 0 || c !== WILD);
+
+function slotFree(G, p, s) {
+  if (G.owner[s.id] !== undefined) return false;
+  if (s.twin >= 0 && G.owner[s.twin] !== undefined) return G.players.length > 3 && G.owner[s.twin] !== p;
+  return true;
+}
+function payOptions(G, p, s) {
+  const P = G.players[p], out = [];
+  if (!slotFree(G, p, s) || P.raiders < s.len) return out;
+  const w = P.hand[WILD];
+  for (let c = 0; c < 8; c++) {
+    if (s.col !== GREY && s.col !== c) continue;
+    if (P.hand[c] > 0 && P.hand[c] + w >= s.len) { const n = Math.min(P.hand[c], s.len); out.push({ c, n, w: s.len - n }); }
+  }
+  if (w >= s.len) out.push({ c: WILD, n: 0, w: s.len });
+  return out.sort((a, b) => a.w - b.w);
+}
+const isTurn = G => G.phase === 'turn';
+function claim(G, s, pay) {
+  const p = G.turn, P = G.players[p];
+  if (!isTurn(G) || G.drawn || !payOptions(G, p, s).some(o => o.c === pay.c && o.w === pay.w)) return false;
+  if (pay.n) P.hand[pay.c] -= pay.n;
+  P.hand[WILD] -= pay.w;
+  for (let i = 0; i < pay.n; i++) G.discard.push(pay.c);
+  for (let i = 0; i < pay.w; i++) G.discard.push(WILD);
+  G.owner[s.id] = p; P.raiders -= s.len; P.pts += LANE_PTS[s.len];
+  fillMarket(G);
+  say(G, p, `ran ${SYS[s.a][0]} to ${SYS[s.b][0]} for ${LANE_PTS[s.len]}`);
+  endTurn(G); return true;
+}
+function drawDeck(G) {
+  if (!isTurn(G)) return null;
+  const c = pull(G); if (c === null) return null;
+  G.players[G.turn].hand[c]++; G.drawn++;
+  fillMarket(G);
+  if (G.drawn === 1) say(G, G.turn, 'took ships from the deck');
+  if (G.drawn >= 2 || !canDrawAny(G)) endTurn(G);
+  return c;
+}
+function drawMarket(G, i) {
+  const c = G.market[i];
+  if (!isTurn(G) || c === undefined || (c === WILD && G.drawn)) return null;
+  G.market.splice(i, 1); const nw = pull(G); if (nw !== null) G.market.splice(i, 0, nw);
+  G.players[G.turn].hand[c]++; G.drawn += c === WILD ? 2 : 1;
+  fillMarket(G);
+  say(G, G.turn, c === WILD ? 'took a Ringer from the yard' : `took a ${COLS[c]} ship from the yard`);
+  if (G.drawn >= 2 || !canDrawAny(G)) endTurn(G);
+  return c;
+}
+function askJobs(G) {
+  if (!isTurn(G) || G.drawn || !G.jobDeck.length) return false;
+  G.players[G.turn].offer = G.jobDeck.splice(0, 3); G.phase = 'offer'; return true;
+}
+const minKeep = (G, p) => G.phase === 'setup' ? 2 : 1;
+function keepJobs(G, p, ids) {
+  const P = G.players[p], keep = P.offer.filter(j => ids.includes(j));
+  if (keep.length < Math.min(minKeep(G, p), P.offer.length)) return false;
+  P.jobs.push(...keep); G.jobDeck.push(...P.offer.filter(j => !ids.includes(j))); P.offer = [];
+  if (G.phase === 'setup') { if (G.players.every(q => !q.offer.length)) G.phase = 'turn'; }
+  else { say(G, p, `took on ${keep.length} new job${keep.length > 1 ? 's' : ''}`); G.phase = 'turn'; endTurn(G); }
+  return true;
+}
+const canAct = G => canDrawAny(G) || G.jobDeck.length > 0 || SLOTS.some(s => payOptions(G, G.turn, s).length);
+function passTurn(G) { if (canAct(G)) return false; say(G, G.turn, 'had nothing to do'); G.dry++; if (G.dry >= G.players.length) { G.phase = 'over'; return true; } endTurn(G, true); return true; }
+function endTurn(G, passed) {
+  if (!passed) G.dry = 0;
+  G.drawn = 0; G.order++;
+  if (G.last !== null) { G.last--; if (G.last <= 0) { G.phase = 'over'; return; } }
+  else if (G.players[G.turn].raiders <= 2) { G.last = G.players.length; say(G, G.turn, 'is nearly out of raiders. Last round!'); }
+  G.turn = (G.turn + 1) % G.players.length;
+}
+function say(G, p, t) { G.log.push({ p, t, o: G.order }); if (G.log.length > 60) G.log.shift(); }
+
+const ownSlots = (G, p) => SLOTS.filter(s => G.owner[s.id] === p);
+function groupOf(G, p) {
+  const g = SYS.map((_, i) => i), f = i => g[i] === i ? i : (g[i] = f(g[i]));
+  ownSlots(G, p).forEach(s => { g[f(s.a)] = f(s.b); });
+  return f;
+}
+function jobDone(G, p, j) { const f = groupOf(G, p); return f(JOBS[j][0]) === f(JOBS[j][1]); }
+// longest unbroken run: each lane used once, systems may repeat
+function longest(G, p) {
+  const mine = ownSlots(G, p), adj = SYS.map(() => []); let best = 0, path = [];
+  mine.forEach((s, i) => { adj[s.a].push([s.b, i]); adj[s.b].push([s.a, i]); });
+  const used = [], cur = []; let budget = 400000;
+  const go = (n, d) => { if (d > best) { best = d; path = cur.slice(); } if (budget-- < 0) return; for (const [m, i] of adj[n]) if (!used[i]) { used[i] = 1; cur.push(mine[i].id); go(m, d + mine[i].len); cur.pop(); used[i] = 0; } };
+  adj.forEach((a, n) => { if (a.length) go(n, 0); });
+  return { len: best, path };
+}
+function finalScores(G) {
+  const rows = G.players.map((P, p) => {
+    const f = groupOf(G, p), jobs = P.jobs.map(j => ({ j, ok: f(JOBS[j][0]) === f(JOBS[j][1]) }));
+    return { p, lanes: P.pts, jobs, plus: sum(jobs.filter(o => o.ok).map(o => JOBS[o.j][2])), minus: sum(jobs.filter(o => !o.ok).map(o => JOBS[o.j][2])), run: longest(G, p) };
+  });
+  const top = Math.max(...rows.map(r => r.run.len));
+  rows.forEach(r => { r.bonus = r.run.len === top && top > 0 ? 10 : 0; r.done = r.jobs.filter(o => o.ok).length; r.total = r.lanes + r.plus - r.minus + r.bonus; });
+  return rows.sort((a, b) => b.total - a.total || b.done - a.done || b.bonus - a.bonus || b.run.len - a.run.len);
+}
+
+/* ---------- computer captains ---------- */
+// cheapest way to join two systems for player p. `have` = slots treated as already ours
+function route(G, p, from, to, have) {
+  const dist = SYS.map(() => 1e9), prev = {}, done = []; dist[from] = 0;
+  for (;;) {
+    let n = -1; for (let i = 0; i < SYS.length; i++) if (!done[i] && dist[i] < 1e9 && (n < 0 || dist[i] < dist[n])) n = i;
+    if (n < 0) return null; if (n === to) break; done[n] = 1;
+    for (const s of SLOTS) {
+      if (s.a !== n && s.b !== n) continue;
+      const m = s.a === n ? s.b : s.a; let w;
+      if (G.owner[s.id] === p || (have && have.has(s.id))) w = 0;
+      else if (slotFree(G, p, s)) { const h = G.players[p].hand; w = s.len + (G.players[p].kind === 'hard' ? 1.6 : 0.8) - (s.col === GREY ? 0.3 : Math.min(h[s.col], s.len) * 0.25) - (G.players[p].kind === 'hard' ? LANE_PTS[s.len] * 0.25 : s.len >= 5 ? 0.6 : 0); }
+      else continue;
+      if (dist[n] + w < dist[m]) { dist[m] = dist[n] + w; prev[m] = s; }
+    }
+  }
+  const slots = []; let n = to; while (n !== from) { const s = prev[n]; slots.push(s); n = s.a === n ? s.b : s.a; }
+  return { cost: dist[to], slots };
+}
+function plan(G, p, jobs, tries) {
+  let best = null;
+  const open = jobs.slice().sort((a, b) => JOBS[b][2] - JOBS[a][2]);
+  for (let t = 0; t < tries; t++) {
+    const order = t ? shuffle(open.slice()) : open, have = new Set(); let need = 0, value = 0; const lost = [];
+    for (const j of order) {
+      const r = route(G, p, JOBS[j][0], JOBS[j][1], have);
+      const add = r ? r.slots.filter(s => G.owner[s.id] === undefined && !have.has(s.id)) : [];
+      const len = sum(add.map(s => s.len));
+      if (!r || need + len > G.players[p].raiders) { lost.push(j); value -= JOBS[j][2]; continue; }
+      add.forEach(s => have.add(s.id)); need += len; value += JOBS[j][2] + sum(add.map(s => LANE_PTS[s.len])) * 0.6;
+    }
+    const score = value - need * 0.9;
+    if (!best || score > best.score) best = { score, need, lost, slots: [...have].map(i => SLOTS[i]) };
+  }
+  return best;
+}
+function aiPickJobs(G, p) {
+  const P = G.players[p], n = P.offer.length, min = Math.min(minKeep(G, p), n); let best = null;
+  for (let m = 1; m < 1 << n; m++) {
+    const ids = P.offer.filter((_, i) => m >> i & 1); if (ids.length < min) continue;
+    const pl = plan(G, p, P.jobs.concat(ids), P.kind === 'hard' ? 4 : 1);
+    const v = pl.score - (pl.need > 38 ? 30 : 0) - (P.kind === 'hard' ? pl.need * 0.35 : 0) - (P.kind === 'easy' ? Math.random() * 15 : 0);
+    if (!best || v > best.v) best = { v, ids };
+  }
+  return best.ids;
+}
+// one step of a computer turn. Returns {t:'claim',s} or {t:'draw',c,from}
+function aiStep(G) {
+  const p = G.turn, P = G.players[p], easy = P.kind === 'easy', hard = P.kind === 'hard', h = P.hand;
+  if (G.phase === 'offer') { keepJobs(G, p, aiPickJobs(G, p)); return { t: 'jobs' }; }
+  const f = groupOf(G, p), open = P.jobs.filter(j => f(JOBS[j][0]) !== f(JOBS[j][1]));
+  const pl = plan(G, p, open, hard ? 6 : 1), targets = pl.slots, ending = G.last !== null || Math.min(...G.players.map(q => q.raiders)) <= 6;
+  const want = Array(9).fill(0); targets.forEach(s => { if (s.col !== GREY) want[s.col] = Math.max(want[s.col], s.len); });
+  const pick = s => payOptions(G, p, s).slice().sort((a, b) => (a.w - b.w) * 2 + ((a.c < 8 ? want[a.c] : 9) - (b.c < 8 ? want[b.c] : 9)) * (s.col === GREY ? 1 : 0))[0];
+  if (!G.drawn) {
+    let can = targets.filter(s => payOptions(G, p, s).length);
+    if (easy && Math.random() < 0.4) can = [];
+    if (easy && Math.random() < 0.16) { // fidgety: runs a short lane just because it can
+      const s = shuffle(SLOTS.filter(o => o.len <= 3 && payOptions(G, p, o).length))[0]; if (s) { claim(G, s, pick(s)); return { t: 'claim', s }; }
+    }
+    if (can.length) {
+      const busy = s => SLOTS.filter(o => G.owner[o.id] !== undefined && G.owner[o.id] !== p && (o.a === s.a || o.b === s.a || o.a === s.b || o.b === s.b)).length;
+      const val = s => { const o = pick(s); return (hard ? busy(s) * 0.8 : 0) + (s.twin < 0 ? 1 : 0) + s.len * 0.5 - o.w * 0.9 - (s.col === GREY && o.c < 8 && want[o.c] ? 1.5 : 0); };
+      can.sort((a, b) => val(b) - val(a));
+      const s = can[0]; if (val(s) > -1.5 || ending || sum(h) > 14) { claim(G, s, pick(s)); return { t: 'claim', s }; }
+    }
+    if (!targets.length) {
+      const low = Math.min(...G.players.map(q => q.raiders));
+      if (!easy && G.jobDeck.length && G.last === null && low > (hard ? 16 : 20) && P.raiders > 18 && pl.lost.length < 1) { askJobs(G); keepJobs(G, p, aiPickJobs(G, p)); return { t: 'jobs' }; }
+    }
+    if (!targets.length || ending || sum(h) > 22) {
+      const any = SLOTS.filter(s => payOptions(G, p, s).length).sort((a, b) => b.len - a.len || pick(a).w - pick(b).w)[0];
+      if (any && (any.len >= 5 || ending || (any.len >= (hard ? 4 : 3) && sum(h) > (hard ? 11 : 8)) || sum(h) > (hard ? 20 : 16) || P.raiders < 7)) { claim(G, any, pick(any)); return { t: 'claim', s: any }; }
+    }
+  }
+  // draw: how much is each colour worth to us right now?
+  const w = Array(9).fill(0); let gap = 9; const w0 = h[WILD];
+  targets.forEach(s => {
+    if (s.col === GREY) { let b = 0; for (let c = 1; c < 8; c++) if (h[c] - want[c] > h[b] - want[b]) b = c; const d = s.len - h[b]; if (d > 0) w[b] += 1.2 / d; gap = Math.min(gap, Math.max(1, d - w0)); }
+    else { const d = s.len - h[s.col]; if (d > 0) { w[s.col] += 1 + 1.5 / d; gap = Math.min(gap, Math.max(1, d - w0)); } }
+  });
+  if (!targets.length) for (let c = 0; c < 8; c++) w[c] = h[c] * 0.4;
+  let bi = -1; G.market.forEach((c, i) => { if (c !== WILD && (bi < 0 || w[c] > w[G.market[bi]])) bi = i; });
+  const wi = G.drawn ? -1 : G.market.indexOf(WILD);
+  if (!easy && wi >= 0 && (gap === 1 || bi < 0 || w[G.market[bi]] < 0.5)) { drawMarket(G, wi); return { t: 'draw', c: WILD }; }
+  if (bi >= 0 && !(easy && deckLeft(G) && Math.random() < 0.4) && (w[G.market[bi]] > (easy ? 1.6 : 0.9) || !deckLeft(G))) { const c = G.market[bi]; drawMarket(G, bi); return { t: 'draw', c }; }
+  if (deckLeft(G)) { drawDeck(G); return { t: 'draw' }; }
+  if (wi >= 0) { drawMarket(G, wi); return { t: 'draw', c: WILD }; }
+  const any = G.drawn ? null : SLOTS.filter(s => payOptions(G, p, s).length).sort((a, b) => b.len - a.len)[0];
+  if (any) { claim(G, any, pick(any)); return { t: 'claim', s: any }; }
+  if (!G.drawn && G.jobDeck.length) { askJobs(G); keepJobs(G, p, aiPickJobs(G, p)); return { t: 'jobs' }; }
+  if (!passTurn(G)) endTurn(G);
+  return { t: 'pass' };
+}
+</script>
+<script>
+/* ===================== the ships, crews and art ===================== */
+// Painted art: drop <stem>.webp into assets/crooked-stars/ and add the stem here. Anything not listed uses the drawn version.
+// Stems: butchers-boy cold-kipper allotment honey-wagon dowager pinchbeck choirboy pallbearer ringer
+//        captain-tuck captain-corrigan captain-odd captain-spanner captain-fleece galaxy cover
+const BAKED_ART = new Set([]);
+const artURL = s => `assets/crooked-stars/${s}.webp`;
+const SHIPS = [
+  { n: "The Butcher's Boy", a: 'butchers-boy', k: '#e2443a', t: '#5b2320', d: 'Boarding ship. The front half is one enormous cleaver, and there is no plan B.' },
+  { n: 'Cold Kipper', a: 'cold-kipper', k: '#3d95ea', t: '#16324f', d: 'Ice tanker built like a picked fish. The crew sleep in the head. It smells.' },
+  { n: 'The Allotment', a: 'allotment', k: '#55b04c', t: '#24432b', d: 'Three greenhouses bolted to a plank. Officially tomatoes.' },
+  { n: 'Honey Wagon', a: 'honey-wagon', k: '#f6c62f', t: '#5a431a', d: 'Hauler made of honeycomb cells. Drips. Nobody has asked what.' },
+  { n: 'The Dowager', a: 'dowager', k: '#a06ad2', t: '#33204b', d: 'Faded cruise liner flying a moth-eaten ballgown for sails.' },
+  { n: 'Pinchbeck', a: 'pinchbeck', k: '#f58432', t: '#54301a', d: 'Salvage crab. If it is not nailed down it is salvage. If it is, it has claws.' },
+  { n: 'The Choirboy', a: 'choirboy', k: '#f7f2e6', t: '#4b5a62', d: 'A stolen cathedral bell with organ pipes for engines. Plays a chord at full burn.' },
+  { n: 'The Pallbearer', a: 'pallbearer', k: '#1d1c22', t: '#5f5b69', d: 'A coffin carried by six engines. Customs officers take their hats off and wave it through.' },
+  { n: 'The Ringer', a: 'ringer', k: '#37b3a6', t: '#1f4548', d: 'Welded from bits of all the others, so it passes as any of them. Wild.' }
+];
+const GREYC = '#8fa39f';
+const GLYPH = ['M6 1l5 9H1z', 'M6 1a5 5 0 1 0 .01 0z', 'M4 1h4v3h3v4H8v3H4V8H1V4h3z', 'M3.5 1.5h5L11 6l-2.500 4.500h-5L1 6z', 'M6 .5L11.500 6 6 11.500.5 6z', 'M1.500 1.500h9v9h-9z', 'M6 .5l1.600 3.600 3.900.4-2.900 2.600.8 3.900L6 9l-3.400 2 .8-3.900L.5 4.500l3.900-.4z', 'M1 4h10v4H1z', 'M1 1h5v5H1zM6 6h5v5H6z'];
+const inkOn = c => c === 7 ? '#fff' : '#14262a';
+const CREWS = [
+  { n: 'Nan Tuck', a: 'captain-tuck', c: '#ff86b8', s: 'M-10-6L10 0-10 6-5 0z', d: "Ran a school canteen for thirty years. Nobody left hungry. Nobody left with their wallet." },
+  { n: 'Half-Pint Corrigan', a: 'captain-corrigan', c: '#58e6bd', s: 'M-10 0q3-6 9-6 8 0 11 6-3 6-11 6-6 0-9-6z', d: 'Four foot one in the boots. Has never once lost an argument with a door.' },
+  { n: 'Bishop Odd', a: 'captain-odd', c: '#74d3ff', s: 'M-10-2h7v-4h5v4l8 2-8 2v4h-5V2h-7z', d: 'Defrocked twice, by different churches. Still does weddings.' },
+  { n: 'Dolly Spanner', a: 'captain-spanner', c: '#f6f05a', s: 'M-10-6H4l6 3-5 3 5 3-6 3h-14l4-6z', d: 'Can fix anything. Can also unfix it, from a distance, for a fee.' },
+  { n: 'Mungo Fleece', a: 'captain-fleece', c: '#ffffff', s: 'M-10 0L0-6 10 0 0 6z', d: 'Chartered accountant. By some way the most frightening person here.' }
+];
+const KINDS = [['off', 'Not playing'], ['human', 'Person'], ['easy', 'Easy rival'], ['normal', 'Normal rival'], ['hard', 'Hard rival']];
+
+/* ===================== saved state ===================== */
+const KEY = 'crooked-stars-v1';
+let S = { G: null, view: 0, since: 0, opts: { sound: true, fast: false }, seats: CREWS.map((c, i) => ({ name: c.n, kind: i === 0 ? 'human' : i < 3 ? 'normal' : 'off' })), stats: { played: 0, won: 0, best: 0 } };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.seats && o.seats.length === 5) S = Object.assign(S, o); } catch (e) { /* start fresh */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } };
+let G = S.G;
+const ui = { mode: 'main', slot: null, pick: [], focus: null, got: -1, pop: -1, msg: '' };
+let timer = 0;
+
+const $ = q => document.querySelector(q);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const glyph = c => `<svg viewBox="0 0 12 12"><path d="${GLYPH[c]}" fill="${inkOn(c)}"/></svg>`;
+const art = c => BAKED_ART.has(SHIPS[c].a) ? `<img src="${artURL(SHIPS[c].a)}" alt="">` : `<svg class="art" viewBox="0 0 200 140"><use href="#ship${c}"/></svg>`;
+const cardIn = (c, q) => `${art(c)}<span class="g">${glyph(c)}</span>${q === undefined ? '' : `<span class="q">${q}</span>`}`;
+const cardVars = c => `--k:${SHIPS[c].k};--t:${SHIPS[c].t}`;
+const emblem = (i, sz) => BAKED_ART.has(CREWS[i].a) ? `<img src="${artURL(CREWS[i].a)}" alt="">` : `<svg width="${sz}" height="${sz}" viewBox="-13 -13 26 26"><path d="${CREWS[i].s}" fill="#14262a" transform="rotate(-35)"/></svg>`;
+
+/* ---------- sound ---------- */
+let ac;
+function beep(...notes) {
+  if (!S.opts.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach(([f, at, len], i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.04, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); });
+  } catch (e) { /* no audio */ }
+}
+const SND = { draw: () => beep([330, 0, .12]), lane: n => beep(...Array.from({ length: n }, (_, i) => [220 * Math.pow(1.122, i * 2), i * .08, .16])), job: () => beep([523, 0, .15], [659, .12, .15], [784, .24, .3]), turn: () => beep([392, 0, .1], [523, .1, .16]) };
+
+/* ===================== the map ===================== */
+const mapEl = $('#map'), inner = $('#inner'), svg = $('#lanes');
+const V = { z: 1, x: 0, y: 0, rz: 0, W: 0, H: 0 };
+let geo = null;
+const mctx = document.createElement('canvas').getContext('2d');
+
+function layout() {
+  const w = V.W * V.z, h = V.H * V.z, tall = V.H > V.W, k = Math.min(1.5, Math.sqrt(w * h / 820000));
+  const R = Math.max(6, 15 * k), sw = Math.max(6, 11.5 * k), fs = Math.max(10.5, Math.min(17, 9 + 7 * k)), mx = Math.max(24, 44 * k), top = R + 10, bot = R + fs * 2.2 + 4;
+  const pos = SYS.map(s => { const u = (s[1] - 7) / 146, v = (s[2] - 8) / 82; const [p, q] = tall ? [v, u] : [u, v]; return { x: mx + p * (w - 2 * mx), y: top + q * (h - top - bot) }; });
+  const slots = SLOTS.map(s => {
+    const A = pos[s.a], B = pos[s.b], d = Math.hypot(B.x - A.x, B.y - A.y), nx = -(B.y - A.y) / d, ny = (B.x - A.x) / d;
+    const bend = d * 0.09 * ((s.a + s.b) % 2 ? 1 : -1), off = s.side * (sw * 0.5 + 1.6 + k), cx = (A.x + B.x) / 2 + nx * bend, cy = (A.y + B.y) / 2 + ny * bend;
+    const at = t => { const i = 1 - t; return [i * i * A.x + 2 * i * t * cx + t * t * B.x + nx * off, i * i * A.y + 2 * i * t * cy + t * t * B.y + ny * off]; };
+    const t0 = Math.min(.36, (R + 2.5) / d), segs = [], step = (1 - 2 * t0) / s.len;
+    for (let i = 0; i < s.len; i++) { const p = at(t0 + step * i), q = at(t0 + step * (i + 1)); segs.push({ x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, l: Math.hypot(q[0] - p[0], q[1] - p[1]) - Math.max(1.6, 2.6 * k), a: Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI }); }
+    const p = at(t0), q = at(1 - t0), m = at(.5);
+    return { segs, band: `M${p}Q${2 * m[0] - (p[0] + q[0]) / 2} ${2 * m[1] - (p[1] + q[1]) / 2} ${q}` };
+  });
+  // labels: try spots around each system and take the emptiest
+  mctx.font = `600 ${fs}px "Barlow Semi Condensed","Arial Narrow",sans-serif`;
+  const pts = slots.flatMap(s => s.segs), boxes = [];
+  const labels = SYS.map((s, i) => {
+    const P = pos[i], words = s[0].split(' '), forms = [[s[0]]]; if (words.length > 1) forms.push([words[0], words.slice(1).join(' ')]);
+    let best = null;
+    for (const lines of forms) {
+      const lw = Math.max(...lines.map(t => mctx.measureText(t).width)), lh = fs * 1.02 * lines.length;
+      for (const [dx, dy, c] of [[0, 1, 0], [0, -1, 1], [1, 0, 2], [-1, 0, 2], [.8, .8, 1.5], [-.8, .8, 1.5], [.8, -.8, 2], [-.8, -.8, 2]]) {
+        const x = P.x + dx * (R + 4 + lw / 2), y = P.y + dy * (R + 2 + lh / 2), b = [x - lw / 2, y - lh / 2, x + lw / 2, y + lh / 2];
+        let v = c * 3 + (lines.length > 1 ? 1 : 0);
+        v += 60 * (Math.max(0, 2 - b[0]) + Math.max(0, b[2] - w + 2) + Math.max(0, 2 - b[1]) + Math.max(0, b[3] - h + 2));
+        for (const q of pts) if (q.x > b[0] - q.l / 2 && q.x < b[2] + q.l / 2 && q.y > b[1] - sw / 2 && q.y < b[3] + sw / 2) v += 14;
+        for (const o of boxes) { const ox = Math.min(b[2], o[2]) - Math.max(b[0], o[0]), oy = Math.min(b[3], o[3]) - Math.max(b[1], o[1]); if (ox > 0 && oy > 0) v += 60 + ox; }
+        pos.forEach((o, j) => { if (j !== i && o.x > b[0] - R && o.x < b[2] + R && o.y > b[1] - R && o.y < b[3] + R) v += 70; });
+        if (!best || v < best.v) best = { v, x, y: y - lh / 2 + fs * .82, lines, b };
+      }
+    }
+    boxes.push(best.b); return best;
+  });
+  geo = { w, h, k, R, sw, fs, pos, slots, labels };
+}
+function planet(i, x, y, R) {
+  const [, , , kind, a, b] = SYS[i], id = `p${i}`; let g = '', pre = '';
+  const r = kind === 'station' ? R * .72 : kind === 'nine' ? R * .6 : R;
+  const clip = s => `<g clip-path="url(#cp)" transform="scale(${r / 10})">${s}</g>`;
+  const L = (d, o = 1) => `<path d="${d}" fill="${b}" fill-opacity="${o}"/>`;
+  const base = `<circle r="${r}" fill="${a}"/>`, ring = (c, f) => `<ellipse rx="${R * 1.65}" ry="${R * .45}" fill="none" stroke="${c}" stroke-width="${R * .22}" transform="rotate(-18)"${f ? ` stroke-dasharray="${R * 3.55} ${R * 3.6}"` : ''}/>`;
+  if (kind === 'bands' || kind === 'ring') g = clip(L('M-11-5q11 4 22 0v3q-11 4-22 0zM-11 2q11 4 22 0v4q-11 3-22 0z'));
+  else if (kind === 'ice') g = clip(L('M-11-11h22v5q-8 3-11 1t-11 2zM-9 11l5-7 6 3 9-2v7z', .7));
+  else if (kind === 'sea') g = clip(L('M-8-5q5-4 8 0t-1 5-7 0zM1 3q6-3 7 1t-6 4zM4-9l5 3-2 3-4-2z'));
+  else if (kind === 'crater') g = clip(`<g fill="${b}"><circle cx="-3" cy="-3" r="3"/><circle cx="4" cy="2" r="2.400"/><circle cx="-3" cy="5" r="1.700"/></g>`);
+  else if (kind === 'fire') g = clip(L('M-11 0l5-3 4 4 5-6 8 3v6l-7 2-4-3-5 4-6-2z'));
+  else if (kind === 'split') g = clip(L('M-3-11l4 6-4 5 5 5-3 6h12v-22z'));
+  else if (kind === 'city') { g = clip(L('M-11 4h22v7h-22z') + '<g fill="#fff3c0"><circle cx="-4" cy="-4" r="1"/><circle cx="0" cy="-1" r="1"/><circle cx="4" cy="-4" r="1"/><circle cx="2" cy="3" r="1"/><circle cx="-5" cy="1" r="1"/><circle cx="6" cy="1" r="1"/></g>'); pre = `<circle r="${R * 1.35}" fill="none" stroke="${a}" stroke-width="${R * .14}"/>`; }
+  else if (kind === 'plain') g = clip(L('M-11 3q11-6 22-2v10h-22z', .75));
+  else if (kind === 'rock') return `<g transform="scale(${R / 10})"><path d="M-9-4l6-6 8 1 5 7-2 8-8 5-8-4z" fill="${a}" stroke="#07191d" stroke-width="1.500"/><path d="M-10 6l4-6 7 2 9-4-2 8-8 5z" fill="${b}"/></g>`;
+  else if (kind === 'station') pre = `<circle r="${R}" fill="none" stroke="${a}" stroke-width="${R * .26}"/><path d="M${-R * 1.3} 0H${R * 1.3}M0 ${-R * 1.3}V${R * 1.3}" stroke="${b}" stroke-width="${R * .2}"/>`;
+  else if (kind === 'twin') return `<circle cx="${-R * .5}" cy="${-R * .2}" r="${R * .75}" fill="${a}" stroke="#07191d" stroke-width="1.200"/><circle cx="${R * .55}" cy="${R * .3}" r="${R * .65}" fill="${b}" stroke="#07191d" stroke-width="1.200"/><circle cx="${-R * .7}" cy="${-R * .4}" r="${R * .25}" fill="#fff" fill-opacity=".35"/>`;
+  else if (kind === 'nine') pre = Array.from({ length: 8 }, (_, j) => `<circle cx="${Math.cos(j * .785) * R * 1.05}" cy="${Math.sin(j * .785) * R * 1.05}" r="${R * .22}" fill="${a}" stroke="#07191d" stroke-width=".8"/>`).join('');
+  else if (kind === 'half') pre = `<path d="M0 ${-R * 1.45}A${R * 1.45} ${R * 1.45} 0 1 0 ${R * 1.45} 0" fill="none" stroke="${a}" stroke-width="${R * .32}" stroke-dasharray="${R * .5} ${R * .14}"/>`;
+  else if (kind === 'hole') return `<ellipse rx="${R * 1.8}" ry="${R * .7}" fill="${a}" fill-opacity=".75" transform="rotate(-14)"/><circle r="${R * 1.15}" fill="#ff8a4a"/><circle r="${R * .92}" fill="${b}"/>`;
+  return `${pre}<circle r="${r + 1.3}" fill="#07191d"/>${base}${g}<circle r="${r}" fill="url(#shade)"/>${kind === 'ring' ? ring('#f3dcc0', 1) : ''}`;
+}
+function drawMap() {
+  if (!geo) return;
+  const { w, h, k, R, sw, pos, slots, labels, fs } = geo, me = G ? S.view : -1, P = G && G.players[me];
+  const mine = G && G.phase === 'turn' && G.turn === me && !G.drawn && !busyAI();
+  const hint = new Set(), rings = [], chosen = ui.mode === 'offer' || ui.mode === 'jobs' ? (ui.focus !== null ? [ui.focus] : []) : ui.focus !== null ? [ui.focus] : [];
+  if (G) chosen.forEach(j => { rings.push(JOBS[j][0], JOBS[j][1]); const r = route(G, me, JOBS[j][0], JOBS[j][1]); if (r) r.slots.forEach(s => hint.add(s.id)); });
+  const want = new Set(); if (P) { const f = groupOf(G, me); P.jobs.forEach(j => { if (f(JOBS[j][0]) !== f(JOBS[j][1])) { want.add(JOBS[j][0]); want.add(JOBS[j][1]); } }); }
+  let o = '';
+  SLOTS.forEach((s, i) => {
+    const g = slots[i], own = G ? G.owner[i] : undefined;
+    if (own !== undefined) {
+      const c = CREWS[G.players[own].crew], pop = ui.pop === i;
+      o += `<g><path d="${g.band}" fill="none" stroke="#07191d" stroke-width="${sw + 5}"/><path d="${g.band}" fill="none" stroke="${c.c}" stroke-width="${sw + 2.6}" stroke-opacity=".55"/>`;
+      g.segs.forEach((q, n) => { const z = Math.min(q.l / 21, (sw + 4) / 12.5); o += `<g transform="translate(${q.x} ${q.y}) rotate(${q.a}) scale(${Math.min(q.l / 21, z * 1.5)} ${z})"><path${pop ? ` class="pop" style="animation-delay:${n * .08}s"` : ''} d="${c.s}" fill="${c.c}" stroke="#07191d" stroke-width="1"/></g>`; });
+      const nw = P && !pop && (S.newLanes || []).includes(i); if (nw) o += `<path class="new" d="${g.band}" fill="none" stroke="#fff" stroke-width="2"/>`;
+      o += '</g>'; return;
+    }
+    const shut = G && s.twin >= 0 && G.owner[s.twin] !== undefined && G.players.length < 4;
+    const can = mine && payOptions(G, me, s).length, col = s.col === GREY ? GREYC : SHIPS[s.col].k, on = ui.mode === 'lane' && ui.slot === i;
+    o += `<g class="${can && ui.mode === 'main' ? 'can' : ''}"${shut ? ' opacity=".22"' : ''}>`;
+    if (hint.has(i) || on) o += `<path d="${g.band}" fill="none" stroke="${on ? '#fff' : '#ffc95c'}" stroke-width="${sw + 6}" stroke-linecap="round"/>`;
+    g.segs.forEach(q => { o += `<g transform="translate(${q.x} ${q.y}) rotate(${q.a})"><rect class="sl" x="${-q.l / 2}" y="${-sw / 2}" width="${q.l}" height="${sw}" rx="${sw * .22}" fill="${col}" stroke="${s.col === 7 ? '#c9c4d6' : '#07191d'}" stroke-width="${s.col === 7 ? 1.4 : 1}"/>${sw >= 9.5 && s.col !== GREY ? `<path d="${GLYPH[s.col]}" transform="scale(${sw * .055}) translate(-6 -6)" fill="${inkOn(s.col)}" fill-opacity=".72"/>` : ''}</g>`; });
+    o += '</g>';
+  });
+  SYS.forEach((s, i) => {
+    o += `<g transform="translate(${pos[i].x} ${pos[i].y})">`;
+    if (rings.includes(i)) o += `<circle class="pulse" r="${R * 1.7}" fill="none" stroke="#ffc95c" stroke-width="3"/>`;
+    if (want.has(i) || rings.includes(i)) o += `<circle r="${R * 1.32}" fill="none" stroke="#ffc95c" stroke-width="${Math.max(1.8, R * .16)}"/>`;
+    o += planet(i, 0, 0, R * .92) + '</g>';
+  });
+  labels.forEach((l, i) => l.lines.forEach((t, n) => { o += `<text class="lab${want.has(i) || rings.includes(i) ? ' want' : ''}" x="${l.x}" y="${l.y + n * fs * 1.02}" font-size="${fs}" stroke-width="${fs * .28}">${esc(t)}</text>`; }));
+  svg.setAttribute('width', w); svg.setAttribute('height', h); svg.innerHTML = '<defs><clipPath id="cp"><circle r="10"/></clipPath><radialGradient id="shade" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050c14" stop-opacity=".62"/></radialGradient></defs>' + o;
+}
+// painted sky: a tilted spiral of warm dust over petrol, drawn small and stretched
+function sky(cv, w, h) {
+  cv.width = w; cv.height = h; const c = cv.getContext('2d'); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const q = document.createElement('canvas'), qs = 4; q.width = Math.ceil(w / qs); q.height = Math.ceil(h / qs); const g = q.getContext('2d'), W = q.width, H = q.height;
+  g.fillStyle = '#0b2329'; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col, a) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, col); d.addColorStop(1, col.slice(0, 7) + '00'); g.globalAlpha = a; g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  const M = Math.max(W, H);
+  for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 95; i++) { const t = i / 95, an = arm * 2.09 + t * 4.6 + .5, rr = (.05 + t * .72), x = W * (.5 + Math.cos(an) * rr * .95) + (rnd() - .5) * M * .09, y = H * (.5 + Math.sin(an) * rr * .95) + (rnd() - .5) * M * .09; blob(x, y, M * (.05 + rnd() * .08), ['#b5563a', '#c98645', '#2f7f7c', '#8f3d4c'][Math.floor(rnd() * (t < .5 ? 2 : 4))], .1 + (1 - t) * .11); }
+  blob(W / 2, H / 2, M * .24, '#f2c078', .55); blob(W / 2, H / 2, M * .1, '#fff0c8', .5);
+  for (let i = 0; i < 26; i++) blob(rnd() * W, rnd() * H, M * (.05 + rnd() * .1), '#061418', .35);
+  c.imageSmoothingQuality = 'high'; c.drawImage(q, 0, 0, w, h);
+  for (let i = 0; i < w * h / 1500; i++) { c.globalAlpha = .2 + rnd() * .7; c.fillStyle = ['#fff', '#ffe3b0', '#bfe9e6'][i % 3]; const s = rnd() < .04 ? 2.4 : 1 + rnd() * .6; c.beginPath(); c.arc(rnd() * w, rnd() * h, s * .7, 0, 7); c.fill(); }
+}
+function place() { V.x = Math.min(0, Math.max(V.W - V.W * V.z, V.x)); V.y = Math.min(0, Math.max(V.H - V.H * V.z, V.y)); inner.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.z / V.rz})`; }
+function relayout() { V.rz = V.z; inner.style.width = V.W * V.z + 'px'; inner.style.height = V.H * V.z + 'px'; layout(); drawMap(); place(); }
+function resize() {
+  const r = mapEl.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
+  const nw = Math.round(r.width), nh = Math.round(r.height); if (nw === V.W && nh === V.H) return;
+  V.W = nw; V.H = nh;
+  const cv = $('#sky'); if (BAKED_ART.has('galaxy')) cv.hidden = true; else if (!cv.dataset.w || cv.dataset.w / cv.dataset.h > 1 !== nw > nh || nw > cv.dataset.w * 1.25 || nh > cv.dataset.h * 1.4) { sky(cv, nw, nh); cv.dataset.w = nw; cv.dataset.h = nh; }
+  relayout();
+}
+function zoomTo(z, cx, cy, live) { z = Math.max(1, Math.min(4, z)); const f = z / V.z; V.x = cx - (cx - V.x) * f; V.y = cy - (cy - V.y) * f; V.z = z; if (live) place(); else relayout(); }
+const ptr = new Map(); let moved = 0, pinch = 0, wheelT = 0;
+mapEl.addEventListener('pointerdown', e => { mapEl.setPointerCapture(e.pointerId); if (!ptr.size) moved = 0; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { moved = 99; pinch = 0; } });
+mapEl.addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 1) { moved += Math.hypot(dx, dy); if (moved > 8) { V.x += dx; V.y += dy; place(); } }
+  else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = mapEl.getBoundingClientRect(); if (pinch) zoomTo(V.z * d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, true); pinch = d; }
+});
+const lift = e => { if (!ptr.delete(e.pointerId)) return; if (V.rz !== V.z) relayout(); if (e.type === 'pointerup' && moved <= 8) tapMap(e); };
+mapEl.addEventListener('pointerup', lift); mapEl.addEventListener('pointercancel', lift);
+mapEl.addEventListener('wheel', e => { e.preventDefault(); const r = mapEl.getBoundingClientRect(); zoomTo(V.z * Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top, true); clearTimeout(wheelT); wheelT = setTimeout(relayout, 160); }, { passive: false });
+function tapMap(e) {
+  if (!G || ui.mode === 'offer') return;
+  const r = mapEl.getBoundingClientRect(), x = e.clientX - r.left - V.x, y = e.clientY - r.top - V.y; let best = null, bd = 24;
+  geo.slots.forEach((s, i) => s.segs.forEach(q => { const an = q.a * Math.PI / 180, dx = x - q.x, dy = y - q.y, al = Math.max(0, Math.abs(dx * Math.cos(an) + dy * Math.sin(an)) - q.l / 2), ac = Math.abs(-dx * Math.sin(an) + dy * Math.cos(an)), d = Math.hypot(al, ac); if (d < bd) { bd = d; best = i; } }));
+  if (best === null) { if (ui.mode === 'lane') { ui.mode = 'main'; render(); } return; }
+  ui.mode = 'lane'; ui.slot = best; render();
+}
+
+/* ===================== side panel ===================== */
+const isHuman = p => G.players[p].kind === 'human';
+const humans = () => G.players.filter(p => p.kind === 'human').length;
+const busyAI = () => G && G.phase === 'turn' && !isHuman(G.turn);
+const myGo = () => G && G.phase === 'turn' && G.turn === S.view;
+function renderCrews() {
+  $('#crews').innerHTML = G.players.map((P, i) => `<div class="crew${(G.phase === 'turn' || G.phase === 'offer') && G.turn === i ? ' on' : ''}" style="--c:${CREWS[P.crew].c}"><b>${esc(P.name)}</b><span class="n"><i title="points from lanes"><b style="display:inline;font-size:15px">${P.pts}</b> pts</i><i title="raiders left">${P.raiders} left</i><i title="ship cards and jobs held">${sum(P.hand)} cards</i></span></div>`).join('');
+}
+const jobCard = (j, cls, attr) => `<button class="job ${cls}" ${attr}><b>${esc(SYS[JOBS[j][0]][0])} to ${esc(SYS[JOBS[j][1]][0])}</b><span class="v">${JOBS[j][2]}</span><small>${esc(JOBS[j][3])}</small></button>`;
+const laneName = s => `${SYS[s.a][0]} to ${SYS[s.b][0]}`;
+const colName = c => c === GREY ? 'matching' : COLS[c];
+function myJobs() { const f = groupOf(G, S.view); return G.players[S.view].jobs.map(j => ({ j, ok: f(JOBS[j][0]) === f(JOBS[j][1]) })).sort((a, b) => a.ok - b.ok || JOBS[b.j][2] - JOBS[a.j][2]); }
+const jobList = () => myJobs().map(o => jobCard(o.j, (o.ok ? 'ok' : '') + (ui.focus === o.j ? ' sel' : ''), `data-act="focus" data-j="${o.j}"`).replace(/<span class="v">(\d+)/, (m, v) => o.ok ? `<span class="v">✓ ${v}` : m)).join('');
+function recap() {
+  const r = G.log.filter(l => l.o >= S.since && l.p !== S.view); if (!r.length) return '';
+  const l = r[r.length - 1]; return `${esc(G.players[l.p].name)} ${esc(l.t)}.`;
+}
+function renderPanel() {
+  const el = $('#panel'), P = G.players[S.view], me = myGo();
+  let h = '';
+  if (ui.mode === 'offer') {
+    const min = Math.min(minKeep(G, S.view), P.offer.length);
+    h = `<div class="say"><div><b>Pick your jobs</b><small>Keep at least ${min}. Finish a job to score it, fail and you lose it. Tap one to see it on the map.</small></div></div>`
+      + P.offer.map(j => jobCard(j, ui.pick.includes(j) ? 'sel' : 'un', `data-act="pick" data-j="${j}" aria-pressed="${ui.pick.includes(j)}"`)).join('')
+      + `<button class="btn hot" style="width:100%" data-act="keep" ${ui.pick.length < min ? 'disabled' : ''}>Keep ${ui.pick.length || ''} ${ui.pick.length === 1 ? 'job' : 'jobs'}</button>`;
+  } else if (ui.mode === 'lane') {
+    const s = SLOTS[ui.slot], own = G.owner[s.id], opts = me && !G.drawn ? payOptions(G, S.view, s) : []; let why = '';
+    if (own !== undefined) why = `${esc(G.players[own].name)}'s raiders hold this one.`;
+    else if (!slotFree(G, S.view, s)) why = G.players.length < 4 ? 'Its twin lane is taken. With two or three crews, only one of a pair can be run.' : 'You already hold its twin.';
+    else if (P.raiders < s.len) why = `You only have ${plural(P.raiders, 'raider')} left.`;
+    else if (!me) why = 'Wait for your go.';
+    else if (G.drawn) why = 'You have already taken a ship this go, so take your second one.';
+    else if (!opts.length) { const have = s.col === GREY ? Math.max(...P.hand.slice(0, 8)) : P.hand[s.col]; why = `You are ${s.len - have - P.hand[WILD]} short.`; }
+    h = `<div class="say"><div><b>${esc(laneName(s))}</b><small>${s.len} ${colName(s.col)} ship${s.len > 1 ? 's' : ''} for ${plural(LANE_PTS[s.len], 'point')}${s.col === GREY ? ' (any one colour)' : ''}</small></div><button class="btn sm" data-act="back">Back</button></div>`
+      + (why ? `<p style="padding:6px 0 10px">${why}</p>` : `<p>Pay with:</p><div class="pay">${opts.map((o, i) => `<button data-act="run" data-i="${i}" aria-label="Pay ${o.n ? o.n + ' ' + COLS[o.c] : ''} ${o.w ? o.w + ' Ringer' : ''}">${o.n ? `<span class="card" style="${cardVars(o.c)}">${cardIn(o.c, o.n)}</span>` : ''}${o.n && o.w ? '+' : ''}${o.w ? `<span class="card" style="${cardVars(8)}">${cardIn(8, o.w)}</span>` : ''}</button>`).join('')}</div>`);
+  } else if (ui.mode === 'jobs') {
+    const can = me && !G.drawn && G.jobDeck.length;
+    h = `<div class="say"><div><b>Your jobs</b><small>Tap one to see a way through on the map.</small></div><button class="btn sm" data-act="back">Back</button></div><div class="jl">${jobList()}</div>`
+      + `<button class="btn${can ? ' hot' : ''}" style="width:100%" data-act="ask" ${can ? '' : 'disabled'}>Take new jobs (uses your go)</button>`;
+  } else if (ui.mode === 'lanes') {
+    const can = SLOTS.filter(s => payOptions(G, S.view, s).length).sort((a, b) => b.len - a.len);
+    h = `<div class="say"><b>Lanes you can afford</b><button class="btn sm" data-act="back">Back</button></div><div class="lanes">${can.map(s => `<button data-act="lane" data-s="${s.id}"><i style="background:${s.col === GREY ? GREYC : SHIPS[s.col].k}"></i><span>${esc(laneName(s))}</span><b>${s.len} for ${plural(LANE_PTS[s.len], 'pt')}</b></button>`).join('')}</div>`;
+  } else {
+    const n = me && !G.drawn ? SLOTS.filter(s => payOptions(G, S.view, s).length).length : 0, done = myJobs().filter(o => o.ok).length;
+    const last = G.last !== null ? '<b style="color:var(--hot)">Last round. </b>' : '';
+    const t = !me ? `${last}<b>${esc(G.players[G.turn].name)}</b> is up to something<small>${recap() || '&nbsp;'}</small>`
+      : G.drawn ? `${last}<b>Take one more ship</b><small>${ui.msg || 'From the yard or the deck. Not a face-up Ringer.'}</small>`
+      : `${last}<b>Your go.</b> Ships, a lane or new jobs?<small>${recap()}</small>`;
+    h = `<div class="say main"><div>${t}</div>${n ? `<button class="btn sm hot" data-act="lanes">Run a lane (${n})</button>` : ''}</div>
+    <div class="yard">${G.market.map((c, i) => `<button class="card" style="${cardVars(c)}" data-act="take" data-i="${i}" aria-label="Take ${COLS[c]}: ${esc(SHIPS[c].n)}" ${me && !(G.drawn && c === WILD) ? '' : 'disabled'}>${cardIn(c)}</button>`).join('')}<button class="card deck" data-act="deck" ${me && deckLeft(G) ? '' : 'disabled'}>Deck<br>${G.deck.length}</button></div>
+    <div class="hand">${P.hand.map((q, c) => `<div class="card${q ? '' : ' none'}${ui.got === c ? ' got' : ''}" style="${cardVars(c)}" title="${esc(SHIPS[c].n)}" role="img" aria-label="${q} ${COLS[c]}">${cardIn(c, q)}</div>`).join('')}<button class="jobsb" data-act="jobs">Jobs<br>${done} of ${P.jobs.length} done</button></div>
+    <div id="jobside">${jobList()}</div>`;
+  }
+  el.innerHTML = h;
+  // phones: keep the panel one height, so the map doesn't shift when you open a lane or your jobs
+  const tall = innerHeight > innerWidth || innerWidth < 700;
+  el.style.height = tall && ui.mode !== 'offer' && ui.mode !== 'main' && ui.ph ? ui.ph + 'px' : '';
+  if (ui.mode === 'main') ui.ph = el.offsetHeight;
+}
+function render() { if (!G) return; renderCrews(); renderPanel(); resize(); drawMap(); ui.got = -1; ui.pop = -1; }
+
+/* ===================== turns ===================== */
+function advance() {
+  clearTimeout(timer); S.G = G; save();
+  if (G.phase === 'over') { ui.mode = 'main'; ui.focus = null; render(); timer = setTimeout(scores, 900); return; }
+  if (G.phase === 'setup') {
+    G.players.forEach((P, i) => { if (P.kind !== 'human' && P.offer.length) keepJobs(G, i, aiPickJobs(G, i)); });
+    const nx = G.players.findIndex(P => P.offer.length);
+    if (nx < 0) return advance();
+    if (S.view !== nx || !ui.ready) return handover(nx);
+    ui.mode = 'offer'; render(); return;
+  }
+  if (G.phase === 'offer') { if (S.view !== G.turn || !ui.ready) return handover(G.turn); ui.mode = 'offer'; render(); return; }
+  if (isHuman(G.turn)) {
+    if (S.view !== G.turn || !ui.ready) return handover(G.turn);
+    if (!canAct(G)) { passTurn(G); return advance(); }
+    if (!G.drawn && S.told !== G.order) { S.told = G.order; SND.turn(); }
+    render(); return;
+  }
+  render();
+  timer = setTimeout(() => {
+    const p = G.turn, r = aiStep(G);
+    if (r.t === 'claim') { S.newLanes = (S.newLanes || []).concat(r.s.id); ui.pop = r.s.id; SND.lane(r.s.len); } else if (r.t === 'draw') SND.draw();
+    if (ui.mode === 'lane') ui.mode = 'main';
+    advance();
+  }, S.opts.fast ? 260 : G.drawn ? 550 : 1150);
+}
+// between people on one device: cover the screen so nobody sees another hand
+function handover(p) {
+  const go = () => { S.view = p; ui.ready = true; ui.mode = 'main'; ui.focus = null; ui.pick = []; ui.msg = ''; S.since = Math.max(0, G.order - G.players.length); advance(); };
+  if (humans() < 2) return go();
+  render(); const P = G.players[p];
+  overlay(`<div class="pass" style="--c:${CREWS[P.crew].c}"><div class="em">${emblem(P.crew, 100)}</div><h1 style="font-size:40px">Pass to ${esc(P.name)}</h1><p>Everyone else, look at the ceiling.</p><button class="btn hot" id="go">I'm ${esc(P.name)}</button></div>`);
+  $('#go').onclick = () => { closeOver(); go(); };
+}
+function myMoveDone(before) {
+  const now = myDone(); if (now > before) { SND.job(); toastJob(); }
+  if (G.phase !== 'turn' || G.turn !== S.view) { S.newLanes = []; S.since = G.order; ui.msg = ''; ui.focus = null; if (humans() > 1) ui.ready = false; }
+  ui.mode = 'main'; advance();
+}
+const myDone = () => G.players[S.view].jobs.filter(j => jobDone(G, S.view, j)).length;
+function toastJob() { const t = $('#toast'); t.textContent = 'Job done!'; t.className = ''; void t.offsetWidth; t.className = 'show'; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const a = b.dataset.act;
+  if (a === 'menu') return menu(); if (a === 'fs') return fullscreen();
+  if (a === 'zin' || a === 'zout') return zoomTo(V.z * (a === 'zin' ? 1.5 : 1 / 1.5), V.W / 2, V.H / 2);
+  if (!G) return;
+  if (a === 'back') { ui.mode = 'main'; ui.focus = null; render(); }
+  else if (a === 'jobs') { ui.mode = 'jobs'; render(); }
+  else if (a === 'lanes') { ui.mode = 'lanes'; render(); }
+  else if (a === 'lane') { ui.mode = 'lane'; ui.slot = +b.dataset.s; render(); }
+  else if (a === 'focus') { const j = +b.dataset.j; ui.focus = ui.focus === j ? null : j; render(); }
+  else if (a === 'pick') { const j = +b.dataset.j; if (ui.pick.includes(j)) { ui.pick = ui.pick.filter(x => x !== j); if (ui.focus === j) ui.focus = null; } else { ui.pick.push(j); ui.focus = j; } render(); }
+  else if (a === 'keep') { if (keepJobs(G, S.view, ui.pick)) { ui.pick = []; ui.focus = null; if (G.phase === 'setup' && humans() > 1) ui.ready = false; myMoveDone(99); } }
+  else if (a === 'ask') { if (askJobs(G)) { ui.pick = []; ui.focus = null; advance(); } }
+  else if (!myGo()) return;
+  else if (a === 'take' || a === 'deck') {
+    const c = a === 'deck' ? drawDeck(G) : drawMarket(G, +b.dataset.i); if (c === null) return;
+    SND.draw(); ui.got = c; ui.msg = `You got ${esc(SHIPS[c].n)} (${COLS[c]}).`; myMoveDone(99);
+  } else if (a === 'run') {
+    const s = SLOTS[ui.slot], o = payOptions(G, S.view, s)[+b.dataset.i], was = myDone(); if (!o) return;
+    if (claim(G, s, o)) { ui.pop = s.id; SND.lane(s.len); myMoveDone(was); }
+  }
+});
+
+/* ===================== full-page sheets ===================== */
+const over = $('#over');
+function overlay(h) { over.innerHTML = h; over.className = 'show'; over.scrollTop = 0; $('#app').inert = true; const f = over.querySelector('button,select'); if (f) f.focus({ preventScroll: true }); }
+function closeOver() { over.className = ''; over.innerHTML = ''; $('#app').inert = false; if (G) render(); }
+const shipsHTML = () => `<div class="ships">${SHIPS.map((s, i) => `<div class="x"><span class="card" style="${cardVars(i)}">${cardIn(i)}</span><b>${esc(s.n)}</b><p>${COLS[i][0].toUpperCase() + COLS[i].slice(1)}. ${esc(s.d)}</p></div>`).join('')}</div>`;
+const rulesHTML = () => `<h2>How to play</h2><p>Smuggle cargo between star systems by running lanes. Each lane needs a set of matching ship cards. The most points at the end wins.</p>
+<ul><li><b>On your go, do one thing.</b> Take two ship cards, run one lane, or take new jobs.</li>
+<li><b>Take ships.</b> Pick from the five in the yard or draw blind from the deck. A face-up Ringer counts as both of your picks.</li>
+<li><b>Run a lane.</b> Tap it on the map and pay that many ships of its colour. Grey lanes take any one colour. Ringers stand in for anything.</li>
+<li><b>Jobs.</b> Join the two systems with your own lanes, by any path. Finished jobs add their points, unfinished ones take them away.</li>
+<li><b>Twin lanes.</b> With two or three crews only one of the pair can be run. With four or five, both can, by different crews.</li>
+<li><b>The end.</b> Everyone starts with ${RAIDERS} raiders and leaves one on each space. When someone is down to two or fewer, every crew gets one more go. The longest unbroken run earns 10.</li></ul>
+<div class="row" style="gap:6px 18px;margin:10px 0">${LANE_PTS.slice(1).map((p, i) => `<span><b style="font-size:20px;color:var(--gold)">${p}</b> for a lane of ${i + 1}</span>`).join('')}</div>`;
+function menu() {
+  overlay(`<div class="sheet"><div class="row" style="justify-content:space-between"><h1 style="font-size:34px;color:var(--gold)">Crooked Stars</h1><button class="btn hot" id="mx">Back to the game</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="ms">Sound: ${S.opts.sound ? 'on' : 'off'}</button><button class="btn" id="mf">Computer speed: ${S.opts.fast ? 'fast' : 'normal'}</button><button class="btn" id="mn">New game</button></div>
+  ${G ? `<h2>What's happened</h2><ul>${G.log.slice(-8).reverse().map(l => `<li>${esc(G.players[l.p].name)} ${esc(l.t)}.</li>`).join('') || '<li>Nothing yet.</li>'}</ul>` : ''}${rulesHTML()}<h2>The ships</h2>${shipsHTML()}</div>`);
+  $('#mx').onclick = closeOver;
+  $('#ms').onclick = e => { S.opts.sound = !S.opts.sound; save(); e.target.textContent = `Sound: ${S.opts.sound ? 'on' : 'off'}`; };
+  $('#mf').onclick = e => { S.opts.fast = !S.opts.fast; save(); e.target.textContent = `Computer speed: ${S.opts.fast ? 'fast' : 'normal'}`; };
+  let sure = false; $('#mn').onclick = e => { if (!sure && G && G.phase !== 'over') { sure = true; e.target.textContent = 'Tap again to drop this game'; e.target.classList.add('hot'); return; } clearTimeout(timer); G = S.G = null; save(); setup(); };
+}
+function setup() {
+  overlay(`<div class="sheet"><div class="hero">${BAKED_ART.has('cover') ? `<img src="${artURL('cover')}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<canvas></canvas>${[[7, '34%', '2%', '6%', '-14deg'], [3, '30%', '66%', '4%', '-8deg'], [5, '26%', '36%', '22%', '-18deg']].map(([i, w, x, y, r]) => `<svg class="s" viewBox="0 0 200 140" style="--w:${w};--x:${x};--y:${y};--r:${r}"><use href="#ship${i}"/></svg>`).join('')}`}<h1>Crooked Stars</h1></div>
+  <p style="margin-bottom:12px">Two to five pirate crews, one badly run galaxy. Collect ships, run the lanes, deliver things nobody should be delivering.</p>
+  <div id="seats"></div><p id="need" style="color:var(--hot);min-height:24px"></p><div class="row"><button class="btn hot" id="start" style="flex:1;font-size:20px;min-height:54px">Set off</button></div>
+  ${S.stats.played ? `<p style="margin-top:10px;color:var(--dim)">Games finished: ${S.stats.played}. Won by a person against the computer: ${S.stats.won}. Best score: ${S.stats.best}.</p>` : ''}${rulesHTML()}<h2>The ships</h2>${shipsHTML()}
+  <p style="margin-top:18px"><a href="./index.html" style="color:var(--gold)">Back to the home page</a></p></div>`);
+  const cv = over.querySelector('.hero canvas'); if (cv) sky(cv, Math.min(1000, over.clientWidth), 300);
+  const draw = () => { $('#seats').innerHTML = S.seats.map((s, i) => `<div class="seat${s.kind === 'off' ? ' off' : ''}" style="--c:${CREWS[i].c}"><span class="em">${emblem(i, 36)}</span><input id="nm${i}" maxlength="18" value="${esc(s.name)}" aria-label="Captain ${i + 1} name"><select id="kd${i}" aria-label="Who plays ${esc(s.name)}">${KINDS.map(([v, t]) => `<option value="${v}"${v === s.kind ? ' selected' : ''}>${t}</option>`).join('')}</select><small>${esc(CREWS[i].d)}</small></div>`).join(''); check(); };
+  const check = () => { const n = S.seats.filter(s => s.kind !== 'off').length, hu = S.seats.some(s => s.kind === 'human'); $('#need').textContent = n < 2 ? 'You need at least two crews.' : !hu ? 'At least one crew needs a person.' : ''; $('#start').disabled = n < 2 || !hu; };
+  draw();
+  $('#seats').addEventListener('change', e => { const i = +e.target.id.slice(2); if (e.target.tagName === 'SELECT') { S.seats[i].kind = e.target.value; e.target.closest('.seat').classList.toggle('off', e.target.value === 'off'); check(); } else { S.seats[i].name = e.target.value.trim() || CREWS[i].n; e.target.value = S.seats[i].name; } save(); });
+  $('#start').onclick = () => { G = S.G = newGame(S.seats.map((s, i) => ({ name: s.name, kind: s.kind, crew: i })).filter(s => s.kind !== 'off')); S.newLanes = []; S.since = 0; S.told = -1; S.counted = false; ui.ready = false; ui.mode = 'main'; ui.focus = null; V.z = 1; closeOver(); if (V.W) relayout(); advance(); };
+}
+function scores() {
+  const F = finalScores(G), w = F[0], W = G.players[w.p], top = Math.max(1, ...F.map(r => r.lanes + r.plus + r.bonus));
+  if (!S.counted) { S.counted = true; S.stats.played++; if (W.kind === 'human' && G.players.some(p => p.kind !== 'human')) S.stats.won++; S.stats.best = Math.max(S.stats.best, ...F.filter(r => isHuman(r.p)).map(r => r.total)); save(); }
+  overlay(`<div class="sheet"><h1 style="font-size:44px;color:var(--gold);margin:10px 0 14px">${esc(W.name)} ${W.kind === 'human' && humans() === 1 ? 'wins! That\'s you.' : 'wins'}</h1>
+  ${F.map(r => { const P = G.players[r.p]; return `<div class="sc" style="--c:${CREWS[P.crew].c}"><div class="t"><b>${esc(P.name)}</b><span>${r.total}</span></div><div class="bar"><i style="width:${r.lanes / top * 100}%;background:#e9dcc0"></i><i style="width:${r.plus / top * 100}%;background:#55b04c"></i><i style="width:${r.bonus / top * 100}%;background:#ffc95c"></i></div>
+  <p>Lanes ${r.lanes}, jobs done +${r.plus}, jobs failed ${r.minus ? '−' + r.minus : '0'}${r.bonus ? ', longest run +10' : ''} (run of ${r.run.len})</p><ul>${r.jobs.map(o => `<li class="${o.ok ? 'y' : ''}">${o.ok ? '✓' : '✗'} ${esc(SYS[JOBS[o.j][0]][0])} to ${esc(SYS[JOBS[o.j][1]][0])}, ${o.ok ? '' : '−'}${JOBS[o.j][2]}</li>`).join('')}</ul></div>`; }).join('')}
+  <div class="row"><button class="btn hot" id="ag">Play again</button><button class="btn" id="lk">Look at the map</button></div></div>`);
+  $('#ag').onclick = () => { G = S.G = null; save(); setup(); }; $('#lk').onclick = () => { closeOver(); $('#panel').innerHTML = '<div class="say"><b>Game over</b><button class="btn hot" id="bk">Scores</button></div>'; $('#bk').onclick = scores; resize(); drawMap(); };
+}
+function fullscreen() {
+  const d = document, el = d.documentElement;
+  try { const r = d.fullscreenElement || d.webkitFullscreenElement ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* browser said no */ }
+}
+if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('[data-act=fs]').hidden = true;
+if (BAKED_ART.has('galaxy')) inner.insertAdjacentHTML('afterbegin', `<img class="bg" src="${artURL('galaxy')}" alt="">`);
+
+const ro = new ResizeObserver(() => resize()); ro.observe(mapEl);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (V.W) relayout(); });
+if (G) { ui.ready = humans() < 2; if (G.phase === 'over') { render(); scores(); } else advance(); } else setup();
+</script>
+</body>
+</html>
