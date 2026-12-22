@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="45 (Omega Ruby diaries and themes)">
+<meta name="diary-version" content="46 (Favourites ruleset)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword and Pokémon Omega Ruby: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -360,9 +360,10 @@ select.line { cursor: pointer; }
 
 /* ---------- Rules ---------- */
 .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 10px 0 18px; }
-.preset { text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--ink); position: relative; }
+.preset { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--ink); position: relative; }
 .preset .pt { font-family: var(--hand); font-size: calc(1.6rem * var(--hs)); line-height: 1; }
 .preset .pd { font-size: .95rem; color: var(--ink-2); display: block; margin-top: 4px; }
+.preset .pq { font-size: .85rem; font-style: italic; border-left: 3px solid var(--accent); padding-left: 8px; }
 .preset .lvl-badge { position: absolute; right: 10px; top: 10px; }
 .preset[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--card)); box-shadow: 3px 3px 0 var(--accent); border-color: var(--accent); }
 .rule-group { margin: 14px 0; }
@@ -609,7 +610,7 @@ html[data-theme="magma"] :is(.enc, .battle, .preset, .key-item, .poke-card, .qui
 html[data-theme="magma"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #7d463c; box-shadow: 0 2px 0 #7d463c; }
 html[data-theme="magma"] .btn.primary { background: linear-gradient(#ff7a4d, #e5432f); color: #230b08; border-color: #ffb08a; font-weight: 700; }
 html[data-theme="magma"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
-html:not([data-theme="scrapbook"]) .preset .pt { display: block; padding-right: 74px; }
+.preset .pt { display: block; padding-right: 74px; }
 html[data-theme="magma"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
 html[data-theme="magma"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgba(255,90,44,.35); }
 html[data-theme="magma"] .show-panel { background: linear-gradient(135deg, #3a0f16, #7a2318); }
@@ -704,6 +705,17 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 const GAMES = window.NUZLOCKE_GAMES || {};
 const gameOf = (d) => GAMES[(d && d.game) || 'sword'] || GAMES.sword;
 const adventureOf = (d) => { const r = gameOf(d).region; return d.trainer ? `${d.trainer}’s ${r} adventure` : `${/^[aeiou]/i.test(r) ? 'An' : 'A'} ${r} adventure`; };
+/* Rules every game shares, added here so each new game gets them too.
+ * "Favourites": one Pokémon per area, but you choose which. Named for Karen's line in Gold, Silver and Crystal. */
+const FREE_CHOICE = { id: 'freeChoice', g: 'core', name: 'Your choice in each area', desc: 'Catch one Pokémon from each area, and you choose which. Look for as long as you like, by any method you can use. Replaces “First encounter only”.' };
+const FIRST_ONLY = ['firstEncounter', 'firstSighting', 'retry', 'horde', 'dexnav', 'overlevel']; // rules about the first encounter: they make no sense with your choice
+Object.values(GAMES).forEach(({ data: { RULES: rs, PRESETS: ps } }) => {
+  rs.splice(rs.findIndex((r) => r.id === 'firstEncounter') + 1, 0, FREE_CHOICE);
+  const i = ps.findIndex((p) => p.id === 'classic');
+  ps.splice(i + 1, 0, { id: 'favourites', name: 'Favourites', level: 'Standard', desc: 'One Pokémon from each area, your choice. Fainted still means gone, and everyone gets a nickname.',
+    quote: 'Strong Pokémon. Weak Pokémon. That is only the selfish perception of people. Truly skilled trainers should try to win with their favorites.', by: 'Karen of the Elite Four',
+    rules: ['freeChoice', ...ps[i].rules.filter((r) => r !== 'dupes' && !FIRST_ONLY.includes(r))] });
+});
 let G = null; // the open diary's game
 let DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_LIMIT, RULES, PRESETS, EVO_HOW, EVO_ITEMS, EVO_NOTE, COMMUNITY_PICKS, EXTRA_SPOTS, SHINY_SPOTS, EXTRA_KINDS,
   STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS, EVOS;
@@ -778,7 +790,7 @@ const spriteUrl = (id, shiny) => `https://raw.githubusercontent.com/PokeAPI/spri
 
 /* ---------- Rules and presets ---------- */
 const RULE_GROUPS = [
-  { id: 'core', title: 'The heart of a Nuzlocke', blurb: 'The two classic rules, plus the usual extras.' },
+  { id: 'core', title: 'The heart of a Nuzlocke', blurb: 'How you catch, and what happens when someone faints.' },
   { id: 'clause', title: 'Clauses most people use', blurb: 'Common community rules that keep things fair.' },
   { id: 'hard', title: 'Make it harder', blurb: 'For when the classic rules feel too comfy.' },
   { id: 'easy', title: 'Make it kinder', blurb: 'More friends, more second chances.' }
@@ -1221,7 +1233,7 @@ function communityPick(k) {
 /* Who you can meet here right now: not a dupe, not in a locked spot, not over the catch limit. Rarity and weather don't matter. */
 function goalChoices(a, withDupes) {
   const fams = familiesCaught(a.k), limit = catchLimit(), out = new Set();
-  const ok = (k) => mon(k) && (withDupes || !(rule('dupes') && fams.has(mon(k).family)));
+  const ok = (k) => mon(k) && (withDupes || !((rule('dupes') || rule('freeChoice')) && fams.has(mon(k).family)));
   if (a.g) {
     a.g.forEach((g) => {
       if ((g.gate && !gateOpen(g.gate)) || (lvMin(g.lv) > limit && g.m !== 'gift')) return;
@@ -1299,12 +1311,12 @@ function encRow(a) {
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
   return `<div class="enc ${e.status || ''} ${e.state === 'dead' ? 'dead' : ''}" data-k="${esc(a.k)}">
     <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}${tipHtml(a)}</div>
-    <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name, e.shiny) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${e.shiny && m ? '<span class="tag shiny">✨ shiny</span>' : ''}${state}${dupe}${off}</span></span></button>
+    <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name, e.shiny) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : rule('freeChoice') ? 'Who will we choose?' : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${e.shiny && m ? '<span class="tag shiny">✨ shiny</span>' : ''}${state}${dupe}${off}</span></span></button>
     <input class="line nick" data-act="nick" placeholder="${m ? 'Nickname…' : ''}" value="${esc(e.nick || '')}" aria-label="Nickname for ${esc(a.n)}" ${m ? '' : 'disabled'}>
     <select class="line status" data-act="status" aria-label="What happened on ${esc(a.n)}">
       <option value="" ${!e.status ? 'selected' : ''}>Not yet…</option>
       <option value="caught" ${e.status === 'caught' ? 'selected' : ''}>Caught!</option>
-      <option value="failed" ${e.status === 'failed' ? 'selected' : ''}>Got away / fainted</option>
+      <option value="failed" ${e.status === 'failed' ? 'selected' : ''}>${rule('freeChoice') ? 'Missed our chance' : 'Got away / fainted'}</option>
       <option value="skipped" ${e.status === 'skipped' ? 'selected' : ''}>None here</option>
     </select>
     <button class="more" data-act="open" aria-label="Open ${esc(a.n)} page" ${m && e.status === 'caught' ? '' : 'disabled style="opacity:.35"'}>${ICONS.dots}</button>
@@ -1333,7 +1345,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 45 · Omega Ruby diaries are here, and every game has its own theme. Change yours on the Cover tab.</p>`;
+  html += `<p class="source">Diary version 46 · New “Favourites” ruleset: one Pokémon from each area, your choice. Pick it on the Rules tab.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1495,7 +1507,7 @@ function openPicker(area) {
   let wsel = hasWx && d.wx && d.wx[area.k] || 'all';
   const goalOn = tipMode() !== 'off' && !area.custom;
   let goal = goalOn ? areaGoal(area) : null;
-  modal(`<h2>Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?</h2>
+  modal(`<h2>${rule('freeChoice') ? `Who will you choose${area.n ? ' from ' + esc(area.n) : ''}?` : `Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?`}</h2>
     <div class="toolbar">
       ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all"> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
       <input class="line" id="pk-q" type="search" placeholder="Search by name or type…" style="max-width:260px" autocomplete="off">
@@ -1967,7 +1979,7 @@ function renderRules(page) {
   const d = D();
   let html = headHtml(d.setupDone ? 'House rules' : 'Before we begin…', d.setupDone ? 'Change these whenever you like. Your choices save straight away.' : 'Choose a challenge, then tweak any rule you like.');
   html += `<h2 class="ch"><small>Pick a starting point</small>Challenge modes</h2><div class="preset-grid">${PRESETS.map((p) =>
-    `<button class="preset" data-preset="${p.id}" aria-pressed="${d.preset === p.id}"><span class="tag lvl-badge ${['Easy', 'Easier'].includes(p.level) ? 'good' : p.level === 'Standard' ? '' : 'bad'}">${p.level}</span><span class="pt">${esc(p.name)}</span><span class="pd">${esc(p.desc)}</span></button>`).join('')}</div>`;
+    `<button class="preset" data-preset="${p.id}" aria-pressed="${d.preset === p.id}"><span class="tag lvl-badge ${['Easy', 'Easier'].includes(p.level) ? 'good' : p.level === 'Standard' ? '' : 'bad'}">${p.level}</span><span class="pt">${esc(p.name)}</span><span class="pd">${esc(p.desc)}</span>${p.quote ? `<span class="pd pq">“${esc(p.quote)}”<br>${esc(p.by)}</span>` : ''}</button>`).join('')}</div>`;
   RULE_GROUPS.forEach((g) => {
     html += `<div class="rule-group"><h3>${esc(g.title)}</h3><p class="note" style="margin:0 0 4px">${esc(g.blurb)}</p>${RULES.filter((r) => r.g === g.id).map((r) =>
       `<label class="rule"><input type="checkbox" data-rule="${r.id}" ${d.rules[r.id] ? 'checked' : ''}><span class="rn">${esc(r.name)}</span><span class="rd">${esc(r.desc)}${r.mono ? ` <select class="line" id="mono-type" style="width:auto;display:inline-block">${TYPE_LIST.map((t) => `<option value="${t}" ${d.monoType === t ? 'selected' : ''}>${titleCase(t)}</option>`).join('')}</select>` : ''}</span></label>`).join('')}</div>`;
@@ -1979,7 +1991,11 @@ function renderRules(page) {
     d.preset = p.id; d.rules = Object.fromEntries(p.rules.map((r) => [r, true])); save(); renderPage(); toast(`${p.name} rules chosen`);
   }));
   page.querySelectorAll('[data-rule]').forEach((c) => c.addEventListener('change', () => {
-    d.rules[c.dataset.rule] = c.checked; if (!c.checked) delete d.rules[c.dataset.rule];
+    const id = c.dataset.rule;
+    d.rules[id] = c.checked; if (!c.checked) delete d.rules[id];
+    /* first encounter or your choice: one or the other */
+    if (id === 'freeChoice') { if (c.checked) FIRST_ONLY.forEach((r) => delete d.rules[r]); else d.rules.firstEncounter = true; }
+    else if (c.checked && FIRST_ONLY.includes(id)) delete d.rules.freeChoice;
     const match = PRESETS.find((p) => p.rules.length === Object.keys(d.rules).length && p.rules.every((r) => d.rules[r]));
     d.preset = match ? match.id : 'custom'; save(); renderPage();
   }));
