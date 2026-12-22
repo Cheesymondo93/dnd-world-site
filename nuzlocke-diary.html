@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="46 (Favourites ruleset)">
-<meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword and Pokémon Omega Ruby: route encounters, team, upcoming battles, level caps, rules and photos.">
+<meta name="diary-version" content="47 (Alpha Sapphire)">
+<meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Nunito:wght@500;700;800&family=Chakra+Petch:wght@500;700&family=Exo+2:wght@500;700;800&family=Pacifico&family=Baloo+2:wght@500;700;800&family=Grenze+Gotisch:wght@600&family=Alegreya:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Nunito:wght@500;700;800&family=Chakra+Petch:wght@500;700&family=Exo+2:wght@500;700;800&family=Pacifico&family=Baloo+2:wght@500;700;800&family=Comfortaa:wght@600;700&family=Quicksand:wght@500;700&family=Grenze+Gotisch:wght@600&family=Alegreya:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #3a2e2a;
@@ -567,7 +567,7 @@ select.line { cursor: pointer; }
 }
 
 /* ---------- Which game? ---------- */
-.game-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 16px; width: min(640px, 100%); margin-inline: auto; }
+.game-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; width: min(860px, 100%); margin-inline: auto; }
 .game-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 16px 16px; border: none; border-radius: 8px 18px 18px 8px; color: #fff; text-align: center;
   background: var(--gc); box-shadow: inset 14px 0 18px -10px rgba(0,0,0,.45), 0 10px 24px rgba(0,0,0,.35); transition: transform .15s; }
 .game-card::before { content: ""; position: absolute; inset: 0; background-image: var(--pattern); background-size: 28px 28px; opacity: .13; }
@@ -615,6 +615,29 @@ html[data-theme="magma"] h2.ch { border-left: 5px solid var(--accent); padding-l
 html[data-theme="magma"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgba(255,90,44,.35); }
 html[data-theme="magma"] .show-panel { background: linear-gradient(135deg, #3a0f16, #7a2318); }
 html[data-theme="magma"] .modal { background-image: linear-gradient(90deg, #ff5a2c, #ffb648 40%, transparent); background-size: 100% 4px; background-repeat: no-repeat; background-position: 0 0; }
+/* --- Deep sea & sapphire: Alpha Sapphire. Midnight water, sunbeams from the surface, bubbles rising up the page. --- */
+html[data-theme="abyss"] {
+  --ink: #e6f4ff; --ink-2: #a9c9e6; --ink-3: #82a6c8; --paper: #0b2545; --paper-2: #12335c; --rule: #1f4774; --margin: transparent;
+  --accent: #4cc9ff; --ok: #64dcb0; --bad: #ff8f8a; --gold: #ffd9a0; --card: #10305a; --card-2: rgba(22,60,106,.78); --desk: #020b1c; --tape: #3f8fd8;
+  --hand: Comfortaa, "Trebuchet MS", sans-serif; --body: Quicksand, system-ui, sans-serif; --ui: Quicksand, system-ui, sans-serif; --hs: .72; color-scheme: dark;
+}
+html[data-theme="abyss"] body { font-size: 17px; background-image:
+    linear-gradient(100deg, transparent 18%, rgba(120,210,255,.13) 22%, transparent 31%, transparent 44%, rgba(120,210,255,.10) 50%, transparent 58%, transparent 70%, rgba(120,210,255,.12) 74%, transparent 80%),
+    linear-gradient(#0f5a94, #06264d 45%, #020b1c); }
+html[data-theme="abyss"] .page { /* bubbles drifting up the edge, light from the surface at the top */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='460'%3E%3Cg fill='%234cc9ff' fill-opacity='.10' stroke='%237fdcff' stroke-opacity='.65' stroke-width='1.5'%3E%3Ccircle cx='20' cy='34' r='9'/%3E%3Ccircle cx='33' cy='66' r='4'/%3E%3Ccircle cx='14' cy='112' r='5'/%3E%3Ccircle cx='26' cy='150' r='11'/%3E%3Ccircle cx='12' cy='186' r='3'/%3E%3Ccircle cx='30' cy='232' r='6'/%3E%3Ccircle cx='17' cy='274' r='8'/%3E%3Ccircle cx='32' cy='306' r='3'/%3E%3Ccircle cx='13' cy='346' r='4'/%3E%3Ccircle cx='25' cy='388' r='9'/%3E%3Ccircle cx='14' cy='430' r='5'/%3E%3C/g%3E%3Cg fill='none' stroke='white' stroke-opacity='.75' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M14 32a6 6 0 0 1 4-4M18 147a8 8 0 0 1 5-5M11 272a5 5 0 0 1 4-4M19 386a6 6 0 0 1 4-4'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(rgba(76,201,255,.20), transparent 260px);
+  background-repeat: repeat-y, no-repeat; background-position: 2px 0, 0 0; }
+html[data-theme="abyss"] .diary::before { content: none; }
+html[data-theme="abyss"] :is(.diary, .page) { border-radius: 26px; }
+html[data-theme="abyss"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 20px; }
+html[data-theme="abyss"] .btn { border-radius: 999px; }
+html[data-theme="abyss"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #3a78b4; box-shadow: 0 3px 0 #0a1f3d; }
+html[data-theme="abyss"] .btn.primary { background: linear-gradient(#7fe0ff, #38a8f0); color: #04203c; border-color: #b6efff; font-weight: 700; }
+html[data-theme="abyss"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="abyss"] :is(.battle .who, .diary-head h1, h2.ch, .modal h2) { line-height: 1.35; }
+html[data-theme="abyss"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 28px rgba(76,201,255,.38); }
+html[data-theme="abyss"] .show-panel { background: linear-gradient(135deg, #0a2a5c, #0f6a94); }
+html[data-theme="abyss"] .modal { background-image: linear-gradient(rgba(76,201,255,.22), transparent 120px); background-repeat: no-repeat; background-position: 0 0; }
 /* --- Starlit camp: a soft dark version for anyone --- */
 html[data-theme="starlit"] {
   --ink: #edeefc; --ink-2: #b9bfe2; --ink-3: #9198c4; --paper: #1a2040; --paper-2: #252c52; --rule: #333c69; --margin: #6b5a8e;
@@ -625,18 +648,18 @@ html[data-theme="starlit"] body { background-image:
 html[data-theme="starlit"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #5a64a0; box-shadow: 2px 2px 0 #5a64a0; }
 html[data-theme="starlit"] .btn.primary { background: var(--accent); color: #2a1430; }
 /* light pieces that stay light on a dark page get their dark ink back */
-html:is([data-theme="magma"], [data-theme="starlit"]) :is(.cap-pill, .tip.goal, .eg-wait, .ki-tip, .jc, .polaroid, .grave, .pk.goal, .pk-badge, .mark-chip.set, .evo-btn, .swatch.stk, .show-panel .btn, .show-panel select.line, .sp-mini .btn, .to-top, .lvl.over, .mchip, .mu-mon.mid .mu-v) {
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) :is(.cap-pill, .tip.goal, .eg-wait, .ki-tip, .jc, .polaroid, .grave, .pk.goal, .pk-badge, .mark-chip.set, .evo-btn, .swatch.stk, .show-panel .btn, .show-panel select.line, .sp-mini .btn, .to-top, .lvl.over, .mchip, .mu-mon.mid .mu-v) {
   --ink: #3a2e2a; --ink-2: #6d5c55; --ink-3: #84736b; --paper: #fffaf0; --paper-2: #f8efdf; --rule: #e0d2ba; --card: #fff; --card-2: rgba(255,255,255,.72); --accent: #c23a4e; --ok: #2f7a4a; --bad: #b8342c; color: var(--ink); color-scheme: light; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .mchip { color: #3d6b3a; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .mchip.locked { background: var(--rule); color: #6d5c55; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .enc.failed { background: rgba(0,0,0,.25); }
-html:is([data-theme="magma"], [data-theme="starlit"]) .ki-unl { color: #8fd0ee; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .key-item.got { background: color-mix(in srgb, var(--ok) 16%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="starlit"]) .jm.k-death { background: color-mix(in srgb, #8a7f99 20%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="starlit"]) .jm.k-hof { background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="starlit"]) .tag.bad { color: #a82a22; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .toast { background: #fff6e6; color: #2a1a18; }
-html:is([data-theme="magma"], [data-theme="starlit"]) .btn.danger { border-color: var(--bad); box-shadow: 2px 2px 0 var(--bad); }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .mchip { color: #3d6b3a; }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .mchip.locked { background: var(--rule); color: #6d5c55; }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .enc.failed { background: rgba(0,0,0,.25); }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .ki-unl { color: #8fd0ee; }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .key-item.got { background: color-mix(in srgb, var(--ok) 16%, var(--card)); }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .jm.k-death { background: color-mix(in srgb, #8a7f99 20%, var(--card)); }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .jm.k-hof { background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .tag.bad { color: #a82a22; }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .toast { background: #fff6e6; color: #2a1a18; }
+html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .btn.danger { border-color: var(--bad); box-shadow: 2px 2px 0 var(--bad); }
 /* --- Hoenn shores: sea glass, sand and postcards --- */
 html[data-theme="shores"] {
   --ink: #12383f; --ink-2: #42646a; --ink-3: #6f8d91; --paper: #f4fbf8; --paper-2: #e2f2ee; --rule: #cbe5e0; --margin: transparent;
@@ -666,6 +689,7 @@ html[data-theme="heraldry"] :is(.poke-card, .show-panel) { transform: none; }
 html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, #b98a2a); background-size: 100% 4px; background-repeat: no-repeat; background-position: 0 0; }
 @media (max-width: 640px) {
   html[data-theme="magma"] .page { background-position: -12px 0, 0 0; }
+  html[data-theme="abyss"] .page { background-position: -16px 0, 0 0; }
   html[data-theme="shores"] .page { padding-left: 16px; padding-top: 42px; }
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
@@ -682,7 +706,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <main id="root"></main>
 
 <script src="./assets/nuzlocke/sword.js?v=45"></script>
-<script src="./assets/nuzlocke/omega-ruby.js?v=45"></script>
+<script src="./assets/nuzlocke/omega-ruby.js?v=47"></script>
+<script src="./assets/nuzlocke/alpha-sapphire.js?v=47"></script><!-- after omega-ruby.js: it builds on it -->
 <script>
 /* ============================================================================
  * GAMES
@@ -692,6 +717,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
  * its own file in assets/nuzlocke/, which adds itself to window.NUZLOCKE_GAMES.
  * To add a game: copy the shape of omega-ruby.js, add its <script> above and,
  * if you like, a theme in THEMES below (plus its CSS block).
+ * A second version of the same region can build on the first: see alpha-sapphire.js.
  *
  * pack.data:
  * DEX      key: [name, spriteId, "type/type", familyId, evolvesFromKey, dexNo]
@@ -732,6 +758,7 @@ function useGame(g) {
 const THEMES = {
   scrapbook: { n: 'Cosy scrapbook', s: 'Cream paper, ring binding, handwriting', c: ['#241c22', '#fffaf0', '#e0607e', '#3a2e2a'] },
   magma: { n: 'Magma & ruby', s: 'Volcanic rock, glowing cracks, ember light', c: ['#0d090a', '#1c1416', '#ff5a3c', '#ffb648'], font: '"Chakra Petch"', fontScale: .74 },
+  abyss: { n: 'Deep sea & sapphire', s: 'Midnight water, sunbeams and rising bubbles', c: ['#020b1c', '#0b2545', '#4cc9ff', '#ffd9a0'], font: 'Comfortaa', fontScale: .74 },
   shores: { n: 'Hoenn shores', s: 'Sea glass, sand and postcards', c: ['#0d5c6b', '#f4fbf8', '#e8604c', '#12444f'], font: 'Pacifico', fontW: 400, fontScale: .72 },
   heraldry: { n: 'Knight’s chronicle', s: 'Royal blue, gold and an old legend', c: ['#16203c', '#f3f1ea', '#2c4f9e', '#b98a2a'], font: '"Grenze Gotisch"', fontW: 600, fontScale: .95 },
   starlit: { n: 'Starlit camp', s: 'A soft dark page for late nights', c: ['#0b0f22', '#1a2040', '#f7a8c8', '#ffe08a'] }
@@ -769,6 +796,7 @@ const TYPE_CHART = {
 const ABILITY_DEF = {
   levitate: { ground: 0 }, 'flash-fire': { fire: 0 }, 'water-absorb': { water: 0 }, 'dry-skin': { water: 0, fire: 1.25 }, 'storm-drain': { water: 0 },
   'sap-sipper': { grass: 0 }, 'lightning-rod': { electric: 0 }, 'volt-absorb': { electric: 0 }, 'motor-drive': { electric: 0 },
+  'desolate-land': { water: 0 }, 'primordial-sea': { fire: 0 },
   'thick-fat': { fire: .5, ice: .5 }, heatproof: { fire: .5 }, 'fluffy': { fire: 2 }
 };
 function typeEff(atk, defTypes, ability) {
@@ -806,6 +834,7 @@ const PATTERNS = {
   hearts: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 21s-7-4.3-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.7-7 9-7 9z' fill='white'/%3E%3C/svg%3E")`,
   waves: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 9q7-7 14 0t14 0M0 23q7-7 14 0t14 0' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")`,
   lava: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 5l8 5 5 10 9 1 6-7M8 10l8-10M13 20l-4 8M22 21l1 7' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+  bubbles: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='19' r='5'/%3E%3Ccircle cx='20' cy='9' r='3.4'/%3E%3Ccircle cx='21' cy='23' r='1.8'/%3E%3C/g%3E%3Cpath d='M5.4 17.6a3 3 0 0 1 2-1.8' stroke='white' stroke-width='1.4' fill='none'/%3E%3C/svg%3E")`,
   stars: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='m14 6 2.2 5 5.3.4-4 3.5 1.2 5.2L14 17.4 9.3 20l1.2-5.2-4-3.5 5.3-.4z' fill='white'/%3E%3C/svg%3E")`
 };
 const STICKERS = {
@@ -819,6 +848,7 @@ const STICKERS = {
   cloud: '<svg viewBox="0 0 64 64"><path d="M18 48a12 12 0 0 1-1-24 16 16 0 0 1 31-4 12 12 0 0 1 2 28z" fill="#fff" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="35" r="2.4" fill="#3a2e2a"/><circle cx="40" cy="35" r="2.4" fill="#3a2e2a"/><circle cx="21" cy="40" r="3" fill="#ffb3c7"/><circle cx="45" cy="40" r="3" fill="#ffb3c7"/></svg>'
 };
 STICKERS.ruby = '<svg viewBox="0 0 64 64"><path d="M18 8h28l14 18-28 32L4 26z" fill="#e8344a" stroke="#3a1216" stroke-width="3" stroke-linejoin="round"/><path d="M18 8l14 18L46 8M4 26h56M32 26v32" fill="none" stroke="#3a1216" stroke-width="2" stroke-linejoin="round"/><path d="M18 8l14 18H4z" fill="#ff8d8d" opacity=".75"/></svg>';
+STICKERS.sapphire = '<svg viewBox="0 0 64 64"><path d="M32 4c10 14 20 24 20 36a20 20 0 0 1-40 0C12 28 22 18 32 4z" fill="#2f7be8" stroke="#0d2348" stroke-width="3" stroke-linejoin="round"/><path d="M32 4v18l-14 14m14-14 14 14M18 36l14 24 14-24z" fill="none" stroke="#0d2348" stroke-width="2" stroke-linejoin="round"/><path d="M32 22 18 36h28z" fill="#a9dcff" opacity=".8"/></svg>';
 STICKERS.volcano = '<svg viewBox="0 0 64 64"><path d="M4 58 24 24h16l20 34z" fill="#6b3a32" stroke="#2a1512" stroke-width="3" stroke-linejoin="round"/><path d="M24 24h16l5 9-6 5-4-4-4 9-4-7-7-1z" fill="#ff7a2f" stroke="#2a1512" stroke-width="2" stroke-linejoin="round"/><path d="M32 20V9M24 17l-5-8M40 17l5-8" stroke="#ffb648" stroke-width="4" stroke-linecap="round"/></svg>';
 STICKERS.shell = '<svg viewBox="0 0 64 64"><path d="M32 56 8 34C6 16 20 8 32 8s26 8 24 26z" fill="#ffc9b0" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M32 54V10M30 52 18 14M34 52l12-38M28 52 10 26M36 52l18-26" stroke="#d98a6c" stroke-width="2.5" fill="none"/></svg>';
 const FLOWER_SVG = '<svg viewBox="0 0 40 40" class="flower"><path d="M20 22v16" stroke="#5c9a52" stroke-width="3"/><g fill="#f7a8c0" stroke="#3a2e2a" stroke-width="1.5"><circle cx="20" cy="10" r="6"/><circle cx="28" cy="16" r="6"/><circle cx="25" cy="25" r="6"/><circle cx="15" cy="25" r="6"/><circle cx="12" cy="16" r="6"/></g><circle cx="20" cy="18" r="4.5" fill="#ffd84d" stroke="#3a2e2a" stroke-width="1.5"/></svg>';
@@ -1345,7 +1375,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 46 · New “Favourites” ruleset: one Pokémon from each area, your choice. Pick it on the Rules tab.</p>`;
+  html += `<p class="source">Diary version 47 · Pokémon Alpha Sapphire joins the shelf, with its own deep-sea theme. Start one from “New diary”.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -3207,7 +3237,7 @@ function modal(html, wire, onClose) {
 /* ---------- Boot ---------- */
 function closeDiary() { document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
-/* Links from Game Guides name a game (#sword, #omega-ruby): show that game's diary, or start its first one. */
+/* Links from Game Guides name a game (#sword, #omega-ruby, #alpha-sapphire): show that game's diary, or start its first one. */
 {
   const want = GAMES[location.hash.slice(1)];
   if (want) {
