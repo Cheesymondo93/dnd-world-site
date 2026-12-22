@@ -386,22 +386,34 @@ GUIDES.forEach((guide) => guide.items.forEach((item) => {
 
 // Guides that live in their own page (too big or too different for GUIDES).
 // meta() returns the progress line shown on the hub card.
+// The Nuzlocke diary holds every game's diaries in one store. This finds the one to show on that game's card:
+// the diary that's open now if it's this game, otherwise the newest one. (Diaries without a game are Sword.)
+function nuzlockeMeta(game, badgeIds) {
+  try {
+    const s = JSON.parse(localStorage.getItem('nuzlocke-sword-v1'));
+    const mine = Object.values((s && s.diaries) || {}).filter((d) => (d.game || 'sword') === game);
+    const d = mine.find((x) => x.id === s.active) || mine.sort((a, b) => (b.created || 0) - (a.created || 0))[0];
+    if (!d) return { text: 'Start a new diary', pct: 0 };
+    const badges = badgeIds.filter((id) => d.defeated && d.defeated[id]).length;
+    return { text: `${d.title}: ${badges} of 8 badges`, pct: Math.round((badges / 8) * 100) };
+  } catch (err) { return { text: 'Start a new diary', pct: 0 }; }
+}
 const LINKED_GUIDES = [
   {
-    href: './pokemon-sword-nuzlocke.html',
+    href: './nuzlocke-diary.html#sword',
     game: 'Pokémon Sword',
     title: 'Nuzlocke Diary',
     accent: '224, 96, 126',
     blurb: 'A cosy diary for Nuzlocke runs: route-by-route encounters with sprites, your team, every gym and rival battle with levels and moves, automatic level caps, rule presets and photos.',
-    meta() {
-      try {
-        const s = JSON.parse(localStorage.getItem('nuzlocke-sword-v1'));
-        const d = s && s.diaries && s.diaries[s.active];
-        if (!d) return { text: 'Start a new diary', pct: 0 };
-        const badges = ['1', '2', '3', '4a', '5', '6a', '7', '8'].filter((id) => d.defeated && d.defeated[id]).length;
-        return { text: `${d.title}: ${badges} of 8 badges`, pct: Math.round((badges / 8) * 100) };
-      } catch (err) { return { text: 'Start a new diary', pct: 0 }; }
-    }
+    meta: () => nuzlockeMeta('sword', ['1', '2', '3', '4a', '5', '6a', '7', '8'])
+  },
+  {
+    href: './nuzlocke-diary.html#omega-ruby',
+    game: 'Pokémon Omega Ruby',
+    title: 'Nuzlocke Diary',
+    accent: '255, 106, 72',
+    blurb: 'The same diary for a run through Hoenn, with its own volcanic look: hordes, rods, Surf and Dive spots, every gym and Team Magma battle, and one team planned for the whole Elite Four.',
+    meta: () => nuzlockeMeta('omega-ruby', ['1', '2', '3', '4', '5', '6', '7', '8'])
   }
 ];
 
