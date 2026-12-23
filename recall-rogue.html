@@ -519,6 +519,7 @@ body.flash-red::after { content: ""; position: fixed; inset: 0; pointer-events: 
    SAVE DATA
    Reads the study app's cards from 'conveyancing-lms-v8' (read only:
    the game never writes to that key). Game progress lives in its own key.
+   No questions ship with this page.
    ====================================================================== */
 const STUDY_KEY = 'conveyancing-lms-v8';
 const GAME_KEY = 'recall-rogue-v1';
@@ -526,14 +527,6 @@ const DECK_SIZE = 5;
 const MAX_STARS = 3;
 const START_HEARTS = 3;
 const PASS = 95, HOLD = 70;
-
-const DEFAULT_QUESTIONS = [
-  { q: "What does the legal doctrine of caveat emptor mean?", a: '"Let the buyer beware"—the buyer takes the property in its existing physical state, and the seller has no general duty to disclose physical defects.', id: "q1", level: 0 },
-  { q: "What is the primary common law exception to the rule of caveat emptor regarding property condition?", a: "Deliberate concealment or masking of a physical defect by the seller, which constitutes fraudulent misrepresentation (Gordon v Selico).", id: "q2", level: 0 },
-  { q: "Does a conveyancer inspect the physical property on behalf of the buyer?", a: "No, conveyancers do not visit or inspect the property on site; checking physical condition and boundaries is the client's responsibility.", id: "q3", level: 0 },
-  { q: "When must a conveyancer explicitly advise a buyer client to re-inspect a property before exchange?", a: "Whenever search results, survey reports, seller replies, or valuation reports reveal matters that create doubt or concern.", id: "q4", level: 0 },
-  { q: "What is the primary purpose of a mortgage valuation report?", a: "It assesses the property purely as financial security for the mortgage lender, not its physical condition for the buyer.", id: "q5", level: 0 }
-];
 
 const RARITY = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const FINISH = ['Plain', 'Shiny', 'Holographic', 'Prismatic'];
@@ -602,7 +595,7 @@ function loadGame() {
       const p = JSON.parse(raw);
       if (p && typeof p === 'object') {
         G.gold = Math.max(0, Math.floor(Number(p.gold) || 0));
-        G.source = ['study', 'upload', 'sample'].includes(p.source) ? p.source : 'study';
+        G.source = ['study', 'upload'].includes(p.source) ? p.source : 'study';
         G.upload = cleanCards(p.upload);
         G.decks = p.decks && typeof p.decks === 'object' ? p.decks : {};
         G.meta = p.meta && typeof p.meta === 'object' ? p.meta : {};
@@ -622,8 +615,7 @@ let POOL = [];       // cards for the current source
 let byId = new Map();
 function poolFor(src) {
   if (src === 'upload') return G.upload;
-  if (src === 'study') { const s = studyCards(); return s.length ? s : cleanCards(DEFAULT_QUESTIONS); }
-  return cleanCards(DEFAULT_QUESTIONS);
+  return studyCards();
 }
 function refreshPool() {
   if (G.source === 'upload' && !G.upload.length) G.source = 'study';
@@ -728,7 +720,7 @@ function renderHub() {
   $('coll-row').innerHTML = done.length ? done.map((id) => cardHTML(id.id, 'tiny', 'button')).join('') : '<p class="empty">Nothing mastered yet.</p>';
   const st = studyCards().length, up = G.upload.length;
   $('source').innerHTML = `
-    <label class="src-opt"><input type="radio" name="src" value="study" ${G.source === 'study' ? 'checked' : ''}> Study app deck <span class="note" style="margin:0">(${st || 5}${st ? '' : ' sample'} cards)</span></label>
+    <label class="src-opt"><input type="radio" name="src" value="study" ${G.source === 'study' ? 'checked' : ''}> Study app deck <span class="note" style="margin:0">(${st} cards)</span></label>
     <label class="src-opt ${up ? '' : 'off'}"><input type="radio" name="src" value="upload" ${G.source === 'upload' ? 'checked' : ''} ${up ? '' : 'disabled'}> Uploaded file <span class="note" style="margin:0">(${up} cards)</span></label>
     <button class="btn" id="upload-btn" type="button">Upload question file</button>`;
   $('start-btn').disabled = !d.length;

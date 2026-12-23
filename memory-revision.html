@@ -250,6 +250,7 @@ textarea.input { resize: vertical; min-height: 110px; }
 .sum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 620px; }
 @media (max-width: 560px) { .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .combo { min-width: 0; } .combo-note, .end-label, .round-txt small { display: none; } .study-top { gap: 8px; } #end-btn { padding: .55em; } .round-txt { font-size: .8rem; } }
 .sum-grid .stat { text-align: left; }
+@media (max-width: 480px) { .actions .btn-row { width: 100%; } .actions .btn-row .btn { flex: 1; } }
 .card { padding: clamp(20px, 4vw, 40px); min-height: 460px; display: flex; flex-direction: column; gap: 22px; }
 .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .question { font-size: clamp(1.35rem, 3vw, 1.9rem); max-width: 760px; overflow-wrap: anywhere; }
@@ -311,6 +312,45 @@ textarea.input { resize: vertical; min-height: 110px; }
 .done-card { text-align: center; align-items: center; justify-content: center; }
 .done-card h2 { font-size: 1.8rem; }
 .done-card p { color: var(--text-2); }
+
+/* ---------- Chapters ---------- */
+.chapters { padding: 20px; margin-bottom: 18px; display: grid; gap: 14px; }
+.chapters-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.chapters-head h2 { font-size: 1.15rem; }
+.chapters-head p { color: var(--text-2); font-size: .86rem; margin-top: 4px; }
+.btn-sm { padding: .42em .8em; font-size: .82rem; border-radius: 10px; }
+.ch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .ch-list { grid-template-columns: 1fr; } }
+.ch { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-2); }
+.ch.off .ch-name, .ch.off .ch-meta, .ch.off .ch-bar { opacity: .5; }
+.ch-label { display: contents; cursor: pointer; }
+.ch-name { font-weight: 600; font-size: .92rem; line-height: 1.3; overflow-wrap: anywhere; }
+.ch-meta { font-size: .76rem; color: var(--text-3); }
+.ch-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.ch-bar i { display: block; height: 100%; background: var(--z4); }
+.ch-btns { display: flex; gap: 4px; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch:checked { background: var(--z4); }
+.switch:checked::after { transform: translateX(16px); }
+.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.start-empty { padding: 32px 20px; margin-bottom: 18px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.start-empty p { color: var(--text-2); max-width: 520px; }
+select.input { cursor: pointer; }
+.inv-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+@media (max-width: 480px) { .inv-tools { grid-template-columns: 1fr; } }
+.ch-tag { border: 1px solid var(--line-strong); background: transparent; border-radius: 999px; padding: .25em .75em; font-size: .72rem; font-weight: 600; color: var(--text-2); max-width: 100%; text-align: left; }
+.ch-tag:hover { border-color: var(--accent); color: var(--text); }
+
+/* ---------- Read a chapter ---------- */
+.reader-bar { padding: 14px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.reader-bar .input { width: auto; flex: 1 1 220px; min-width: 0; }
+.notes { display: grid; gap: 12px; }
+.note-card { padding: clamp(16px, 3vw, 26px); content-visibility: auto; contain-intrinsic-size: auto 180px; }
+.note-card h3 { font-size: 1.12rem; line-height: 1.35; margin-bottom: 10px; overflow-wrap: anywhere; }
+.note-card p { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 1.12rem; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; }
+.notes-chapter { font-size: 1.2rem; margin: 14px 0 0; }
+.recall-wait { color: var(--text-2); font-family: var(--sans); font-size: 1rem; }
 
 /* ---------- Dialogs & toast ---------- */
 dialog { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0; background: var(--panel-solid); color: var(--text); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
@@ -384,11 +424,25 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
       <div class="stats" id="stats"></div>
     </section>
 
+    <section class="panel start-empty" id="start-empty" hidden>
+      <h2>Your deck is empty</h2>
+      <p>This site doesn't come with any questions. Upload a deck or write your own cards. They are saved in this browser only and are never sent anywhere.</p>
+      <div class="btn-row"><button class="btn btn-primary" id="empty-upload"><svg class="icon"><use href="#i-upload"/></svg>Upload a deck</button><button class="btn" id="empty-add"><svg class="icon"><use href="#i-plus"/></svg>Write cards</button></div>
+    </section>
+
+    <section class="panel chapters" id="chapters" aria-labelledby="chapters-title" hidden>
+      <div class="chapters-head">
+        <div><h2 id="chapters-title">Chapters</h2><p id="chapters-note"></p></div>
+        <div class="btn-row"><button class="btn btn-sm" id="ch-all-on">All on</button><button class="btn btn-sm" id="ch-all-off">All off</button><button class="btn btn-sm" id="ch-sort"><svg class="icon"><use href="#i-sparkle"/></svg>Sort into chapters</button></div>
+      </div>
+      <div class="ch-list" id="ch-list"></div>
+    </section>
+
     <section class="belt" aria-label="Study zones">
       <article class="panel station" data-zone="z1">
         <div class="station-head"><div class="badge-ic"><svg class="icon"><use href="#i-book"/></svg></div><span class="step">Zone 1</span></div>
         <h3>Read</h3>
-        <p>Unseen cards. Read the answer, then rebuild it word by word.</p>
+        <p>New cards. Read a few, recall them, then rebuild each answer.</p>
         <div class="count" id="count-z1">0</div>
         <div class="station-sub" id="sub-z1"></div>
         <button class="btn" data-start="z1"><span>Start reading</span><svg class="icon"><use href="#i-arrow"/></svg></button>
@@ -420,6 +474,17 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
     </section>
   </main>
 
+  <!-- ================= READ A CHAPTER ================= -->
+  <main id="view-read" hidden>
+    <section class="panel reader-bar">
+      <button class="btn btn-ghost btn-icon" id="reader-back" aria-label="Back to dashboard" title="Back to dashboard"><svg class="icon"><use href="#i-back"/></svg></button>
+      <select class="input" id="reader-chapter" aria-label="Chapter to read"></select>
+      <button class="btn" id="reader-hide" aria-pressed="false">Hide answers</button>
+      <button class="btn btn-primary" id="reader-practise">Practise this <svg class="icon"><use href="#i-arrow"/></svg></button>
+    </section>
+    <div class="notes" id="notes"></div>
+  </main>
+
   <!-- ================= KNOWLEDGE BASE ================= -->
   <main id="view-kb" class="kb" hidden>
     <section class="panel kb-bar">
@@ -430,6 +495,7 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
       <div class="btn-row">
         <label class="btn" tabindex="0" id="upload-label"><svg class="icon"><use href="#i-upload"/></svg>Upload<input type="file" id="upload-file" accept=".json,application/json" class="sr"></label>
         <button class="btn btn-primary" id="download-file"><svg class="icon"><use href="#i-download"/></svg>Backup</button>
+        <button class="btn" id="open-sort"><svg class="icon"><use href="#i-book"/></svg>Sort into chapters</button>
         <button class="btn" id="open-prompt"><svg class="icon"><use href="#i-sparkle"/></svg>AI prompt</button>
         <button class="btn btn-danger" id="clear-data"><svg class="icon"><use href="#i-trash"/></svg>Clear app</button>
       </div>
@@ -440,6 +506,7 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
         <h2>Add a card</h2>
         <div class="field"><label for="new-q">Prompt or question</label><input class="input" id="new-q" required></div>
         <div class="field"><label for="new-a">Target answer</label><textarea class="input" id="new-a" required></textarea></div>
+        <div class="field"><label for="new-ch">Chapter (optional)</label><input class="input" id="new-ch" list="chapter-names" maxlength="80"></div>
         <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Add to Zone 1</button>
       </form>
 
@@ -455,6 +522,10 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
           </div>
         </div>
         <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="search" type="search" placeholder="Search questions and answers" aria-label="Search cards"></div>
+        <div class="inv-tools">
+          <select class="input" id="kb-chapter" aria-label="Filter by chapter"></select>
+          <button class="btn" id="move-shown">Move shown cards</button>
+        </div>
         <div class="list" id="cards-list"></div>
       </section>
     </div>
@@ -486,13 +557,13 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
 
       <!-- Read step (Zone 1) -->
       <div id="ui-read" hidden>
-        <div class="phase-label"><svg class="icon"><use href="#i-book"/></svg>Step 1 · Read and encode</div>
-        <div class="reading" id="read-answer"></div>
+        <div class="phase-label"><svg class="icon"><use href="#i-book"/></svg><span id="read-label"></span></div>
+        <div class="reading" id="read-answer" aria-live="polite"></div>
       </div>
 
       <!-- Click the next word (Zone 1) -->
       <div id="ui-click" hidden>
-        <div class="phase-label">Step 2 · Rebuild the answer <span id="click-count" style="margin-left:auto;font-family:var(--mono);letter-spacing:0"></span></div>
+        <div class="phase-label">Step 3 · Rebuild the answer <span id="click-count" style="margin-left:auto;font-family:var(--mono);letter-spacing:0"></span></div>
         <div class="assembled" id="assembled" aria-live="polite"></div>
         <div class="phase-label" style="margin-top:18px"><svg class="icon"><use href="#i-hand"/></svg>Pick the next word</div>
         <div class="bank" id="bank"></div>
@@ -535,7 +606,7 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
 
       <div class="actions" id="actions">
         <span class="hint-txt" id="action-hint"></span>
-        <div class="btn-row"><button class="btn btn-ghost" id="alt-btn" hidden>Dashboard</button><button class="btn btn-primary" id="action-btn"></button></div>
+        <div class="btn-row"><button class="btn btn-ghost" id="skip-btn" hidden>Skip to the test</button><button class="btn btn-ghost" id="alt-btn" hidden>Dashboard</button><button class="btn btn-primary" id="action-btn"></button></div>
       </div>
     </section>
   </main>
@@ -551,6 +622,39 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
     </div>
     <div class="dlg-foot"><button class="btn btn-primary" data-close>Close</button></div>
   </div>
+</dialog>
+
+<datalist id="chapter-names"></datalist>
+
+<!-- Sort into chapters dialog -->
+<dialog id="sort-dlg" aria-labelledby="sort-title">
+  <div class="dlg">
+    <div class="dlg-head"><h3 id="sort-title"><svg class="icon"><use href="#i-book"/></svg>Sort into chapters</h3><button class="btn btn-ghost btn-icon" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-body">
+      <p id="sort-intro"></p>
+      <label class="ch-meta" id="sort-redo-row" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sort-redo">Also re-sort cards that already have a chapter</label>
+      <div class="fb-answer" id="sort-preview" style="font-family:var(--sans);font-size:.88rem"></div>
+      <button class="btn btn-primary" id="sort-apply">Apply these chapters</button>
+      <details>
+        <summary style="cursor:pointer;font-weight:600">Sort with an AI instead</summary>
+        <div style="display:grid;gap:12px;margin-top:12px">
+          <p>This suits any subject. Copy the prompt, which includes your questions but not your answers, into Claude, ChatGPT or Gemini, then paste the reply below.</p>
+          <button class="btn" id="sort-copy"><svg class="icon"><use href="#i-copy"/></svg>Copy prompt</button>
+          <textarea class="input" id="sort-reply" placeholder="Paste the AI's reply here" aria-label="AI reply"></textarea>
+          <button class="btn" id="sort-reply-apply">Use this reply</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<!-- Move cards to a chapter -->
+<dialog id="move-dlg" aria-labelledby="move-title">
+  <form class="dlg" id="move-form">
+    <div class="dlg-head"><h3 id="move-title"></h3></div>
+    <div class="dlg-body"><div class="field"><label for="move-name">Chapter</label><input class="input" id="move-name" list="chapter-names" maxlength="80" autocomplete="off"></div><p>Pick an existing chapter or type a new name. Leave it blank for no chapter.</p></div>
+    <div class="dlg-foot"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Move</button></div>
+  </form>
 </dialog>
 
 <!-- Generic confirm dialog -->
@@ -569,9 +673,10 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
 'use strict';
 
 /* ======================================================================
-   DATA MODEL (unchanged from the original app, so saves stay compatible)
+   DATA MODEL (older saves load as they are; chapter is the only added field)
    localStorage key: 'conveyancing-lms-v8' -> JSON array of cards
-   card: { q, a, id, level, nextReview, history: [] }
+   card: { q, a, id, level, nextReview, history: [], chapter?: string }
+   No questions ship with this page: decks live in the reader's browser only.
    level 0: Zone 1 (read + click the next word)
    level 1: Zone 2 (every other word hinted)
    level 2: Zone 2 (missing letters)
@@ -581,6 +686,8 @@ dialog::backdrop { background: rgba(5, 8, 16, .62); backdrop-filter: blur(3px); 
    ====================================================================== */
 const STORAGE_KEY = 'conveyancing-lms-v8';
 const THEME_KEY = 'lms-conveyor-theme';
+const CH_OFF_KEY = 'lms-conveyor-chapters-off'; // names of the chapters switched off on this device
+const UNSORTED = 'Unsorted';
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Vault spacing: each clean pass in a row pushes the next review further out.
 const VAULT_DAYS = [1, 3, 7, 14];
@@ -596,6 +703,7 @@ function vaultDays(history) {
   return VAULT_DAYS[Math.min(streak, VAULT_DAYS.length - 1)];
 }
 const BATCH_SIZE = 10;
+const READ_BATCH = 5;            // Zone 1 rounds are short, so what you read is still fresh when tested
 const FLOW_MS = 30000;           // gap allowed between cards before a combo ends
 const STATS_KEY = 'lms-conveyor-stats'; // separate from card data: { bestCombo }
 const PASS = 95, HOLD = 70;
@@ -614,13 +722,38 @@ const ZONES = {
   z4: { name: 'Vault', label: 'Zone 4', icon: 'i-vault' }
 };
 
-const DEFAULT_QUESTIONS = [
-  { q: "What does the legal doctrine of caveat emptor mean?", a: '"Let the buyer beware"—the buyer takes the property in its existing physical state, and the seller has no general duty to disclose physical defects.', id: "q1", level: 0, nextReview: 0, history: [] },
-  { q: "What is the primary common law exception to the rule of caveat emptor regarding property condition?", a: "Deliberate concealment or masking of a physical defect by the seller, which constitutes fraudulent misrepresentation (Gordon v Selico).", id: "q2", level: 0, nextReview: 0, history: [] },
-  { q: "Does a conveyancer inspect the physical property on behalf of the buyer?", a: "No, conveyancers do not visit or inspect the property on site; checking physical condition and boundaries is the client's responsibility.", id: "q3", level: 0, nextReview: 0, history: [] },
-  { q: "When must a conveyancer explicitly advise a buyer client to re-inspect a property before exchange?", a: "Whenever search results, survey reports, seller replies, or valuation reports reveal matters that create doubt or concern.", id: "q4", level: 0, nextReview: 0, history: [] },
-  { q: "What is the primary purpose of a mortgage valuation report?", a: "It assesses the property purely as financial security for the mortgage lender, not its physical condition for the buyer.", id: "q5", level: 0, nextReview: 0, history: [] }
+// Subject headings and the words that point to them, used to sort a conveyancing
+// deck into chapters on this device. [name, [[pattern, weight], ...]]
+const CHAPTER_RULES = [
+  ['01 Instructions and first steps', [[/client care|taking instructions|accept(ing)? instructions|retainer/, 4], [/conflicts? of interest|money laundering|proof of identity|verify.{0,20}identity|source of funds|proof of funds/, 4], [/attendance note|estimate of (fees|costs)|disbursements?|estate agents?|memorandum of sale/, 3], [/\bprotocol\b|undertakings?/, 2]]],
+  ['02 Buyer beware and surveys', [[/caveat emptor|buyer beware|misrepresentation|physical (defect|condition|state|property)|latent defect/, 4], [/survey(s|or|ors)?\b|home ?buyer report|valuation|re-?inspect|\brics\b/, 3], [/concealment|structural/, 2]]],
+  ['03 Searches and enquiries', [[/local (land charges|authority) search|local search|con ?29|llc ?1|drainage|coal mining|chancel|environmental search|flood|contaminated land|commons? (registration|search)/, 4], [/pre-?contract (search|enquir)|enquir(y|ies)|property information form|\bta ?(6|10)\b|fittings and contents/, 3], [/search(es)?\b/, 1]]],
+  ['04 Planning and building control', [[/planning (permission|consent|control|condition|breach)|building regulations?|listed building|conservation area|permitted development|change of use|enforcement notice|tree preservation|article 4/, 4], [/\bplanning\b|section 106|community infrastructure levy/, 3]]],
+  ['05 The contract', [[/section 2\b|miscellaneous provisions|standard conditions?|special conditions?|open contract|draft contract|title guarantee|contract rate/, 4], [/vacant possession|particulars of sale|contents price|incorporat/, 2], [/\bcontracts?\b/, 1]]],
+  ['06 Exchange of contracts', [[/exchange of contracts|exchang(e|ing) contracts|formula [abc]\b|synchroni[sz]|telephone exchange|exchange by/, 5], [/deposit|stakeholder|agent for the seller|\bchain\b/, 3], [/insur(e|ance|ing).{0,40}exchange|\bexchange\b/, 1]]],
+  ['07 Proving title', [[/root of title|epitome|abstract of title|requisitions? on title|deduc(e|ing|tion)|official cop(y|ies)|title register|proprietorship register|charges register|property register|class(es)? of title|(absolute|possessory|qualified) title/, 4], [/unregistered|registered (land|title)|overriding interests?|easements?|covenants?|adverse possession|first registration/, 3], [/\btitle\b/, 1]]],
+  ['08 Preparing for completion', [[/pre-?completion|completion statement|os ?1\b|os ?2\b|priority (period|search)|bankruptcy search|\bk ?1[56]\b|land charges search|requisitions on completion|transfer deed|\btr ?1\b|\btp ?1\b/, 4], [/execut(e|ed|ion|ing).{0,30}deed|engross|purchase deed/, 3]]],
+  ['09 Completion day', [[/day of completion|completion day|completion (takes place|by post)|postal completion|code for completion|legal completion|date(d)? the (transfer|deed)/, 4], [/hand(ing)? over.{0,20}keys|release of (the )?keys|\bescrow\b|delivery of (the )?deed/, 3], [/\bcompletion\b/, 1]]],
+  ['10 After completion', [[/post-?completion|after completion|stamp duty|\bsdlt\b|land transaction (tax|return)|\bap ?1\b|\bfr ?1\b|ds ?1\b|register(ing)? the (transfer|charge)|registration gap/, 4], [/notice of assignment|discharge of (the )?mortgage|capital gains/, 3]]],
+  ['11 Mortgages', [[/mortgag(e|es|ee|or|ed)\b|lenders?'? handbook|redemption|redeem|legal charge|equity of redemption/, 3], [/\blenders?\b|repossess|power of sale|certificate of title/, 2]]],
+  ['12 Joint ownership and trusts', [[/joint tenan|tenan(ts?|cy|cies) in common|co-?own|severance|survivorship|declaration of trust|trust of land|overreach|beneficial (interest|owner)|form a restriction/, 4], [/\btrustees?\b|occupiers?'? (rights|consent)|home rights|matrimonial/, 3]]],
+  ['13 Powers of attorney and personal representatives', [[/powers? of attorney|\battorneys?\b|\bdonor\b|\blpa\b|\bepa\b/, 4], [/personal representatives?|executors?|administrators?|grant of (probate|representation)|\bassent\b|probate/, 4], [/mental capacity|court of protection/, 3]]],
+  ['14 Leasehold and commonhold', [[/leasehold|\bleases?\b|lessee|lessor|ground rent|service charge|\blandlord|licen[cs]e to assign|commonhold|forfeiture|management company|enfranchis|\blpe ?1\b/, 4], [/\bassign(ment|ee|or)?\b|\btenants?\b|head ?lease|sub-?let/, 2]]],
+  ['15 New builds and indemnity insurance', [[/new[- ]?build|newly built|\bnhbc\b|developer|plot sale|snagging|building safety/, 4], [/indemnity (insurance|polic)|defective title insurance|builder/, 3]]],
+  ['16 Late completion and remedies', [[/late completion|delay(ed)? (in )?completion|notice to complete|rescission|rescind|specific performance|breach of contract|liquidated/, 4], [/remed(y|ies)|damages|compensation|time (is )?of the essence|forfeit/, 3]]]
 ];
+
+// Score each heading: a word in the question counts double. '' means no clear match.
+function guessChapter(card) {
+  const q = card.q.toLowerCase().replace(/[‘’]/g, "'"), a = card.a.toLowerCase().replace(/[‘’]/g, "'");
+  let best = '', top = 1;
+  for (const [name, rules] of CHAPTER_RULES) {
+    let score = 0;
+    for (const [re, w] of rules) score += (re.test(q) ? w * 2 : 0) + (re.test(a) ? w : 0);
+    if (score > top) { top = score; best = name; }
+  }
+  return best;
+}
 
 const AI_PROMPT = `I have a list of questions and answers. Please convert them into a raw JSON array formatted specifically for my Active Recall LMS app.
 
@@ -632,6 +765,7 @@ RULES:
   - "q": The question string.
   - "a": The answer string.
   - "id": A unique string ID (e.g., "q1", "q2").
+  - "chapter": The chapter or topic the question belongs to. Group related questions, reuse the exact same name for each, and start each name with its number in study order (e.g., "01 Introduction").
   - "level": The integer 0.
   - "nextReview": The integer 0.
   - "history": An empty array [].
@@ -639,9 +773,10 @@ RULES:
 Example Output Format:
 [
   {
-    "q": "What does caveat emptor mean?",
-    "a": "Let the buyer beware.",
+    "q": "What is the capital of France?",
+    "a": "Paris.",
     "id": "q1",
+    "chapter": "01 Capital cities",
     "level": 0,
     "nextReview": 0,
     "history": []
@@ -683,6 +818,8 @@ function relTime(ms) {
   return `${Math.round(h / 24)} days`;
 }
 
+const cleanName = (s) => { const t = String(s).replace(/\s+/g, ' ').trim().slice(0, 80); return t.toLowerCase() === UNSORTED.toLowerCase() ? '' : t; };
+
 // Fill in missing fields so older saves and AI-made decks always work.
 function normalizeCards(list) {
   const seen = new Set();
@@ -699,6 +836,8 @@ function normalizeCards(list) {
     if (!Array.isArray(c.history)) c.history = [];
     if (c.id == null || c.id === '' || seen.has(String(c.id))) c.id = newId();
     c.id = String(c.id);
+    c.chapter = c.chapter == null || typeof c.chapter === 'object' ? '' : cleanName(c.chapter);
+    if (!c.chapter) delete c.chapter;
     seen.add(c.id);
     out.push(c);
   }
@@ -707,6 +846,28 @@ function normalizeCards(list) {
 
 /* ---------------- state + storage ---------------- */
 let cards = [];
+let chaptersOff = new Set();
+try { const off = JSON.parse(localStorage.getItem(CH_OFF_KEY)); if (Array.isArray(off)) chaptersOff = new Set(off.map(String)); } catch (e) {}
+function saveOff() { try { localStorage.setItem(CH_OFF_KEY, JSON.stringify([...chaptersOff])); } catch (e) {} }
+
+const chapterOf = (c) => c.chapter || UNSORTED;
+const isOn = (c) => !chaptersOff.has(chapterOf(c));
+
+// Chapter names in study order ("2" before "10"), with unsorted cards last.
+function chapterNames() {
+  return [...new Set(cards.map(chapterOf))].sort((a, b) =>
+    (a === UNSORTED) - (b === UNSORTED) || a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+}
+function setChapter(c, name) { const t = cleanName(name); if (t) c.chapter = t; else delete c.chapter; }
+// "Searches" and "searches" are one chapter: the first spelling in the deck wins.
+function tidyChapters() {
+  const names = new Map();
+  for (const c of cards) {
+    if (!c.chapter) continue;
+    const k = c.chapter.toLowerCase();
+    if (names.has(k)) c.chapter = names.get(k); else names.set(k, c.chapter);
+  }
+}
 
 function load() {
   let stored = null;
@@ -714,10 +875,10 @@ function load() {
   if (stored) {
     try {
       const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) { cards = normalizeCards(parsed); return; }
+      if (Array.isArray(parsed)) { cards = normalizeCards(parsed); tidyChapters(); return; }
     } catch (e) {}
   }
-  cards = DEFAULT_QUESTIONS.map((c) => ({ ...c, history: [] }));
+  cards = [];
 }
 
 function save() {
@@ -763,11 +924,13 @@ function show(v) {
   view = v;
   $('view-dash').hidden = v !== 'dash';
   $('view-kb').hidden = v !== 'kb';
+  $('view-read').hidden = v !== 'read';
   $('view-study').hidden = v !== 'study';
   $('tab-dash').setAttribute('aria-selected', String(v === 'dash'));
   $('tab-kb').setAttribute('aria-selected', String(v === 'kb'));
   if (v === 'dash') renderDashboard();
   if (v === 'kb') renderCards();
+  if (v === 'read') renderReader();
   window.scrollTo({ top: 0 });
 }
 $('tab-dash').addEventListener('click', () => show('dash'));
@@ -790,13 +953,15 @@ function loadStats() { try { return JSON.parse(localStorage.getItem(STATS_KEY)) 
 function saveStats(st) { try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {} }
 
 function renderDashboard() {
+  renderChapters();
   const now = Date.now();
   const n = { z1: 0, z2: 0, z3: 0, z4: 0 };
   let vaultTotal = 0, nextDue = Infinity, today = 0;
   const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
   const dayIso = startOfDay.getTime();
   const lv = [0, 0, 0, 0];
-  for (const c of cards) {
+  const deck = cards.filter(isOn);
+  for (const c of deck) {
     if (c.level === 0) n.z1++;
     else if (c.level <= 3) { n.z2++; lv[c.level]++; }
     else if (c.level === 4) n.z3++;
@@ -813,7 +978,7 @@ function renderDashboard() {
     $('count-' + z).textContent = n[z];
     document.querySelector(`[data-start="${z}"]`).disabled = n[z] === 0;
   }
-  $('sub-z1').textContent = n.z1 ? `Up to ${BATCH_SIZE} per session` : 'All caught up';
+  $('sub-z1').textContent = n.z1 ? `${READ_BATCH} per round, read before testing` : 'All caught up';
   $('sub-z2').textContent = n.z2 ? `L1 ${lv[1]} · L2 ${lv[2]} · L3 ${lv[3]}` : 'Nothing in training';
   $('sub-z3').textContent = n.z3 ? 'Score 95% to vault' : 'Nothing to master';
   $('sub-z4').textContent = vaultTotal
@@ -823,13 +988,96 @@ function renderDashboard() {
 
   const totalDue = n.z1 + n.z2 + n.z3 + n.z4;
   $('greeting').textContent = cards.length === 0 ? 'Add some cards to begin'
+    : !deck.length ? 'Every chapter is switched off'
     : totalDue === 0 ? 'All caught up' : `${totalDue} card${totalDue === 1 ? '' : 's'} on the belt`;
   $('stats').innerHTML =
-    `<div class="stat"><b>${cards.length}</b><span>Cards</span></div>` +
+    `<div class="stat"><b>${deck.length}</b><span>${deck.length === cards.length ? 'Cards' : 'Cards on'}</span></div>` +
     `<div class="stat"><b>${vaultTotal}</b><span>In vault</span></div>` +
     `<div class="stat"><b>${today}</b><span>Today</span></div>` +
     `<div class="stat" title="Days in a row with at least one answer"><b>${dayStreak()}</b><span>Day streak</span></div>`;
 }
+
+/* ---------------- chapters ---------------- */
+let chapterRows = []; // names in the order drawn, so rows can refer to them by number
+function renderChapters() {
+  $('start-empty').hidden = cards.length > 0;
+  $('chapters').hidden = cards.length === 0;
+  if (!cards.length) return;
+  const now = Date.now(), info = new Map();
+  chapterRows = chapterNames();
+  for (const name of chapterRows) info.set(name, { n: 0, todo: 0, vault: 0, steps: 0 });
+  for (const c of cards) {
+    const i = info.get(chapterOf(c));
+    i.n++; i.steps += c.level;
+    if (c.level === 5) i.vault++;
+    if (c.level < 5 || c.nextReview <= now) i.todo++;
+  }
+  const unsorted = info.has(UNSORTED) ? info.get(UNSORTED).n : 0;
+  const on = chapterRows.filter((n) => !chaptersOff.has(n)).length;
+  $('chapters-note').textContent = unsorted === cards.length
+    ? 'Your cards have no chapters yet. Sort them to revise one topic at a time.'
+    : `${on} of ${chapterRows.length} on. Only chapters that are on go onto the belt.`;
+  $('ch-sort').hidden = unsorted === 0;
+  $('ch-list').innerHTML = chapterRows.map((name, k) => {
+    const i = info.get(name), off = chaptersOff.has(name);
+    return `<div class="ch${off ? ' off' : ''}"><label class="ch-label"><input type="checkbox" role="switch" class="switch" data-ch="${k}" ${off ? '' : 'checked'}>` +
+      `<span><span class="ch-name">${esc(name)}</span><br><span class="ch-meta">${i.n} card${i.n === 1 ? '' : 's'} · ${i.todo} to do · ${i.vault} in vault</span>` +
+      `<span class="ch-bar" style="display:block"><i style="width:${Math.round(i.steps / (i.n * 5) * 100)}%"></i></span></span></label>` +
+      `<span class="ch-btns"><button class="btn btn-sm" data-read="${k}" aria-label="${esc('Read ' + name)}">Read</button>` +
+      `<button class="btn btn-sm" data-only="${k}" aria-label="${esc('Revise only ' + name)}">Only</button></span></div>`;
+  }).join('');
+}
+function onlyChapter(name) { chaptersOff = new Set(chapterNames().filter((n) => n !== name)); saveOff(); }
+$('ch-list').addEventListener('change', (e) => {
+  const k = e.target.dataset.ch;
+  if (k == null) return;
+  if (e.target.checked) chaptersOff.delete(chapterRows[k]); else chaptersOff.add(chapterRows[k]);
+  saveOff();
+  renderDashboard();
+  const again = document.querySelector(`[data-ch="${k}"]`);
+  if (again) again.focus({ preventScroll: true });
+});
+$('ch-list').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.read != null) openReader(chapterRows[b.dataset.read]);
+  else { const name = chapterRows[b.dataset.only]; onlyChapter(name); renderDashboard(); toast(`Only "${name}" is on`); }
+});
+$('ch-all-on').addEventListener('click', () => { chaptersOff.clear(); saveOff(); renderDashboard(); });
+$('ch-all-off').addEventListener('click', () => { chaptersOff = new Set(chapterNames()); saveOff(); renderDashboard(); });
+$('empty-upload').addEventListener('click', () => $('upload-file').click());
+$('empty-add').addEventListener('click', () => { show('kb'); $('new-q').focus(); });
+
+/* ---------------- read a chapter (no testing, progress is untouched) ---------------- */
+let readerName = '', readerHide = false;
+function openReader(name) { readerName = name; show('read'); }
+function renderReader() {
+  const names = chapterNames();
+  if (readerName && !names.includes(readerName)) readerName = '';
+  $('reader-chapter').innerHTML = `<option value="">All chapters that are on</option>` + names.map((n) => `<option${n === readerName ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('reader-hide').textContent = readerHide ? 'Show answers' : 'Hide answers';
+  $('reader-hide').setAttribute('aria-pressed', String(readerHide));
+  let html = '';
+  for (const n of readerName ? [readerName] : names.filter((x) => !chaptersOff.has(x))) {
+    if (!readerName) html += `<h2 class="notes-chapter">${esc(n)}</h2>`;
+    for (const c of cards) {
+      if (chapterOf(c) !== n) continue;
+      html += `<article class="panel note-card"><h3>${esc(c.q)}</h3>` +
+        (readerHide ? `<button class="btn btn-sm" data-reveal>Show answer</button><p hidden>${esc(c.a)}</p>` : `<p>${esc(c.a)}</p>`) + `</article>`;
+    }
+  }
+  $('notes').innerHTML = html || '<div class="empty">Nothing to read here. Switch a chapter on or pick one above.</div>';
+}
+$('reader-back').addEventListener('click', () => show('dash'));
+$('reader-chapter').addEventListener('change', (e) => { readerName = e.target.value; renderReader(); });
+$('reader-hide').addEventListener('click', () => { readerHide = !readerHide; renderReader(); });
+$('notes').addEventListener('click', (e) => { const b = e.target.closest('[data-reveal]'); if (b) { b.nextElementSibling.hidden = false; b.remove(); } });
+$('reader-practise').addEventListener('click', () => {
+  if (readerName) onlyChapter(readerName);
+  const zone = ['z1', 'z2', 'z3', 'z4'].find((z) => poolFor(z).length);
+  if (zone) startSession(zone);
+  else { show('dash'); toast('Nothing is due in this chapter right now.'); }
+});
 
 document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => startSession(b.dataset.start)));
 
@@ -840,19 +1088,24 @@ const S = {
   mistakes: 0, lastLen: 0, failed: {},
   clickTarget: [], clickIndex: 0,
   zone: null, active: false, combo: 0, roundBest: 0,
-  waitingSince: 0, flowTimer: null, results: []
+  waitingSince: 0, flowTimer: null, results: [],
+  pass: 'test', queue: []
 };
 
-function startSession(zone) {
+// Cards waiting in a zone, from the chapters that are on.
+function poolFor(zone) {
   const now = Date.now();
-  let pool;
-  if (zone === 'z1') pool = cards.filter((c) => c.level === 0);
-  else if (zone === 'z2') pool = cards.filter((c) => c.level >= 1 && c.level <= 3);
-  else if (zone === 'z3') pool = cards.filter((c) => c.level === 4);
-  else pool = cards.filter((c) => isDue(c, now));
+  return cards.filter((c) => isOn(c) && (zone === 'z4' ? isDue(c, now) : zoneOf(c) === zone));
+}
+
+function startSession(zone) {
+  const pool = poolFor(zone);
   if (!pool.length) { toast('No cards in this zone right now.'); return false; }
   S.zone = zone;
-  S.batch = shuffle(pool).slice(0, BATCH_SIZE);
+  // New cards go through three passes: read them all, recall them all, then the test.
+  S.batch = shuffle(pool).slice(0, zone === 'z1' ? READ_BATCH : BATCH_SIZE);
+  S.pass = zone === 'z1' ? 'read' : 'test';
+  S.queue = [];
   S.index = 0;
   S.results = [];
   S.roundBest = S.combo;
@@ -882,6 +1135,13 @@ function renderRound() {
   const C = 113.1;
   $('ring-fill').style.strokeDashoffset = String(C - C * (total ? done / total : 0));
   $('study-progress').textContent = `${done}/${total}`;
+  if (S.pass !== 'test') {
+    const at = S.pass === 'read' ? S.index : total - S.queue.length;
+    $('ring-fill').style.strokeDashoffset = String(C - C * (at / total));
+    $('study-progress').textContent = `${Math.min(at + 1, total)}/${total}`;
+    $('round-txt').innerHTML = S.pass === 'read' ? 'Reading<small>No test yet, take your time</small>' : 'Recalling<small>Nothing is scored here</small>';
+    return;
+  }
   const left = total - done;
   $('round-txt').innerHTML = left > 0
     ? `${left} more to finish this round<small>Card ${Math.min(done + 1, total)} of ${total}</small>`
@@ -961,7 +1221,7 @@ function showSummary() {
   const secs = r.reduce((a, x) => a + (x.secs || 0), 0);
   const best = loadStats().bestCombo || 0;
   $('sum-title').textContent = avg >= 95 ? 'Flawless round' : avg >= 80 ? 'Round complete' : 'Round done, keep at it';
-  const more = poolSize(S.zone);
+  const more = poolFor(S.zone).length;
   $('sum-text').textContent = more
     ? `${more} card${more === 1 ? '' : 's'} still waiting in ${ZONES[S.zone].name}. Go again while it's fresh.`
     : `${ZONES[S.zone].name} is clear for now. Head back to the dashboard for the next zone.`;
@@ -979,28 +1239,28 @@ function showSummary() {
   if (more) startFlowWindow(); // the combo carries into the next round if you keep going
 }
 
-function poolSize(zone) {
-  const now = Date.now();
-  if (zone === 'z1') return cards.filter((c) => c.level === 0).length;
-  if (zone === 'z2') return cards.filter((c) => c.level >= 1 && c.level <= 3).length;
-  if (zone === 'z3') return cards.filter((c) => c.level === 4).length;
-  return cards.filter((c) => isDue(c, now)).length;
-}
-
 function setPhase(p) {
   S.phase = p;
-  $('ui-read').hidden = p !== 'read';
+  $('ui-read').hidden = !['read', 'recall', 'refresh'].includes(p);
   $('ui-click').hidden = p !== 'click';
   $('ui-type').hidden = p !== 'type';
   $('feedback').hidden = p !== 'feedback';
   $('summary').hidden = p !== 'summary';
   $('card-head').hidden = p === 'summary';
   $('alt-btn').hidden = true;
+  $('alt-btn').textContent = 'Dashboard';
+  $('skip-btn').hidden = p !== 'read' && p !== 'recall';
   const btn = $('action-btn'), hint = $('action-hint'), actions = $('actions');
   actions.hidden = p === 'click' || p === 'type';
   if (p === 'read') {
-    btn.innerHTML = `Ready to practise ${icon('i-arrow')}`;
-    hint.innerHTML = '<kbd>Enter</kbd> to begin';
+    const last = S.index >= S.batch.length - 1;
+    btn.innerHTML = `${last ? 'Now recall them' : 'Next card'} ${icon('i-arrow')}`;
+    hint.innerHTML = '';
+    $('alt-btn').textContent = 'Back';
+    $('alt-btn').hidden = S.index === 0;
+  } else if (p === 'refresh') {
+    btn.innerHTML = `Hide it and type ${icon('i-arrow')}`;
+    hint.innerHTML = '<kbd>Enter</kbd> when you are ready';
   } else if (p === 'feedback') {
     const last = S.index >= S.batch.length - 1;
     btn.innerHTML = last ? `Finish ${icon('i-check')}` : `Next card ${icon('i-arrow')}`;
@@ -1010,26 +1270,68 @@ function setPhase(p) {
 
 function loadCard() {
   stopTimers();
+  if (S.pass === 'read' && S.index >= S.batch.length) { S.pass = 'recall'; S.queue = S.batch.slice(); }
+  if (S.pass === 'recall') {
+    if (S.queue.length) { showRecall(false); return; }
+    S.pass = 'test'; S.index = 0;
+  }
   if (S.index >= S.batch.length) { showSummary(); return; }
   const c = S.card = S.batch[S.index];
   S.active = false;
   S.start = 0;
   renderRound();
   renderCombo();
+  showCardHead(c);
+  $('fb-legend').hidden = true;
+
+  if (S.pass === 'read') {
+    markActive(); // reading never costs you a combo
+    showAnswer('Step 1 · Read it through', c.a);
+    setPhase('read');
+    $('action-btn').focus({ preventScroll: true });
+  } else if (c.level === 0) {
+    setupClick(c.a);
+  } else if (c.level === 1) {
+    // The first typed test comes with one more look at the answer.
+    markActive();
+    showAnswer('Read it once more before you type', c.a);
+    setPhase('refresh');
+    $('action-btn').focus({ preventScroll: true });
+  } else {
+    setupTyping(c);
+  }
+}
+
+function showCardHead(c) {
   $('study-question').textContent = c.q;
   const z = zoneOf(c), zi = ZONES[z];
   const badge = $('zone-badge');
   badge.dataset.zone = z;
   badge.innerHTML = `${icon(zi.icon)}${zi.label} · ${z === 'z2' ? 'Level ' + c.level : zi.name}`;
-  $('fb-legend').hidden = true;
+}
 
-  if (c.level === 0) {
-    $('read-answer').textContent = c.a;
-    setPhase('read');
-    $('action-btn').focus({ preventScroll: true });
-  } else {
-    setupTyping(c);
-  }
+function showAnswer(label, text) {
+  $('read-label').textContent = label;
+  $('read-answer').classList.remove('recall-wait');
+  $('read-answer').textContent = text;
+}
+
+// Second pass: see the question alone, think of the answer, then check it.
+function showRecall(revealed) {
+  const c = S.card = S.queue[0];
+  S.active = false;
+  S.revealed = revealed;
+  markActive();
+  renderRound();
+  showCardHead(c);
+  showAnswer('Step 2 · Recall it', revealed ? c.a : 'Say the answer in your head or out loud, then check yourself.');
+  $('read-answer').classList.toggle('recall-wait', !revealed);
+  setPhase('recall');
+  $('action-btn').innerHTML = revealed ? `Got it ${icon('i-check')}` : 'Show answer';
+  $('action-hint').textContent = revealed ? 'Not yet brings it back at the end' : '';
+  $('alt-btn').textContent = 'Not yet';
+  $('alt-btn').hidden = !revealed;
+  $('action-btn').focus({ preventScroll: true });
 }
 
 // The clock starts on the first keystroke (or first word picked), not when the card appears.
@@ -1043,18 +1345,25 @@ function startClock(el) {
 const elapsed = () => S.start ? (Date.now() - S.start) / 1000 : 0;
 
 $('action-btn').addEventListener('click', () => {
-  if (S.phase === 'read') { markActive(); setupClick(S.card.a); }
+  if (S.phase === 'read') { S.index++; loadCard(); }
+  else if (S.phase === 'recall') { if (S.revealed) { S.queue.shift(); loadCard(); } else showRecall(true); }
+  else if (S.phase === 'refresh') setupTyping(S.card);
   else if (S.phase === 'feedback') { S.index++; loadCard(); }
   else if (S.phase === 'summary') {
     if (!$('action-btn').dataset.more || !startSession(S.zone)) endSession();
   }
 });
-$('alt-btn').addEventListener('click', endSession);
+$('alt-btn').addEventListener('click', () => {
+  if (S.phase === 'read') { S.index--; loadCard(); }
+  else if (S.phase === 'recall') { S.queue.push(S.queue.shift()); loadCard(); }
+  else endSession();
+});
+$('skip-btn').addEventListener('click', () => { S.pass = 'test'; S.index = 0; loadCard(); });
 
 document.addEventListener('keydown', (e) => {
   if (view !== 'study' || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Enter' && (S.phase === 'read' || S.phase === 'feedback' || S.phase === 'summary')) {
-    if (e.target.closest && e.target.closest('#alt-btn')) return;
+  if (e.key === 'Enter' && ['read', 'recall', 'refresh', 'feedback', 'summary'].includes(S.phase)) {
+    if (e.target.closest && e.target.closest('#alt-btn, #skip-btn')) return;
     if (e.target.closest && e.target.closest('#end-btn')) return;
     e.preventDefault();
     $('action-btn').click();
@@ -1345,14 +1654,21 @@ function showKeyHint() {
 }
 
 /* ---------------- knowledge base ---------------- */
-let filter = 'all', query = '';
+let filter = 'all', query = '', kbChapter = null; // null shows every chapter
+let shownCards = [];
 
 function renderCards() {
   const list = $('cards-list');
   const q = query.trim().toLowerCase();
-  const shown = cards.filter((c) => (filter === 'all' || zoneOf(c) === filter) &&
+  const names = chapterNames();
+  if (kbChapter !== null && !names.includes(kbChapter)) kbChapter = null;
+  $('kb-chapter').innerHTML = '<option value="-1">All chapters</option>' + names.map((n, i) => `<option value="${i}"${n === kbChapter ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('chapter-names').innerHTML = names.filter((n) => n !== UNSORTED).map((n) => `<option value="${esc(n)}">`).join('');
+  const shown = shownCards = cards.filter((c) => (filter === 'all' || zoneOf(c) === filter) &&
+    (kbChapter === null || chapterOf(c) === kbChapter) &&
     (!q || c.q.toLowerCase().includes(q) || c.a.toLowerCase().includes(q)));
   $('inv-count').textContent = shown.length === cards.length ? `(${cards.length})` : `(${shown.length} of ${cards.length})`;
+  $('move-shown').disabled = !shown.length;
   if (!shown.length) {
     list.innerHTML = `<div class="empty">${cards.length ? 'No cards match.' : 'No cards loaded. Add one, or upload a deck.'}</div>`;
     return;
@@ -1366,7 +1682,8 @@ function renderCards() {
     let meta = h.length ? `${h.length} attempt${h.length === 1 ? '' : 's'} · last ${last && last.score != null ? last.score + '%' : '—'}` : 'Not studied yet';
     if (c.level === 5) meta += c.nextReview <= now ? ' · due now' : ` · due in ${relTime(c.nextReview - now)}`;
     html += `<div class="item"><div>` +
-      `<span class="zb" data-zone="${z}">${icon(zi.icon)}${zl}</span>` +
+      `<span class="zb" data-zone="${z}">${icon(zi.icon)}${zl}</span> ` +
+      `<button class="ch-tag" data-move="${esc(c.id)}" title="Change chapter">${esc(chapterOf(c))}</button>` +
       `<p class="item-q">${esc(c.q)}</p><p class="item-a">${esc(c.a)}</p><p class="item-meta">${meta}</p>` +
       `</div><button class="btn btn-ghost btn-icon del" data-id="${esc(c.id)}" title="Delete card" aria-label="Delete card">${icon('i-trash')}</button></div>`;
   }
@@ -1375,6 +1692,8 @@ function renderCards() {
 
 // Delete needs two clicks: the first arms the button for 3 seconds.
 $('cards-list').addEventListener('click', (e) => {
+  const m = e.target.closest('[data-move]');
+  if (m) { openMove(cards.filter((c) => c.id === m.dataset.move)); return; }
   const b = e.target.closest('.del');
   if (!b) return;
   if (!b.classList.contains('armed')) {
@@ -1406,13 +1725,112 @@ $('add-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('new-q').value.trim(), a = $('new-a').value.trim();
   if (!q || !a) return;
-  cards.unshift({ q, a, id: newId(), level: 0, nextReview: 0, history: [] });
+  const card = { q, a, id: newId(), level: 0, nextReview: 0, history: [] };
+  const name = cleanName($('new-ch').value); // kept in the box for the next card
+  if (name) card.chapter = chapterNames().find((n) => n.toLowerCase() === name.toLowerCase()) || name;
+  cards.unshift(card);
   save();
   $('new-q').value = ''; $('new-a').value = '';
   $('new-q').focus();
   renderCards();
   toast('Added to Zone 1');
 });
+
+/* ----- move cards between chapters ----- */
+let moving = [];
+function openMove(list) {
+  if (!list.length) return;
+  moving = list;
+  $('move-title').textContent = list.length === 1 ? 'Move this card' : `Move ${list.length} cards`;
+  const same = list.every((c) => chapterOf(c) === chapterOf(list[0]));
+  $('move-name').value = same ? list[0].chapter || '' : '';
+  $('move-dlg').showModal();
+  $('move-name').select();
+}
+$('kb-chapter').addEventListener('change', (e) => { const i = Number(e.target.value); kbChapter = i < 0 ? null : chapterNames()[i]; renderCards(); });
+$('move-shown').addEventListener('click', () => openMove(shownCards));
+$('move-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const typedName = cleanName($('move-name').value);
+  const name = chapterNames().find((n) => n !== UNSORTED && n.toLowerCase() === typedName.toLowerCase()) || typedName;
+  for (const c of moving) setChapter(c, name);
+  save();
+  $('move-dlg').close();
+  renderCards();
+  toast(`Moved to ${name || UNSORTED}`);
+});
+
+/* ----- sort the deck into chapters ----- */
+let sortPlan = new Map();
+function planSort() {
+  const redo = $('sort-redo').checked;
+  const counts = new Map();
+  let none = 0;
+  sortPlan = new Map();
+  for (const c of cards) {
+    if (c.chapter && !redo) continue;
+    const name = guessChapter(c);
+    if (!name) { none++; continue; }
+    sortPlan.set(c, name);
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  const lines = [...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([n, k]) => `${n}: ${k}`);
+  if (none) lines.push(`No clear match, left as they are: ${none}`);
+  $('sort-preview').textContent = lines.join('\n') || 'Every card already has a chapter.';
+  $('sort-apply').disabled = !sortPlan.size;
+}
+function openSort() {
+  if (!cards.length) { toast('Add or upload some cards first.'); return; }
+  const sorted = cards.some((c) => c.chapter);
+  $('sort-intro').textContent = 'Your cards are matched to conveyancing topics by the words in them. This happens in your browser, and your progress is kept. You can move any card afterwards in the Knowledge Base.';
+  $('sort-redo').checked = false;
+  $('sort-redo-row').hidden = !sorted;
+  $('sort-reply').value = '';
+  planSort();
+  $('sort-dlg').showModal();
+}
+function sortDone(n) {
+  tidyChapters();
+  save();
+  $('sort-dlg').close();
+  show(view);
+  toast(`${n} card${n === 1 ? '' : 's'} sorted into chapters`);
+}
+$('open-sort').addEventListener('click', openSort);
+$('ch-sort').addEventListener('click', openSort);
+$('sort-redo').addEventListener('change', planSort);
+$('sort-apply').addEventListener('click', () => { for (const [c, name] of sortPlan) setChapter(c, name); sortDone(sortPlan.size); });
+
+function sortPrompt() {
+  return `Sort these study questions into chapters.
+
+RULES:
+1. Make between 5 and 20 chapters, in a sensible study order, and start each name with its number (e.g. "01 Introduction").
+2. Give every question exactly one chapter, and spell each chapter name the same way every time.
+3. Reply with ONLY a JSON object in a code block that maps each question's id to its chapter, like {"id1": "01 Introduction", "id2": "02 Next topic"}.
+
+QUESTIONS (id: question):
+${cards.map((c) => `${JSON.stringify(c.id)}: ${c.q.replace(/\s+/g, ' ')}`).join('\n')}`;
+}
+$('sort-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(sortPrompt()); toast('Prompt copied'); }
+  catch (e) { $('sort-reply').value = sortPrompt(); $('sort-reply').select(); toast('Copy the text in the box, then paste the reply over it.'); }
+});
+$('sort-reply-apply').addEventListener('click', () => {
+  const txt = $('sort-reply').value;
+  let map = null;
+  try { map = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch (e) {}
+  let n = 0;
+  if (map && typeof map === 'object') {
+    for (const c of cards) {
+      const name = Object.prototype.hasOwnProperty.call(map, c.id) ? map[c.id] : null;
+      if (typeof name === 'string' && cleanName(name)) { setChapter(c, name); n++; }
+    }
+  }
+  if (!n) { toast('No chapters found in that reply. Paste the whole JSON block.'); return; }
+  sortDone(n);
+});
+for (const id of ['sort-dlg', 'move-dlg']) $(id).addEventListener('click', (e) => { if (e.target === $(id) || e.target.closest('[data-close]')) $(id).close(); });
 
 /* ----- backup / upload / clear ----- */
 $('download-file').addEventListener('click', () => {
@@ -1444,21 +1862,34 @@ $('upload-file').addEventListener('change', async (e) => {
   let choice = 'replace';
   if (cards.length) {
     choice = await ask('Load this file?',
-      `"${file.name}" has ${incoming.length} card${incoming.length === 1 ? '' : 's'}. Replace your current ${cards.length} card${cards.length === 1 ? '' : 's'} (as a restored backup), or add the new cards to your deck?`,
-      [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Add to deck', value: 'merge' }, { label: 'Replace all', value: 'replace', kind: 'btn-primary' }]);
+      `"${file.name}" has ${incoming.length} card${incoming.length === 1 ? '' : 's'}. Replace your current ${cards.length} card${cards.length === 1 ? '' : 's'} (as a restored backup), or add it to your deck? Adding keeps your progress: cards you already have only pick up the file's chapters.`,
+      [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Add and update', value: 'merge' }, { label: 'Replace all', value: 'replace', kind: 'btn-primary' }]);
     if (!choice) return;
   }
   if (choice === 'merge') {
-    const ids = new Set(cards.map((c) => c.id));
-    for (const c of incoming) if (ids.has(c.id)) c.id = newId();
-    cards = cards.concat(incoming);
-    toast(`Added ${incoming.length} card${incoming.length === 1 ? '' : 's'}`);
+    const same = (c) => `${c.q}\n${c.a}`.toLowerCase().replace(/\s+/g, ' ');
+    const byId = new Map(cards.map((c) => [c.id, c])), byText = new Map(cards.map((c) => [same(c), c]));
+    const fresh = [];
+    let updated = 0;
+    for (const c of incoming) {
+      const clash = byId.get(c.id);
+      const mine = byText.get(same(c)) || (clash && clash.q === c.q ? clash : null);
+      if (mine) {
+        if (c.chapter && c.chapter !== mine.chapter) { mine.chapter = c.chapter; updated++; }
+        continue;
+      }
+      if (clash) c.id = newId();
+      fresh.push(c);
+    }
+    cards = cards.concat(fresh);
+    toast(`Added ${fresh.length} new, updated ${updated}`);
   } else {
     cards = incoming;
     toast('Progress loaded');
   }
+  tidyChapters();
   save();
-  renderCards();
+  show(view);
 });
 
 $('clear-data').addEventListener('click', async () => {
@@ -1466,7 +1897,7 @@ $('clear-data').addEventListener('click', async () => {
     [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Clear everything', value: 'yes', kind: 'btn-danger' }]);
   if (ok !== 'yes') return;
   cards = [];
-  save(); // stores an empty deck so the samples do not come back on reload
+  save();
   renderCards();
   toast('All data cleared');
 });
@@ -1507,7 +1938,6 @@ setInterval(() => { if (view === 'dash' && !document.hidden) renderDashboard(); 
 
 /* ----- init ----- */
 load();
-save();
 buildKeyboard();
 syncThemeIcon();
 renderDashboard();
