@@ -755,17 +755,21 @@ function guessChapter(card) {
   return best;
 }
 
-const AI_PROMPT = `I have a list of questions and answers. Please convert them into a raw JSON array formatted specifically for my Active Recall LMS app.
+const AI_PROMPT = `I have study material: either a list of questions and answers, or notes to turn into questions. Please convert it into a raw JSON array formatted specifically for my Active Recall LMS app, with every question filed under a chapter.
 
 RULES:
 1. Strip out any citation numbers, reference numbers (e.g., [662]), or extraneous fluff from the text.
-2. The output MUST be a valid JSON array of objects.
-3. Provide ONLY the raw JSON string in a code block. Do not write any explanations or conversational text before or after it.
-4. Each object must have exactly these keys:
+2. Before writing any questions, plan the chapters. If the material has its own chapters or sections, use those, in the same order. If not, group it by topic into 5 to 20 chapters (fewer if there are under 30 questions).
+3. Start each chapter name with its two-digit number so the chapters sort in study order (e.g., "01 Introduction", "02 Key terms"). Spell a chapter's name exactly the same way on every question in it, and keep it under 60 characters.
+4. Give every question exactly one chapter. Never leave the chapter out or blank, and do not use a "Miscellaneous" chapter.
+5. If I have given you questions and answers, keep their wording. If you are writing them from notes, keep each answer to one or two sentences so it can be typed from memory.
+6. The output MUST be a valid JSON array of objects, with all of chapter 01 first, then chapter 02, and so on.
+7. Provide ONLY the raw JSON string in a code block. Do not write any explanations or conversational text before or after it.
+8. Each object must have exactly these keys:
   - "q": The question string.
   - "a": The answer string.
   - "id": A unique string ID (e.g., "q1", "q2").
-  - "chapter": The chapter or topic the question belongs to. Group related questions, reuse the exact same name for each, and start each name with its number in study order (e.g., "01 Introduction").
+  - "chapter": The chapter name from your plan (e.g., "01 Introduction").
   - "level": The integer 0.
   - "nextReview": The integer 0.
   - "history": An empty array [].
@@ -780,11 +784,20 @@ Example Output Format:
     "level": 0,
     "nextReview": 0,
     "history": []
+  },
+  {
+    "q": "Which river runs through Paris?",
+    "a": "The Seine.",
+    "id": "q2",
+    "chapter": "02 Rivers",
+    "level": 0,
+    "nextReview": 0,
+    "history": []
   }
 ]
 
-Here are the questions and answers to process:
-[PASTE YOUR Q&A HERE]`;
+Here is the material to process:
+[PASTE YOUR QUESTIONS AND ANSWERS OR NOTES HERE]`;
 
 /* ---------------- helpers ---------------- */
 const $ = (id) => document.getElementById(id);
