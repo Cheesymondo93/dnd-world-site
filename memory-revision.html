@@ -1875,7 +1875,7 @@ $('upload-file').addEventListener('change', async (e) => {
   let choice = 'replace';
   if (cards.length) {
     choice = await ask('Load this file?',
-      `"${file.name}" has ${incoming.length} card${incoming.length === 1 ? '' : 's'}. Replace your current ${cards.length} card${cards.length === 1 ? '' : 's'} (as a restored backup), or add it to your deck? Adding keeps your progress: cards you already have only pick up the file's chapters.`,
+      `"${file.name}" has ${incoming.length} card${incoming.length === 1 ? '' : 's'}. Replace your current ${cards.length} card${cards.length === 1 ? '' : 's'} (as a restored backup), or add it to your deck? Adding keeps your progress: cards you already have pick up the file's chapters and any corrected answers.`,
       [{ label: 'Cancel', value: '', kind: 'btn-ghost' }, { label: 'Add and update', value: 'merge' }, { label: 'Replace all', value: 'replace', kind: 'btn-primary' }]);
     if (!choice) return;
   }
@@ -1888,7 +1888,10 @@ $('upload-file').addEventListener('change', async (e) => {
       const clash = byId.get(c.id);
       const mine = byText.get(same(c)) || (clash && clash.q === c.q ? clash : null);
       if (mine) {
-        if (c.chapter && c.chapter !== mine.chapter) { mine.chapter = c.chapter; updated++; }
+        const changed = c.a !== mine.a || (c.chapter && c.chapter !== mine.chapter);
+        mine.a = c.a;
+        if (c.chapter) mine.chapter = c.chapter;
+        if (changed) updated++;
         continue;
       }
       if (clash) c.id = newId();
