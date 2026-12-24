@@ -265,7 +265,7 @@ window.KEEP = (() => {
             ${e.nature ? '' : `<select class="line" data-nature aria-label="Nature"><option value="">Choose a nature…</option>${NATURES.map((n) => `<option>${n}</option>`).join('')}</select>`}
             ${e.state === 'dead' ? (e.bye ? `<h3>Goodbye</h3><p class="fp-bye">${esc(e.bye)}</p>` : '') : `<h3>Best friend</h3>${bf ? `<div class="fp-bf">${sprite(bf.species, '', mon(bf.species).name, bf.shiny)}<div><b>${esc(displayName(bf))}</b><p>${esc(pick([`${name} saves them the best bit of lunch.`, 'They share a blanket on cold nights.', 'They race to every signpost.', `${displayName(bf)} laughs at all of ${poss(name)} jokes.`, 'You can’t tell them off separately.', 'They watch the stars together.', 'They have a secret handshake.'], [e.k, bf.k].sort().join()))}</p></div></div><select class="line" data-bff aria-label="Best friend"><option value="">Choose for me</option>${pals.map((x) => `<option value="${esc(x.k)}" ${e.bff === x.k ? 'selected' : ''}>${esc(displayName(x))}</option>`).join('')}</select>` : '<p>Waiting for a second friend to come along.</p>'}`}
           </section><section><h3>Our story so far</h3><ul class="fp-ms">${ms.done.map(([, ic, t]) => `<li><span>${ic}</span>${esc(t)}</li>`).join('')}${ms.next.map(([, ic, t]) => `<li class="next"><span>${ic}</span>${esc(t)}</li>`).join('')}</ul>
-            <div class="toolbar">${e.state === 'dead' ? '' : `<button class="btn small" data-close>🩹 That was close!</button>${e.close ? '<button class="link-btn" data-unclose>take one back</button>' : ''}`}<button class="btn small ghost" data-page>Diary page</button></div></section></div>
+            <div class="toolbar">${e.state === 'dead' ? '' : `<button class="btn small" data-close>🩹 That was close!</button>${e.close ? '<button class="link-btn" data-unclose>take one back</button>' : ''}`}<button class="btn small" data-cards>${CARDS.unlocked(e) ? '✨ Full art card' : '🃏 Their card'}</button><button class="btn small ghost" data-page>Diary page</button></div></section></div>
       </article>`;
     boardEditor(box.querySelector('.fp-host'), 'f:' + e.k, marksHtml(e), 'b-friend', 15);
     const again = () => renderFriends(box);
@@ -277,6 +277,7 @@ window.KEEP = (() => {
     box.querySelector('[data-close]')?.addEventListener('click', () => { setEnc(e.k, { close: (e.close || 0) + 1 }); toast(`Phew! Well done, ${name}.`); again(); after(); });
     box.querySelector('[data-unclose]')?.addEventListener('click', () => { setEnc(e.k, { close: e.close - 1 }); again(); });
     box.querySelector('[data-page]').addEventListener('click', () => openMonPage(e.k));
+    box.querySelector('[data-cards]').addEventListener('click', () => CARDS.open(e.k, CARDS.unlocked(e) ? 'full' : 'card'));
   }
 
   /* ======================== PARTY CAMP ======================== */
@@ -481,12 +482,12 @@ window.KEEP = (() => {
   }
 
   /* ======================== THE TAB ======================== */
-  const VIEWS = [['camp', '🏕️ Camp', 'Sit down for a while. Everyone’s here.'], ['friends', '🐾 Friendship', 'The marks your friends have left on you.'], ['stickers', '⭐ Stickers', 'Earn them on the road, stick them anywhere.']];
+  const VIEWS = [['camp', '🏕️ Camp', 'Sit down for a while. Everyone’s here.'], ['friends', '🐾 Friendship', 'The marks your friends have left on you.'], ['stickers', '⭐ Stickers', 'Earn them on the road, stick them anywhere.'], ['cards', '🃏 Cards', 'A card for everyone, with a picture you make together.']];
   function render(page) {
     const v = VIEWS.find((x) => x[0] === K().view) || VIEWS[0];
     page.innerHTML = headHtml('Keepsakes', esc(v[2])) + `<div class="kp-tabs" role="tablist" aria-label="Keepsakes">${VIEWS.map(([id, n]) => `<button role="tab" aria-selected="${id === v[0]}" data-view="${id}">${n}</button>`).join('')}</div><div class="kp-body"></div>`;
-    page.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === 'friends') friendAt = null; KW().view = b.dataset.view; save(); renderPage(); }));
-    ({ camp: renderCamp, friends: renderFriends, stickers: renderStickers })[v[0]](page.querySelector('.kp-body'));
+    page.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === 'friends') friendAt = null; if (b.dataset.view === 'cards') CARDS.home(); KW().view = b.dataset.view; save(); renderPage(); }));
+    ({ camp: renderCamp, friends: renderFriends, stickers: renderStickers, cards: CARDS.render })[v[0]](page.querySelector('.kp-body'));
   }
-  return { render, after, nickButton, coverHtml, coverArt, drawCoverArt, gardenHtml, wireGarden, graveFlower, whereField };
+  return { render, after, nickButton, coverHtml, coverArt, drawCoverArt, gardenHtml, wireGarden, graveFlower, whereField, openFriend: (k) => { friendAt = k; KW().view = 'friends'; save(); renderPage(); window.scrollTo(0, 0); }, friend: { milestones, bestFriend, markOf, PERSON } }; // friend: used by cards.js
 })();

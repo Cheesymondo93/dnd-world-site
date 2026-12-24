@@ -1,0 +1,59 @@
+/* Memento cards for nuzlocke-diary.html: the binder, the card maker and the print sheets. */
+.kp-tabs { overflow-x: auto; }
+.kp-chip small { opacity: .65; font-size: .85em; }
+.cd-img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 1397; border-radius: 4.6% / 3.3%; background: linear-gradient(110deg, var(--paper-2) 30%, var(--card) 50%, var(--paper-2) 70%) 0 0 / 220% 100%; box-shadow: 0 1px 2px rgba(30,15,25,.35), 0 8px 18px rgba(30,15,25,.22); }
+.cd-img:not(.ready) { animation: cdwait 1.4s linear infinite; }
+@keyframes cdwait { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+
+/* ---------- Binder ---------- */
+.cd-binder { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 18px; padding: 18px; border-radius: 18px; background: var(--paper-2); border: 1.5px solid var(--rule); }
+.cd-pocket { position: relative; display: block; padding: 0; border: none; background: transparent; text-align: center; min-width: 0; }
+.cd-pocket .cd-img { transition: transform .18s; } .cd-pocket:hover .cd-img { transform: translateY(-5px) rotate(-.7deg); }
+.cd-cap { display: block; margin-top: 8px; line-height: 1.2; } .cd-cap b { font-size: 1.05rem; overflow-wrap: anywhere; } .cd-cap i { display: block; font: 700 .8rem var(--ui); color: var(--ink-2); }
+.cd-leaves { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 16px; font: 700 .95rem var(--ui); } .cd-leaves .btn:disabled, .cd-print .btn:disabled { opacity: .4; cursor: default; }
+.cd-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.cd-pick { display: flex; align-items: center; gap: 6px; text-align: left; padding: 4px 34px 4px 6px; min-height: 58px; position: relative; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); line-height: 1.15; }
+.cd-pick img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; } .cd-pick span { min-width: 0; } .cd-pick b { overflow-wrap: anywhere; } .cd-pick i { display: block; font: 700 .75rem var(--ui); color: var(--ink-2); }
+.cd-pick::after { content: "✓"; position: absolute; right: 9px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 800 .8rem var(--ui); }
+.cd-pick[aria-pressed="false"] { background: transparent; } .cd-pick[aria-pressed="false"] > * { opacity: .5; } .cd-pick[aria-pressed="false"]::after { content: ""; background: transparent; border: 2px solid var(--ink-2); }
+
+/* ---------- Maker ---------- */
+.cd-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 520px; margin: 4px 0 16px; }
+.cd-kinds button { padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--card); font: 800 .95rem var(--ui); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.cd-kinds button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cd-make { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 30px; align-items: start; }
+.cd-side { position: sticky; top: 14px; }
+.cd-stage { position: relative; max-width: 380px; margin: 0 auto; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out; }
+.cd-stage .cd-img { box-shadow: 0 2px 4px rgba(30,15,25,.4), 0 18px 40px rgba(30,15,25,.35); }
+.cd-foil { position: absolute; inset: 0; border-radius: 4.6% / 3.3%; pointer-events: none; opacity: 0; transition: opacity .25s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(255,255,255,.75), transparent 45%); }
+.cd-stage:hover .cd-foil { opacity: .7; }
+.cd-stage.shine .cd-foil { opacity: .3; mix-blend-mode: color-dodge; background: linear-gradient(115deg, #ff7eb3 0%, #ffd86b 18%, #8dffb0 36%, #72d8ff 54%, #c38bff 72%, #ff7eb3 90%) var(--fx, 30%) var(--fy, 30%) / 260% 260%; }
+.cd-stage.shine:hover .cd-foil { opacity: .42; }
+.cd-acts { justify-content: center; margin-top: 16px; }
+.cd-crop { display: grid; gap: 4px; max-width: 340px; margin: 8px auto 0; } .cd-crop label { display: grid; grid-template-columns: 112px 1fr; align-items: center; font-size: .98rem; color: var(--ink-2); } .cd-crop input { width: 100%; height: 30px; accent-color: var(--accent); }
+.cd-form section { margin-bottom: 26px; } .cd-form h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-family: var(--hand); font-size: calc(1.65rem * var(--hs)); line-height: 1.15; }
+.cd-form h3 span { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font: 800 1rem var(--ui); }
+.cd-form textarea { width: 100%; resize: vertical; }
+.cd-ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.cd-ideas button { text-align: left; padding: 9px 13px 11px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); line-height: 1.28; display: flex; flex-direction: column; gap: 2px; }
+.cd-ideas button:hover { border-color: var(--accent); } .cd-ideas button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cd-ideas b { font-size: 1.1rem; } .cd-ideas span { color: var(--ink-2); font-size: .95rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cd-wears { display: flex; flex-wrap: wrap; gap: 6px; }
+.cd-locked { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; max-width: 720px; } .cd-locked > div:last-child { flex: 1 1 280px; } .cd-locked h3 { font-family: var(--hand); font-size: calc(1.9rem * var(--hs)); line-height: 1.15; margin: 0; }
+.cd-back { position: relative; width: 210px; aspect-ratio: 1000 / 1397; border-radius: 12px; border: 3px dashed var(--gold); background: var(--paper-2); display: grid; place-items: center; }
+.cd-back img { width: 170px; height: 170px; image-rendering: pixelated; filter: brightness(0); opacity: .3; } .cd-back span { position: absolute; bottom: 14px; font-size: 1.6rem; }
+
+/* ---------- Print ---------- */
+.cd-print { margin: 6px 0 18px; } .cd-print .toolbar { margin-top: 12px; }
+#card-print { display: none; }
+@media (max-width: 860px) { .cd-make { grid-template-columns: minmax(0, 1fr); gap: 22px; } .cd-side { position: static; } .cd-stage { max-width: 320px; } }
+@media (max-width: 560px) { .cd-binder { grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 10px; } .cd-ideas { grid-template-columns: 1fr; } .kp-tabs button { padding: 9px 12px; } }
+@media (prefers-reduced-motion: reduce) { .cd-img:not(.ready) { animation: none; } .cd-pocket .cd-img, .cd-stage { transition: none; } }
+@media print {
+  html:has(body.card-printing), body.card-printing { background: #fff !important; margin: 0; padding: 0; min-height: 0; }
+  body.card-printing > *:not(#card-print) { display: none !important; }
+  body.card-printing #card-print { display: block; }
+  .cp-page { position: relative; overflow: hidden; break-after: page; background: #fff; } .cp-page:last-child { break-after: auto; }
+  .cp-page img, .cp-page i { position: absolute; display: block; } .cp-page i { background: #999; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

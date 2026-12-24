@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="52 (hearts and training on each page)">
+<meta name="diary-version" content="53 (memento cards)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -696,6 +696,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </style>
 <link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=51">
+<link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=53">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 </head>
 <body>
@@ -713,13 +714,15 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/sword.js?v=49"></script>
 <script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
 <script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
-<script src="./assets/nuzlocke/guide.js?v=51"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/guide.js?v=53"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=52"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-art.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-scenes.js?v=51"></script>
-<script src="./assets/nuzlocke/keepsakes.js?v=51"></script>
+<script src="./assets/nuzlocke/keepsakes.js?v=53"></script>
+<script src="./assets/nuzlocke/cards-scenes.js?v=53"></script>
+<script src="./assets/nuzlocke/cards.js?v=53"></script><!-- memento cards: the maker, the binder and the print sheets -->
 <script>
 /* ============================================================================
  * GAMES
@@ -1280,7 +1283,7 @@ function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
   document.getElementById('sp-mini')?.remove();
   ({ next: Guide.renderNext, encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, keepsakes: KEEP.render, cover: renderSettings })[tab](page);
-  KEEP.after();
+  KEEP.after(); CARDS.after();
 }
 
 /* ---------- Encounters ---------- */
@@ -1410,7 +1413,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 52 · Mark hearts and tick off Super Training on each Pokémon’s own page (Omega Ruby and Alpha Sapphire).</p>`;
+  html += `<p class="source">Diary version 53 · Make a memento card of every Pokémon and print the set: Keepsakes, then Cards.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1665,7 +1668,7 @@ function openMonPage(k) {
         ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
         ${evoGuideHtml(e.species)}
         ${G.amie ? carePanelHtml({ ...e, k }) : ''}
-        <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
+        <div class="evo-row"><button class="btn small" id="mp-card">🃏 Make their card</button><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
         <div class="form-grid">
           <div class="field"><label for="mp-nick">Nickname</label><span class="nick-cell"><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24">${KEEP.nickButton(k)}</span></div>
           <div class="field"><label for="mp-gender">Gender</label><select class="line" id="mp-gender"><option value="">–</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></div>
@@ -1732,6 +1735,7 @@ function openMonPage(k) {
       const s = document.getElementById('mp-spr'); if (s) s.classList.add('sparkle');
       confetti(); toast(`Congratulations! ${displayName(encOf(k))} evolved into ${mon(to).name}!`);
     }));
+    box.querySelector('#mp-card').addEventListener('click', () => { close(); CARDS.open(k); });
     box.querySelector('#mp-change').addEventListener('click', () => {
       const area = allAreas().find((a) => a.k === k) || { k, n: areaName(k), m: [] };
       close(); openPicker(area);
