@@ -307,7 +307,7 @@ window.KEEP = (() => {
   }
   function runCamp(box, who, time) {
     const camp = box.querySelector('.camp'), floor = box.querySelector('.camp-floor'), say = box.querySelector('.camp-say'), still = calm();
-    const Y0 = 69, Y1 = 95, rand = (a, b) => a + Math.random() * (b - a), items = [];
+    const Y0 = 69, Y1 = 92, rand = (a, b) => a + Math.random() * (b - a), items = [];
     // keep feet out of the campfire
     const clear = (x, y) => Math.hypot((x - 50) / 11, (y - 76) / 6) > 1;
     const spot = () => { let best = [20, 88], room = -1; for (let i = 0; i < 12; i++) { const x = rand(7, 93), y = rand(Y0, Y1); if (!clear(x, y)) continue; const gap = Math.min(99, ...actors.map((a) => Math.hypot(a.tx - x, (a.ty - y) * 1.5))); if (gap > 13) return [x, y]; if (gap > room) { room = gap; best = [x, y]; } } return best; };
@@ -381,6 +381,19 @@ window.KEEP = (() => {
       if (r < .9) { hop(a); if (Math.random() < .4) bubble(a, SAY[a.mood][0]); }
       a.wait = rand(1.5, 4.5);
     };
+    // friends standing on top of each other shuffle apart, so everyone can be seen
+    const makeRoom = (dt) => {
+      const W = camp.clientWidth, step = 9 * dt;
+      actors.forEach((a) => { if (!a.goal && !clear(a.tx, a.ty)) a.tx = 50 + (a.tx < 50 ? -1 : 1) * 12; }); // nudged into the campfire: step back out
+      actors.forEach((a, i) => actors.slice(i + 1).forEach((b) => {
+        if (a.goal || b.goal || Math.abs(a.y - b.y) > Math.max(13, Math.max(a.im.clientHeight, b.im.clientHeight) * .7 / camp.clientHeight * 100)) return;
+        const need = Math.min(17, (a.im.clientWidth + b.im.clientWidth) * .43 / W * 100), gap = b.x - a.x;
+        if (Math.abs(gap) >= need) return;
+        const dir = gap < 0 ? -1 : 1, move = Math.min(step, (need - Math.abs(gap)) / 2);
+        [[a, -dir], [b, dir]].forEach(([p, d]) => { const x = Math.max(6, Math.min(94, p.x + d * move)), by = x - p.x; p.x = x; p.tx = Math.max(6, Math.min(94, p.tx + by));
+          const y = Math.max(Y0, Math.min(Y1, p.y + (a.y <= b.y ? d * dir : -d * dir) * step * .5)); p.ty = Math.max(Y0, Math.min(Y1, p.ty + y - p.y)); p.y = y; place(p); });
+      }));
+    };
     let last = 0;
     const tick = (t) => {
       if (!camp.isConnected) return;
@@ -401,6 +414,7 @@ window.KEEP = (() => {
           a.wait -= dt; if (a.wait <= 0) think(a);
         }
       });
+      makeRoom(dt);
     };
     requestAnimationFrame((t) => { last = t; tick(t); });
   }
