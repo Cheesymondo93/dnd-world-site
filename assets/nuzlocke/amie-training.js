@@ -81,21 +81,32 @@ function careCardHtml() {
 function wireCareCard(page) {
   page.querySelector('#open-care')?.addEventListener('click', () => { ui.care = true; renderPage(); window.scrollTo(0, 0); });
 }
-function careLineHtml(e) { // on a Pokémon's own page
-  const p = trainPlan(e);
-  return `<p class="note">🏋️ Super Training: max <b>${CARE_STATS[p.main[0]].n}</b>, then <b>${CARE_STATS[p.main[1]].n}</b>. More on the Team page, under Pokémon-Amie & Super Training.</p>`;
+/* Hearts and training on a Pokémon's own page. The same ticks as the Amie & Super Training page. */
+function carePanelHtml(e) {
+  return e.state === 'dead' ? '' : `<section class="care-mon care-panel" data-k="${esc(e.k)}"><h3 class="care-h">Super Training & hearts</h3>${careBodyHtml(e)}</section>`;
+}
+function wireCarePanel(box, k) {
+  const wire = () => { const el = box.querySelector('.care-panel'); if (el) wireCare(el, k, carePanelHtml); };
+  wire();
+  ['#mp-nature', '#mp-lvl', '#mp-state'].forEach((id) => box.querySelector(id)?.addEventListener('change', () => { // these change the plan or the numbers
+    const el = box.querySelector('.care-panel'); if (el) { el.outerHTML = carePanelHtml({ ...encOf(k), k }); wire(); }
+  }));
 }
 
 /* ---------- The page ---------- */
-function careMonHtml(e) {
-  const p = trainPlan(e), c = e.care || {}, t = c.t || {}, h = c.h || 0, m = mon(e.species), lv = myLevel(e) || 5, noAmie = rule('noAmie');
+function careBodyHtml(e) {
+  const p = trainPlan(e), c = e.care || {}, t = c.t || {}, h = c.h || 0, lv = myLevel(e) || 5, noAmie = rule('noAmie');
   const step = (id, s, title, sub) => `<li><label><input type="checkbox" data-train="${id}" ${t[id] ? 'checked' : ''}><span><b>${CARE_STATS[s].ic} ${title}</b><small>${sub}</small></span></label></li>`;
   const max = (s) => step(s, s, `Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bot}, Level 3, 21 times. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
-  return `<div class="care-mon" data-k="${esc(e.k)}">
-    <div class="care-top">${sprite(e.species, '', m.name, e.shiny)}<div><b>${esc(displayName(e))}</b><small>${esc(m.name)}${p.sp !== e.species ? ` · planned as ${esc(mon(p.sp).name)}` : ''}${e.nature ? ` · ${esc(e.nature)}` : ''}</small></div></div>
-    <ul class="care-steps">${max(p.main[0])}${max(p.main[1])}${step('last', p.last, `Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.')}</ul>
+  return `<ul class="care-steps">${max(p.main[0])}${max(p.main[1])}${step('last', p.last, `Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.')}</ul>
     <p class="care-why">${esc(p.why)}${canBranch(e.species) ? ' It can evolve more than one way, so check this again before you train it.' : ''}</p>
-    <div class="care-hearts" role="group" aria-label="${esc(displayName(e))}’s Pokémon-Amie hearts">${[1, 2, 3, 4, 5].map((n) => `<button data-heart="${n}" class="${n <= h ? 'on' : ''}" aria-pressed="${n <= h}" aria-label="${n} heart${n > 1 ? 's' : ''}">${n <= h ? '♥' : '♡'}</button>`).join('')}<small>${noAmie && h >= 2 ? 'Your rules say to stay below two hearts. Hearts never go down, so be careful with this one.' : CARE_HEARTS[h]}</small></div>
+    <div class="care-hearts" role="group" aria-label="${esc(displayName(e))}’s Pokémon-Amie hearts">${[1, 2, 3, 4, 5].map((n) => `<button data-heart="${n}" class="${n <= h ? 'on' : ''}" aria-pressed="${n <= h}" aria-label="${n} heart${n > 1 ? 's' : ''}">${n <= h ? '♥' : '♡'}</button>`).join('')}<small>${noAmie && h >= 2 ? 'Your rules say to stay below two hearts. Hearts never go down, so be careful with this one.' : CARE_HEARTS[h]}</small></div>`;
+}
+function careMonHtml(e) {
+  const m = mon(e.species), sp = finalForm(e.species);
+  return `<div class="care-mon" data-k="${esc(e.k)}">
+    <div class="care-top">${sprite(e.species, '', m.name, e.shiny)}<div><b>${esc(displayName(e))}</b><small>${esc(m.name)}${sp !== e.species ? ` · planned as ${esc(mon(sp).name)}` : ''}${e.nature ? ` · ${esc(e.nature)}` : ''}</small></div></div>
+    ${careBodyHtml(e)}
   </div>`;
 }
 const careTable = (head, rows, hi = -1) => `<div class="care-scroll"><table class="care-table"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === hi ? 'hi' : ''}">${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -190,14 +201,14 @@ function renderCare(page) {
   page.innerHTML = html;
   wireFolds(page);
   page.querySelector('#care-back').addEventListener('click', () => { ui.care = false; renderPage(); window.scrollTo(0, 0); });
-  page.querySelectorAll('.care-mon').forEach(wireCareMon);
+  page.querySelectorAll('.care-mon').forEach((card) => wireCare(card, card.dataset.k, careMonHtml));
 }
-function wireCareMon(card) {
-  const k = card.dataset.k;
+/* Saves ticks and hearts, then redraws just that card with `html`. */
+function wireCare(card, k, html) {
   const put = (patch, focus) => {
     setEnc(k, { care: { ...(encOf(k).care || {}), ...patch } });
-    const box = document.createElement('div'); box.innerHTML = careMonHtml({ k, ...encOf(k) });
-    const fresh = box.firstElementChild; card.replaceWith(fresh); wireCareMon(fresh); fresh.querySelector(focus)?.focus();
+    const box = document.createElement('div'); box.innerHTML = html({ ...encOf(k), k });
+    const fresh = box.firstElementChild; card.replaceWith(fresh); wireCare(fresh, k, html); fresh.querySelector(focus)?.focus();
   };
   card.querySelectorAll('[data-train]').forEach((c) => c.addEventListener('change', () => put({ t: { ...((encOf(k).care || {}).t || {}), [c.dataset.train]: c.checked ? 1 : 0 } }, `[data-train="${c.dataset.train}"]`)));
   card.querySelectorAll('[data-heart]').forEach((b) => b.addEventListener('click', () => {

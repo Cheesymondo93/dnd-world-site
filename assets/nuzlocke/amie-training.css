@@ -35,3 +35,5 @@
 .care-table th { background: var(--paper-2); font-weight: 700; }
 .care-table tr.hi td { background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
 .care-h { font-family: var(--hand); font-weight: 400; font-size: calc(1.5rem * var(--hs)); margin: 16px 0 0; line-height: 1.2; }
+.care-panel { margin: 10px 0; }
+.care-panel .care-h { margin: 0; }

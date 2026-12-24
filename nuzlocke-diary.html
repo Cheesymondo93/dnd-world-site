@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="51 (keepsakes)">
+<meta name="diary-version" content="52 (hearts and training on each page)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -694,7 +694,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
-<link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=50">
+<link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=51">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 </head>
@@ -714,7 +714,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
 <script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
 <script src="./assets/nuzlocke/guide.js?v=51"></script><!-- next on your journey, search, undo, backup -->
-<script src="./assets/nuzlocke/amie-training.js?v=50"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
+<script src="./assets/nuzlocke/amie-training.js?v=52"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-art.js?v=51"></script>
@@ -1410,7 +1410,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 51 · New Keepsakes tab: a party camp, friendship pages and stickers. Plus a ✨ nickname helper and a memory garden.</p>`;
+  html += `<p class="source">Diary version 52 · Mark hearts and tick off Super Training on each Pokémon’s own page (Omega Ruby and Alpha Sapphire).</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1664,7 +1664,7 @@ function openMonPage(k) {
           ${hist.length > 1 ? `<div class="history">${hist.map(esc).join(' → ')}</div>` : ''}</div></div>
         ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
         ${evoGuideHtml(e.species)}
-        ${G.amie ? careLineHtml(e) : ''}
+        ${G.amie ? carePanelHtml({ ...e, k }) : ''}
         <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
         <div class="form-grid">
           <div class="field"><label for="mp-nick">Nickname</label><span class="nick-cell"><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24">${KEEP.nickButton(k)}</span></div>
@@ -1711,6 +1711,7 @@ function openMonPage(k) {
     bind('#mp-notes', 'notes'); bind('#mp-death', 'death');
     box.querySelector('#mp-gender').addEventListener('change', (ev) => setEnc(k, { gender: ev.target.value }));
     box.querySelector('#mp-nature').addEventListener('change', (ev) => setEnc(k, { nature: ev.target.value }));
+    if (G.amie) wireCarePanel(box, k);
     wireMarkField(box, k);
     box.querySelector('#mp-shiny').addEventListener('change', (ev) => { setEnc(k, { shiny: ev.target.checked }); save(); const s = box.querySelector('#mp-spr'); if (s) s.src = spriteUrl(mon(encOf(k).species).sprite, ev.target.checked); });
     box.querySelector('#mp-partner')?.addEventListener('change', (ev) => {
