@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="53 (memento cards)">
+<meta name="diary-version" content="54 (memento cards and more special looks)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -695,8 +695,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 }
 </style>
 <link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
-<link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=51">
-<link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=53">
+<link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=53">
+<link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 </head>
 <body>
@@ -714,16 +714,16 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/sword.js?v=49"></script>
 <script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
 <script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
-<script src="./assets/nuzlocke/guide.js?v=53"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/guide.js?v=54"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=52"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
-<script src="./assets/nuzlocke/looks.js?v=53"></script><!-- special looks for AI pictures -->
-<script src="./assets/nuzlocke/keepsakes-marks.js?v=51"></script>
-<script src="./assets/nuzlocke/keepsakes-names.js?v=51"></script>
-<script src="./assets/nuzlocke/keepsakes-art.js?v=51"></script>
-<script src="./assets/nuzlocke/keepsakes-scenes.js?v=51"></script>
-<script src="./assets/nuzlocke/keepsakes.js?v=53"></script>
-<script src="./assets/nuzlocke/cards-scenes.js?v=53"></script>
-<script src="./assets/nuzlocke/cards.js?v=53"></script><!-- memento cards: the maker, the binder and the print sheets -->
+<script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
+<script src="./assets/nuzlocke/keepsakes-marks.js?v=53"></script>
+<script src="./assets/nuzlocke/keepsakes-names.js?v=53"></script>
+<script src="./assets/nuzlocke/keepsakes-art.js?v=53"></script>
+<script src="./assets/nuzlocke/keepsakes-scenes.js?v=53"></script>
+<script src="./assets/nuzlocke/keepsakes.js?v=54"></script>
+<script src="./assets/nuzlocke/cards-scenes.js?v=54"></script>
+<script src="./assets/nuzlocke/cards.js?v=54"></script><!-- memento cards: the maker, the binder and the print sheets -->
 <script>
 /* ============================================================================
  * GAMES
@@ -1139,7 +1139,7 @@ function bookHtml(d, extraClass = '') {
       <span class="strap"></span>
       <span class="label"><span class="t">${esc(d.title)}</span><span class="s">${esc(adventureOf(d))}</span></span>
       <span class="sticker">${STICKERS[d.cover.sticker] || ''}</span>
-      <span class="hint">Tap to open</span>${KEEP.coverHtml(d)}<!--k-->
+      <span class="hint">Tap to open</span>
     </button>
   </div>`;
 }
@@ -1282,7 +1282,7 @@ function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
   document.getElementById('sp-mini')?.remove();
   ({ next: Guide.renderNext, encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, keepsakes: KEEP.render, cover: renderSettings })[tab](page);
-  KEEP.after(); CARDS.after();
+  CARDS.after();
 }
 
 /* ---------- Encounters ---------- */
@@ -1412,7 +1412,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 53 · Make a memento card of every Pokémon and print the set: Keepsakes, then Cards.</p>`;
+  html += `<p class="source">Diary version 54 · Make a memento card of every Pokémon and print the set (Keepsakes, then Cards), with many more special looks to choose from.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1806,7 +1806,7 @@ function renderTeam(page) {
     card.querySelector('[data-act="lvl"]').addEventListener('change', (ev) => setLvl(+ev.target.value));
     card.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
     card.querySelector('[data-act="mark"]').addEventListener('click', () => modal(`<h2>${esc(displayName(encOf(k)))}’s special look</h2>
-      <p class="note">Pick one detail that makes ${esc(displayName(encOf(k)))} unmistakably yours. Every AI prompt describes it the same way, so it shows up in every picture.</p>${markFieldHtml(encOf(k))}`, (box) => wireMarkField(box, k), () => renderPage()));
+      <p class="note">Pick one or two details that make ${esc(displayName(encOf(k)))} unmistakably yours. Every AI prompt describes it the same way, so it shows up in every picture.</p>${markFieldHtml(encOf(k))}`, (box) => wireMarkField(box, k), () => renderPage()));
     card.querySelector('[data-act="move"]').addEventListener('click', () => {
       const e = encOf(k);
       if (e.state !== 'team' && partyCount() >= 6) return toast('Your party is full (6). Box someone first.');
@@ -2704,7 +2704,6 @@ function drawCover(ctx, d, ca, x, y, w, h) {
   ctx.font = F.ui(Math.round(15 * k), 700); ctx.fillStyle = '#6d5c55'; ctx.fillText(adventureOf(d), 0, 36 * k);
   ctx.restore();
   if (ca && ca.sticker) { ctx.save(); ctx.translate(x + w * 0.34 + 42 * k, y + h * 0.87 - 42 * k); ctx.rotate(-0.14); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6 * k; ctx.shadowOffsetY = 4 * k; ctx.drawImage(ca.sticker, -42 * k, -42 * k, 84 * k, 84 * k); ctx.restore(); }
-  if (ca && ca.keep) KEEP.drawCoverArt(ctx, ca.keep, x, y, w, h);
 }
 function drawInside(ctx, d, x, y, w, h) { /* the first page you see when the diary is open */
   const k = w / 340;
@@ -2751,7 +2750,7 @@ function shelfSlide(pal, mood, stats, credit) {
   const slots = books.map((b) => { const w = spineW(b) * sc, s = { b, x: cx, w, h: spineH(b) * Math.max(0.8, sc) }; cx += w + 8 * sc; return s; });
   const mine = slots.find((s) => s.b.id === d.id);
   const BW = 380, BH = BW * 4 / 3, BX = SW / 2 - BW / 2, BY = 360 - BH / 2 + 40;
-  return { kind: 'shelf', dur: 16, tr: 'black', need: [], prep: () => Promise.all(books.map((b) => (b.id === d.id ? Promise.all([coverAssets(b.cover), KEEP.coverArt(b)]).then(([ca, keep]) => Object.assign(ca, { keep })) : null))).then((a) => ({ cover: a[books.indexOf(books.find((b) => b.id === d.id))] })), draw(ctx, life, A) {
+  return { kind: 'shelf', dur: 16, tr: 'black', need: [], prep: () => Promise.all(books.map((b) => (b.id === d.id ? coverAssets(b.cover) : null))).then((a) => ({ cover: a[books.indexOf(books.find((b) => b.id === d.id))] })), draw(ctx, life, A) {
     const bg = ctx.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, mood === 'triumph' ? '#2b1d2e' : '#181927'); bg.addColorStop(1, '#0d0a0f'); ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
     const lamp = ctx.createRadialGradient(SW / 2, 380, 0, SW / 2, 380, 900); lamp.addColorStop(0, 'rgba(255,220,160,.22)'); lamp.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = lamp; ctx.fillRect(0, 0, SW, SH);
     particles(ctx, mood === 'triumph' ? 'sparkle' : 'petals', life, pal, 30);

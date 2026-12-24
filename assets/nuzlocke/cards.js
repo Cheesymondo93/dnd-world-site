@@ -49,8 +49,8 @@ window.CARDS = (() => {
     clearTimeout(toastTimer);
     const say = () => {
       if (D() !== d || !document.getElementById('page')) return;
-      if (document.querySelector('.toast, .st-toast')) { toastTimer = setTimeout(say, 1500); return; }
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'st-toast cd-toast';
+      if (document.querySelector('.toast')) { toastTimer = setTimeout(say, 1500); return; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cd-toast';
       b.innerHTML = `<span>✨ ${fresh.length === 1 ? `<b>${esc(displayName(fresh[0]))}</b> earned a full art card` : `<b>${fresh.length} friends</b> earned full art cards`}</span>`;
       b.addEventListener('click', () => { b.remove(); if (fresh.length === 1) open(fresh[0].k, 'full'); else go(); });
       document.body.appendChild(b); setTimeout(() => b.remove(), 7000);

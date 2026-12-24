@@ -1,5 +1,8 @@
 /* Memento cards for nuzlocke-diary.html: the binder, the card maker and the print sheets. */
-.kp-tabs { overflow-x: auto; }
+.kp-tabs { display: flex; gap: 6px; margin: 14px 0 12px; padding: 5px; border-radius: 16px; background: var(--paper-2); border: 1.5px solid var(--rule); width: fit-content; max-width: 100%; }
+.kp-tabs button { border: none; background: transparent; padding: 9px 18px; border-radius: 12px; font-family: var(--ui); font-weight: 800; font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
+.kp-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.cd-toast { position: fixed; z-index: 79; left: 0; right: 0; bottom: 74px; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px); padding: 12px 22px; border: none; border-radius: 999px; background: #fffaf0; color: #3a2e2a; box-shadow: 0 6px 22px rgba(0,0,0,.35); font-size: 1.05rem; line-height: 1.25; animation: pop .25s; }
 .kp-chip small { opacity: .65; font-size: .85em; }
 .cd-img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 1397; border-radius: 4.6% / 3.3%; background: linear-gradient(110deg, var(--paper-2) 30%, var(--card) 50%, var(--paper-2) 70%) 0 0 / 220% 100%; box-shadow: 0 1px 2px rgba(30,15,25,.35), 0 8px 18px rgba(30,15,25,.22); }
 .cd-img:not(.ready) { animation: cdwait 1.4s linear infinite; }
@@ -48,7 +51,7 @@
 .cd-print { margin: 6px 0 18px; } .cd-print .toolbar { margin-top: 12px; }
 #card-print { display: none; }
 @media (max-width: 860px) { .cd-make { grid-template-columns: minmax(0, 1fr); gap: 22px; } .cd-side { position: static; } .cd-stage { max-width: 320px; } }
-@media (max-width: 560px) { .cd-binder { grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 10px; } .cd-ideas { grid-template-columns: 1fr; } .kp-tabs button { padding: 9px 12px; } }
+@media (max-width: 560px) { .cd-binder { grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 10px; } .cd-ideas { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .cd-img:not(.ready) { animation: none; } .cd-pocket .cd-img, .cd-stage { transition: none; } }
 @media print {
   html:has(body.card-printing), body.card-printing { background: #fff !important; margin: 0; padding: 0; min-height: 0; }

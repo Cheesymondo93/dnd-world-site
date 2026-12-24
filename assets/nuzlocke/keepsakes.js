@@ -1,13 +1,13 @@
 /* ============================================================================
- * KEEPSAKES for nuzlocke-diary.html: nickname helper, sticker book, party camp,
- * friendship pages and the memory garden.
+ * KEEPSAKES for nuzlocke-diary.html: nickname helper, friendship pages and the
+ * memory garden.
  * ----------------------------------------------------------------------------
  * Loaded before the page's own script; it only uses that script's helpers (D, encOf, caughtList, modal…) once it is running.
- * The page calls: KEEP.render (Keepsakes tab), KEEP.after (end of renderPage), KEEP.nickButton, KEEP.coverHtml / coverArt (stickers on
- * the cover), KEEP.gardenHtml / wireGarden / graveFlower (Memorial tab), KEEP.whereField (goodbye window).
+ * The page calls: KEEP.render (Keepsakes tab), KEEP.nickButton, KEEP.gardenHtml / wireGarden / graveFlower (Memorial tab),
+ * KEEP.whereField (goodbye window).
  * Saved in the diary itself:
- *   diary.keep = { got: {stickerId: time}, st: {board: [{i, x, y, s, r}]}, pages, hand, view, time, all }
- *     boards: 'cover', 'p1'… (sticker book pages), 'f:<encounter key>' (friendship pages). x, y, s are % of the board.
+ *   diary.keep = { hand: paint colour }. Diaries from version 51 can also hold got, st, pages, view, time and all, from the
+ *   sticker book and camp that were taken out in version 53. Nothing reads them now.
  *   on an encounter: bff (chosen best friend), bye (goodbye note), close (close calls survived), diedIn ('a:<area>' or 'b:<battle>')
  * ==========================================================================*/
 window.KEEP = (() => {
@@ -16,8 +16,21 @@ window.KEEP = (() => {
   const KW = () => { const d = D(); d.keep = d.keep || {}; return d.keep; };       // about to write
   const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const pick = (list, seed) => list[hash(seed) % list.length];
-  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const img = (svg, cls = '', alt = '') => `<img class="${cls}" src="${A.uri(svg)}" alt="${esc(alt)}" draggable="false">`;
+  /* The drawings use SVG filters, which a tablet repaints slowly on every scroll. Swap each one for a flat picture, made once and reused. */
+  const flat = new Map();
+  function flatten(box) {
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    box.querySelectorAll('img[src^="data:image/svg"]').forEach((el) => {
+      const uri = el.src, w = Math.ceil((el.offsetWidth || 120) * dpr / 40) * 40, key = w + uri;
+      if (!flat.has(key)) flat.set(key, loadImg(uri).then((im) => new Promise((ok) => {
+        if (!im) { ok(''); return; }
+        const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * im.naturalHeight / im.naturalWidth);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob((b) => ok(b ? URL.createObjectURL(b) : ''));
+      })).catch(() => '')); // if the browser won't do it, the drawing itself stays
+      flat.get(key).then((url) => { if (url && el.isConnected && el.src === uri) el.src = url; });
+    });
+  }
   const living = () => caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
   const fallen = () => caughtList().filter((e) => e.state === 'dead' && mon(e.species));
   const lv = (e) => parseInt(e.level, 10) || parseInt(e.metLevel, 10) || 0;
@@ -84,113 +97,6 @@ window.KEEP = (() => {
     });
   });
 
-  /* ======================== STICKERS ======================== */
-  const everyone = () => caughtList().filter((e) => mon(e.species));
-  const wonGym = (type) => BATTLES.some((b) => b.badge && b.type === type && D().defeated[b.id]);
-  const gym = (type, n) => ({ n, how: () => { const b = BATTLES.find((x) => x.badge && x.type === type); return `Beat ${b ? b.who.replace(/^Gym Leaders? /, '') : 'the gym'} for the ${b ? b.badge : 'badge'}`; }, on: () => wonGym(type), show: () => BATTLES.some((x) => x.badge && x.type === type), ord: () => BATTLES.findIndex((x) => x.badge && x.type === type) });
-  const STICK = {
-    friend: { n: 'First friend', how: 'Catch your first Pokémon', on: () => everyone().length > 0 },
-    name: { n: 'What’s your name?', how: 'Give six Pokémon a nickname', on: () => everyone().filter((e) => e.nick).length >= 6 },
-    camp: { n: 'Camp crew', how: 'Fill all six party spots', on: () => everyone().filter((e) => e.state === 'team').length >= 6 },
-    evolve: { n: 'Look at you!', how: 'See someone evolve', on: () => everyone().some((e) => (e.history || []).length > 1) },
-    fishing: { n: 'Gone fishing', how: 'Catch a Water type', on: () => everyone().some((e) => mon(e.species).types.includes('water')) },
-    ten: { n: 'Ten friends', how: 'Catch 10 Pokémon', on: () => everyone().length >= 10 },
-    crowd: { n: 'Quite the party', how: 'Catch 25 Pokémon', on: () => everyone().length >= 25 },
-    rainbow: { n: 'Every colour', how: 'Meet Pokémon of 10 different types', on: () => new Set(everyone().flatMap((e) => mon(e.species).types)).size >= 10 },
-    explorer: { n: 'Explorer', how: 'Write up 15 areas', on: () => Object.entries(D().enc).filter(([k, e]) => e.status && !k.startsWith('x-')).length >= 15 },
-    buddies: { n: 'Best buddies', how: 'Grow 20 levels with one Pokémon', on: () => everyone().some((e) => grown(e) >= 20) },
-    close: { n: 'Phew!', how: 'Log a close call on a friendship page', on: () => everyone().some((e) => e.close) },
-    photo: { n: 'Say cheese', how: 'Add a photo to a Pokémon’s page', on: () => everyone().some((e) => e.photo) },
-    fifty: { n: 'Top of the world', how: 'Raise someone to level 50', on: () => everyone().some((e) => lv(e) >= 50) },
-    clover: { n: 'Lucky lot', how: 'Earn four badges without losing anyone', on: () => badges() >= 4 && !everyone().some((e) => e.state === 'dead' || (e.pastDeaths || []).length) },
-    farewell: { n: 'Forget-me-not', how: 'For remembering a friend you lost', on: () => everyone().some((e) => e.state === 'dead' || (e.pastDeaths || []).length) },
-    revive: { n: 'Second chance', how: 'Use a revive token', on: () => (D().revivesUsed || 0) > 0 },
-    shiny: { n: 'Sparkle!', how: 'Catch a shiny Pokémon', foil: true, on: () => everyone().some((e) => e.shiny) },
-    ...Object.fromEntries([['grass', 'Little sprout'], ['water', 'Splash'], ['fire', 'Cosy flame'], ['electric', 'Bright spark'], ['fighting', 'One-two!'], ['fairy', 'Make a wish'], ['rock', 'Hidden gem'], ['normal', 'Forty winks'], ['flying', 'Over the rainbow'], ['psychic', 'I see…'], ['dark', 'Goodnight, moon'], ['dragon', 'Little dragon']].map(([t, n]) => [t, gym(t, n)])),
-    badges: { n: 'All eight', how: 'Earn all eight badges', on: () => badges() >= 8 },
-    champion: { n: 'Champion', how: 'Become the Champion', foil: true, on: () => !!D().defeated.ca }
-  };
-  const stickList = () => Object.entries(STICK).filter(([, s]) => !s.show || s.show());
-  const howTo = (s) => (typeof s.how === 'function' ? s.how() : s.how);
-  const earned = () => { const got = K().got || {}; return stickList().filter(([id, s]) => got[id] || s.on()).map(([id]) => id); }; // once earned, always yours
-  /* Called after every page is drawn: hands out new stickers. Saved with the change that earned them. */
-  let seenTimer = null;
-  function after() {
-    const d = D(); if (!d) return;
-    const got = { ...(K().got || {}) }, slip = Object.keys(got).filter((id) => STICK[id] && Date.now() - got[id] < 6e5 && !STICK[id].on());
-    if (slip.length) { slip.forEach((id) => delete got[id]); KW().got = got; } // undone within ten minutes: it was a slip of the finger
-    const fresh = stickList().filter(([id, s]) => !got[id] && s.on()).map(([id]) => id);
-    if (!fresh.length) return;
-    const k = KW(); k.got = { ...got }; fresh.forEach((id) => { k.got[id] = Date.now(); }); save();
-    clearTimeout(seenTimer);
-    seenTimer = setTimeout(() => { if (D() === d && document.getElementById('page')) stickerToast(fresh); }, document.querySelector('.toast') ? 2600 : 700);
-  }
-  function stickerToast(ids) {
-    document.querySelectorAll('.st-toast').forEach((x) => x.remove());
-    const b = document.createElement('button'); b.className = 'st-toast'; b.type = 'button';
-    b.innerHTML = `${ids.slice(-3).map((id) => img(A.sticker(id))).join('')}<span>${ids.length === 1 ? `New sticker: <b>${esc(STICK[ids[0]].n)}</b>` : `<b>${ids.length} new stickers</b> for your book`}</span>`;
-    b.addEventListener('click', () => { b.remove(); KW().view = 'stickers'; document.querySelectorAll('.modal-back').forEach((m) => m.remove()); tab = 'keepsakes'; syncTabs(); renderPage(); window.scrollTo(0, 0); });
-    document.body.appendChild(b); setTimeout(() => b.remove(), 6000);
-  }
-  const placed = (d, board) => (((d.keep || {}).st || {})[board] || []).filter((s) => STICK[s.i]);
-  const stuckHtml = (d, board) => placed(d, board).map((s, n) => `<span class="stuck ${STICK[s.i].foil ? 'foil' : ''}" data-n="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.s}%;transform:translate(-50%,-50%) rotate(${s.r}deg)${STICK[s.i].foil ? `;--m:url('${A.uri(A.sticker(s.i)).replace(/'/g, '%27')}')` : ''}">${img(A.sticker(s.i), '', STICK[s.i].n)}</span>`).join('');
-  const coverHtml = (d) => `<span class="stuck-layer">${stuckHtml(d, 'cover')}</span>`;
-  /* For the slideshow's closing cover: the stickers as pictures it can draw. */
-  const coverArt = (d) => Promise.all(placed(d, 'cover').map((s) => loadImg(A.uri(A.sticker(s.i))).then((im) => ({ ...s, im }))));
-  const drawCoverArt = (ctx, list, x, y, w, h) => (list || []).forEach((s) => { if (!s.im) return; const z = w * s.s / 100; ctx.save(); ctx.translate(x + w * s.x / 100, y + h * s.y / 100); ctx.rotate(s.r * Math.PI / 180); ctx.drawImage(s.im, -z / 2, -z / 2, z, z * 1.01); ctx.restore(); });
-
-  /* A board you can stick things on: drag to move; the bar under it turns, resizes and removes the chosen sticker. */
-  function boardEditor(host, board, inner, cls, size) {
-    host.innerHTML = `<div class="board ${cls}" data-board>${inner}<div class="stuck-layer edit"></div></div>
-      <div class="st-bar" hidden><button data-do="l" aria-label="Turn left">↺</button><button data-do="r" aria-label="Turn right">↻</button><button data-do="s" aria-label="Smaller">−</button><button data-do="b" aria-label="Bigger">＋</button><button data-do="f" aria-label="Bring to front">To front</button><button data-do="x" aria-label="Take off">Take off</button></div>
-      <div class="st-tray"><p class="note">Tap a sticker to add it, then drag it where you want it. You can use each one as often as you like.</p><div class="st-tray-in">${earned().map((id) => `<button data-add="${id}" title="${esc(STICK[id].n)}">${img(A.sticker(id), '', STICK[id].n)}</button>`).join('') || '<span class="note">No stickers yet. Catch your first Pokémon to earn one!</span>'}</div></div>`;
-    const el = host.querySelector('[data-board]'), layer = host.querySelector('.stuck-layer'), bar = host.querySelector('.st-bar');
-    let sel = -1;
-    const list = () => { const k = KW(); k.st = k.st || {}; return (k.st[board] = (k.st[board] || []).filter((s) => STICK[s.i])); };
-    const draw = () => { layer.innerHTML = stuckHtml(D(), board); bar.hidden = sel < 0; const s = layer.children[sel]; if (s) s.classList.add('sel'); };
-    const r1 = (v) => Math.round(v * 10) / 10;
-    layer.addEventListener('pointerdown', (ev) => {
-      const s = ev.target.closest('.stuck'); if (!s) { sel = -1; draw(); return; }
-      ev.preventDefault(); sel = +s.dataset.n; draw();
-      const it = list()[sel], node = layer.children[sel], box = el.getBoundingClientRect(), ox = it.x - (ev.clientX - box.left) / box.width * 100, oy = it.y - (ev.clientY - box.top) / box.height * 100;
-      let moved = false;
-      const mv = (e2) => { moved = true; it.x = r1(Math.max(2, Math.min(98, (e2.clientX - box.left) / box.width * 100 + ox))); it.y = r1(Math.max(2, Math.min(98, (e2.clientY - box.top) / box.height * 100 + oy))); node.style.left = it.x + '%'; node.style.top = it.y + '%'; };
-      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (moved) save(); };
-      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    });
-    bar.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-do]'), l = list(), it = l[sel]; if (!b || !it) return;
-      const a = b.dataset.do;
-      if (a === 'l') it.r = (it.r - 12) % 360; if (a === 'r') it.r = (it.r + 12) % 360;
-      if (a === 's') it.s = r1(Math.max(6, it.s * .87)); if (a === 'b') it.s = r1(Math.min(70, it.s * 1.15));
-      if (a === 'f') { l.splice(sel, 1); l.push(it); sel = l.length - 1; }
-      if (a === 'x') { l.splice(sel, 1); sel = -1; }
-      save(); draw();
-    });
-    host.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
-      const l = list(); l.push({ i: b.dataset.add, x: r1(30 + Math.random() * 40), y: r1(30 + Math.random() * 40), s: size, r: Math.round(Math.random() * 24 - 12) }); sel = l.length - 1; save(); draw();
-      layer.children[sel].classList.add('pop'); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }));
-    draw();
-  }
-  let stickAt = 'p1';
-  function renderStickers(box) {
-    const have = new Set(earned()), all = stickList(), pages = Math.max(1, K().pages || 1), got = K().got || {};
-    if (stickAt !== 'cover' && +stickAt.slice(1) > pages) stickAt = 'p1';
-    box.innerHTML = `<div class="kp-row" role="group" aria-label="Where to stick">${Array.from({ length: pages }, (_, i) => `<button class="kp-chip" data-at="p${i + 1}" aria-pressed="${stickAt === 'p' + (i + 1)}">Page ${i + 1}</button>`).join('')}
-        ${pages < 8 ? '<button class="kp-chip" data-new-page>＋ New page</button>' : ''}<button class="kp-chip" data-at="cover" aria-pressed="${stickAt === 'cover'}">Front cover</button></div>
-      <div class="st-host ${stickAt === 'cover' ? 'cov' : ''}"></div>
-      <h2 class="ch"><small>${have.size} of ${all.length} earned</small>Sticker sheet</h2>
-      <div class="st-sheet">${all.map(([id, s]) => `<div class="st-cell ${have.has(id) ? 'have' : ''}"><span class="st-pic ${s.foil && have.has(id) ? 'foil' : ''}" ${s.foil ? `style="--m:url('${A.uri(A.sticker(id)).replace(/'/g, '%27')}')"` : ''}>${img(A.sticker(id), '', '')}</span><b>${esc(s.n)}</b><span>${esc(howTo(s))}</span>${have.has(id) && got[id] ? `<i>${fmtDate(got[id])}</i>` : ''}</div>`).join('')}</div>`;
-    const host = box.querySelector('.st-host');
-    if (stickAt === 'cover') {
-      const d = D(), html = bookHtml(d).replace('<button class="cover"', '<div class="cover"').replace('</button>', '</div>').replace(/<span class="stuck-layer">.*?<\/span><!--k-->/s, '').replace('Tap to open', '');
-      boardEditor(host, 'cover', html, 'b-cover', 26);
-    } else boardEditor(host, stickAt, '<span class="wash a"></span><span class="wash b"></span>', 'b-page', 17);
-    box.querySelectorAll('[data-at]').forEach((b) => b.addEventListener('click', () => { stickAt = b.dataset.at; renderStickers(box); }));
-    box.querySelector('[data-new-page]')?.addEventListener('click', () => { KW().pages = pages + 1; stickAt = 'p' + (pages + 1); save(); renderStickers(box); });
-  }
-
   /* ======================== FRIENDSHIP PAGES ======================== */
   const PERSON = {
     Hardy: 'Never complains. Walks through rain as if it isn’t there.', Lonely: 'Sleeps closest to the tent door, just in case you go somewhere.', Brave: 'Steps in front of everyone at the first rustle in the grass.', Adamant: 'Has picked a favourite rock and will not be moved from it.', Naughty: 'Has definitely eaten something from your bag today.',
@@ -251,6 +157,7 @@ window.KEEP = (() => {
     if (friendAt && list.some((e) => e.k === friendAt)) { renderFriend(box, list); return; }
     friendAt = null;
     box.innerHTML = `<p class="note">Everyone gets a page, with a mark they made themselves. Small Pokémon press a print next to your hand. Bigger ones leave something for you to keep.</p><div class="fr-grid">${list.map((e) => { const ms = marksOf(e), m = ms[ms.length - 1], h = milestones(e).hearts; return `<button class="fr-card ${e.state === 'dead' ? 'gone' : ''}" data-fr="${esc(e.k)}"><span class="fr-mark">${m.big ? img(A.token(m.kind, m.c[0], m.c[1])) : img(A.print(m.kind, m.c[0], 2 + hash(e.k) % 7))}</span>${sprite(e.species, 'fr-spr', '', e.shiny)}<b>${esc(displayName(e))}</b><span class="fr-h" aria-label="${h} of 5 hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(5 - h)}</i></span></button>`; }).join('')}</div>`;
+    flatten(box);
     box.querySelectorAll('[data-fr]').forEach((b) => b.addEventListener('click', () => { friendAt = b.dataset.fr; renderFriends(box); window.scrollTo({ top: 0 }); }));
   }
   function renderFriend(box, list) {
@@ -259,7 +166,7 @@ window.KEEP = (() => {
     box.innerHTML = `<div class="kp-row"><button class="kp-chip" data-back>← Everyone</button><span class="sp"></span><button class="kp-chip" data-go="${esc(list[(i + list.length - 1) % list.length].k)}" aria-label="Previous friend">‹</button><button class="kp-chip" data-go="${esc(list[(i + 1) % list.length].k)}" aria-label="Next friend">›</button></div>
       <article class="fp">
         <header class="fp-h">${sprite(e.species, 'fp-spr', m.name, e.shiny)}<div><h2>${esc(name)}</h2><p>${esc(m.name)}${e.gender ? (e.gender === 'm' ? ' ♂' : ' ♀') : ''}${lv(e) ? ' · Lv ' + lv(e) : ''}</p><p class="fr-h big" aria-label="${ms.hearts} of 5 hearts">${'♥'.repeat(ms.hearts)}<i>${'♥'.repeat(5 - ms.hearts)}</i></p></div></header>
-        <div class="fp-host"></div>
+        <div class="b-friend">${marksHtml(e)}</div>
         ${small ? `<div class="fp-paint"><span>My paint</span>${HANDS.map((c) => `<button style="--c:${c}" data-hand="${c}" aria-label="Paint colour ${c}" aria-pressed="${(K().hand || HANDS[0]) === c}"></button>`).join('')}</div>` : ''}
         <div class="fp-cols"><section><h3>What they’re like</h3><p>${e.nature ? `<b>${esc(e.nature)}.</b> ${esc(PERSON[e.nature] || '')}` : 'Still finding out! Set their nature and you’ll see.'}</p>
             ${e.nature ? '' : `<select class="line" data-nature aria-label="Nature"><option value="">Choose a nature…</option>${NATURES.map((n) => `<option>${n}</option>`).join('')}</select>`}
@@ -267,157 +174,17 @@ window.KEEP = (() => {
           </section><section><h3>Our story so far</h3><ul class="fp-ms">${ms.done.map(([, ic, t]) => `<li><span>${ic}</span>${esc(t)}</li>`).join('')}${ms.next.map(([, ic, t]) => `<li class="next"><span>${ic}</span>${esc(t)}</li>`).join('')}</ul>
             <div class="toolbar">${e.state === 'dead' ? '' : `<button class="btn small" data-close>🩹 That was close!</button>${e.close ? '<button class="link-btn" data-unclose>take one back</button>' : ''}`}<button class="btn small" data-cards>${CARDS.unlocked(e) ? '✨ Full art card' : '🃏 Their card'}</button><button class="btn small ghost" data-page>Diary page</button></div></section></div>
       </article>`;
-    boardEditor(box.querySelector('.fp-host'), 'f:' + e.k, marksHtml(e), 'b-friend', 15);
+    flatten(box);
     const again = () => renderFriends(box);
     box.querySelector('[data-back]').addEventListener('click', () => { friendAt = null; again(); });
     box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { friendAt = b.dataset.go; again(); }));
     box.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => { KW().hand = b.dataset.hand; save(); again(); }));
     box.querySelector('[data-nature]')?.addEventListener('change', (ev) => { setEnc(e.k, { nature: ev.target.value }); again(); });
     box.querySelector('[data-bff]')?.addEventListener('change', (ev) => { setEnc(e.k, { bff: ev.target.value }); again(); });
-    box.querySelector('[data-close]')?.addEventListener('click', () => { setEnc(e.k, { close: (e.close || 0) + 1 }); toast(`Phew! Well done, ${name}.`); again(); after(); });
+    box.querySelector('[data-close]')?.addEventListener('click', () => { setEnc(e.k, { close: (e.close || 0) + 1 }); toast(`Phew! Well done, ${name}.`); again(); });
     box.querySelector('[data-unclose]')?.addEventListener('click', () => { setEnc(e.k, { close: e.close - 1 }); again(); });
     box.querySelector('[data-page]').addEventListener('click', () => openMonPage(e.k));
     box.querySelector('[data-cards]').addEventListener('click', () => CARDS.open(e.k, CARDS.unlocked(e) ? 'full' : 'card'));
-  }
-
-  /* ======================== PARTY CAMP ======================== */
-  const SCENE_OF = { scrapbook: 'meadow', magma: 'ember', abyss: 'cove', shores: 'beach', heraldry: 'castle', starlit: 'lake' };
-  const clock = () => { const h = new Date().getHours(); return h >= 21 || h < 6 ? 'night' : h >= 17 || h < 8 ? 'dusk' : 'day'; };
-  const gifUrl = (id, shiny) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${shiny ? 'shiny/' : ''}${id}.gif`;
-  const SAY = {
-    brave: ['Ready when you are!', 'I’ll keep watch.', '*puffs out chest*'], gentle: ['♡', '*leans on you*', 'Nice here, isn’t it?'], cheeky: ['Wasn’t me!', '*steals your hat*', 'Hehe.'], happy: ['Yay!', '*happy wiggle*', 'Best day ever!'],
-    sleepy: ['*yawn*', 'Five more minutes…', 'zzz'], shy: ['!', '*peeks out*', '…hello.'], strong: ['*flexes*', 'Again!', 'Hmph. ♡'], any: ['♡', '♪', '*nuzzles you*', '!']
-  };
-  function renderCamp(box) {
-    const k = K(), party = living().filter((e) => e.state === 'team'), rest = living().filter((e) => e.state !== 'team');
-    const who = (k.all || !party.length ? [...party, ...rest] : party).slice(0, 14);
-    if (!who.length) { box.innerHTML = '<div class="empty"><span class="big">The campfire’s lit…</span>Catch someone on the Encounters page and they’ll come and join you.</div>'; return; }
-    const time = k.time || clock(), id = SCENE_OF[themeOf(D())] || 'meadow', lost = time === 'night' ? fallen() : [];
-    box.innerHTML = `<div class="camp t-${time}" tabindex="-1"><img class="camp-bg" src="${A.uri(A.scene(id, time))}" alt="${esc(A.SCENES[id].n)}" draggable="false">
-        ${lost.map((e) => `<button class="camp-star" data-star="${esc(e.k)}" style="left:${8 + hash(e.k) % 84}%;top:${5 + hash(e.k + 'y') % 26}%" aria-label="A star for ${esc(displayName(e))}">✦</button>`).join('')}
-        ${time === 'night' ? Array.from({ length: 12 }, (_, i) => `<i class="fly" style="left:${(i * 37 + 9) % 96}%;top:${56 + (i * 23) % 38}%;animation-delay:-${i * 1.3}s"></i>`).join('') : ''}
-        <span class="camp-fire" aria-hidden="true"><svg viewBox="0 0 60 80"><path class="f1" d="M30 2c3 18 24 26 24 50 0 16-10 26-24 26S6 68 6 52c0-13 8-18 10-28 6 4 8 8 8 14 6-8 8-20 6-36z" fill="#ff7a2f"/><path class="f2" d="M31 26c2 12 15 17 15 32 0 11-7 18-16 18s-16-7-16-17c0-12 12-17 17-33z" fill="#ffc23d"/><path class="f3" d="M30 48c2 7 8 10 8 17 0 7-3 11-8 11s-8-4-8-10c0-7 6-10 8-18z" fill="#fff3c0"/></svg></span>
-        <div class="camp-floor"></div></div>
-      <div class="kp-row camp-bar"><button class="btn small" data-camp="berry">🫐 Toss a berry</button><button class="btn small" data-camp="ball">🎾 Throw a ball</button><button class="btn small" data-camp="song">🎵 Sing together</button><span class="sp"></span>
-        ${rest.length && party.length ? `<label class="toggle"><input type="checkbox" data-camp-all ${k.all ? 'checked' : ''}> Invite the box too</label>` : ''}
-        <select class="line" data-camp-time aria-label="Time of day">${[['', 'Time: right now'], ['day', '☀️ Day'], ['dusk', '🌇 Sunset'], ['night', '🌙 Night']].map(([v, n]) => `<option value="${v}" ${(k.time || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <p class="note camp-say">Tap a friend to say hello, or tap the ground to drop a berry there.${lost.length ? ' The bright stars are the friends you’ve lost, watching over the camp.' : ''}</p>`;
-    box.querySelector('[data-camp-all]')?.addEventListener('change', (ev) => { KW().all = ev.target.checked; save(); renderCamp(box); });
-    box.querySelector('[data-camp-time]').addEventListener('change', (ev) => { KW().time = ev.target.value; save(); renderCamp(box); });
-    runCamp(box, who, time);
-  }
-  function runCamp(box, who, time) {
-    const camp = box.querySelector('.camp'), floor = box.querySelector('.camp-floor'), say = box.querySelector('.camp-say'), still = calm();
-    const Y0 = 69, Y1 = 92, rand = (a, b) => a + Math.random() * (b - a), items = [];
-    // keep feet out of the campfire
-    const clear = (x, y) => Math.hypot((x - 50) / 11, (y - 76) / 6) > 1;
-    const spot = () => { let best = [20, 88], room = -1; for (let i = 0; i < 12; i++) { const x = rand(7, 93), y = rand(Y0, Y1); if (!clear(x, y)) continue; const gap = Math.min(99, ...actors.map((a) => Math.hypot(a.tx - x, (a.ty - y) * 1.5))); if (gap > 13) return [x, y]; if (gap > room) { room = gap; best = [x, y]; } } return best; };
-    const actors = who.map((e, i) => {
-      const m = mon(e.species), mood = NAMES.MOOD_OF[e.nature] || 'any', el = document.createElement('button');
-      el.className = 'pal'; el.type = 'button'; el.setAttribute('aria-label', `${displayName(e)} the ${m.name}`);
-      el.innerHTML = `<span class="pal-sh"></span><span class="pal-b"><img src="${still ? spriteUrl(m.sprite, e.shiny) : gifUrl(m.sprite, e.shiny)}" alt="" draggable="false" class="${still ? 'px' : ''}"></span><span class="pal-n">${esc(displayName(e))}</span>`;
-      const im = el.querySelector('img'); im.addEventListener('error', () => { if (!im.classList.contains('px')) { im.classList.add('px'); im.src = spriteUrl(m.sprite, e.shiny); } else im.style.visibility = 'hidden'; });
-      floor.appendChild(el);
-      // spread out to start with
-      let x = 10 + ((i + .5) / who.length) * 80; if (Math.abs(x - 50) < 10) x += x < 50 ? -9 : 9; // not on top of the fire
-      const y = Math.abs(x - 50) < 13 ? 91 : Y0 + 3 + (i * 7.7) % (Y1 - Y0 - 5);
-      const a = { e, m, mood, el, im, x, y, tx: x, ty: y, wait: rand(.5, 4), speed: { happy: 9, brave: 8, cheeky: 8, sleepy: 4, shy: 5 }[mood] || 6.5, face: 1, doing: '' };
-      el.addEventListener('click', (ev) => { ev.stopPropagation(); pet(a); });
-      return a;
-    });
-    const bubble = (a, text, ms = 1900) => { a.el.querySelector('.pal-say')?.remove(); const s = document.createElement('span'); s.className = 'pal-say'; s.textContent = text; a.el.appendChild(s); clearTimeout(a.bt); a.bt = setTimeout(() => s.remove(), ms); };
-    const hop = (a, cls = 'hop', ms = 700) => { const b = a.el.querySelector('.pal-b'); b.classList.remove('hop', 'jig'); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), ms); };
-    const float = (a, ch) => { for (let i = 0; i < 4; i++) { const s = document.createElement('i'); s.className = 'pal-fx'; s.textContent = ch; s.style.cssText = `--dx:${rand(-34, 34)}px;animation-delay:${i * .12}s`; a.el.appendChild(s); setTimeout(() => s.remove(), 1700); } };
-    function wake(a) { a.doing = ''; a.el.classList.remove('nap'); }
-    function pet(a) {
-      const asleep = a.doing === 'nap'; wake(a); a.tx = a.x; a.ty = a.y; a.wait = 2.6; a.goal = null; hop(a); float(a, '♥');
-      bubble(a, asleep ? '*blinks awake* ♡' : SAY[a.mood][Math.floor(Math.random() * SAY[a.mood].length)]);
-      const bf = bestFriend(a.e);
-      say.innerHTML = `<b>${esc(displayName(a.e))}</b> the ${esc(a.m.name)}${a.e.nature ? ` · ${esc(a.e.nature)}` : ''}${bf ? ` · best friends with ${esc(displayName(bf))}` : ''} · <button class="link-btn" data-fp>friendship page</button>`;
-      say.querySelector('[data-fp]').addEventListener('click', () => { friendAt = a.e.k; KW().view = 'friends'; renderPage(); window.scrollTo(0, 0); });
-      if (bf && Math.random() < .45) { const b = actors.find((x) => x.e.k === bf.k); if (b && b.doing !== 'nap' && !b.goal) setTimeout(() => { hop(b); bubble(b, '♪'); }, 600); }
-    }
-    function drop(kind, x, y) {
-      const s = document.createElement('span'); s.className = 'camp-item'; s.textContent = kind === 'berry' ? '🫐' : '🎾'; s.style.left = x + '%'; s.style.top = y + '%'; s.style.zIndex = Math.round(y * 10); floor.appendChild(s);
-      const it = { kind, x, y, s }; items.push(it);
-      const near = actors.filter((a) => !a.goal).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, kind === 'berry' ? 2 : 3);
-      near.forEach((a, i) => { wake(a); a.goal = it; a.tx = x + (i ? (a.x < x ? -5 : 5) : 0); a.ty = y; a.wait = 0; bubble(a, '!', 700); });
-      if (!near.length || still) setTimeout(() => finish(it, near[0]), 900);
-    }
-    function finish(it, a) {
-      if (!items.includes(it)) return; items.splice(items.indexOf(it), 1); it.s.remove();
-      actors.forEach((x) => { if (x.goal === it) { x.goal = null; x.wait = rand(1.5, 3); if (x !== a) { x.tx = x.x; x.ty = x.y; bubble(x, it.kind === 'berry' ? '…next time' : 'So close!'); } } });
-      if (a) { hop(a); if (it.kind === 'berry') { bubble(a, 'Nom nom!'); float(a, '♥'); } else { bubble(a, 'Got it!'); float(a, '★'); } }
-    }
-    camp.addEventListener('click', (ev) => {
-      if (ev.target.closest('button')) return;
-      const r = camp.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 100;
-      if (y > 62 && items.length < 4) drop('berry', Math.max(4, Math.min(96, x)), Math.max(Y0, Math.min(Y1, y)));
-    });
-    box.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => { const e = encOf(b.dataset.star); say.innerHTML = `<b>${esc(displayName(e))}</b> is watching over the camp tonight. ♡`; b.classList.remove('tw'); void b.offsetWidth; b.classList.add('tw'); }));
-    box.querySelectorAll('[data-camp]').forEach((b) => b.addEventListener('click', () => {
-      const what = b.dataset.camp;
-      if (what === 'song') { actors.forEach((a, i) => { wake(a); a.goal = null; a.tx = a.x; a.ty = a.y; a.wait = 5; setTimeout(() => { hop(a, 'jig', 4200); float(a, i % 2 ? '♪' : '♫'); setTimeout(() => float(a, '♫'), 1500); }, i * 130); }); say.textContent = 'Everyone knows this one!'; } else if (items.length < 4) drop(what, ...spot());
-    }));
-    // sizes: gifs are drawn to scale with each other, so let the scene's width set one scale for all, within limits
-    const place = (a) => {
-      const depth = .78 + (a.y - Y0) / (Y1 - Y0) * .42, w = camp.clientWidth, base = a.im.naturalHeight || 60, px = a.im.classList.contains('px');
-      const unit = Math.max(.62, Math.min(1.35, w / 820)), h = Math.max(px ? 74 : 38, Math.min(px ? 96 : 104, base)) * unit * depth;
-      a.im.style.height = h.toFixed(1) + 'px';
-      a.el.style.left = a.x + '%'; a.el.style.top = a.y + '%'; a.el.style.zIndex = Math.round(a.y * 10);
-      a.el.querySelector('.pal-b').style.setProperty('--f', a.face);
-    };
-    actors.forEach((a) => { place(a); a.im.addEventListener('load', () => place(a)); });
-    if (still) return;
-    const think = (a) => {
-      const night = time === 'night', r = Math.random();
-      if (a.doing === 'nap') { if (r < .25) { wake(a); a.wait = 1; } else { a.wait = 5; bubble(a, 'z z z', 2600); } return; }
-      if (r < (a.mood === 'sleepy' ? .3 : night ? .2 : .04)) { a.doing = 'nap'; a.el.classList.add('nap'); a.wait = rand(6, 12); bubble(a, 'z z z', 2600); return; }
-      if (r < .5) { [a.tx, a.ty] = spot(); return; }
-      if (r < .7 && actors.length > 1) { // visit someone, best friend first
-        const bf = bestFriend(a.e), b = (bf && Math.random() < .7 && actors.find((x) => x.e.k === bf.k)) || actors[Math.floor(Math.random() * actors.length)];
-        if (b !== a && !b.goal) { a.tx = Math.max(5, Math.min(95, b.x + (a.x < b.x ? -11 : 11))); a.ty = b.y; a.visit = b; if (b.doing !== 'nap') { b.tx = b.x; b.ty = b.y; b.wait = Math.max(b.wait, 4); } return; }
-      }
-      if (r < .8) { a.tx = 50 + (a.x < 50 ? -1 : 1) * rand(12, 18); a.ty = rand(75, 80); a.fire = true; return; }
-      if (r < .9) { hop(a); if (Math.random() < .4) bubble(a, SAY[a.mood][0]); }
-      a.wait = rand(1.5, 4.5);
-    };
-    // friends standing on top of each other shuffle apart, so everyone can be seen
-    const makeRoom = (dt) => {
-      const W = camp.clientWidth, step = 9 * dt;
-      actors.forEach((a) => { if (!a.goal && !clear(a.tx, a.ty)) a.tx = 50 + (a.tx < 50 ? -1 : 1) * 12; }); // nudged into the campfire: step back out
-      actors.forEach((a, i) => actors.slice(i + 1).forEach((b) => {
-        if (a.goal || b.goal || Math.abs(a.y - b.y) > Math.max(13, Math.max(a.im.clientHeight, b.im.clientHeight) * .7 / camp.clientHeight * 100)) return;
-        const need = Math.min(17, (a.im.clientWidth + b.im.clientWidth) * .43 / W * 100), gap = b.x - a.x;
-        if (Math.abs(gap) >= need) return;
-        const dir = gap < 0 ? -1 : 1, move = Math.min(step, (need - Math.abs(gap)) / 2);
-        [[a, -dir], [b, dir]].forEach(([p, d]) => { const x = Math.max(6, Math.min(94, p.x + d * move)), by = x - p.x; p.x = x; p.tx = Math.max(6, Math.min(94, p.tx + by));
-          const y = Math.max(Y0, Math.min(Y1, p.y + (a.y <= b.y ? d * dir : -d * dir) * step * .5)); p.ty = Math.max(Y0, Math.min(Y1, p.ty + y - p.y)); p.y = y; place(p); });
-      }));
-    };
-    let last = 0;
-    const tick = (t) => {
-      if (!camp.isConnected) return;
-      requestAnimationFrame(tick);
-      const dt = Math.min(.05, (t - last) / 1000); last = t; if (!dt || document.hidden) return;
-      const ratio = camp.clientHeight / camp.clientWidth;
-      actors.forEach((a) => {
-        const dx = a.tx - a.x, dy = a.ty - a.y, dist = Math.hypot(dx, dy * ratio), v = a.speed * (a.goal ? 2.6 : 1) * dt * (camp.clientWidth < 520 ? 1.6 : 1);
-        if (dist > .4) {
-          const s = Math.min(1, v / dist); a.x += dx * s; a.y += dy * s; if (Math.abs(dx) > .3) a.face = dx > 0 ? -1 : 1; a.el.classList.add('walk');
-          if (a.goal && Math.hypot(a.goal.x - a.x, (a.goal.y - a.y) * ratio) < 3) finish(a.goal, a);
-          place(a);
-        } else {
-          a.el.classList.remove('walk');
-          if (a.goal) { finish(a.goal, a); return; }
-          if (a.visit) { const b = a.visit; a.visit = null; a.wait = rand(2, 4); a.face = b.x > a.x ? -1 : 1; if (b.doing !== 'nap') b.face = -a.face; place(a); place(b); const c = bestFriend(a.e), love = c && c.k === b.e.k; bubble(a, love ? '♥' : '♪'); if (b.doing !== 'nap') setTimeout(() => { bubble(b, love ? '♥' : '…!'); hop(b); }, 500); return; }
-          if (a.fire) { a.fire = false; a.face = a.x < 50 ? -1 : 1; place(a); a.wait = rand(4, 7); return; }
-          a.wait -= dt; if (a.wait <= 0) think(a);
-        }
-      });
-      makeRoom(dt);
-    };
-    requestAnimationFrame((t) => { last = t; tick(t); });
   }
 
   /* ======================== MEMORY GARDEN ======================== */
@@ -482,12 +249,13 @@ window.KEEP = (() => {
   }
 
   /* ======================== THE TAB ======================== */
-  const VIEWS = [['camp', '🏕️ Camp', 'Sit down for a while. Everyone’s here.'], ['friends', '🐾 Friendship', 'The marks your friends have left on you.'], ['stickers', '⭐ Stickers', 'Earn them on the road, stick them anywhere.'], ['cards', '🃏 Cards', 'A card for everyone, with a picture you make together.']];
+  const VIEWS = [['friends', '🐾 Friendship', 'The marks your friends have left on you.'], ['cards', '🃏 Cards', 'A card for everyone, with a picture you make together.']];
   function render(page) {
     const v = VIEWS.find((x) => x[0] === K().view) || VIEWS[0];
     page.innerHTML = headHtml('Keepsakes', esc(v[2])) + `<div class="kp-tabs" role="tablist" aria-label="Keepsakes">${VIEWS.map(([id, n]) => `<button role="tab" aria-selected="${id === v[0]}" data-view="${id}">${n}</button>`).join('')}</div><div class="kp-body"></div>`;
-    page.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === 'friends') friendAt = null; if (b.dataset.view === 'cards') CARDS.home(); KW().view = b.dataset.view; save(); renderPage(); }));
-    ({ camp: renderCamp, friends: renderFriends, stickers: renderStickers, cards: CARDS.render })[v[0]](page.querySelector('.kp-body'));
+    page.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === 'friends') friendAt = null; else CARDS.home(); KW().view = b.dataset.view; save(); renderPage(); }));
+    ({ friends: renderFriends, cards: CARDS.render })[v[0]](page.querySelector('.kp-body'));
   }
-  return { render, after, nickButton, coverHtml, coverArt, drawCoverArt, gardenHtml, wireGarden, graveFlower, whereField, openFriend: (k) => { friendAt = k; KW().view = 'friends'; save(); renderPage(); window.scrollTo(0, 0); }, friend: { milestones, bestFriend, markOf, PERSON } }; // friend: used by cards.js
+  const openFriend = (k) => { friendAt = k; KW().view = 'friends'; save(); renderPage(); window.scrollTo(0, 0); };
+  return { render, nickButton, gardenHtml, wireGarden, graveFlower, whereField, openFriend, friend: { milestones, bestFriend, markOf, PERSON } }; // friend: used by cards.js
 })();
