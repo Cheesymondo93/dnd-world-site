@@ -21,7 +21,8 @@ const Guide = (() => {
   let shadowId = null, shadow = null, commitTimer = null, barTimer = null;
   /* Things the page works out or remembers by itself, and photos (the picture files can't be brought back). */
   const ignored = (p) => ['id', 'lin', 'backup', 'fold', 'goals', 'wx'].includes(p[0]) || (p[0] === 'enc' && p[2] === 'photo')
-    || (p[0] === 'journey' && ['pics', 'musicName', 'farewell', 'town'].includes(p[1]));
+    || (p[0] === 'journey' && ['pics', 'musicName', 'farewell', 'town'].includes(p[1]))
+    || (p[0] === 'keep' && ['got', 'view', 'time', 'all'].includes(p[1]));
   function diff(was, now, path, out) {
     if (path.length && ignored(path)) return out;
     if (path.length === 1 && path[0] === 'journey' && !was) return out; // the Journey tab fills in its own defaults on first view
@@ -57,6 +58,7 @@ const Guide = (() => {
     if (won) { const b = BATTLES.find((x) => x.id === won[0][1]); return [`${valueAt(d, won[0]) ? 'Won against' : 'Unticked'} ${b ? b.who : 'a battle'}`, true]; }
     const spot = enc.find(([p]) => p.length === 2 || ['species', 'status'].includes(p[2]));
     if (spot) { const e = now(spot[0][1]); return [`${areaName(spot[0][1])}: ${e && e.status === 'caught' && e.species ? encName(e) : 'entry changed'}`, true]; }
+    if (changes.some(([p]) => p[0] === 'keep' && p[1] === 'st')) return ['Stickers changed', false];
     if (field('state').length) return [field('state').length > 1 ? 'Party changed' : `${encName(now(field('state')[0][0][1]))} moved`, true];
     if (enc.length) { const p = enc[0][0], nm = encName(now(p[1])); return [{ level: `${nm}’s level`, nick: 'A nickname', death: `${nm}’s goodbye` }[p[2]] || `${nm}’s page`, false]; }
     const top = changes[0][0][0];
