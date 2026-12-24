@@ -695,20 +695,24 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 }
 </style>
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=50">
+<link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 </head>
 <body>
 <nav class="desk-bar" aria-label="Site">
   <a href="./game-guides.html">← Game Guides</a>
   <span>
-    <button id="close-diary" hidden>Close diary</button>
-    <a href="./index.html">Home</a>
+    <button class="in-diary" id="undo-btn" data-guide="undo" disabled>↶ Undo</button>
+    <button class="in-diary" data-guide="search">🔍 Search</button>
+    <button id="close-diary" hidden>Close<span class="wide"> diary</span></button>
+    <a class="go-home" href="./index.html">Home</a>
   </span>
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/sword.js?v=45"></script>
-<script src="./assets/nuzlocke/omega-ruby.js?v=47"></script>
-<script src="./assets/nuzlocke/alpha-sapphire.js?v=47"></script><!-- after omega-ruby.js: it builds on it -->
+<script src="./assets/nuzlocke/sword.js?v=49"></script>
+<script src="./assets/nuzlocke/omega-ruby.js?v=49"></script>
+<script src="./assets/nuzlocke/alpha-sapphire.js?v=49"></script><!-- after omega-ruby.js: it builds on it -->
+<script src="./assets/nuzlocke/guide.js?v=50"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=50"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=50"></script>
 <script src="./assets/nuzlocke/keepsakes-art.js?v=50"></script>
@@ -859,6 +863,7 @@ STICKERS.volcano = '<svg viewBox="0 0 64 64"><path d="M4 58 24 24h16l20 34z" fil
 STICKERS.shell = '<svg viewBox="0 0 64 64"><path d="M32 56 8 34C6 16 20 8 32 8s26 8 24 26z" fill="#ffc9b0" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M32 54V10M30 52 18 14M34 52l12-38M28 52 10 26M36 52l18-26" stroke="#d98a6c" stroke-width="2.5" fill="none"/></svg>';
 const ICONS = {
   paw: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11c3.300 0 6 3 6 5.800 0 2.200-1.800 3-3.400 2.500-1.800-.5-3.400-.5-5.200 0C7.800 19.800 6 19 6 16.800 6 14 8.700 11 12 11z"/><ellipse cx="5" cy="10.500" rx="1.900" ry="2.600" transform="rotate(-22 5 10.500)"/><ellipse cx="9.300" cy="6.300" rx="2" ry="2.900"/><ellipse cx="14.700" cy="6.300" rx="2" ry="2.900"/><ellipse cx="19" cy="10.500" rx="1.900" ry="2.600" transform="rotate(22 19 10.500)"/></svg>',
+  sign: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 11v10M9 21h6M5 5h11l4 3-4 3H5z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg>',
   team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>',
   sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>',
@@ -871,6 +876,7 @@ const ICONS = {
   dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
 const TABS = [
+  { id: 'next', label: 'Next', icon: 'sign', color: '#5b6fc9' },
   { id: 'encounters', label: 'Encounters', icon: 'book', color: '#e0607e' },
   { id: 'extras', label: 'Extras', icon: 'gift', color: '#e8835f' },
   { id: 'team', label: 'Team', icon: 'team', color: '#4a90c2' },
@@ -914,6 +920,7 @@ function save(now) {
   clearTimeout(saveTimer);
   const write = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { toast('Could not save: your browser storage may be full.'); } };
   if (now) write(); else saveTimer = setTimeout(write, 250);
+  Guide.changed(now); // undo
 }
 window.addEventListener('beforeunload', () => save(true));
 const D = () => store.diaries[store.active];
@@ -1145,6 +1152,7 @@ function renderCoverScreen(closing) {
     ${bookHtml(d, closing ? 'open' : '')}
     <div class="shelf-label">Your bookshelf</div>
     <div class="shelf">${spines}<button class="spine new" data-diary="new" title="Start a new diary">+ New</button></div>
+    ${Guide.coverTools()}
   </section>`;
   const book = root.querySelector('.book');
   if (closing) requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('open')));
@@ -1170,7 +1178,7 @@ function gameCardsHtml(foot = (g) => `Theme: ${THEMES[g.theme].n}`) {
 }
 function startGame(id) {
   const n = Object.keys(store.diaries).length, nd = newDiary(n, id); if (n) nd.title = `Diary ${n + 1}`;
-  store.diaries[nd.id] = nd; store.active = nd.id; save(true); renderCoverScreen(); window.scrollTo(0, 0);
+  store.diaries[nd.id] = nd; store.active = nd.id; save(true); Guide.closed(); renderCoverScreen(); window.scrollTo(0, 0);
 }
 function chooseGame() {
   modal(`<h2>Which adventure is next?</h2><p class="note">Each game has its own routes, battles, key items and look. You can change the theme later on the Cover tab.</p>${gameCardsHtml()}`, (box, close) => {
@@ -1197,7 +1205,7 @@ function renderGameChoice() {
   document.documentElement.style.setProperty('--cover', '#c8506a');
   document.getElementById('close-diary').hidden = true; document.title = 'Nuzlocke Diary';
   const foot = (g) => { const d = diaryFor(g.id); return d ? `Carry on: ${d.title}` : 'Start a new diary'; };
-  root.innerHTML = `<section class="cover-screen"><h1 class="first-h">${any ? 'Which game are you playing?' : 'Which adventure is first?'}</h1>${any ? gameCardsHtml(foot) : gameCardsHtml()}</section>`;
+  root.innerHTML = `<section class="cover-screen"><h1 class="first-h">${any ? 'Which game are you playing?' : 'Which adventure is first?'}</h1>${any ? gameCardsHtml(foot) : gameCardsHtml()}${Guide.coverTools()}</section>`;
   root.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { clearHash(); goToGame(b.dataset.game); renderCoverScreen(); window.scrollTo(0, 0); }));
 }
 function themePickerHtml(d) {
@@ -1215,13 +1223,13 @@ function wireThemePicker(page, d) {
 /* ============================================================================
  * DIARY
  * ==========================================================================*/
-let tab = 'encounters';
+let tab = 'next';
 const ui = { onlyOpen: false };
 function openDiary(t) {
   applyGame();
   const d = D();
   if (t) tab = t; else if (!d.setupDone) tab = 'rules';
-  document.getElementById('close-diary').hidden = false;
+  document.getElementById('close-diary').hidden = false; Guide.opened();
   document.title = `${d.title} · ${G.game} Nuzlocke`;
   root.innerHTML = `<div class="diary-wrap"><div class="diary">
     <div class="tabs" role="tablist" aria-label="Diary sections">${TABS.map((x) =>
@@ -1269,7 +1277,7 @@ function wireFolds(scope) {
 function renderPage() {
   const page = document.getElementById('page'); if (!page) return;
   document.getElementById('sp-mini')?.remove();
-  ({ encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, keepsakes: KEEP.render, cover: renderSettings })[tab](page);
+  ({ next: Guide.renderNext, encounters: renderEncounters, extras: renderExtras, team: renderTeam, challenges: renderChallenges, rules: renderRules, bag: renderBag, memorial: renderMemorial, journey: renderJourney, keepsakes: KEEP.render, cover: renderSettings })[tab](page);
   KEEP.after();
 }
 
@@ -1365,7 +1373,7 @@ function encRow(a) {
   }
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
   return `<div class="enc ${e.status || ''} ${e.state === 'dead' ? 'dead' : ''}" data-k="${esc(a.k)}">
-    <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}${tipHtml(a)}</div>
+    <div class="enc-place">${esc(a.n)}${sub ? `<small>${sub}</small>` : ''}${tipHtml(a)}${Guide.wishTip(a)}</div>
     <button class="mon-pick" data-act="pick">${m ? sprite(m.key, '', m.name, e.shiny) : '<span class="ph">?</span>'}<span class="nm">${m ? esc(m.name) : rule('freeChoice') ? 'Who will we choose?' : 'Who did we meet?'}<small>${m ? m.types.map(titleCase).join(' / ') : 'Tap to choose'}</small><span class="tags">${e.shiny && m ? '<span class="tag shiny">✨ shiny</span>' : ''}${state}${dupe}${off}</span></span></button>
     <span class="nick-cell"><input class="line nick" data-act="nick" placeholder="${m ? 'Nickname…' : ''}" value="${esc(e.nick || '')}" aria-label="Nickname for ${esc(a.n)}" ${m ? '' : 'disabled'}>${m ? KEEP.nickButton(a.k) : ''}</span>
     <select class="line status" data-act="status" aria-label="What happened on ${esc(a.n)}">
@@ -1647,7 +1655,7 @@ function openMonPage(k) {
           <div class="cap">How we met · ${esc(areaName(k))}</div></div>
         <div class="photo-actions"><button class="btn small" id="ph-up">Upload photo</button><button class="btn small ghost" id="ph-rm" hidden>Remove</button></div>
         <input type="file" id="ph-file" accept="image/*" hidden>
-        <p class="note" style="text-align:center">Photos stay on this device only.</p>
+        <p class="note" style="text-align:center">Photos stay on this device. Your backups include them.</p>
       </div>
       <div>
         <div class="mp-head">${sprite(e.species, '', m.name, e.shiny).replace('<img', '<img id="mp-spr"')}<div><div class="spn">${esc(m.name)} <span class="note">#${m.dex}</span></div><div>${m.types.map(tyPill).join(' ')}</div>
@@ -2057,7 +2065,7 @@ function renderRules(page) {
   }));
   page.querySelector('#mono-type')?.addEventListener('click', (ev) => ev.preventDefault());
   page.querySelector('#mono-type')?.addEventListener('change', (ev) => { d.monoType = ev.target.value; save(); });
-  page.querySelector('#begin')?.addEventListener('click', () => { d.setupDone = true; save(); tab = 'encounters'; syncTabs(); renderPage(); confetti(); });
+  page.querySelector('#begin')?.addEventListener('click', () => { d.setupDone = true; save(); tab = 'next'; syncTabs(); renderPage(); confetti(); });
 }
 
 /* ---------- Bag (key items) ---------- */
@@ -3203,8 +3211,8 @@ function renderSettings(page) {
     <div class="field"><span class="lab">Pattern</span><div class="swatches">${Object.keys(PATTERNS).map((p) => `<button class="swatch pat" style="${esc(`--p:${PATTERNS[p]};background-color:${d.cover.color}`)}" data-pattern="${p}" aria-label="${p}" aria-pressed="${d.cover.pattern === p}"></button>`).join('')}</div></div>
     <div class="field"><span class="lab">Sticker</span><div class="swatches">${Object.keys(STICKERS).map((s) => `<button class="swatch stk" data-sticker="${s}" aria-label="${s}" aria-pressed="${d.cover.sticker === s}">${STICKERS[s] || '<span class="note">none</span>'}</button>`).join('')}</div></div>
     <h2 class="ch"><small>Keep it safe</small>Backup</h2>
-    <p class="note">Your diary saves in this browser automatically. Download a backup to move it to another device (photos stay on this device).</p>
-    <div class="toolbar"><button class="btn small" id="s-export">Download backup</button><label class="btn small">Load backup<input type="file" id="s-import" accept="application/json,.json" hidden></label></div>
+    <p class="note">Your diary saves in this browser automatically. A backup puts everything, photos included, in one file you can keep or open on another device.</p>
+    <div class="toolbar"><button class="btn small" data-guide="backup">📦 Back up or move</button></div>
     <h2 class="ch"><small>Careful!</small>Start over</h2>
     <div class="toolbar"><button class="btn small" id="s-new">Start a new diary</button><button class="btn small danger" id="s-del">Throw this diary away</button></div>
   </div></div>`;
@@ -3221,18 +3229,6 @@ function renderSettings(page) {
   page.querySelectorAll('[data-pattern]').forEach((b) => b.addEventListener('click', () => { d.cover.pattern = b.dataset.pattern; refresh(); }));
   page.querySelectorAll('[data-sticker]').forEach((b) => b.addEventListener('click', () => { d.cover.sticker = b.dataset.sticker; refresh(); }));
   page.querySelector('#preview').addEventListener('click', (ev) => { if (ev.target.closest('.cover')) closeDiary(); });
-  page.querySelector('#s-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ app: 'nuzlocke-diary', version: 2, game: G.id, diary: d }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${d.title.replace(/[^\w-]+/g, '-').toLowerCase() || 'diary'}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
-  page.querySelector('#s-import').addEventListener('change', async (ev) => {
-    const f = ev.target.files[0]; if (!f) return;
-    try {
-      const data = JSON.parse(await f.text()); const nd = data.diary;
-      if (!nd || typeof nd.enc !== 'object' || !nd.cover || (nd.game && !GAMES[nd.game])) throw new Error('bad');
-      nd.id = uid(); nd.game = nd.game || 'sword'; store.diaries[nd.id] = Object.assign(newDiary(0, nd.game), nd); store.active = nd.id; save(true); toast('Backup loaded as a new diary'); renderCoverScreen();
-    } catch (err) { toast('That file isn’t a diary backup.'); }
-  });
   page.querySelector('#s-new').addEventListener('click', () => chooseGame());
   page.querySelector('#s-del').addEventListener('click', () => {
     modal(`<h2>Throw away “${esc(d.title)}”?</h2><p>This deletes every encounter, note and photo in it. It can’t be undone.</p>
@@ -3241,7 +3237,7 @@ function renderSettings(page) {
       box.querySelector('#dy').addEventListener('click', async () => {
         try { const keys = await photoDb.keys(); await Promise.all(keys.filter((x) => String(x).startsWith(d.id + ':')).map((x) => photoDb.del(x))); } catch (e) { /* ignore */ }
         delete store.diaries[d.id];
-        store.active = Object.keys(store.diaries)[0] || null; save(true); close(); renderCoverScreen();
+        store.active = Object.keys(store.diaries)[0] || null; save(true); close(); Guide.closed(); renderCoverScreen();
       });
     });
   });
@@ -3263,7 +3259,7 @@ function modal(html, wire, onClose) {
 }
 
 /* ---------- Boot ---------- */
-function closeDiary() { document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+function closeDiary() { Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 /* Game Guides links to #games: choose which game to play. A game's own link (#sword, #omega-ruby…) goes straight to its diary. */
 if (location.hash === '#games') renderGameChoice();

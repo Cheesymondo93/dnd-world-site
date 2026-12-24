@@ -117,7 +117,9 @@ window.KEEP = (() => {
   let seenTimer = null;
   function after() {
     const d = D(); if (!d) return;
-    const got = K().got || {}, fresh = stickList().filter(([id, s]) => !got[id] && s.on()).map(([id]) => id);
+    const got = { ...(K().got || {}) }, slip = Object.keys(got).filter((id) => STICK[id] && Date.now() - got[id] < 6e5 && !STICK[id].on());
+    if (slip.length) { slip.forEach((id) => delete got[id]); KW().got = got; } // undone within ten minutes: it was a slip of the finger
+    const fresh = stickList().filter(([id, s]) => !got[id] && s.on()).map(([id]) => id);
     if (!fresh.length) return;
     const k = KW(); k.got = { ...got }; fresh.forEach((id) => { k.got[id] = Date.now(); }); save();
     clearTimeout(seenTimer);

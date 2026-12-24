@@ -144,12 +144,12 @@ const COMMUNITY_PICKS = {
   'yamask-galar': 'Runerigus: Ground/Ghost wall'
 };
 const EXTRA_SPOTS = [
-  { id: 'toxel', kind: 'Gift', name: 'Toxel · Route 5 Pokémon Nursery', how: 'A worker at the Pokémon Nursery on Route 5 gives you a Lv 1 Toxel.', m: ['toxel'] },
-  { id: 'fossil', kind: 'Fossil', name: 'Fossil Pokémon · Route 6', how: 'Cara Liss on Route 6 joins two fossil halves into one Pokémon. Sword has more Bird and Drake Fossils.', m: ['dracozolt', 'arctozolt', 'dracovish', 'arctovish'] },
-  { id: 'charmander', kind: 'Gift', name: 'Charmander · Postwick, after Champion', how: 'Leon gives you a Gigantamax Charmander at his house in Postwick once you are Champion.', m: ['charmander'] },
-  { id: 'type-null', kind: 'Gift', name: 'Type: Null · Battle Tower, after Champion', how: 'Given at the Battle Tower in Wyndon after the main story.', m: ['type-null'] },
+  { id: 'toxel', kind: 'Gift', name: 'Toxel · Route 5 Pokémon Nursery', how: 'A worker at the Pokémon Nursery on Route 5 gives you a Lv 1 Toxel.', m: ['toxel'], o: '1' },
+  { id: 'fossil', kind: 'Fossil', name: 'Fossil Pokémon · Route 6', how: 'Cara Liss on Route 6 joins two fossil halves into one Pokémon. Sword has more Bird and Drake Fossils.', m: ['dracozolt', 'arctozolt', 'dracovish', 'arctovish'], o: '3' },
+  { id: 'charmander', kind: 'Gift', name: 'Charmander · Postwick, after Champion', how: 'Leon gives you a Gigantamax Charmander at his house in Postwick once you are Champion.', m: ['charmander'], o: 'ca' },
+  { id: 'type-null', kind: 'Gift', name: 'Type: Null · Battle Tower, after Champion', how: 'Given at the Battle Tower in Wyndon after the main story.', m: ['type-null'], o: 'ca' },
   { id: 'letsgo', kind: 'Gift', name: 'Pikachu or Eevee · Wild Area Station', how: 'A Gigantamax Pikachu or Eevee, given at the Wild Area Station if you have Let’s Go save data.', m: ['pikachu', 'eevee'] },
-  { id: 'legend', kind: 'Static / legendary', name: 'Legendary · Eternatus or Zacian', how: 'Eternatus at the end of the story, Zacian in the Slumbering Weald after Champion.', m: ['eternatus', 'zacian'] },
+  { id: 'legend', kind: 'Static / legendary', name: 'Legendary · Eternatus or Zacian', how: 'Eternatus at the end of the story, Zacian in the Slumbering Weald after Champion.', m: ['eternatus', 'zacian'], o: 'ca' },
   { id: 'kubfu', kind: 'Gift', name: 'Kubfu · Master Dojo', how: 'Mustard gives you Kubfu during the Isle of Armor story.', m: ['kubfu'], dlc: 1 },
   { id: 'dojo', kind: 'Gift', name: 'Bulbasaur or Squirtle · Master Dojo', how: 'Mustard lets you pick one after the Isle of Armor story.', m: ['bulbasaur', 'squirtle'], dlc: 1 },
   { id: 'diglett', kind: 'Gift', name: 'Diglett hunt reward · Isle of Armor', how: 'Rewards for finding Alolan Diglett, including Alola starters and Porygon.', m: ['rowlet', 'litten', 'popplio', 'porygon'], dlc: 1 },
@@ -343,6 +343,7 @@ window.NUZLOCKE_GAMES.sword = {
   id: 'sword', game: 'Pokémon Sword', region: 'Galar', theme: 'scrapbook',
   blurb: 'Galar’s gyms, the Wild Area and the road to Champion Leon.',
   cover: { color: '#c8506a', pattern: 'dots', sticker: 'star' },
+  missTip: 'Max Raid Battles aren’t listed here, so it may still turn up in a den.',
   dlc: { tag: 'Expansion pass', chapter: 'Expansion', include: 'Include Isle of Armor & Crown Tundra', show: 'Show Isle of Armor & Crown Tundra', when: 'Once you own the Expansion Pass.', bagNote: 'Turn on “Include Isle of Armor & Crown Tundra” on the Encounters page to see the expansion items too.' },
   zoneName: 'Wild Area', mergeChips: false,
   friendTip: "Friendship grows fastest by camping and playing with it, cooking curry together, and keeping it in your party.",
