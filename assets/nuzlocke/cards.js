@@ -124,10 +124,11 @@ window.CARDS = (() => {
     const c = cardOf(e), sc = sceneOf(e, kind), m = mon(e.species), st = styles().find((s) => s.id === styleId(kind)) || styles()[0], full = kind === 'full';
     const dot = (s) => (/[.!?…]$/.test(s) ? s : s + '.');
     const out = [`Artwork for a collectible card. The star of the picture is ${monWho(e)}${e.nature ? `, ${an(e.nature)} Pokémon by nature (${NATURE_FEEL[e.nature]}), which shows in its face and pose` : ''}.`];
+    if (markText(e)) out.push(KEEP_LOOK);
     if (sc.p.trim()) out.push(`Scene: ${dot(sc.p.trim())}`);
     if ((c.wear || '').trim()) out.push(`For this picture ${callMe(e)} is also wearing ${dot(c.wear.trim())}`);
     out.push(c.solo ? 'There are no people in the picture.' : `${upper(trainerWho())}${sc.w.trim() ? ` ${dot(lower(sc.w.trim()))}` : ' is there too.'} The trainer is clearly visible, but smaller or further back than the ${m.name}.`);
-    if (e.shiny) out.push(`Use the correct shiny colours for ${m.name}.`);
+    if (e.shiny) out.push(`Use the correct shiny colours for ${m.name}${markText(e) ? ', apart from the features above' : ''}.`);
     out.push(st.p);
     out.push(full ? `Tall portrait picture, 5:7. The scene fills the whole picture to every edge. Keep ${callMe(e)}’s face in the upper middle, and keep the very top and the bottom third simple (sky, ground, water or shadow), because words will be printed there.`
       : `Landscape picture, 4:3. ${upper(callMe(e))} is large and in the middle, with its whole face visible.`);
@@ -187,7 +188,7 @@ window.CARDS = (() => {
     const sex = e.gender === 'm' ? ' ♂' : e.gender === 'f' ? ' ♀' : '';
     return { m, lv, hp: base, small: [e.nick ? m.name + sex : 'My partner' + sex, prev ? `was ${prev.name}` : '', lv ? `Lv ${lv}` : ''].filter(Boolean).join('  ·  '), no: `${String(list.findIndex((x) => x.k === e.k) + 1).padStart(3, '0')}/${String(list.length).padStart(3, '0')}`,
       where: e.state === 'dead' ? [e.met ? fmtDate(e.met) : '', e.diedAt ? fmtDate(e.diedAt) : ''].filter(Boolean).join(' to ') : `Met at ${areaName(e.k).replace(/ \(.*\)/, '')}${e.metLevel ? `, Lv ${e.metLevel}` : ''}${e.met ? `, ${fmtDate(e.met)}` : ''}`,
-      hearts: Math.max(KEEP.friend.milestones(e).hearts, amieHearts(e), e.fullAt ? 5 : 0), look: markLabel(e).replace(/^[^\p{L}\p{N}]+/u, ''), line: (cardOf(e).line || '').trim() || lineDefault(e), text: (cardOf(e).text || '').trim() || textDefault(e), move: moveOf(e), owner: D().trainer ? `${poss(D().trainer)} partner` : 'My partner' };
+      hearts: Math.max(KEEP.friend.milestones(e).hearts, amieHearts(e), e.fullAt ? 5 : 0), look: markLabel(e).split(' + ').map((x) => x.replace(/^[^\p{L}\p{N}]+/u, '')).join(' + '), line: (cardOf(e).line || '').trim() || lineDefault(e), text: (cardOf(e).text || '').trim() || textDefault(e), move: moveOf(e), owner: D().trainer ? `${poss(D().trainer)} partner` : 'My partner' };
   }
   function drawCard(ctx, e, a) {
     const f = facts(e), types = f.m.types, t = e.state === 'dead' ? mix(TYPE_COLORS[types[0]], '#9a93a8', .6) : TYPE_COLORS[types[0]], ink = '#2b1f26';

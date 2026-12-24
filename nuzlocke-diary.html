@@ -716,6 +716,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
 <script src="./assets/nuzlocke/guide.js?v=53"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=52"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
+<script src="./assets/nuzlocke/looks.js?v=53"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=51"></script>
 <script src="./assets/nuzlocke/keepsakes-art.js?v=51"></script>
@@ -1092,35 +1093,33 @@ const RUN_MARK = {
 };
 const RUN_WORD = { won: 'Champion!', lost: 'Run ended', going: 'In progress' };
 /* One special look per Pokémon, worded precisely (colour, item, which side) so AI pictures draw it the same way every time. */
-const MARKS = [
-  ['bow', '🎀 Pink bow', 'a small pastel-pink satin ribbon bow tied on the top-left of its head'],
-  ['scarf', '🧣 Red scarf', 'a short red knitted scarf with two white stripes, wrapped once around its neck, both ends hanging down on its right side'],
-  ['ruffle', '💨 Ruffled hair', 'an extra-messy, ruffled tuft of hair sticking straight up from the very top of its head, as if it has just woken up'],
-  ['bald', '🥚 Bald spot', 'a small, smooth, round bald patch on the very top of its head where the fur, feathers or scales are missing'],
-  ['scar', '⚡ Scar over eye', 'a thin pale scar running straight down through its left eye'],
-  ['daisy', '🌼 Daisy', 'a single small white daisy with a yellow centre tucked on the right side of its head'],
-  ['bandana', '🔵 Polka-dot bandana', 'a navy-blue bandana with small white polka dots knotted around its neck, the knot at the back'],
-  ['glasses', '👓 Round glasses', 'small round gold-rimmed glasses perched on its face'],
-  ['star', '⭐ Star marking', 'a small white five-pointed star marking in the middle of its forehead'],
-  ['bell', '🔔 Bell collar', 'a thin red collar around its neck with one tiny round gold bell at the front'],
-  ['notch', '✂️ Notched ear', 'a small V-shaped notch missing from the tip of its right ear (or the right edge of its head crest if it has no ears)'],
-  ['eyes', '👁️ Odd eyes', 'odd-coloured eyes: its left eye sky blue and its right eye amber'],
-  ['plaster', '🩹 Plaster', 'a small beige sticking plaster stuck diagonally across its right cheek'],
-  ['hat', '🎩 Tiny top hat', 'a tiny black top hat tilted to its left on top of its head']
-];
-function markText(e) { if (!e || !e.mark) return ''; if (e.mark === 'own') return String(e.markText || '').trim(); const m = MARKS.find((x) => x[0] === e.mark); return m ? m[2] : ''; }
-const markLabel = (e) => (e && e.mark === 'own' ? (e.markText ? '✏️ ' + e.markText : '') : (MARKS.find((x) => x[0] === (e && e.mark)) || [])[1] || '');
+const MARKS = LOOKS.flatMap((g) => g[1]); // looks.js
+const oneMark = (id, own) => (id === 'own' ? String(own || '').trim() : (MARKS.find((x) => x[0] === id) || [])[2] || '');
+/* A Pokémon can have two looks: enc.mark (a listed one, or 'own' with enc.markText) and enc.mark2 (listed). */
+function markText(e) { return e ? [oneMark(e.mark, e.markText), e.mark2 !== e.mark ? oneMark(e.mark2) : ''].filter(Boolean).join(', and with ') : ''; }
+function markLabel(e) {
+  if (!e) return ''; const name = (id) => (MARKS.find((x) => x[0] === id) || [])[1] || '';
+  return [e.mark === 'own' ? (e.markText ? '✏️ ' + e.markText : '') : name(e.mark), e.mark2 !== e.mark ? name(e.mark2) : ''].filter(Boolean).join(' + ');
+}
 function markFieldHtml(e) {
+  const opts = (cur) => LOOKS.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([id, n]) => `<option value="${id}" ${cur === id ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('');
   return `<div class="field"><label for="mp-mark">Special look <span class="note">(so AI pictures always draw them the same)</span></label>
-    <select class="line" id="mp-mark"><option value="">Nothing special</option>${MARKS.map(([id, n]) => `<option value="${id}" ${e.mark === id ? 'selected' : ''}>${n}</option>`).join('')}<option value="own" ${e.mark === 'own' ? 'selected' : ''}>✏️ Something else…</option></select>
+    <select class="line" id="mp-mark"><option value="">Nothing special</option>${opts(e.mark)}<option value="own" ${e.mark === 'own' ? 'selected' : ''}>✏️ Something else…</option></select>
     <input class="line" id="mp-mark-own" ${e.mark === 'own' ? '' : 'hidden'} maxlength="140" value="${esc(e.markText || '')}" placeholder="Be exact: colour, item and where, e.g. a yellow leaf stuck to its left cheek">
+    <select class="line" id="mp-mark2" aria-label="Second special look" ${e.mark || e.mark2 ? '' : 'hidden'}><option value="">＋ Add a second look</option>${opts(e.mark2)}</select>
+    <button type="button" class="btn small" id="mp-mark-roll" style="margin-top:8px">🎲 Surprise me</button>
     <p class="note mark-say">${markText(e) ? 'Every prompt will say: <i>always drawn with ' + esc(markText(e)) + '</i>' : ''}</p></div>`;
 }
 function wireMarkField(box, k, after) {
-  const sel = box.querySelector('#mp-mark'), own = box.querySelector('#mp-mark-own'), say = box.querySelector('.mark-say');
-  const show = () => { const t = markText(encOf(k)); say.innerHTML = t ? 'Every prompt will say: <i>always drawn with ' + esc(t) + '</i>' : ''; if (after) after(); };
+  const sel = box.querySelector('#mp-mark'), own = box.querySelector('#mp-mark-own'), two = box.querySelector('#mp-mark2'), say = box.querySelector('.mark-say');
+  const show = () => { const e = encOf(k), t = markText(e); two.hidden = !e.mark && !e.mark2; say.innerHTML = t ? 'Every prompt will say: <i>always drawn with ' + esc(t) + '</i>' : ''; if (after) after(); };
   sel.addEventListener('change', () => { own.hidden = sel.value !== 'own'; setEnc(k, { mark: sel.value }); show(); if (sel.value === 'own') own.focus(); });
   own.addEventListener('input', () => { setEnc(k, { markText: own.value }); show(); });
+  two.addEventListener('change', () => { setEnc(k, { mark2: two.value }); show(); });
+  box.querySelector('#mp-mark-roll').addEventListener('click', () => { // a look nobody else in this diary has
+    const used = new Set(Object.values(D().enc).flatMap((e) => [e.mark, e.mark2])), free = MARKS.filter((m) => !used.has(m[0])), list = free.length ? free : MARKS;
+    sel.value = list[Math.floor(Math.random() * list.length)][0]; own.hidden = true; setEnc(k, { mark: sel.value }); show();
+  });
 }
 function displayName(e) { const m = mon(e.species); return e.nick || (m ? m.name : 'Unknown'); }
 
@@ -1770,7 +1769,7 @@ function teamCard(e) {
     ${sprite(e.species, 'big', m.name, e.shiny)}
     <div><div class="pn">${esc(displayName(e))}${e.gender ? ` <span style="font-size:1.1rem">${e.gender === 'm' ? '♂' : '♀'}</span>` : ''}</div><div class="ps">${esc(m.name)} · ${esc(areaName(e.k))}</div></div>
     <div>${m.types.map(tyPill).join(' ')} ${partner}</div>
-    <button class="mark-chip ${e.mark ? 'set' : ''}" data-act="mark" title="Special look for AI pictures">${e.mark ? esc(markLabel(e) || '✏️ Special look') : '＋ special look'}</button>
+    <button class="mark-chip ${e.mark || e.mark2 ? 'set' : ''}" data-act="mark" title="Special look for AI pictures">${e.mark || e.mark2 ? esc(markLabel(e) || '✏️ Special look') : '＋ special look'}</button>
     <div class="row">
       <span class="lvl ${over ? 'over' : ''}" title="${over ? 'Over the level cap!' : 'Current level'}"><button data-act="dn" aria-label="Level down">−</button><input data-act="lvl" type="number" min="1" max="100" value="${esc(e.level || '')}" placeholder="Lv" aria-label="Level"><button data-act="up" aria-label="Level up">+</button></span>
       ${over ? '<span class="tag bad">over cap</span>' : ''}
@@ -2206,9 +2205,11 @@ function bgFieldHtml(m) {
   const sel = (cur, i) => `<select class="line" data-bg-i="${i}" style="width:auto"><option value="">${cur ? 'Remove' : 'Add a Pokémon…'}</option>${i === list.length ? '<option value="*all">✨ All my Pokémon</option>' : ''}${mine.filter((e) => e.k === cur || !list.includes(e.k)).map((e) => `<option value="${esc(e.k)}" ${e.k === cur ? 'selected' : ''}>${esc(label(e))}</option>`).join('')}${cur && cur.startsWith('sp:') ? `<option value="${esc(cur)}" selected>${esc((mon(cur.slice(3)) || {}).name || '?')}</option>` : ''}</select>`;
   return `<div class="jm-who jm-bg"><span>Background Pokémon</span> ${all ? `<span class="tag good">✨ All my Pokémon</span> <button class="link-btn" data-bg-clear>change</button>` : list.map((v, i) => sel(v, i)).join(' ') + (mine.length > list.length ? ' ' + sel('', list.length) : '')}</div>`;
 }
+const KEEP_LOOK = 'These individual features are deliberate: show them clearly, even where they differ from the usual design.';
 function promptEnd(p) {
   p = p.replace(/(^|[.!?] )a young/g, (x) => x.replace('a young', 'A young'));
   const st = ART_STYLES.find((s) => s.id === J().style) || ART_STYLES[0];
+  if (/drawn with|\(with /.test(p)) p += ' ' + KEEP_LOOK;
   return `${p} ${st.p} Wide 16:9 landscape picture. No other Pokémon appear anywhere in the picture besides the ones named. Original artwork, no text, no logos.`;
 }
 function aliveAt(ts) {
