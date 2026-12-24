@@ -242,7 +242,7 @@ window.KEEP = (() => {
     if ((e.pastDeaths || []).length) M.push([true, '💗', 'Came back from the brink']);
     if (d.defeated.ca && e.state === 'team') M.push([true, '👑', 'Became Champions together']);
     const done = M.filter((m) => m[0]), next = e.state === 'dead' ? [] : M.filter((m) => !m[0]).slice(0, 2);
-    return { done, next, hearts: Math.min(5, 1 + Math.floor((g / 8) + won * .5 + days / 30 + (e.close || 0) * .5)) };
+    return { done, next, hearts: Math.min(5, 1 + Math.floor(g / 14 + won * .3 + days / 60 + (e.close || 0) * .5)) };
   }
   let friendAt = null;
   function renderFriends(box) {
@@ -317,7 +317,8 @@ window.KEEP = (() => {
       const im = el.querySelector('img'); im.addEventListener('error', () => { if (!im.classList.contains('px')) { im.classList.add('px'); im.src = spriteUrl(m.sprite, e.shiny); } else im.style.visibility = 'hidden'; });
       floor.appendChild(el);
       // spread out to start with
-      const x = 10 + ((i + .5) / who.length) * 80, y = Math.abs(x - 50) < 13 ? 91 : Y0 + 3 + (i * 7.7) % (Y1 - Y0 - 5);
+      let x = 10 + ((i + .5) / who.length) * 80; if (Math.abs(x - 50) < 10) x += x < 50 ? -9 : 9; // not on top of the fire
+      const y = Math.abs(x - 50) < 13 ? 91 : Y0 + 3 + (i * 7.7) % (Y1 - Y0 - 5);
       const a = { e, m, mood, el, im, x, y, tx: x, ty: y, wait: rand(.5, 4), speed: { happy: 9, brave: 8, cheeky: 8, sleepy: 4, shy: 5 }[mood] || 6.5, face: 1, doing: '' };
       el.addEventListener('click', (ev) => { ev.stopPropagation(); pet(a); });
       return a;
@@ -449,7 +450,7 @@ window.KEEP = (() => {
   const graveFlower = (e) => img(A.flower(whereDied(e).f), 'flower grown', FL_NAME[whereDied(e).f]);
   function gardenHtml() {
     const list = fallen().sort((a, b) => (a.diedAt || 0) - (b.diedAt || 0)); if (!list.length) return '';
-    return `<h2 class="ch"><small>A flower for everyone, from the place they fell</small>Memory garden</h2><div class="garden"><span class="g-sun"></span><div class="g-bed">${list.map((e, i) => { const w = whereDied(e), c = TYPE_COLORS[mon(e.species).types[0]]; return `<button class="g-plot" data-plot="${esc(e.k)}" style="--d:-${(i * 1.7) % 6}s" aria-label="${esc(displayName(e))}, ${esc(FL_NAME[w.f])}">${img(A.flower(w.f), 'g-fl')}${sprite(e.species, 'g-gh', '', e.shiny)}<span class="g-tag" style="--c:${c}">${esc(displayName(e))}</span></button>`; }).join('')}</div><i class="g-bf">🦋</i></div><p class="note">Tap a flower to read or write a goodbye.</p>`;
+    return `<h2 class="ch"><small>A flower for everyone, from the place they fell</small>Memory garden</h2><div class="garden"><svg class="g-sky" viewBox="0 0 1000 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170V96q120-50 270-30t260-10 250-6 220 30v90z" fill="#bfe0ae"/><path d="M0 170v-42q180-46 390-20t360-22 250 28v56z" fill="#a3d08e"/><path d="M0 170v-14q260-26 520-10t480-12v36z" fill="#8ac46f"/></svg><span class="g-sun"></span><div class="g-bed ${list.length < 7 ? 'few' : ''}">${list.map((e, i) => { const w = whereDied(e), c = TYPE_COLORS[mon(e.species).types[0]]; return `<button class="g-plot" data-plot="${esc(e.k)}" style="--d:-${(i * 1.7) % 6}s" aria-label="${esc(displayName(e))}, ${esc(FL_NAME[w.f])}">${img(A.flower(w.f), 'g-fl')}${sprite(e.species, 'g-gh', '', e.shiny)}<span class="g-tag" style="--c:${c}">${esc(displayName(e))}</span></button>`; }).join('')}</div><i class="g-bf">🦋</i></div><p class="note">Tap a flower to read or write a goodbye.</p>`;
   }
   function wireGarden(page) {
     page.querySelectorAll('[data-plot]').forEach((b) => b.addEventListener('click', () => {

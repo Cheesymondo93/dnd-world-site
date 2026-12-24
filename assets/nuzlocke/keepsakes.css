@@ -91,7 +91,6 @@
 .camp-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; }
 .camp-floor { position: absolute; inset: 0; }
 .camp-fire { position: absolute; left: 50%; top: 77%; width: 6.5%; transform: translate(-50%, -92%); pointer-events: none; }
-@media (min-aspect-ratio: 1/1), (min-width: 641px) { .camp-fire { left: 50%; } }
 .camp-fire svg { width: 100%; display: block; overflow: visible; } .camp-fire path { transform-origin: 30px 78px; animation: flick .9s ease-in-out infinite alternate; } .camp-fire .f2 { animation-duration: .7s; } .camp-fire .f3 { animation-duration: .55s; }
 .t-day .camp-fire { opacity: .92; }
 @keyframes flick { from { transform: scale(1, .9) skewX(-3deg); } to { transform: scale(.94, 1.08) skewX(4deg); } }
@@ -114,9 +113,11 @@
 
 /* ---------- Memory garden ---------- */
 .garden { position: relative; border-radius: 18px; overflow: hidden; margin-top: 10px; padding: 84px 16px 14px; color: #3a2e2a; box-shadow: 0 8px 24px rgba(20,10,20,.26), 0 0 0 4px var(--card);
-  background: radial-gradient(60% 120px at 22% 128px, #a9d49a 98%, #0000), radial-gradient(56% 100px at 82% 130px, #97c98c 98%, #0000), linear-gradient(#a5d8f3 0, #fdf0dc 118px, #0000 118px), #8ac46f; }
+  background: radial-gradient(ellipse 9px 4px at 30px 24px, #79b45f 96%, #0000) 0 170px / 96px 74px repeat, linear-gradient(#9fd4f2, #fdf0dc 150px, #8ac46f 151px); }
+.g-sky { position: absolute; left: 0; top: 0; width: 100%; height: 170px; display: block; }
 .g-sun { position: absolute; right: 9%; top: 18px; width: 52px; height: 52px; border-radius: 50%; background: #fff8d8; box-shadow: 0 0 0 14px rgba(255, 248, 216, .4), 0 0 0 30px rgba(255, 248, 216, .22); }
-.g-bed { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 4px; }
+.g-bed { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; } .g-plot { width: 126px; }
+.g-bed.few { gap: 10px 26px; } .few .g-plot { width: 150px; } .few .g-fl { height: 190px; } .few .g-gh { top: 104px; width: 80px; height: 80px; }
 .g-plot { position: relative; border: none; background: none; padding: 0 0 4px; display: flex; flex-direction: column; align-items: center; color: inherit; }
 .g-plot::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 30px; height: 22px; border-radius: 50%; background: #7a5a44; box-shadow: inset 0 5px 0 #94705a, 0 3px 0 rgba(50, 90, 40, .35); }
 .g-fl { position: relative; height: 146px; margin-bottom: 8px; transform-origin: 50% 100%; animation: sway 6s ease-in-out var(--d, 0s) infinite; } @keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.6deg); } }
@@ -133,5 +134,5 @@
   .camp { aspect-ratio: 4 / 5; margin: 0 -6px; } .camp-bg { object-position: 50% 50%; } .camp-fire { width: 14%; } .pal-n { font-size: .64rem; } .pal-say { font-size: .92rem; }
   .fp { padding: 14px 12px; margin: 0 -8px; } .fp-cols { grid-template-columns: 1fr; } .mk, .mk.both { grid-template-columns: 1fr; padding: 18px 10px; } .fp-spr { width: 88px; height: 88px; }
   .st-sheet { grid-template-columns: repeat(3, 1fr); gap: 16px 6px; } .st-pic { width: 88px; } .st-cell b { font-size: .98rem; } .st-cell > span:not(.st-pic) { font-size: .84rem; }
-  .fr-grid { grid-template-columns: repeat(2, 1fr); } .gm { grid-template-columns: 1fr; } .g-bed { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .g-fl { height: 124px; } .garden { padding-inline: 8px; } .nh-list { grid-template-columns: 1fr 1fr; }
+  .fr-grid { grid-template-columns: repeat(2, 1fr); } .gm { grid-template-columns: 1fr; } .g-bed, .g-bed.few { gap: 10px 2px; } .g-plot, .few .g-plot { width: 104px; } .g-fl, .few .g-fl { height: 132px; } .g-gh, .few .g-gh { top: 66px; width: 60px; height: 60px; } .garden { padding-inline: 8px; } .nh-list { grid-template-columns: 1fr 1fr; }
 }
