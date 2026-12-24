@@ -385,43 +385,13 @@ GUIDES.forEach((guide) => guide.items.forEach((item) => {
 }));
 
 // Guides that live in their own page (too big or too different for GUIDES).
-// meta() returns the progress line shown on the hub card.
-// The Nuzlocke diary holds every game's diaries in one store. This finds the one to show on that game's card:
-// the diary that's open now if it's this game, otherwise the newest one. (Diaries without a game are Sword.)
-function nuzlockeMeta(game, badgeIds) {
-  try {
-    const s = JSON.parse(localStorage.getItem('nuzlocke-sword-v1'));
-    const mine = Object.values((s && s.diaries) || {}).filter((d) => (d.game || 'sword') === game);
-    const d = mine.find((x) => x.id === s.active) || mine.sort((a, b) => (b.created || 0) - (a.created || 0))[0];
-    if (!d) return { text: 'Start a new diary', pct: 0 };
-    const badges = badgeIds.filter((id) => d.defeated && d.defeated[id]).length;
-    return { text: `${d.title}: ${badges} of 8 badges`, pct: Math.round((badges / 8) * 100) };
-  } catch (err) { return { text: 'Start a new diary', pct: 0 }; }
-}
 const LINKED_GUIDES = [
   {
-    href: './nuzlocke-diary.html#sword',
-    game: 'Pokémon Sword',
+    href: './nuzlocke-diary.html#games',
+    game: 'Pokémon',
     title: 'Nuzlocke Diary',
     accent: '224, 96, 126',
-    blurb: 'A cosy diary for Nuzlocke runs: route-by-route encounters with sprites, your team, every gym and rival battle with levels and moves, automatic level caps, rule presets and photos.',
-    meta: () => nuzlockeMeta('sword', ['1', '2', '3', '4a', '5', '6a', '7', '8'])
-  },
-  {
-    href: './nuzlocke-diary.html#omega-ruby',
-    game: 'Pokémon Omega Ruby',
-    title: 'Nuzlocke Diary',
-    accent: '255, 106, 72',
-    blurb: 'The same diary for a run through Hoenn, with its own volcanic look: hordes, rods, Surf and Dive spots, every gym and Team Magma battle, and one team planned for the whole Elite Four.',
-    meta: () => nuzlockeMeta('omega-ruby', ['1', '2', '3', '4', '5', '6', '7', '8'])
-  },
-  {
-    href: './nuzlocke-diary.html#alpha-sapphire',
-    game: 'Pokémon Alpha Sapphire',
-    title: 'Nuzlocke Diary',
-    accent: '76, 178, 255',
-    blurb: 'Hoenn again, from the other side of the tide: Alpha Sapphire’s own encounters, Team Aqua and Primal Kyogre, in a deep-sea diary with sunbeams and rising bubbles.',
-    meta: () => nuzlockeMeta('alpha-sapphire', ['1', '2', '3', '4', '5', '6', '7', '8'])
+    blurb: 'A cosy diary for Nuzlocke runs. Choose your game (Sword, Omega Ruby or Alpha Sapphire), then fill in your encounters, team, gym battles, rules and photos as you go.'
   }
 ];
 
@@ -475,16 +445,11 @@ function renderHub() {
       <div class="bar gold" style="--accent-rgb:${g.accent}"><span style="width:${pct(d, t)}%"></span></div>
       <div class="meta"><span>${d} of ${t} ${esc(g.itemNoun)}</span><span>${pct(d, t)}%</span></div>
     </a>`;
-  }).join('') + LINKED_GUIDES.map((g) => {
-    const m = g.meta();
-    return `<a class="guide-card" href="${esc(g.href)}" style="--card-rgb:${g.accent}">
+  }).join('') + LINKED_GUIDES.map((g) => `<a class="guide-card" href="${esc(g.href)}" style="--card-rgb:${g.accent}">
       <span class="game">${esc(g.game)}</span>
       <h2>${esc(g.title)}</h2>
       <p>${esc(g.blurb)}</p>
-      <div class="bar gold" style="--accent-rgb:${g.accent}"><span style="width:${m.pct}%"></span></div>
-      <div class="meta"><span>${esc(m.text)}</span><span>${m.pct}%</span></div>
-    </a>`;
-  }).join('') + COMING_SOON.map((c) => `<div class="guide-card soon" style="--card-rgb:148,163,184" aria-hidden="true">
+    </a>`).join('') + COMING_SOON.map((c) => `<div class="guide-card soon" style="--card-rgb:148,163,184" aria-hidden="true">
       <span class="game">${esc(c.game)}</span><h2>${esc(c.title)}</h2><p>${esc(c.blurb)}</p></div>`).join('');
   app.innerHTML = `
     <h1>Game Guides</h1>
