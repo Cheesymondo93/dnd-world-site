@@ -20,7 +20,7 @@ const Guide = (() => {
   const hist = {}; // diary id → { undo: [], redo: [] }
   let shadowId = null, shadow = null, commitTimer = null, barTimer = null;
   /* Things the page works out or remembers by itself, and photos (the picture files can't be brought back). */
-  const ignored = (p) => ['id', 'lin', 'backup', 'fold', 'goals', 'wx'].includes(p[0]) || (p[0] === 'enc' && p[2] === 'photo')
+  const ignored = (p) => ['id', 'lin', 'backup', 'fold', 'goals', 'wx'].includes(p[0]) || (p[0] === 'enc' && ['photo', 'cardArt', 'cardFull', 'fullAt'].includes(p[2]))
     || (p[0] === 'journey' && ['pics', 'musicName', 'farewell', 'town'].includes(p[1]))
     || (p[0] === 'keep' && ['got', 'view', 'time', 'all'].includes(p[1]));
   function diff(was, now, path, out) {
@@ -60,10 +60,10 @@ const Guide = (() => {
     if (spot) { const e = now(spot[0][1]); return [`${areaName(spot[0][1])}: ${e && e.status === 'caught' && e.species ? encName(e) : 'entry changed'}`, true]; }
     if (changes.some(([p]) => p[0] === 'keep' && p[1] === 'st')) return ['Stickers changed', false];
     if (field('state').length) return [field('state').length > 1 ? 'Party changed' : `${encName(now(field('state')[0][0][1]))} moved`, true];
-    if (enc.length) { const p = enc[0][0], nm = encName(now(p[1])); return [{ level: `${nm}’s level`, nick: 'A nickname', death: `${nm}’s goodbye` }[p[2]] || `${nm}’s page`, false]; }
+    if (enc.length) { const p = enc[0][0], nm = encName(now(p[1])); return [{ level: `${nm}’s level`, nick: 'A nickname', death: `${nm}’s goodbye`, card: `${nm}’s card` }[p[2]] || `${nm}’s page`, false]; }
     const top = changes[0][0][0];
     if (changes.some(([p]) => p[0] === 'preset' || p[0] === 'rules')) return ['Rules changed', true];
-    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', monoType: 'Your type' }[top] || 'Last change', false];
+    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', deck: 'Card settings', monoType: 'Your type' }[top] || 'Last change', false];
   }
   const sessionKey = 'nuzlocke-undo';
   const history = (id) => hist[id] || (hist[id] = { undo: [], redo: [] });
