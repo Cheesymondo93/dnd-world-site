@@ -1,0 +1,207 @@
+/* Pokémon-Amie & Super Training: a page of the Nuzlocke diary, opened from the Team tab.
+ *
+ * Only games with `amie: true` in their game file show it (Omega Ruby and Alpha Sapphire). It uses the diary's own helpers
+ * (G, D, mon, STATS, foldSec…) from nuzlocke-diary.html, and only when it's called, so it can load before them.
+ * What you tick is saved on each Pokémon: enc.care = { h: hearts 0-5, t: { atk: 1, spe: 1, last: 1 } }.
+ *
+ * Numbers: Bulbapedia (Pokémon-Amie, Affection, Super Training, Effort values, Berry Picker talk page for the Poké Puff table)
+ * and Serebii (star scores). The training plans are worked out here from base stats, level-up moves and nature. */
+const CARE_STATS = {
+  hp: { i: 0, n: 'HP', ic: '❤️', bot: 'Wailord' },
+  atk: { i: 1, n: 'Attack', ic: '⚔️', bot: 'Haxorus' },
+  def: { i: 2, n: 'Defence', ic: '🛡️', bot: 'Golem' },
+  spa: { i: 3, n: 'Sp. Atk', ic: '🔮', bot: 'Magnezone' },
+  spd: { i: 4, n: 'Sp. Def', ic: '🌟', bot: 'Dragalge' },
+  spe: { i: 5, n: 'Speed', ic: '💨', bot: 'Noivern' }
+};
+const CARE_HEARTS = [
+  'No hearts yet. Any treat or stroke starts it off.',
+  'One heart: no battle help yet.',
+  'Two hearts: earns 1.2× experience, and Eevee can become Sylveon.',
+  'Three hearts: may hang on at 1 HP (about 1 time in 10).',
+  'Four hearts: may also shake off poison, sleep and the like. Close to five hearts it starts dodging too.',
+  'All five! Critical hits come twice as often, and it hangs on at 1 HP about 1 time in 4.'
+];
+
+/* A nature raises one stat by 10% and lowers another. NATURES is in the games' own order: rows raise, columns lower. */
+function natureMult(nature, stat) {
+  const i = NATURES.indexOf(nature), order = ['atk', 'def', 'spe', 'spa', 'spd'], s = order.indexOf(stat);
+  if (i < 0 || s < 0 || Math.floor(i / 5) === i % 5) return 1;
+  return Math.floor(i / 5) === s ? 1.1 : i % 5 === s ? .9 : 1;
+}
+/* The strongest Pokémon this one can still evolve into (itself, if it's fully grown). */
+function finalForm(k) {
+  const next = (EVOS[k] || []).filter(mon).map(finalForm);
+  return next.length ? next.reduce((a, b) => (battleRating(b) > battleRating(a) ? b : a)) : k;
+}
+const canBranch = (k) => { const n = (EVOS[k] || []).filter(mon); return n.length > 1 || n.some(canBranch); };
+/* Which `n` of HP, Defence and Sp. Def make it hardest to knock out: compares the total damage it could take at Lv 50. */
+function bestBulk(base, n) {
+  const tough = (pick) => {
+    const v = (s) => base[s] + 7.5 + (s === 'hp' ? 60 : 5) + (pick.includes(s) ? 31 : 0);
+    return v('hp') / (1 / v('def') + 1 / v('spd')) * (pick.includes('hp') ? 1.03 : 1); // a near tie goes to HP, which helps against everything
+  };
+  const picks = n === 1 ? [['hp'], ['def'], ['spd']] : [['hp', 'def'], ['hp', 'spd'], ['def', 'spd']];
+  return picks.reduce((a, b) => (tough(b) > tough(a) ? b : a));
+}
+/* The two stats to max, the one for the leftover points, and why. */
+function trainPlan(e) {
+  const sp = finalForm(e.species), name = mon(sp).name, base = {};
+  Object.keys(CARE_STATS).forEach((s) => { base[s] = statsOf(sp)[CARE_STATS[s].i] * natureMult(e.nature, s); });
+  const done = (main, last, why) => ({ sp, main, last, why });
+  if (sp === 'shedinja') return done(['atk', 'spe'], 'def', 'Shedinja always has exactly 1 HP, so never train its HP.');
+  if (sp === 'ditto') return done(['hp', 'spe'], 'def', 'Ditto copies every stat except HP. Speed helps it transform first.');
+  const wall = (why) => { const b = bestBulk(base, 2); return done(b, ['hp', 'def', 'spd'].find((s) => !b.includes(s)), why); };
+  if (sp === 'wobbuffet') return wall('Wobbuffet only throws damage back, so everything goes into surviving.');
+  if (sp === 'medicham') return done(['atk', 'spe'], 'hp', 'Medicham’s Ability, Pure Power, doubles its Attack, so it hits far harder than its stats suggest.');
+  if (sp === 'azumarill' || sp === 'diggersby') return done(['atk', 'hp'], 'def', `This is for a ${name} with the Ability Huge Power, which doubles its Attack. With any other Ability, max HP and Defence instead.`);
+  const moves = learnable(sp, 100);
+  // Physical or special? The bigger stat decides; if they're close, the better level-up moves do.
+  const power = (cls) => {
+    const best = moves.filter((x) => x.m[2] === cls).map((x) => x.m[3] * (x.m[4] || 100) / 100 * (mon(sp).types.includes(x.m[1]) ? 1.5 : 1)).sort((a, b) => b - a);
+    return Math.max(40, ((best[0] || 0) + (best[1] || 0)) / 2);
+  };
+  const gap = base.atk - base.spa, close = Math.abs(gap) <= 15;
+  const off = close ? (base.atk * power('p') >= base.spa * power('s') ? 'atk' : 'spa') : gap > 0 ? 'atk' : 'spa';
+  const offWord = off === 'atk' ? 'physical' : 'special', bulk = (base.def + base.spd) / 2;
+  if (base[off] <= 75 && Math.max(bulk, (base.hp + base.def + base.spd) / 3) > base[off] + 10) return wall(`${name} is a wall, not a hitter, so train it to take hits.`);
+  let why = close ? `${name}’s Attack and Sp. Atk are close, and its own ${offWord} moves are the better ones. If you teach it mostly ${off === 'atk' ? 'special' : 'physical'} moves, train ${off === 'atk' ? 'Sp. Atk' : 'Attack'} instead.`
+    : `${name} hits hardest with ${offWord} moves.`;
+  if (base.spe >= 65) return done([off, 'spe'], 'hp', why + ' It’s quick enough that Speed lets it strike first, and a knocked-out foe can’t hit back.');
+  const [b] = bestBulk(base, 1);
+  return done([off, b], b === 'hp' ? 'def' : 'hp', why + ` It’s too slow to win on Speed, so ${CARE_STATS[b].n} keeps it standing instead.`);
+}
+/* Extra stat points at a level from this much training (4 points of training = 1 stat point at Lv 100). */
+const trainedGain = (points, lv) => Math.floor(Math.floor(points / 4) * lv / 100);
+
+/* ---------- Pieces of other pages ---------- */
+function careCardHtml() {
+  return `<button class="care-card" id="open-care"><span class="cc-ic" aria-hidden="true">🧁</span><span><b>Pokémon-Amie & Super Training</b><small>Who should train what, five hearts, and treats fast</small></span><span class="cc-go" aria-hidden="true">→</span></button>`;
+}
+function wireCareCard(page) {
+  page.querySelector('#open-care')?.addEventListener('click', () => { ui.care = true; renderPage(); window.scrollTo(0, 0); });
+}
+function careLineHtml(e) { // on a Pokémon's own page
+  const p = trainPlan(e);
+  return `<p class="note">🏋️ Super Training: max <b>${CARE_STATS[p.main[0]].n}</b>, then <b>${CARE_STATS[p.main[1]].n}</b>. More on the Team page, under Pokémon-Amie & Super Training.</p>`;
+}
+
+/* ---------- The page ---------- */
+function careMonHtml(e) {
+  const p = trainPlan(e), c = e.care || {}, t = c.t || {}, h = c.h || 0, m = mon(e.species), lv = myLevel(e) || 5, noAmie = rule('noAmie');
+  const step = (id, s, title, sub) => `<li><label><input type="checkbox" data-train="${id}" ${t[id] ? 'checked' : ''}><span><b>${CARE_STATS[s].ic} ${title}</b><small>${sub}</small></span></label></li>`;
+  const max = (s) => step(s, s, `Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bot}, Level 3, 21 times. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
+  return `<div class="care-mon" data-k="${esc(e.k)}">
+    <div class="care-top">${sprite(e.species, '', m.name, e.shiny)}<div><b>${esc(displayName(e))}</b><small>${esc(m.name)}${p.sp !== e.species ? ` · planned as ${esc(mon(p.sp).name)}` : ''}${e.nature ? ` · ${esc(e.nature)}` : ''}</small></div></div>
+    <ul class="care-steps">${max(p.main[0])}${max(p.main[1])}${step('last', p.last, `Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.')}</ul>
+    <p class="care-why">${esc(p.why)}${canBranch(e.species) ? ' It can evolve more than one way, so check this again before you train it.' : ''}</p>
+    <div class="care-hearts" role="group" aria-label="${esc(displayName(e))}’s Pokémon-Amie hearts">${[1, 2, 3, 4, 5].map((n) => `<button data-heart="${n}" class="${n <= h ? 'on' : ''}" aria-pressed="${n <= h}" aria-label="${n} heart${n > 1 ? 's' : ''}">${n <= h ? '♥' : '♡'}</button>`).join('')}<small>${noAmie && h >= 2 ? 'Your rules say to stay below two hearts. Hearts never go down, so be careful with this one.' : CARE_HEARTS[h]}</small></div>
+  </div>`;
+}
+const careTable = (head, rows, hi = -1) => `<div class="care-scroll"><table class="care-table"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === hi ? 'hi' : ''}">${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const careList = (items, tag = 'ul') => `<${tag} class="care-list">${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
+
+function careTrainingHtml() {
+  return `<h3 class="care-h">Two stats, not all six</h3>
+    <p>Each Pokémon can hold 510 training points in total, and only 252 of them in one stat. That fills two stats, with a few points left over. You can’t max everything. Spreading them evenly gives every stat a small boost that you’ll hardly notice:</p>
+    ${careTable(['At level', 'A maxed stat', 'Spread over all six'], [20, 50, 100].map((l) => [`Lv ${l}`, `+${trainedGain(252, l)} in two stats`, `+${trainedGain(85, l)} in each`]))}
+    <h3 class="care-h">The quickest way</h3>
+    ${careList([
+      'Get the PlayNav from Wally in Petalburg Gym, just after you help him catch Ralts. Super Training and Pokémon-Amie are both in it.',
+      'Unlock Level 3 first. Finishing all six Level 1 sessions opens Level 2, and all six Level 2 sessions open Level 3. Any Pokémon can do this, so use one you don’t plan to battle with, because its points get scattered. Let it do the tutorials too: they add Defence.',
+      'Then only do Level 3 sessions: 12 points each, so 21 fill a stat (Level 1 gives 4, Level 2 gives 8).',
+      'Train the attacking stat first. It makes each shot score more, so the later sessions go faster.',
+      'Finish with one Level 1 session in a third stat.'
+    ], 'ol')}
+    <h3 class="care-h">Winning a session</h3>
+    ${careList([
+      'Slide with the Circle Pad and never stand still, except to charge a big shot.',
+      'Tap for quick shots. Hold the stylus down for a charged Energy Shot, which scores much more and breaks barriers.',
+      'Aim where the goal is going, not where it is.',
+      'Hit enough white goals and a red one appears. Tap it as fast as you can: that’s where the big points are.',
+      'Hold L to block. Being hit takes points away.'
+    ])}
+    <h3 class="care-h">Punching bags worth keeping</h3>
+    ${careTable(['Bag', 'What it does'], [['Double-Up', 'Doubles your next session, so Level 3 gives 24. Always use it on Level 3.'], ['Large stat bag', '12 points without playing (Medium gives 4, Small gives 1).'], ['Strength', 'Your shots score double in the next session.'], ['Soothing', '+20 friendship, handy for Pokémon that evolve through friendship.'], ['Reset', 'Wipes all its training so you can start again. Tap the empty bag spot to find one; sessions never give it.']])}
+    <h3 class="care-h">For a Nuzlocke</h3>
+    ${careList([
+      'Super Training gives no experience and nobody can faint, so it makes your team stronger without touching the level cap.',
+      'Battles hand out training points too, and Exp. Share gives them to the whole party. Train a new catch before it battles much, or the wrong stats fill up the 510. If that has happened, use a Reset Bag.',
+      'A Pokémon that fills all 510 unlocks secret sessions. They can give Fire, Water, Leaf, Thunder, Dusk, Shiny and Dawn Stones, and later Sun and Moon Stones, so one trained Pokémon can win stones for the others. You keep the unlock even after a Reset Bag.'
+    ])}`;
+}
+function careAmieHtml() {
+  return `<h3 class="care-h">What the hearts do</h3>
+    ${careTable(['Hearts', 'Points', 'In story battles'], [['♥', '1', 'Nothing yet'], ['♥♥', '50', '1.2× experience. Lovely, but watch the level cap'], ['♥♥♥', '100', 'May survive a knockout hit at 1 HP (10%)'], ['♥♥♥♥', '150', 'Survives 15% of the time, 20% chance each turn to cure itself. From 200 points, foes miss it more often'], ['♥♥♥♥♥', '255', 'Survives 25% of the time, and double the critical hits']], 4)}
+    <p>These don’t work while a Pokémon is Mega Evolved, or in the Battle Maison. Hearts never drop, unless you trade the Pokémon away. For a Nuzlocke, hanging on at 1 HP is the big one, so go for five hearts on the Pokémon you’d hate to lose.</p>
+    <h3 class="care-h">The loop to five hearts</h3>
+    ${careList([
+      '<b>Play</b> a minigame. Three Pokémon join in, and winning makes all three happier and hungrier.',
+      '<b>Stroke</b> each one until the hearts stop. Find its favourite spot: it looks delighted there and the same mood lasts longer. If it flinches, move away.',
+      '<b>Feed</b> it your best treats until it’s full. Each win makes room for about two.',
+      'Go again with the same three.'
+    ], 'ol')}
+    <p>Each round is worth about 15 points to each Pokémon with Deluxe treats, so five hearts takes about 17 rounds, and three Pokémon get there together. That’s worked out from the numbers below. One Smogon writer says it takes an hour or less.</p>
+    <h3 class="care-h">Other good boosts</h3>
+    ${careList([
+      '<b>Contests: +20 each time</b> for a Pokémon you caught yourself, so 13 contests go from nothing to five hearts. They open in Slateport City.',
+      '<b>Making Faces: +8.</b> When a smiley appears in the corner, copy five faces for the camera. It also lifts its mood for more strokes. Use good light.',
+      'Battles make Pokémon hungrier, so feed them after a training session, not before.',
+      'Metapod, Kakuna, Pineco, Silcoon, Cascoon and Shedinja can’t eat treats. Stroke those.'
+    ])}
+    <h3 class="care-h">What each thing is worth</h3>
+    ${careTable(['Do this', 'Points'], [['Stroke (good mood)', '+3 a time'], ['Basic Poké Puff', '+2'], ['Frosted', '+3'], ['Fancy', '+4'], ['Deluxe', '+5'], ['Supreme (seasonal)', '+6'], ['Supreme Wish or Honor', '+10'], ['Making Faces', '+8'], ['Contest', '+20']])}`;
+}
+function carePuffsHtml() {
+  return `<p><b>Pick one minigame and get it to Unlimited.</b> Three stars on Easy opens Normal, then Hard, then Unlimited. Unlimited is where the Deluxe and Supreme treats are. How well you play matters more than how many you win, because a Pokémon only has room for about two treats after each game.</p>
+    <h3 class="care-h">What a game pays</h3>
+    ${careTable(['Stars', 'Easy', 'Normal', 'Hard', 'Unlimited'], [['★', '2 Basic', '2 Frosted', '2 Fancy', '2 Deluxe'], ['★★', '3 Basic', '3 Frosted', '3 Fancy', '3 Deluxe'], ['★★★', '4 Basic', '4 Frosted', '4 Fancy', '4 Deluxe, 1 Fancy'], ['★★★★', '5 Basic', '5 Frosted', '5 Fancy', '4 Deluxe, 2 Fancy'], ['★★★★½', '5 Basic, 1 Frosted', '5 Frosted, 1 Fancy', '5 Fancy, 1 Deluxe', '5 Deluxe, 1 Fancy'], ['★★★★★', '4 Basic, 2 Frosted', '4 Frosted, 2 Fancy', '4 Fancy, 2 Deluxe', '4 Deluxe, 2 Supreme']], 2)}
+    <p>Three stars on Unlimited is the sweet spot: five good treats, nearly enough to fill all three players. Five stars only adds a little and takes a lot longer.</p>
+    <h3 class="care-h">Which game?</h3>
+    ${careTable(['Game', '3 stars on Unlimited', 'How to win it'], [
+      ['🧶 Head It', '200 points', '<b>My pick.</b> Tap just as the yarn touches the head for 3 points instead of 1. After 15 good hits in a row, Fever doubles everything, so keeping the streak beats being fast. Blue yarn falls quickest. Three misses end it.'],
+      ['🧩 Tile Puzzle', '1,000 points', 'The calm choice. Corners first, then edges, then the middle. The picture moves, so match colours, not details. Finishing a puzzle adds time.'],
+      ['🍓 Berry Picker', '40 berries', 'Learn where each berry sits, then serve left to right. If they arrive at different times, serve whoever came first. Three mistakes end it.']
+    ], 0)}
+    <p class="note">No source I found names a fastest game. Head It is my pick because Fever doubles your points and a good run is short. If rhythm games aren’t your thing, Hard Tile Puzzle in 50 seconds or less pays 4 Fancy and 2 Deluxe.</p>
+    <h3 class="care-h">Free treats</h3>
+    ${careList(['Leave a good treat out in Decorate mode. Better ones bring more visitors, who can leave gifts, and changing the treat sends them away.', 'Once you’ve entered the Hall of Fame, visitors can bring Supreme Honor puffs (+10). On your birthday, look for Supreme Wish.'])}`;
+}
+function renderCare(page) {
+  const list = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
+  const party = list.filter((e) => e.state === 'team'), box = list.filter((e) => e.state !== 'team');
+  let html = `<button class="btn small care-back" id="care-back">← Back to my team</button>` + headHtml('Amie & Super Training', 'Love and hard work, in the quickest order.');
+  if (rule('noAmie')) html += '<p class="care-warn"><b>Your rules say no Pokémon-Amie boosts.</b> Keep everyone below two hearts (50 points). Super Training is still fine.</p>';
+  html += `<dl class="care-qa">
+    <div><dt>Can I train everything the same?</dt><dd>No. There are only enough points to max two stats, so pick two for each Pokémon.</dd></div>
+    <div><dt>Which two?</dt><dd>Usually its best attack, then Speed if it’s quick or something sturdy if it’s slow. Your own team’s plans are below.</dd></div>
+    <div><dt>Five hearts, fast?</dt><dd>${rule('noAmie') ? 'Not with your rules on. Everyone stays below two hearts.' : 'Play, stroke, feed, repeat, with three Pokémon at once. Contests give the biggest single boost.'}</dd></div>
+    <div><dt>Best treats, fast?</dt><dd>Get one minigame to Unlimited and aim for three stars each time.</dd></div>
+  </dl>`;
+  html += '<h2 class="ch"><small>Tick things off as you go</small>Who trains what</h2>';
+  if (!list.length) html += '<p class="note">Catch someone on the Encounters page and their training plan appears here.</p>';
+  if (party.length) html += `<div class="care-grid">${party.map(careMonHtml).join('')}</div>`;
+  if (box.length) html += foldSec('care:box', !party.length, '<h3 class="care-h">In the box</h3>', `${box.length} resting`, `<div class="care-grid">${box.map(careMonHtml).join('')}</div>`);
+  const sec = (id, title, sum, body) => foldSec('care:' + id, false, `<h2 class="ch">${title}</h2>`, sum, body);
+  html += sec('train', '🏋️ Super Training guide', 'Points, the quickest way, how to win, punching bags', careTrainingHtml());
+  html += sec('amie', '💗 Five hearts in Pokémon-Amie', 'What hearts do and the loop that fills them', careAmieHtml());
+  html += sec('puffs', '🧁 The best treats, fast', 'Which minigame, star scores and rewards', carePuffsHtml());
+  html += `<p class="source">Numbers are from <a href="https://bulbapedia.bulbagarden.net/wiki/Pokemon-Amie" target="_blank" rel="noopener">Bulbapedia</a> and <a href="https://www.serebii.net/xy/pokemonamie.shtml" target="_blank" rel="noopener">Serebii</a>. The treat rewards were noted down by players, so yours may differ slightly. Training plans are worked out from base stats, level-up moves and nature. Bulbapedia also lists <a href="https://bulbapedia.bulbagarden.net/wiki/Petting" target="_blank" rel="noopener">favourite stroking spots</a>.</p>`;
+  page.innerHTML = html;
+  wireFolds(page);
+  page.querySelector('#care-back').addEventListener('click', () => { ui.care = false; renderPage(); window.scrollTo(0, 0); });
+  page.querySelectorAll('.care-mon').forEach(wireCareMon);
+}
+function wireCareMon(card) {
+  const k = card.dataset.k;
+  const put = (patch, focus) => {
+    setEnc(k, { care: { ...(encOf(k).care || {}), ...patch } });
+    const box = document.createElement('div'); box.innerHTML = careMonHtml({ k, ...encOf(k) });
+    const fresh = box.firstElementChild; card.replaceWith(fresh); wireCareMon(fresh); fresh.querySelector(focus)?.focus();
+  };
+  card.querySelectorAll('[data-train]').forEach((c) => c.addEventListener('change', () => put({ t: { ...((encOf(k).care || {}).t || {}), [c.dataset.train]: c.checked ? 1 : 0 } }, `[data-train="${c.dataset.train}"]`)));
+  card.querySelectorAll('[data-heart]').forEach((b) => b.addEventListener('click', () => {
+    const n = +b.dataset.heart, now = (encOf(k).care || {}).h || 0;
+    put({ h: n === now ? n - 1 : n }, `[data-heart="${n}"]`); // tap the last heart again to take it off
+  }));
+}

@@ -212,7 +212,7 @@ const Guide = (() => {
   /* ==========================================================================
    * GOING TO THINGS
    * ========================================================================*/
-  function go(t) { tab = t; syncTabs(); renderPage(); }
+  function go(t) { tab = t; ui.care = false; syncTabs(); renderPage(); }
   function show(el) {
     if (!el) return;
     el.scrollIntoView({ block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
