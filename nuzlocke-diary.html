@@ -694,6 +694,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
+<link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=49">
 </head>
 <body>
 <nav class="desk-bar" aria-label="Site">
@@ -706,8 +707,9 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <main id="root"></main>
 
 <script src="./assets/nuzlocke/sword.js?v=45"></script>
-<script src="./assets/nuzlocke/omega-ruby.js?v=47"></script>
-<script src="./assets/nuzlocke/alpha-sapphire.js?v=47"></script><!-- after omega-ruby.js: it builds on it -->
+<script src="./assets/nuzlocke/omega-ruby.js?v=49"></script>
+<script src="./assets/nuzlocke/alpha-sapphire.js?v=49"></script><!-- after omega-ruby.js: it builds on it -->
+<script src="./assets/nuzlocke/amie-training.js?v=49"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script>
 /* ============================================================================
  * GAMES
@@ -1204,7 +1206,7 @@ function openDiary(t) {
       `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}" aria-label="${x.label}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
     <div class="page" id="page"></div>
   </div></div>`;
-  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; syncTabs(); renderPage(); }));
+  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; ui.care = false; syncTabs(); renderPage(); }));
   renderPage();
 }
 function syncTabs() { root.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); }
@@ -1629,6 +1631,7 @@ function openMonPage(k) {
           ${hist.length > 1 ? `<div class="history">${hist.map(esc).join(' → ')}</div>` : ''}</div></div>
         ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
         ${evoGuideHtml(e.species)}
+        ${G.amie ? careLineHtml(e) : ''}
         <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
         <div class="form-grid">
           <div class="field"><label for="mp-nick">Nickname</label><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24"></div>
@@ -1742,9 +1745,11 @@ function teamCard(e) {
   </div>`;
 }
 function renderTeam(page) {
+  if (G.amie && ui.care) return renderCare(page);
   const list = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
   const party = list.filter((e) => e.state === 'team'), box = list.filter((e) => e.state !== 'team');
   let html = headHtml('My team', 'The friends travelling with you right now.');
+  if (G.amie) html += careCardHtml();
   if (!list.length) html += `<div class="empty"><span class="big">No one here yet!</span>Catch someone on the Encounters page and they’ll appear here.</div>`;
   else {
     html += `<h2 class="ch"><small>${party.length} / 6</small>Party</h2><div class="team-grid">${party.map(teamCard).join('')}${party.length < 6 ? Array.from({ length: 6 - party.length }, () => '<div class="slot-empty">empty slot</div>').join('') : ''}</div>`;
@@ -1754,6 +1759,7 @@ function renderTeam(page) {
   const cap = levelCap();
   if (cap) html += `<p class="source">The level cap is the highest level on ${esc(cap.battle.who)}’s team (${esc(cap.battle.at)}). ${rule('hardCap') ? 'Hard caps are on: over-cap Pokémon should sit out.' : 'It’s a guide: turn on hard caps on the Rules page to make it strict.'}</p>`;
   page.innerHTML = html;
+  wireCareCard(page);
   page.querySelectorAll('[data-photo]').forEach(async (img) => { const u = await photoUrl(img.dataset.photo); if (u) img.src = u; else img.remove(); });
   page.querySelectorAll('.poke-card').forEach((card) => {
     const k = card.dataset.k;
@@ -3235,7 +3241,7 @@ function modal(html, wire, onClose) {
 }
 
 /* ---------- Boot ---------- */
-function closeDiary() { document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+function closeDiary() { ui.care = false; document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 /* Links from Game Guides name a game (#sword, #omega-ruby, #alpha-sapphire): show that game's diary, or start its first one. */
 {

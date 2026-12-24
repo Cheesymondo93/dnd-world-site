@@ -1,0 +1,37 @@
+/* Pokémon-Amie & Super Training page of the Nuzlocke diary (see amie-training.js). Colours come from the diary's themes. */
+.care-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 10px 14px; text-align: left; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.care-card:hover { border-style: solid; }
+.care-card .cc-ic { font-size: 1.8rem; line-height: 1; }
+.care-card b { display: block; font-family: var(--hand); font-size: calc(1.5rem * var(--hs)); line-height: 1.2; }
+.care-card small { color: var(--ink-2); font-size: .95rem; }
+.care-card .cc-go { margin-left: auto; font-size: 1.3rem; color: var(--accent); }
+.care-back { margin-bottom: 10px; }
+.care-warn { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--bad) 45%, transparent); }
+.care-qa { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin: 12px 0 0; }
+.care-qa > div { padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--rule); }
+.care-qa dt { font-weight: 700; color: var(--accent); }
+.care-qa dd { margin: 2px 0 0; }
+.care-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); margin-top: 10px; }
+.care-mon { padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--rule); }
+.care-top { display: flex; align-items: center; gap: 10px; }
+.care-top img { width: 60px; height: 60px; image-rendering: pixelated; flex: none; }
+.care-top b { font-family: var(--hand); font-size: calc(1.5rem * var(--hs)); line-height: 1.15; }
+.care-top small { display: block; color: var(--ink-2); font-size: .92rem; }
+.care-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.care-steps label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; cursor: pointer; }
+.care-steps input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.care-steps small { display: block; color: var(--ink-2); font-size: .9rem; line-height: 1.3; }
+.care-steps input:checked + span b { text-decoration: line-through; opacity: .65; }
+.care-why { margin: 8px 0 0; color: var(--ink-2); font-size: .95rem; line-height: 1.35; }
+.care-hearts { display: flex; flex-wrap: wrap; align-items: center; margin: 8px 0 0; padding-top: 6px; border-top: 1px dashed var(--rule); }
+.care-hearts button { width: 40px; height: 40px; border: none; background: none; padding: 0; font-size: 1.5rem; line-height: 1; color: var(--ink-3); }
+.care-hearts button.on { color: #f0577f; }
+.care-hearts small { flex: 1 0 100%; color: var(--ink-2); font-size: .92rem; line-height: 1.3; }
+.care-list { margin: 8px 0 0; padding-left: 22px; }
+.care-list li { margin: 5px 0; }
+.care-scroll { overflow-x: auto; margin: 10px 0 0; }
+.care-table { border-collapse: collapse; width: 100%; font-size: .98rem; background: var(--card); }
+.care-table th, .care-table td { padding: 6px 10px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.care-table th { background: var(--paper-2); font-weight: 700; }
+.care-table tr.hi td { background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.care-h { font-family: var(--hand); font-weight: 400; font-size: calc(1.5rem * var(--hs)); margin: 16px 0 0; line-height: 1.2; }
