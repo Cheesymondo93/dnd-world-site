@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="50 (keepsakes)">
+<meta name="diary-version" content="51 (keepsakes)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -694,7 +694,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
-<link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=50">
+<link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=50">
+<link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=51">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 </head>
 <body>
@@ -710,14 +711,15 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <main id="root"></main>
 
 <script src="./assets/nuzlocke/sword.js?v=49"></script>
-<script src="./assets/nuzlocke/omega-ruby.js?v=49"></script>
-<script src="./assets/nuzlocke/alpha-sapphire.js?v=49"></script><!-- after omega-ruby.js: it builds on it -->
-<script src="./assets/nuzlocke/guide.js?v=50"></script><!-- next on your journey, search, undo, backup -->
-<script src="./assets/nuzlocke/keepsakes-marks.js?v=50"></script>
-<script src="./assets/nuzlocke/keepsakes-names.js?v=50"></script>
-<script src="./assets/nuzlocke/keepsakes-art.js?v=50"></script>
-<script src="./assets/nuzlocke/keepsakes-scenes.js?v=50"></script>
-<script src="./assets/nuzlocke/keepsakes.js?v=50"></script>
+<script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
+<script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
+<script src="./assets/nuzlocke/guide.js?v=51"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/amie-training.js?v=50"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
+<script src="./assets/nuzlocke/keepsakes-marks.js?v=51"></script>
+<script src="./assets/nuzlocke/keepsakes-names.js?v=51"></script>
+<script src="./assets/nuzlocke/keepsakes-art.js?v=51"></script>
+<script src="./assets/nuzlocke/keepsakes-scenes.js?v=51"></script>
+<script src="./assets/nuzlocke/keepsakes.js?v=51"></script>
 <script>
 /* ============================================================================
  * GAMES
@@ -1236,7 +1238,7 @@ function openDiary(t) {
       `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}" aria-label="${x.label}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
     <div class="page" id="page"></div>
   </div></div>`;
-  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; syncTabs(); renderPage(); }));
+  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; ui.care = false; syncTabs(); renderPage(); }));
   renderPage();
 }
 function syncTabs() { root.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); }
@@ -1408,7 +1410,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 50 · New Keepsakes tab: a party camp, friendship pages and stickers. Plus a ✨ nickname helper and a memory garden.</p>`;
+  html += `<p class="source">Diary version 51 · New Keepsakes tab: a party camp, friendship pages and stickers. Plus a ✨ nickname helper and a memory garden.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1662,6 +1664,7 @@ function openMonPage(k) {
           ${hist.length > 1 ? `<div class="history">${hist.map(esc).join(' → ')}</div>` : ''}</div></div>
         ${evos.length ? `<div class="evo-row"><span>Evolved?</span>${evos.map((v) => `<button class="evo-btn" data-evo="${v.key}">${sprite(v.key, '', '')}${esc(v.name)}</button>`).join('')}</div>` : ''}
         ${evoGuideHtml(e.species)}
+        ${G.amie ? careLineHtml(e) : ''}
         <div class="evo-row"><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
         <div class="form-grid">
           <div class="field"><label for="mp-nick">Nickname</label><span class="nick-cell"><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24">${KEEP.nickButton(k)}</span></div>
@@ -1775,9 +1778,11 @@ function teamCard(e) {
   </div>`;
 }
 function renderTeam(page) {
+  if (G.amie && ui.care) return renderCare(page);
   const list = caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
   const party = list.filter((e) => e.state === 'team'), box = list.filter((e) => e.state !== 'team');
   let html = headHtml('My team', 'The friends travelling with you right now.');
+  if (G.amie) html += careCardHtml();
   if (!list.length) html += `<div class="empty"><span class="big">No one here yet!</span>Catch someone on the Encounters page and they’ll appear here.</div>`;
   else {
     html += `<h2 class="ch"><small>${party.length} / 6</small>Party</h2><div class="team-grid">${party.map(teamCard).join('')}${party.length < 6 ? Array.from({ length: 6 - party.length }, () => '<div class="slot-empty">empty slot</div>').join('') : ''}</div>`;
@@ -1787,6 +1792,7 @@ function renderTeam(page) {
   const cap = levelCap();
   if (cap) html += `<p class="source">The level cap is the highest level on ${esc(cap.battle.who)}’s team (${esc(cap.battle.at)}). ${rule('hardCap') ? 'Hard caps are on: over-cap Pokémon should sit out.' : 'It’s a guide: turn on hard caps on the Rules page to make it strict.'}</p>`;
   page.innerHTML = html;
+  wireCareCard(page);
   page.querySelectorAll('[data-photo]').forEach(async (img) => { const u = await photoUrl(img.dataset.photo); if (u) img.src = u; else img.remove(); });
   page.querySelectorAll('.poke-card').forEach((card) => {
     const k = card.dataset.k;
@@ -3259,7 +3265,7 @@ function modal(html, wire, onClose) {
 }
 
 /* ---------- Boot ---------- */
-function closeDiary() { Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+function closeDiary() { ui.care = false; Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 /* Game Guides links to #games: choose which game to play. A game's own link (#sword, #omega-ruby…) goes straight to its diary. */
 if (location.hash === '#games') renderGameChoice();
