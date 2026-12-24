@@ -2,9 +2,7 @@
  *   KEEP_ART.print(kind, colour)      ink prints for friendship pages (kinds are used in keepsakes-marks.js)
  *   KEEP_ART.token(kind, c1, c2)      scrapbooked horns, scales, feathers…
  *   KEEP_ART.hand(colour)             the trainer's painted handprint
- *   KEEP_ART.sticker(id)              die-cut stickers
  *   KEEP_ART.flower(id)               memory garden flowers
- *   KEEP_ART.scene(id, time)          party camp backgrounds
  * Each returns SVG text; KEEP_ART.uri(svg) turns it into an <img> source (so filters are drawn once, then cached). */
 window.KEEP_ART = (() => {
   const INK = '#4a332f';
