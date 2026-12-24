@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="47 (Alpha Sapphire)">
+<meta name="diary-version" content="48 (one way in from Game Guides)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1128,7 +1128,7 @@ function bookHtml(d, extraClass = '') {
 function renderCoverScreen(closing) {
   applyGame();
   const d = D();
-  if (!d) { renderFirstChoice(); return; }
+  if (!d) { renderGameChoice(); return; }
   document.documentElement.style.setProperty('--cover', d.cover.color);
   document.getElementById('close-diary').hidden = true;
   document.title = 'Nuzlocke Diary';
@@ -1155,11 +1155,11 @@ function renderCoverScreen(closing) {
   }));
 }
 
-/* ---------- Which game? (new diaries) ---------- */
-function gameCardsHtml() {
+/* ---------- Which game? ---------- */
+function gameCardsHtml(foot = (g) => `Theme: ${THEMES[g.theme].n}`) {
   return `<div class="game-cards">${Object.values(GAMES).map((g) => `<button class="game-card gc-${g.id}" data-game="${g.id}" style="${esc(`--gc:${g.cover.color};--pattern:${PATTERNS[g.cover.pattern]}`)}">
     <span class="gc-spr">${Object.keys(g.data.STARTER_TYPE).map((k) => `<img src="${spriteUrl(g.data.DEX[k][1])}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</span>
-    <span class="gc-n">${esc(g.game)}</span><span class="gc-s">${esc(g.blurb)}</span><span class="gc-t">Theme: ${esc(THEMES[g.theme].n)}</span></button>`).join('')}</div>`;
+    <span class="gc-n">${esc(g.game)}</span><span class="gc-s">${esc(g.blurb)}</span><span class="gc-t">${esc(foot(g))}</span></button>`).join('')}</div>`;
 }
 function startGame(id) {
   const n = Object.keys(store.diaries).length, nd = newDiary(n, id); if (n) nd.title = `Diary ${n + 1}`;
@@ -1170,11 +1170,28 @@ function chooseGame() {
     box.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { close(); startGame(b.dataset.game); }));
   });
 }
-function renderFirstChoice() { // no diaries yet
+/* The game's diary to carry on with: the open one if it's this game, otherwise the newest. */
+function diaryFor(id) {
+  if (D() && gameOf(D()).id === id) return D();
+  return Object.values(store.diaries).filter((x) => gameOf(x).id === id).sort((a, b) => (b.created || 0) - (a.created || 0))[0];
+}
+function goToGame(id) { // carry on with this game's diary, or start its first one
+  const d = diaryFor(id);
+  if (d) { store.active = d.id; save(true); return; }
+  const nd = newDiary(0, id);
+  if (Object.keys(store.diaries).length) nd.title = `${GAMES[id].game.replace('Pokémon ', '')} Nuzlocke`;
+  store.diaries[nd.id] = nd; store.active = nd.id; save(true);
+}
+function clearHash() { history.replaceState(null, '', location.pathname + location.search); }
+/* The way in from Game Guides (#games), and what you see before you have any diaries. */
+function renderGameChoice() {
+  applyGame();
+  const any = Object.keys(store.diaries).length > 0;
   document.documentElement.style.setProperty('--cover', '#c8506a');
   document.getElementById('close-diary').hidden = true; document.title = 'Nuzlocke Diary';
-  root.innerHTML = `<section class="cover-screen"><h1 class="first-h">Which adventure is first?</h1>${gameCardsHtml()}</section>`;
-  root.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => startGame(b.dataset.game)));
+  const foot = (g) => { const d = diaryFor(g.id); return d ? `Carry on: ${d.title}` : 'Start a new diary'; };
+  root.innerHTML = `<section class="cover-screen"><h1 class="first-h">${any ? 'Which game are you playing?' : 'Which adventure is first?'}</h1>${any ? gameCardsHtml(foot) : gameCardsHtml()}</section>`;
+  root.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { clearHash(); goToGame(b.dataset.game); renderCoverScreen(); window.scrollTo(0, 0); }));
 }
 function themePickerHtml(d) {
   const own = gameOf(d).theme;
@@ -1375,7 +1392,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 47 · Pokémon Alpha Sapphire joins the shelf, with its own deep-sea theme. Start one from “New diary”.</p>`;
+  html += `<p class="source">Diary version 48 · Game Guides now has one Nuzlocke card, and you choose your game after you open it.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -3237,20 +3254,13 @@ function modal(html, wire, onClose) {
 /* ---------- Boot ---------- */
 function closeDiary() { document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
-/* Links from Game Guides name a game (#sword, #omega-ruby, #alpha-sapphire): show that game's diary, or start its first one. */
-{
-  const want = GAMES[location.hash.slice(1)];
-  if (want) {
-    history.replaceState(null, '', location.pathname + location.search);
-    if (!D() || gameOf(D()) !== want) {
-      const newest = Object.values(store.diaries).filter((x) => gameOf(x) === want).sort((a, b) => (b.created || 0) - (a.created || 0))[0];
-      const d = newest || newDiary(0, want.id);
-      if (!newest && Object.keys(store.diaries).length) d.title = `${want.game.replace('Pokémon ', '')} Nuzlocke`;
-      store.diaries[d.id] = d; store.active = d.id; save(true);
-    }
-  }
+/* Game Guides links to #games: choose which game to play. A game's own link (#sword, #omega-ruby…) goes straight to its diary. */
+if (location.hash === '#games') renderGameChoice();
+else {
+  const want = location.hash.slice(1);
+  if (GAMES[want]) { clearHash(); goToGame(want); }
+  renderCoverScreen();
 }
-renderCoverScreen();
 </script>
 </body>
 </html>
