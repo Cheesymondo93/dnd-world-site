@@ -6,7 +6,7 @@
 .kp-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .kp-tabs { display: flex; gap: 6px; margin: 14px 0 12px; padding: 5px; border-radius: 16px; background: var(--paper-2); border: 1.5px solid var(--rule); width: fit-content; max-width: 100%; }
 .kp-tabs button { border: none; background: transparent; padding: 9px 18px; border-radius: 12px; font-family: var(--ui); font-weight: 800; font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
-.kp-tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.16); }
+.kp-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 
 /* ---------- Nickname helper ---------- */
 .nick-cell { position: relative; display: block; min-width: 0; }
@@ -113,7 +113,7 @@
 
 /* ---------- Memory garden ---------- */
 .garden { position: relative; border-radius: 18px; overflow: hidden; margin-top: 10px; padding: 84px 16px 14px; color: #3a2e2a; box-shadow: 0 8px 24px rgba(20,10,20,.26), 0 0 0 4px var(--card);
-  background: radial-gradient(ellipse 9px 4px at 30px 24px, #79b45f 96%, #0000) 0 170px / 96px 74px repeat, linear-gradient(#9fd4f2, #fdf0dc 150px, #8ac46f 151px); }
+  background: linear-gradient(#9fd4f2, #fdf0dc 150px, #8ac46f 151px); }
 .g-sky { position: absolute; left: 0; top: 0; width: 100%; height: 170px; display: block; }
 .g-sun { position: absolute; right: 9%; top: 18px; width: 52px; height: 52px; border-radius: 50%; background: #fff8d8; box-shadow: 0 0 0 14px rgba(255, 248, 216, .4), 0 0 0 30px rgba(255, 248, 216, .22); }
 .g-bed { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; } .g-plot { width: 126px; }

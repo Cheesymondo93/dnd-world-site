@@ -123,7 +123,7 @@ window.KEEP = (() => {
     if (!fresh.length) return;
     const k = KW(); k.got = { ...got }; fresh.forEach((id) => { k.got[id] = Date.now(); }); save();
     clearTimeout(seenTimer);
-    seenTimer = setTimeout(() => { if (D() === d) stickerToast(fresh); }, document.querySelector('.toast') ? 2600 : 700);
+    seenTimer = setTimeout(() => { if (D() === d && document.getElementById('page')) stickerToast(fresh); }, document.querySelector('.toast') ? 2600 : 700);
   }
   function stickerToast(ids) {
     document.querySelectorAll('.st-toast').forEach((x) => x.remove());
@@ -309,7 +309,8 @@ window.KEEP = (() => {
     const camp = box.querySelector('.camp'), floor = box.querySelector('.camp-floor'), say = box.querySelector('.camp-say'), still = calm();
     const Y0 = 69, Y1 = 95, rand = (a, b) => a + Math.random() * (b - a), items = [];
     // keep feet out of the campfire
-    const spot = () => { for (let i = 0; i < 20; i++) { const x = rand(7, 93), y = rand(Y0, Y1); if (Math.hypot((x - 50) / 11, (y - 76) / 6) > 1) return [x, y]; } return [20, 88]; };
+    const clear = (x, y) => Math.hypot((x - 50) / 11, (y - 76) / 6) > 1;
+    const spot = () => { let best = [20, 88], room = -1; for (let i = 0; i < 12; i++) { const x = rand(7, 93), y = rand(Y0, Y1); if (!clear(x, y)) continue; const gap = Math.min(99, ...actors.map((a) => Math.hypot(a.tx - x, (a.ty - y) * 1.5))); if (gap > 13) return [x, y]; if (gap > room) { room = gap; best = [x, y]; } } return best; };
     const actors = who.map((e, i) => {
       const m = mon(e.species), mood = NAMES.MOOD_OF[e.nature] || 'any', el = document.createElement('button');
       el.className = 'pal'; el.type = 'button'; el.setAttribute('aria-label', `${displayName(e)} the ${m.name}`);
@@ -374,7 +375,7 @@ window.KEEP = (() => {
       if (r < .5) { [a.tx, a.ty] = spot(); return; }
       if (r < .7 && actors.length > 1) { // visit someone, best friend first
         const bf = bestFriend(a.e), b = (bf && Math.random() < .7 && actors.find((x) => x.e.k === bf.k)) || actors[Math.floor(Math.random() * actors.length)];
-        if (b !== a && !b.goal) { a.tx = Math.max(5, Math.min(95, b.x + (a.x < b.x ? -8 : 8))); a.ty = b.y; a.visit = b; if (b.doing !== 'nap') { b.tx = b.x; b.ty = b.y; b.wait = Math.max(b.wait, 4); } return; }
+        if (b !== a && !b.goal) { a.tx = Math.max(5, Math.min(95, b.x + (a.x < b.x ? -11 : 11))); a.ty = b.y; a.visit = b; if (b.doing !== 'nap') { b.tx = b.x; b.ty = b.y; b.wait = Math.max(b.wait, 4); } return; }
       }
       if (r < .8) { a.tx = 50 + (a.x < 50 ? -1 : 1) * rand(12, 18); a.ty = rand(75, 80); a.fire = true; return; }
       if (r < .9) { hop(a); if (Math.random() < .4) bubble(a, SAY[a.mood][0]); }
