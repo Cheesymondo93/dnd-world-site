@@ -73,3 +73,36 @@ def add_underground(enc, dex, game, methods):
     for cave, heads in underground(dex, game).items():
         for head, ks in heads.items():
             enc.at['underground/' + cave][methods[head]] = [(k, 16, 63, 1, {}) for k in ks]
+
+
+# Floors that share one page in the Let's Go data: PokeAPI area -> the page's own file
+LGPE_FILES = {'mt-moon/b1f': 'mt-moon_1f', 'pokemon-tower/4f': 'pokemon-tower-4', 'pokemon-mansion/2f': 'pokemon-mansion_1f', 'pokemon-mansion/3f': 'pokemon-mansion_1f',
+              'seafoam-islands/b1f': 'seafoam-islands_1f', 'seafoam-islands/b2f': 'seafoam-islands_1f', 'seafoam-islands/b3f': 'seafoam-islands_b4f',
+              'kanto-victory-road-1/2f': 'victory-road_1f', 'kanto-victory-road-1/3f': 'victory-road_1f', 'cerulean-cave/b1f': 'cerulean-cave_1f',
+              'kanto-route-2/south-towards-viridian-city': 'route-2_south', 'kanto-route-2/north-towards-pewter-city': 'route-2_north', 'kanto-sea-route-20/': 'route-20_east'}
+
+
+def lgpe(dex, conds, game):
+    """game: 'Pikachu' or 'Eevee'. PokeAPI knows who lives where in Let's Go but not how often you meet them, so the rates come
+    from here. Where the two disagree about who lives there, PokeAPI's list stays and the rates are left out."""
+    enc, key = Encounters(dex, conds), Names(dex)
+    kinds = {'overworld': 'normal', 'overworld-water': 'water'}
+    for place, methods in enc.at.items():
+        f = LGPE_FILES.get(place, re.sub(r'^kanto-(sea-)?|/$', '', place).replace('/', '_'))
+        path = os.path.join(ROOT, 'Main-Series/javascript/LGPE', f + '.js')
+        if not os.path.exists(path): continue
+        s = open(path, encoding='utf-8').read()
+        data = json.JSONDecoder().raw_decode(s[s.index('{'):])[0]['encounters']
+        for method, kind in kinds.items():
+            if method not in methods: continue
+            rates = {key(o['name']): o['rate'] for o in data.get(kind, []) if game in o['games'] and o['rate']}
+            mine = {r[0] for r in methods[method]}
+            if set(rates) != mine:
+                print('no rates for', place, method, 'only PokeAPI:', mine - set(rates), 'only Altissimo:', set(rates) - mine)
+                continue
+            methods[method] = [(k, lo, hi, rates[k], need) for k, lo, hi, _, need in methods[method]]
+    for place in list(enc.at):  # the same few Pokémon fly over every route, so they get one place of their own
+        for method in ('overworld-flying', 'overworld-flying-special'):
+            for row in enc.at[place].pop(method, []):
+                if row[0] not in [r[0] for r in enc.at['sky/']['sky']]: enc.at['sky/']['sky'].append(row)
+    return enc

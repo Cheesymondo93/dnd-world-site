@@ -8,7 +8,7 @@
  * A game file's DEX adds a species? Add its key to one line here (anything missing falls back to its type). */
 window.KEEP_MARKS = (() => {
   const PRINTS = {
-    'paw|#b98a4e|paw print': 'meowth persian eevee flareon',
+    'paw|#b98a4e|paw print': 'meowth persian eevee eevee-starter flareon',
     'paw|#7a7f92|proud paw print': 'meowth-alola persian-alola',
     'paw|#6d6f78|paw print': 'meowth-galar',
     'paw|#e3b21c|paw print': 'jolteon',
@@ -35,7 +35,7 @@ window.KEEP_MARKS = (() => {
     'claw|#8b8f99|paw print with little claws': 'kubfu',
     'claw|#5f86a8|paw print with little claws': 'pachirisu emolga',
     'soft3|#d98a3a|round little footprint': 'raichu-alola',
-    'soft3|#e2b01e|little three-toed footprint': 'pikachu pichu elekid electabuzz raichu abra',
+    'soft3|#e2b01e|little three-toed footprint': 'pikachu pikachu-starter pichu elekid electabuzz raichu abra',
     'soft3|#d86a5a|little three-toed footprint': 'plusle',
     'soft3|#5b90d0|little three-toed footprint': 'minun',
     'soft3|#d99134|little three-toed footprint': 'dedenne morpeko',
