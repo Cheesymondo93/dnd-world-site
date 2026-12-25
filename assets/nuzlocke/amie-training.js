@@ -130,13 +130,15 @@ function careMonHtml(e) {
 const careTable = (head, rows, hi = -1) => `<div class="care-scroll"><table class="care-table"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === hi ? 'hi' : ''}">${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const careList = (items, tag = 'ul') => `<${tag} class="care-list">${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
 
+/* A game says what differs in its own `care`: { open: where to find both, contests: false if it has none }. Without it, this is Hoenn. */
+const careContests = () => (G.care || {}).contests !== false;
 function careTrainingHtml() {
   return `<h3 class="care-h">Two stats, not all six</h3>
     <p>Each Pokémon can hold 510 training points in total, and only 252 of them in one stat. That fills two stats, with a few points left over. You can’t max everything. Spreading them evenly gives every stat a small boost that you’ll hardly notice:</p>
     ${careTable(['At level', 'A maxed stat', 'Spread over all six'], [20, 50, 100].map((l) => [`Lv ${l}`, `+${trainedGain(252, l)} in two stats`, `+${trainedGain(85, l)} in each`]))}
     <h3 class="care-h">The quickest way</h3>
     ${careList([
-      'Get the PlayNav from Wally in Petalburg Gym, just after you help him catch Ralts. Super Training and Pokémon-Amie are both in it.',
+      (G.care || {}).open || 'Get the PlayNav from Wally in Petalburg Gym, just after you help him catch Ralts. Super Training and Pokémon-Amie are both in it.',
       '<b>Share out the unlocking.</b> All six Level 1 sessions open Level 2, and all six Level 2 sessions open Level 3. Different Pokémon can each do one, so give every session to someone who needs that stat.',
       '<b>Train the attacking stat first.</b> It makes every shot score more, whichever session you play.',
       '<b>Climb, don’t jump.</b> For each stat, play Level 1 three times, Level 2 twelve times, then Level 3 twelve times. That’s exactly 252 points in 27 sessions. Level 3 alone takes 21, but with an untrained Pokémon it’s miserable.',
@@ -189,13 +191,13 @@ function careAmieHtml() {
     <p>Each round is worth about 15 points to each Pokémon with Deluxe treats, so five hearts takes about 17 rounds, and three Pokémon get there together. That’s worked out from the numbers below. One Smogon writer says it takes an hour or less.</p>
     <h3 class="care-h">Other good boosts</h3>
     ${careList([
-      '<b>Contests: +20 each time</b> for a Pokémon you caught yourself, so 13 contests go from nothing to five hearts. They open in Slateport City.',
+      ...(careContests() ? ['<b>Contests: +20 each time</b> for a Pokémon you caught yourself, so 13 contests go from nothing to five hearts. They open in Slateport City.'] : []),
       '<b>Making Faces: +8.</b> When a smiley appears in the corner, copy five faces for the camera. It also lifts its mood for more strokes. Use good light.',
       'Battles make Pokémon hungrier, so feed them after a training session, not before.',
       'Metapod, Kakuna, Pineco, Silcoon, Cascoon and Shedinja can’t eat treats. Stroke those.'
     ])}
     <h3 class="care-h">What each thing is worth</h3>
-    ${careTable(['Do this', 'Points'], [['Stroke (good mood)', '+3 a time'], ['Basic Poké Puff', '+2'], ['Frosted', '+3'], ['Fancy', '+4'], ['Deluxe', '+5'], ['Supreme (seasonal)', '+6'], ['Supreme Wish or Honor', '+10'], ['Making Faces', '+8'], ['Contest', '+20']])}`;
+    ${careTable(['Do this', 'Points'], [['Stroke (good mood)', '+3 a time'], ['Basic Poké Puff', '+2'], ['Frosted', '+3'], ['Fancy', '+4'], ['Deluxe', '+5'], ['Supreme (seasonal)', '+6'], ['Supreme Wish or Honor', '+10'], ['Making Faces', '+8'], ...(careContests() ? [['Contest', '+20']] : [])])}`;
 }
 function carePuffsHtml() {
   return `<p><b>Pick one minigame and get it to Unlimited.</b> Three stars on Easy opens Normal, then Hard, then Unlimited. Unlimited is where the Deluxe and Supreme treats are. How well you play matters more than how many you win, because a Pokémon only has room for about two treats after each game.</p>
@@ -221,7 +223,7 @@ function renderCare(page) {
     <div><dt>Can I train everything the same?</dt><dd>No. There are only enough points to max two stats, so pick two for each Pokémon.</dd></div>
     <div><dt>Which two?</dt><dd>Usually its best attack, then Speed if it’s quick or something sturdy if it’s slow. Your own team’s plans are below.</dd></div>
     <div><dt>Winning Super Training?</dt><dd>Score in every white goal before any vanish. A big red goal appears, and you can hit it over and over. Work up through the levels.</dd></div>
-    <div><dt>Five hearts, fast?</dt><dd>${rule('noAmie') ? 'Not with your rules on. Everyone stays below two hearts.' : 'Play, stroke, feed, repeat, with three Pokémon at once. Contests give the biggest single boost.'}</dd></div>
+    <div><dt>Five hearts, fast?</dt><dd>${rule('noAmie') ? 'Not with your rules on. Everyone stays below two hearts.' : 'Play, stroke, feed, repeat, with three Pokémon at once.' + (careContests() ? ' Contests give the biggest single boost.' : '')}</dd></div>
     <div><dt>Best treats, fast?</dt><dd>Get one minigame to Unlimited and aim for three stars each time.</dd></div>
   </dl>`;
   html += '<h2 class="ch"><small>Tick things off as you go</small>Who trains what</h2>';
