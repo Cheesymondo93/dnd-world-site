@@ -228,6 +228,11 @@
   .gcheck li { padding: 4px 0; }
   .gbtn { width: 100%; padding: 10px; font-size: 15px; margin-bottom: 6px; }
   .blk.ov.group { background: linear-gradient(180deg, #15803d, #0f5a2b); }
+  .grab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; max-height: 40vh; overflow: auto; }
+  .grab-shot { border: 2px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; opacity: .55; }
+  .grab-shot.on { border-color: #facc15; opacity: 1; }
+  .grab-shot img { width: 100%; display: block; }
+  .grab-shot span { display: block; padding: 3px 6px; font-size: 12px; }
   .blk.rc { background: linear-gradient(180deg, #a16207, #713f12); cursor: pointer; }
   #rcBody .rc-row { display: grid; grid-template-columns: 38px 1fr 52px 26px; gap: 4px 6px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
   #rcBody .rc-row.on { border-color: #facc15; }
@@ -309,7 +314,7 @@
       </div>
       <div class="pane" id="tab-media">
         <h4>Video files</h4>
-        <div class="row"><button class="primary" id="btnAddVideo">+ Add video</button><input type="file" id="fileVideo" accept="video/*" multiple hidden></div>
+        <div class="row"><button class="primary" id="btnAddVideo">+ Add video</button><button id="btnGrab" title="Pull stills of crafting screens out of a long recording">📸 Grab frames</button><input type="file" id="fileVideo" accept="video/*" multiple hidden></div>
         <p class="hint">Videos stay on this computer. They are kept in this browser so the project reopens with them.</p>
         <div id="mediaList"></div>
       </div>
@@ -406,6 +411,40 @@
   </div>
 </div>
 
+<div class="modal-bg" id="grabModal">
+  <div class="modal" style="width:min(760px, calc(100vw - 24px))">
+    <h3>📸 Frame grabber</h3>
+    <p class="hint">Pick a recording on this device. Nothing is uploaded and it isn't added to your project. It finds every moment a crafting table or inventory screen is open and saves a still of each, so you can send a handful of pictures instead of a huge video.</p>
+    <div class="row"><button class="primary" id="grabPick">Choose a video…</button><span id="grabName" class="hint"></span></div>
+    <div id="grabMain" hidden>
+      <video id="grabVid" muted playsinline style="width:100%;max-height:34vh;background:#000;border-radius:8px"></video>
+      <div class="row"><input type="range" id="grabScrub" min="0" max="1000" value="0" style="flex:1"><span id="grabTime" class="hint">0:00</span></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="grabNow">📸 Grab this frame</button>
+        <select id="grabMode" title="What to look for">
+          <option value="gui">Find crafting & inventory screens</option>
+          <option value="all">Every few seconds</option>
+        </select>
+        <select id="grabStep" title="How often to look">
+          <option value="0.25">every ¼ s (thorough)</option>
+          <option value="0.5" selected>every ½ s</option>
+          <option value="1">every 1 s</option>
+          <option value="3">every 3 s</option>
+        </select>
+        <button class="primary" id="grabScan">Scan the video</button>
+      </div>
+      <div class="bar" id="grabBarBox" hidden><div id="grabBar"></div></div>
+      <p class="hint" id="grabStatus"></p>
+      <div id="grabGrid" class="grab-grid"></div>
+      <div class="row" style="justify-content:flex-end;flex-wrap:wrap">
+        <button id="grabClear">Clear</button>
+        <button id="grabLib" title="Put the ticked stills in your asset library, ready to use">Add to assets</button>
+        <button class="primary" id="grabZip">Download ticked (.zip)</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button data-close>Close</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="expModal">
   <div class="modal">
     <h3>Export</h3>
@@ -1871,6 +1910,138 @@ $('#assetGrid').addEventListener('click', async (e) => {
 });
 $('#assetSearch').addEventListener('input', renderAssets);
 
+/* ---------------- Frame grabber ----------------
+   Scans a local video (never stored) for moments a game menu is open: the world behind a
+   Minecraft-style menu is darkened while the panel in the middle stays bright. Keeps one still
+   per distinct menu state, plus any grabbed by hand, and downloads them as a zip. */
+const grab = { url: null, name: '', shots: [], scanning: false, stop: false };
+function grabFmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); }
+const grabProbe = document.createElement('canvas');
+grabProbe.width = 64; grabProbe.height = 36;
+const grabPg = grabProbe.getContext('2d', { willReadFrequently: true });
+/* Brightness of the centre panel against the darkened edges, and a small picture of the centre for spotting changes. */
+function grabMeasure(v) {
+  grabPg.drawImage(v, 0, 0, 64, 36);
+  const d = grabPg.getImageData(0, 0, 64, 36).data;
+  let edge = 0, ne = 0, mid = 0, nm = 0;
+  const sig = new Float32Array(16 * 12);
+  for (let y = 0; y < 36; y++) for (let x = 0; x < 64; x++) {
+    const i = (y * 64 + x) * 4, l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+    if (x < 9 || x >= 55) { edge += l; ne++; }
+    if (x >= 20 && x < 44 && y >= 6 && y < 30) { mid += l; nm++; sig[((y - 6) >> 1) * 16 + ((x - 20) * 16 / 24 | 0)] += l; }
+  }
+  edge /= ne; mid /= nm;
+  return { edge, mid, sig, gui: edge > 8 && edge < 33 && mid > edge * 1.3 };
+}
+function grabSeek(v, t) {
+  return new Promise((res) => {
+    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
+    const to = setTimeout(done, 4000);
+    v.addEventListener('seeked', done);
+    v.currentTime = Math.min(t, Math.max(0, v.duration - 0.05));
+  });
+}
+async function grabShot(v, t, why) {
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+  grab.shots.push({ id: uid(), t, why, blob, url: URL.createObjectURL(blob), keep: true });
+}
+function grabRender() {
+  const kept = grab.shots.filter((s) => s.keep).length;
+  $('#grabGrid').innerHTML = grab.shots.slice().sort((a, b) => a.t - b.t).map((s) => `<label class="grab-shot ${s.keep ? 'on' : ''}" data-id="${s.id}">
+    <img src="${s.url}" alt=""><span><input type="checkbox" ${s.keep ? 'checked' : ''}> ${grabFmt(s.t)}${s.why === 'hand' ? ' ✋' : ''}</span></label>`).join('');
+  $('#grabZip').textContent = `Download ${kept} ticked (.zip)`;
+  $('#grabZip').disabled = $('#grabLib').disabled = !kept;
+}
+async function grabScan() {
+  const v = $('#grabVid');
+  if (grab.scanning) { grab.stop = true; return; }
+  grab.scanning = true; grab.stop = false;
+  v.pause();
+  $('#grabScan').textContent = 'Stop';
+  $('#grabBarBox').hidden = false;
+  const mode = $('#grabMode').value, step = +$('#grabStep').value, D = v.duration;
+  let last = null, inGui = false, found = 0;
+  for (let t = 0; t < D && !grab.stop; t += step) {
+    await grabSeek(v, t);
+    $('#grabBar').style.width = (t / D * 100).toFixed(1) + '%';
+    $('#grabStatus').textContent = `Looking at ${grabFmt(t)} of ${grabFmt(D)} · ${found} found`;
+    if (mode === 'all') {
+      if (t === 0 || Math.round(t / step) % Math.max(1, Math.round(3 / step)) === 0) { await grabShot(v, t, 'scan'); found++; }
+      continue;
+    }
+    const m = grabMeasure(v);
+    if (!m.gui) { inGui = false; continue; }
+    let diff = Infinity;
+    if (inGui && last) { diff = 0; for (let i = 0; i < m.sig.length; i++) diff += Math.abs(m.sig[i] - last[i]); diff /= m.sig.length * 4; }
+    if (diff > 5) { await grabShot(v, t, 'scan'); found++; last = m.sig; grabRender(); }
+    inGui = true;
+  }
+  grab.scanning = false;
+  $('#grabScan').textContent = 'Scan the video';
+  $('#grabBarBox').hidden = true;
+  $('#grabStatus').textContent = grab.stop ? `Stopped · ${found} found` : found ? `Done · ${found} stills found. Untick any you don't need, then download.` : 'Done, but no menu screens were found. Try "every ¼ s", or grab frames by hand.';
+  grabRender();
+}
+/* A plain zip (stored, not compressed: JPEGs are already compressed). */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function makeZip(files) {
+  const parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), name = new TextEncoder().encode(f.name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const csize = central.reduce((a, p) => a + (p.byteLength ?? p.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+}
+function openGrabber() { $('#grabModal').classList.add('show'); }
+$('#grabPick').onclick = async () => {
+  const [f] = await pickFiles('video/*', false);
+  if (!f) return;
+  if (grab.url) URL.revokeObjectURL(grab.url);
+  grab.url = URL.createObjectURL(f); grab.name = f.name.replace(/\.[^.]+$/, '');
+  const v = $('#grabVid');
+  v.src = grab.url;
+  $('#grabName').textContent = f.name + ' · ' + Math.round(f.size / 1048576) + ' MB';
+  $('#grabMain').hidden = false;
+  $('#grabStatus').textContent = 'Loading…';
+  v.onloadedmetadata = () => { $('#grabStatus').textContent = `${grabFmt(v.duration)} long. Press "Scan the video", or scrub and grab frames yourself.`; };
+};
+$('#grabScrub').oninput = (e) => { const v = $('#grabVid'); if (v.duration) { v.currentTime = e.target.value / 1000 * v.duration; $('#grabTime').textContent = grabFmt(v.currentTime); } };
+$('#grabNow').onclick = async () => { const v = $('#grabVid'); if (!v.videoWidth) return; await grabShot(v, v.currentTime, 'hand'); grabRender(); };
+$('#grabScan').onclick = grabScan;
+$('#grabClear').onclick = () => { grab.shots.forEach((s) => URL.revokeObjectURL(s.url)); grab.shots = []; grabRender(); };
+$('#grabGrid').addEventListener('change', (e) => {
+  const card = e.target.closest('.grab-shot'), s = card && grab.shots.find((x) => x.id === card.dataset.id);
+  if (s) { s.keep = e.target.checked; card.classList.toggle('on', s.keep); grabRender(); }
+});
+$('#grabZip').onclick = async () => {
+  const kept = grab.shots.filter((s) => s.keep).sort((a, b) => a.t - b.t);
+  const files = kept.map((s, i) => ({ name: `${safeName(grab.name)}-${String(i + 1).padStart(2, '0')}-${grabFmt(s.t).replace(':', 'm')}s.jpg`, blob: s.blob }));
+  downloadBlob(await makeZip(files), safeName(grab.name) + '-frames.zip');
+};
+$('#grabLib').onclick = async () => {
+  const kept = grab.shots.filter((s) => s.keep);
+  await importImages(kept.map((s) => new File([s.blob], `${grab.name} ${grabFmt(s.t)}.jpg`, { type: 'image/jpeg' })));
+  toast(`Added ${kept.length} stills to your assets`);
+};
+$('#grabModal').addEventListener('click', (e) => { if ((e.target.id === 'grabModal' || e.target.closest('[data-close]')) && grab.scanning) grab.stop = true; });
+
 /* ---------------- Recipe tab (How Craft That) ---------------- */
 function rcImg(assetId) {
   const u = assetId && imgCache.get(assetId)?.url;
@@ -1911,7 +2082,7 @@ function renderRecipeTab() {
     </div>`).join('') : '<p class="hint">No items yet. Scrub the video to the moment you first use an item, then tap its sprite below.</p>'}
     <h4>${pick ? (pick.kind === 'goal' ? 'Tap the goal item\'s sprite' : 'Tap the new sprite for this item') + ' · <a href="#" data-rc="cancel">cancel</a>' : 'Tap a sprite to add it at ' + fmtTime(T)}</h4>
     <div class="rc-sprites">${library.map((a) => `<button data-rc="sprite" data-v="${a.id}" title="${esc(a.name)}"><img src="${imgCache.get(a.id)?.url || ''}" alt=""></button>`).join('') || '<p class="hint" style="grid-column:1/-1">No sprites yet. Import the item pictures (PNG screenshots of each item work best).</p>'}</div>
-    <div class="row"><button data-rc="import">+ Import sprites</button></div>
+    <div class="row"><button data-rc="import">+ Import sprites</button><button data-rc="grab" title="Pull stills of crafting screens out of a long recording">📸 Grab frames from a recording</button></div>
     <h4>Layout</h4>
     <div class="row"><label>List side</label><select data-rcf="side"><option value="left" ${R.side !== 'right' ? 'selected' : ''}>Left</option><option value="right" ${R.side === 'right' ? 'selected' : ''}>Right</option></select></div>
     ${R.side === 'right' && P.h > P.w ? '<p class="hint">TikTok and Shorts put their like and comment buttons on the right. Turn on Safe zone to check.</p>' : ''}
@@ -1938,6 +2109,7 @@ $('#rcBody').addEventListener('click', async (e) => {
   const act = b.dataset.rc, R = P.recipe;
   if (act === 'start') { P.recipe = newRecipe(); commit(); renderRecipeTab(); return; }
   if (act === 'newshort') return rcNewShort();
+  if (act === 'grab') return openGrabber();
   if (act === 'import') {
     const files = await pickFiles('image/*', true);
     if (files.length) { await importImages(files); renderRecipeTab(); }
@@ -3025,6 +3197,7 @@ $('#btnDelete').onclick = deleteSelected;
 $('#btnDup').onclick = duplicateSelected;
 $('#btnKf').onclick = addKeyframe;
 $$('#leftTabs button').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+$('#btnGrab').onclick = openGrabber;
 $('#btnAddVideo').onclick = () => $('#fileVideo').click();
 $('#fileVideo').onchange = (e) => { handleFiles([...e.target.files]); e.target.value = ''; };
 $('#btnAddAsset').onclick = () => $('#fileAsset').click();
@@ -4185,6 +4358,7 @@ function gDrawUI(g, k) {
   }
   setGuided(/[?&]guided\b/.test(location.search) || localStorage.getItem('clip-forge-mode') === 'guided');
   if (/[?&]craft\b/.test(location.search)) { if (ui.guided) setGuided(false); switchTab('recipe'); }
+  if (/[?&]grab\b/.test(location.search)) openGrabber();
   document.fonts.ready.then(() => { layoutCache.clear(); needDraw = true; renderShapeButtons(); renderGuide(); });
   requestAnimationFrame(tick);
 })();
