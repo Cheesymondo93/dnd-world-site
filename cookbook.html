@@ -227,6 +227,17 @@ table.square td.ing { cursor: pointer; }
 .tl-dish { display: block; font-weight: 700; font-size: 13px; color: var(--accent); }
 .tl-info { display: block; font-size: 14px; color: var(--ink-2); }
 .tl-item.heat .tl-dish { color: var(--ink-2); }
+.ing-list li { position: relative; }
+.ing-list li:has(> .swap-btn) label { padding-right: 70px; }
+.swap-btn { position: absolute; right: 0; top: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); font-weight: 600; font-size: 13px; cursor: pointer; }
+.needs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.need-chip { padding: 5px 10px; border: 0; border-radius: 10px; background: var(--herb-soft); color: var(--ink); font-size: 14px; line-height: 1.35; text-align: left; }
+button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
+.tl-item.due .need-chip { background: var(--card); }
+.swap-panel { display: block; margin: 8px 0 10px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
+.swap-panel button { display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 8px 12px; text-align: left; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); cursor: pointer; }
+.swap-panel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.swapped { color: var(--herb); font-weight: 600; font-size: 14px; }
 .tl-serve { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font: 700 20px var(--serif); }
 .tl ol { margin: 6px 0 0; padding-left: 20px; }
 
@@ -305,7 +316,8 @@ table.square td.ing { cursor: pointer; }
  *   minutes     rough total time, used for "Quickest first" (null if unknown)
  *   image       ./assets/recipes/<id>.webp (a frame or thumbnail of the dish)
  *   ingredients list of strings or {qty, item, note}; use {group:'For the sauce'} to start a group
- *   steps       directions, one string per step
+ *   steps       directions, one string per step; {key, text} for one added later, so
+ *               ticks saved against the numbered steps stay put
  *   square      optional "recipe square" view (ingredients down the left, each
  *               step a merged cell spanning the ingredients it combines):
  *                 before: ['Preheat oven…']      full-width lines above the grid
@@ -331,12 +343,16 @@ table.square td.ing { cursor: pointer; }
  *                       through the wording to use when it must be cooked through
  *                 frozen  changes to make here when the meat starts frozen; frozenOnly drops
  *                       the stage when it doesn't (keep those last in the list)
+ *                 needs start of each ingredient name to show, with amounts, on that step
+ *                 also  {id, do, mins, out}: a job to leave running from when this one ends
  *                 crisp what to do at serving time if it was ready 20+ minutes early
  *   frozen      optional {label, kept, fresh}: lets the meal planner ask if it starts frozen
  *   weight      optional box that scales times by the weight of the meat: {label,
  *               min, max, step, kg (default), modes:[{id,label}], times:[{key, label,
  *               <mode>:{fan?, base, perKg}}], tips:{<mode>: text}}; read the cook's
  *               choice with weightTimes(r)
+ *   feeds       adult portions the amounts make, so the meal planner can scale them;
+ *               leave it out for a joint or a boxed dish. batch: 3 scales in thirds
  *   veg         true for the steamed veg recipe: its plan comes from the ticked VEG
  *   notes       tips, swaps, and anything the video left unclear (amounts Claude
  *               suggests are marked as suggestions, never passed off as the source's)
@@ -357,13 +373,13 @@ const RECIPES = [
     summary: 'A budget Wellington made with silverside instead of fillet. The lean joint is slow-roasted to rare first so it stays tender. Then it is seared hard, wrapped in mustard, prosciutto, herby crêpes and a dry mushroom duxelles, and baked hot in puff pastry.',
     ingredients: [
       { group: 'Beef' },
-      { qty: '1.2–1.5 kg', item: 'beef silverside joint' },
+      { qty: '1.2–1.5 kg', item: 'beef silverside joint', weighed: true },
       { item: 'Salt and black pepper' },
       { qty: '1–2 tbsp', item: 'sunflower, vegetable or rapeseed oil', note: 'not butter or olive oil' },
       { qty: '2 tbsp', item: 'English mustard' },
       { group: 'Mushroom duxelles' },
       { qty: '500 g', item: 'chestnut mushrooms' },
-      { qty: '2', item: 'shallots', note: 'or ½ onion' },
+      { qty: '2', item: 'shallots' },
       { qty: '2', item: 'garlic cloves' },
       { qty: '1 tsp', item: 'thyme leaves' },
       { qty: '15 g', item: 'butter' },
@@ -385,6 +401,7 @@ const RECIPES = [
       'Trim the beef: snip off any netting or bands and unroll it. Shave off the shiny silver skin by sliding a sharp knife just underneath it, with the blade angled up. Cut away hard fat thicker than 2–3 mm (save it for dripping, see notes) and any thin, floppy ends (save these for gravy). You want an even, blocky cylinder.',
       'Pat the beef bone-dry and season well with salt and pepper. If you have time, salt it the night before and leave it uncovered in the fridge. It seasons deeper and browns better.',
       'Slow-roast (the step that cooks and tenderises silverside): heat the oven to 100°C fan / 110°C conventional. Roast the beef on a rack over a tray until the centre reads 45°C on a probe thermometer. That takes about 1½ to 2 hours for 1.2–1.5 kg. No thermometer: put your weight in the Timings box above for an estimate, and check with the skewer or knife-tip test (see notes); it is ready when the skewer feels barely warm. A thicker joint takes longer: thickness matters more than weight. The longer, gentler cook is what makes this lean cut tender.',
+      { key: 'fat', text: 'As soon as the beef is in the oven, render the fat. Chop the trimmed fat small and put it in a small pan with 3 tbsp water on the lowest heat, no lid. Stir now and then for 45 to 60 minutes, until the bits are golden and the fat is clear. Strain it into a heatproof jug, away from water because it is very hot. That is your dripping for the roast potatoes and Yorkshires.' },
       'While it roasts, make the duxelles. Blitz the mushrooms, shallots and garlic very finely in a food processor (or chop by hand). Cook in a wide pan with the butter and thyme over a medium-high heat for 15–20 minutes, stirring, until all the liquid has gone and it is a dry, dark paste. Add the wine if using and cook it off completely. Season and spread on a plate to cool completely.',
       'Also while it roasts, make the crêpes. Whisk the flour, salt and egg, then gradually whisk in the milk and melted butter until smooth, like single cream. Stir in the herbs. Wipe a non-stick pan with buttered kitchen paper over a medium heat. Add 3–4 tbsp batter and swirl it paper-thin. Cook 45–60 seconds, flip, and give it 20–30 seconds more. Make 4–5 and let them cool completely.',
       'Sear the beef straight from the oven. Heat a stainless steel pan dry over a high heat for 2–3 minutes until a drop of water dances. Add the oil and lay in the beef. Leave it alone for 1–2 minutes until a crust forms and it releases. Brown every side and both ends, about 5–8 minutes in total; it is already cooked, so you only want colour. Keep the pan for gravy.',
@@ -398,7 +415,7 @@ const RECIPES = [
     ],
     notes: [
       'Timing: allow about 4 to 4½ hours from start to table: roughly 2 hours of slow roasting (duxelles and crêpes done meanwhile), 1 hour of searing, chilling and wrapping, 45–50 minutes baking and 15 minutes resting. The duxelles and crêpes can be made the day before and kept in the fridge.',
-      'What to do with the silverside fat: render it into beef dripping. Chop the trimmed fat small and put it in a small pan with 2–3 tbsp water. Cook on the lowest heat for 30–45 minutes until the fat has melted out and the bits are golden and crisp. Strain the liquid fat into a clean jar. It is the best fat for roast potatoes and Yorkshire puddings, and keeps for weeks in the fridge. Salt the crispy bits and eat them as a cook\'s treat, or scatter them over the potatoes.',
+      'The silverside fat becomes beef dripping, rendered while the beef slow-roasts. If you don\'t get enough to cover the potatoes and Yorkshires, top it up with sunflower oil. It is the best fat for roast potatoes and Yorkshire puddings, and keeps for weeks in the fridge. Salt the crispy bits and eat them as a cook\'s treat, or scatter them over the potatoes.',
       'Gravy: deglaze the searing pan with a splash of wine or stock and scrape up the brown bits. Add the saved beef trimmings and some stock, simmer, then strain and thicken.',
       'Doneness guide: take it out of the oven at 50–52°C for medium-rare (about 55°C after resting), 45–47°C for rare, or 57°C for medium. Lean silverside gets chewy past medium, so slice thinly if you cook it further. A probe thermometer is the only reliable guide, because joints vary in thickness.',
       'No meat thermometer? Use the skewer test. Push a metal skewer into the very centre, leave it for 10 seconds, then touch it to your wrist or lower lip. Cold means not ready. Barely warm means ready to come out of the slow roast. Warm means medium-rare, hot means medium, and too hot to hold against your wrist means cooked through.',
@@ -428,23 +445,23 @@ const RECIPES = [
       }
     },
     plan: [
-      { do: 'Trim the beef: netting, silver skin, thick fat and floppy ends. Pat it dry and season well.', mins: 15, use: 'hands', hold: 60 },
+      { needs: ['beef silverside', 'salt and black'], do: 'Trim the beef: netting, silver skin, thick fat and floppy ends. Pat it dry and season well. Keep the fat for the next job.', also: { id: 'fat', do: 'Beef fat: chop the trimmings small and put them in a small pan with 3 tbsp water on the lowest heat, no lid. Stir now and then.', mins: 50, out: 'Beef fat: once the bits are golden and the fat is clear, strain it into a heatproof jug. Use it for the roast potatoes and Yorkshires. Salt the crispy bits and eat them.' }, mins: 15, use: 'hands', hold: 60 },
       { do: 'Beef into the oven on a rack over a tray, until a skewer left in the centre for 10 seconds feels barely warm on your lip (45°C if you have a thermometer). Start checking 15 minutes before the time is up.', time: 'slow', through: { do: 'Beef into the oven on a rack over a tray. This joint is rolled or in flaps, so it gets a hotter roast and has to be cooked right through.', out: 'Take the beef out.' }, mins: 120, use: 'oven', fan: 100, lo: 100, hi: 110, hold: 15, out: 'Take the beef out if the skewer feels barely warm. If it is still cold, give it longer.' },
-      { do: 'Sear the beef hard on every side and both ends. Keep the pan for gravy.', mins: 10, use: 'hands', hob: true, hold: 0 },
-      { do: 'Brush the beef with mustard, let it cool for 10 minutes, then roll it up tightly in cling film and twist the ends.', mins: 15, use: 'hands', hold: 30 },
+      { needs: ['sunflower'], do: 'Sear the beef hard on every side and both ends. Keep the pan for gravy.', mins: 10, use: 'hands', hob: true, hold: 0 },
+      { needs: ['english mustard'], do: 'Brush the beef with mustard, let it cool for 10 minutes, then roll it up tightly in cling film and twist the ends.', mins: 15, use: 'hands', hold: 30 },
       { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', time: 'chill', through: { do: 'Chill the rolled beef in the fridge, just until the outside is firm.' }, mins: 45, use: 'wait', hold: 20 },
-      { do: 'Lay out cling film, then crêpes, prosciutto and cold duxelles. Unwrap the beef, put it on top and roll it all up tightly.', mins: 15, use: 'hands', hold: 15 },
+      { needs: ['prosciutto'], do: 'Lay out cling film, then crêpes, prosciutto and cold duxelles. Unwrap the beef, put it on top and roll it all up tightly.', mins: 15, use: 'hands', hold: 15 },
       { do: 'Chill the wrapped beef in the fridge.', mins: 15, use: 'wait', hold: 20 },
-      { do: 'Roll out the pastry, wrap the beef in it and seal, seam-side down.', mins: 10, use: 'hands', hold: 10 },
+      { needs: ['all-butter'], do: 'Roll out the pastry, wrap the beef in it and seal, seam-side down.', mins: 10, use: 'hands', hold: 10 },
       { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 10, use: 'wait', hold: 20 },
-      { do: 'Brush the beef Wellington with egg yolk, chill 5 minutes, brush again, then score the top and salt it. Have a baking tray heating in the oven.', mins: 10, use: 'hands', hold: 5 },
+      { needs: ['egg yolk'], do: 'Brush the beef Wellington with egg yolk, chill 5 minutes, brush again, then score the top and salt it. Have a baking tray heating in the oven.', mins: 10, use: 'hands', hold: 5 },
       { do: 'Beef Wellington into the oven on the hot tray, until the pastry is golden.', time: 'bake', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 210, hold: 0 },
       { do: 'Cover the beef Wellington loosely with foil and leave it in. Check it early with a skewer in the centre for 10 seconds: warm on your lip is medium-rare (50 to 52°C).', time: 'foil', through: { do: 'Cover the beef Wellington loosely with foil and leave it in until it is cooked right through.', fixed: true, lo: 180, out: 'Take the beef Wellington out. The middle must be steaming hot with no pink: check when you cut it, and give it 10 more minutes if there is any.' }, mins: 25, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 0, out: 'Skewer-test the beef Wellington, then take it out if it is ready.' },
       { do: 'Rest the beef Wellington.', time: 'rest', mins: 15, use: 'wait', hold: 10 },
       { do: 'Carve the beef Wellington across the grain with a serrated knife.', mins: 5, use: 'hands', hold: 5, last: true },
-      { do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
+      { needs: ['chestnut', 'shallots', 'garlic', 'thyme leaves', 'butter', 'splash of white'], do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
       { do: 'Spread the duxelles on a plate and leave to cool completely, then chill.', mins: 30, use: 'wait', hold: 1440, then: 5 },
-      { do: 'Whisk the crêpe batter and cook 4 or 5 thin crêpes.', mins: 20, use: 'hands', hob: true, hold: 60 },
+      { needs: ['plain flour', 'large egg', 'milk', 'melted butter', 'chopped parsley'], do: 'Whisk the crêpe batter and cook 4 or 5 thin crêpes.', mins: 20, use: 'hands', hob: true, hold: 60 },
       { do: 'Leave the crêpes to cool completely.', mins: 20, use: 'wait', hold: 1440, then: 5 }
     ],
     square: {
@@ -1076,6 +1093,7 @@ const RECIPES = [
     tags: ['fish', 'prawn', 'pastry', 'Christmas', 'from frozen', 'shop-bought'],
     minutes: 75,
     serves: '4',
+    boxed: 4,
     summary: 'The Specially Selected frozen one from the box: pink salmon with a prawn and white wine filling, wrapped in puff pastry. It goes straight from the freezer into the oven.',
     ingredients: [
       { qty: '1', item: 'Specially Selected Prawn & White Wine Salmon Wellington', note: 'keep it frozen until it goes in the oven' }
@@ -1093,7 +1111,7 @@ const RECIPES = [
       'It is raw fish and pastry, so wash your hands, surfaces and tools after handling it.'
     ],
     plan: [
-      { do: 'Take all the packaging off the frozen salmon Wellington, put it on a baking tray and into the hot oven, middle shelf.', mins: 65, use: 'oven', fan: 180, lo: 180, hi: 180, fixed: true, hold: 0, out: 'Check the salmon Wellington is piping hot in the middle, then take it out.' },
+      { needs: ['specially'], do: 'Take all the packaging off the frozen salmon Wellington, put it on a baking tray and into the hot oven, middle shelf.', mins: 65, use: 'oven', fan: 180, lo: 180, hi: 180, fixed: true, hold: 0, out: 'Check the salmon Wellington is piping hot in the middle, then take it out.' },
       { do: 'Rest the salmon Wellington.', mins: 5, use: 'wait', hold: 10 },
       { do: 'Slice the salmon Wellington.', mins: 5, use: 'hands', hold: 5 }
     ]
@@ -1107,12 +1125,13 @@ const RECIPES = [
     tags: ['pork', 'stuffing', 'sage', 'roast dinner', 'Christmas'],
     minutes: 75,
     serves: '6',
+    feeds: 6,
     summary: 'Sausage meat, cubed bread, sage and white onion softened in water, baked until crisp on top.',
     ingredients: [
       { qty: '450 g', item: 'pork sausage meat', note: 'or sausages, skins off; fully thawed if frozen' },
       { qty: '4 slices', item: 'bread', note: 'cut into 1 cm cubes' },
       { qty: '1', item: 'large white onion', note: 'finely chopped' },
-      { qty: '1 tbsp', item: 'dried sage', note: 'or 2 tbsp fresh, chopped' },
+      { qty: '1 tbsp', item: 'dried sage', note: 'or twice as much fresh, chopped' },
       { qty: '150 ml', item: 'water', note: 'to soften the onion' },
       { item: 'Black pepper' }
     ],
@@ -1134,11 +1153,11 @@ const RECIPES = [
     ],
     frozen: { label: 'Sausage meat', kept: 'Frozen', fresh: 'Fresh or thawed' },
     plan: [
-      { do: 'Finely chop the white onion and put it in a small pan with the water.', mins: 5, use: 'hands', hold: 60 },
+      { needs: ['large white onion', 'water'], do: 'Finely chop the white onion and put it in a small pan with the water.', mins: 5, use: 'hands', hold: 60 },
       { do: 'Simmer the onion for the stuffing until soft.', mins: 10, use: 'hob', hold: 10 },
-      { do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240, frozen: { hold: 30 } },
+      { needs: ['bread', 'dried sage', 'pork sausage'], do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240, frozen: { hold: 30 } },
       { do: 'Stuffing into the oven, until crisp on top and cooked right through.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 30, out: 'Cut into the middle of the stuffing: it should be steaming hot with no pink. Then take it out and cover it with foil.', last: true },
-      { do: 'Put the frozen sausage meat in a sealed bag in a bowl of cold water. Change the water every 30 minutes, and slice the block once the outside gives. There should be no ice left in the middle.', mins: 90, use: 'wait', hold: 30, then: 2, frozenOnly: true }
+      { needs: ['pork sausage'], do: 'Put the frozen sausage meat in a sealed bag in a bowl of cold water. Change the water every 30 minutes, and slice the block once the outside gives. There should be no ice left in the middle.', mins: 90, use: 'wait', hold: 30, then: 2, frozenOnly: true }
     ]
   },
   {
@@ -1149,10 +1168,11 @@ const RECIPES = [
     tags: ['potato', 'roast dinner', 'Christmas', 'crispy', 'gluten free'],
     minutes: 120,
     serves: '6',
+    feeds: 6,
     summary: 'Parboiled until the edges go fluffy, shaken rough, then roasted in properly hot fat until crisp all over.',
     ingredients: [
       { qty: '2 kg', item: 'Maris Piper or King Edward potatoes' },
-      { qty: '100 g', item: 'beef dripping or goose fat', note: 'or 6 tbsp sunflower oil to make it vegan' },
+      { qty: '100 g', item: 'beef dripping or goose fat', note: 'or sunflower oil to make it vegan' },
       { qty: '4', item: 'garlic cloves', note: 'unpeeled' },
       { qty: '3 sprigs', item: 'rosemary' },
       { item: 'Salt' }
@@ -1172,13 +1192,13 @@ const RECIPES = [
       'Parboiled and shaken potatoes can sit, uncovered, for a few hours in the fridge before roasting.'
     ],
     plan: [
-      { do: 'Peel the potatoes, cut into even chunks and put them in a pan of cold salted water.', mins: 20, use: 'hands', hold: 240 },
+      { needs: ['maris'], do: 'Peel the potatoes, cut into even chunks and put them in a pan of cold salted water.', mins: 20, use: 'hands', hold: 240 },
       { do: 'Bring the potatoes to the boil, then simmer 8 to 10 minutes until the edges are soft.', mins: 20, use: 'hob', hold: 0 },
       { do: 'Drain the potatoes, let them steam dry, then shake in the pan to rough up the edges.', mins: 5, use: 'hands', hold: 90 },
-      { do: 'Put the potato roasting tin and fat in the oven to get really hot.', mins: 10, use: 'oven', fan: 200, lo: 180, hi: 220, fixed: true, hold: 5 },
+      { needs: ['beef dripping'], do: 'Put the potato roasting tin and fat in the oven to get really hot.', mins: 10, use: 'oven', fan: 200, lo: 180, hi: 220, fixed: true, hold: 5 },
       { do: 'Carefully tip the potatoes into the hot fat, turn to coat and spread out.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Potatoes into the oven.', mins: 30, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 5 },
-      { do: 'Take the potatoes out, turn them and add the garlic and rosemary.', mins: 5, use: 'hands', hold: 0 },
+      { needs: ['garlic', 'rosemary'], do: 'Take the potatoes out, turn them and add the garlic and rosemary.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Potatoes back in until deep golden and crisp.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 10, out: 'Take the roast potatoes out and salt them. Don\'t cover them or they go soft.', crisp: 'While you dish up, put the roast potatoes in the hot oven for 5 minutes, as soon as a shelf is free.' }
     ]
   },
@@ -1217,6 +1237,7 @@ const RECIPES = [
     tags: ['gravy', 'roast dinner', 'Christmas'],
     minutes: 40,
     serves: '6',
+    feeds: 6,
     summary: 'Slow-softened onion, flour and good stock, simmered until glossy, with any meat juices stirred in at the end.',
     ingredients: [
       { qty: '1', item: 'onion', note: 'finely sliced' },
@@ -1240,10 +1261,10 @@ const RECIPES = [
       'It can be made a day ahead and reheated until bubbling.'
     ],
     plan: [
-      { do: 'Slice the onion for the gravy and start it off in the butter. Use the pan you seared meat in, if you did.', mins: 5, use: 'hands', hob: true, hold: 0 },
+      { needs: ['onion', 'butter'], do: 'Slice the onion for the gravy and start it off in the butter. Use the pan you seared meat in, if you did.', mins: 5, use: 'hands', hob: true, hold: 0 },
       { do: 'Soften the gravy onions, stirring now and then.', mins: 10, use: 'hob', hold: 5 },
-      { do: 'Stir the flour into the onions, then the wine, then whisk in the hot stock.', mins: 5, use: 'hands', hob: true, hold: 0 },
-      { do: 'Simmer the gravy until glossy.', mins: 15, use: 'hob', hold: 30, out: 'Turn the gravy to its lowest heat, lid on. Stir in any meat juices and season just before serving.' }
+      { needs: ['plain flour', 'red wine', 'hot beef'], do: 'Stir the flour into the onions, then the wine, then whisk in the hot stock.', mins: 5, use: 'hands', hob: true, hold: 0 },
+      { needs: ['redcurrant'], do: 'Simmer the gravy until glossy.', mins: 15, use: 'hob', hold: 30, out: 'Turn the gravy to its lowest heat, lid on. Stir in any meat juices and season just before serving.' }
     ]
   },
   {
@@ -1255,6 +1276,7 @@ const RECIPES = [
     tags: ['cauliflower', 'cheese', 'roast dinner', 'Christmas', 'vegetarian'],
     minutes: 60,
     serves: '6',
+    feeds: 6,
     summary: 'Just-tender cauliflower in a thick mustardy cheddar sauce, baked until bubbling and golden.',
     ingredients: [
       { qty: '1', item: 'large cauliflower', note: 'in florets' },
@@ -1278,9 +1300,9 @@ const RECIPES = [
       'No room in the oven? Use the sauce and cauliflower while both are hot and brown the top under the grill for 5 minutes.'
     ],
     plan: [
-      { do: 'Cut the cauliflower into florets, grate the cheddar and put a pan of salted water on to boil.', mins: 10, use: 'hands', hob: true, hold: 5 },
+      { needs: ['large cauliflower', 'mature cheddar'], do: 'Cut the cauliflower into florets, grate the cheddar and put a pan of salted water on to boil.', mins: 10, use: 'hands', hob: true, hold: 5 },
       { do: 'Boil the cauliflower until only just tender.', mins: 5, use: 'hob', hold: 0 },
-      { do: 'Drain the cauliflower and let it steam dry. Make the cheese sauce: butter, flour, milk, then cheese and mustard. Pour it over the cauliflower in a baking dish and top with cheese.', mins: 15, use: 'hands', hob: true, hold: 180 },
+      { needs: ['butter', 'plain flour', 'milk', 'mature cheddar', 'english mustard'], do: 'Drain the cauliflower and let it steam dry. Make the cheese sauce: butter, flour, milk, then cheese and mustard. Pour it over the cauliflower in a baking dish and top with cheese.', mins: 15, use: 'hands', hob: true, hold: 180 },
       { do: 'Cauliflower cheese into the oven, until bubbling and golden.', mins: 30, use: 'oven', fan: 180, lo: 170, hi: 210, hold: 15, out: 'Take the cauliflower cheese out. It stays hot for a good 15 minutes.' }
     ]
   },
@@ -1293,11 +1315,12 @@ const RECIPES = [
     tags: ['red cabbage', 'apple', 'roast dinner', 'Christmas', 'make ahead', 'vegetarian', 'gluten free'],
     minutes: 105,
     serves: '6',
+    feeds: 6,
     summary: 'Red cabbage cooked slowly on the hob with apple, vinegar, sugar and warm spice until soft and glossy. It needs no oven space.',
     ingredients: [
-      { qty: '1', item: 'small red cabbage', note: 'about 800 g, finely shredded' },
+      { qty: '800 g', item: 'small red cabbage', note: 'finely shredded' },
       { qty: '1', item: 'red onion', note: 'finely sliced' },
-      { qty: '1', item: 'cooking apple', note: 'or 2 eating apples, peeled and chopped' },
+      { qty: '1', item: 'cooking apple', note: 'or two eating apples for each, peeled and chopped' },
       { qty: '25 g', item: 'butter', note: 'or olive oil to make it vegan' },
       { qty: '3 tbsp', item: 'red wine vinegar', note: 'or cider vinegar' },
       { qty: '3 tbsp', item: 'brown sugar' },
@@ -1317,7 +1340,7 @@ const RECIPES = [
       'It keeps and reheats very well, so make it first and warm it through at the end.'
     ],
     plan: [
-      { do: 'Shred the red cabbage, slice the red onion and chop the apple. Soften the onion in the butter, then stir in everything else for the cabbage.', mins: 20, use: 'hands', hob: true, hold: 0 },
+      { needs: ['small red cabbage', 'red onion', 'cooking apple', 'butter', 'red wine vinegar', 'brown sugar', 'water', 'mixed spice'], do: 'Shred the red cabbage, slice the red onion and chop the apple. Soften the onion in the butter, then stir in everything else for the cabbage.', mins: 20, use: 'hands', hob: true, hold: 0 },
       { do: 'Red cabbage on a low heat, lid on. Stir now and then, and add a splash of water if it catches.', mins: 75, use: 'hob', hold: 60, out: 'Red cabbage is done. Taste it, turn the heat off, keep the lid on and warm it through just before serving.' }
     ]
   },
@@ -1329,6 +1352,8 @@ const RECIPES = [
     tags: ['roast dinner', 'Christmas', 'batter', 'vegetarian'],
     minutes: 75,
     serves: '8 puddings',
+    feeds: 4,
+    batch: 3,
     summary: 'A rested batter poured into smoking-hot oil and left alone, so they rise tall and stay crisp.',
     ingredients: [
       { qty: '100 g', item: 'plain flour' },
@@ -1350,9 +1375,9 @@ const RECIPES = [
       'They reheat well: 5 minutes in a hot oven brings back the crunch, so you can make them earlier if the oven is full.'
     ],
     plan: [
-      { do: 'Whisk the Yorkshire pudding batter: eggs into flour and salt, then the milk.', mins: 10, use: 'hands', hold: 0 },
+      { needs: ['plain flour', 'eggs', 'milk', 'pinch'], do: 'Whisk the Yorkshire pudding batter: eggs into flour and salt, then the milk.', mins: 10, use: 'hands', hold: 0 },
       { do: 'Leave the Yorkshire batter to rest.', mins: 30, use: 'wait', hold: 240 },
-      { do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
+      { needs: ['beef dripping'], do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
       { do: 'Quickly pour the batter into the hot oil.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 25, use: 'oven', fan: 210, lo: 200, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.', crisp: 'While you dish up, put the Yorkshires in the hot oven for 5 minutes, as soon as a shelf is free.' }
     ]
@@ -1365,6 +1390,7 @@ const RECIPES = [
     tags: ['vegetables', 'roast dinner', 'Christmas', 'vegetarian', 'gluten free'],
     minutes: 50,
     serves: '6',
+    feeds: 6,
     summary: 'Roasted until tender, then glazed with honey and thyme for the last few minutes so they go sticky without burning.',
     ingredients: [
       { qty: '500 g', item: 'parsnips', note: 'peeled and quartered lengthways' },
@@ -1387,9 +1413,9 @@ const RECIPES = [
       'Cut out the woody core of any large parsnips.'
     ],
     plan: [
-      { do: 'Peel and cut the carrots and parsnips. Toss on a tray with the oil, thyme, salt and pepper.', mins: 15, use: 'hands', hold: 180 },
+      { needs: ['parsnips', 'carrots', 'olive oil', 'thyme'], do: 'Peel and cut the carrots and parsnips. Toss on a tray with the oil, thyme, salt and pepper.', mins: 15, use: 'hands', hold: 180 },
       { do: 'Carrots and parsnips into the oven.', mins: 25, use: 'oven', fan: 190, lo: 170, hi: 220, hold: 5 },
-      { do: 'Take the carrots and parsnips out, drizzle with honey and turn to coat.', mins: 5, use: 'hands', hold: 0 },
+      { needs: ['honey'], do: 'Take the carrots and parsnips out, drizzle with honey and turn to coat.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Carrots and parsnips back in until sticky.', mins: 10, use: 'oven', fan: 190, lo: 170, hi: 220, hold: 10, out: 'Take the carrots and parsnips out.' }
     ]
   }
@@ -1583,6 +1609,10 @@ function ingInline(i) {
   return typeof i === 'string' ? esc(i)
     : `${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.item)}${i.note ? ` <span class="ing-note">(${esc(i.note)})</span>` : ''}`;
 }
+function stepList(r) {
+  let n = 0;
+  return (r.steps || []).map((s) => (typeof s === 'string' ? { key: String(n++), text: s } : s));
+}
 function squareHtml(r, ticks) {
   const sq = r.square;
   if (!sq || !(sq.cols || []).length) return '';
@@ -1627,7 +1657,7 @@ function renderRecipe(r) {
     if (!open) { ingHtml.push('<ul class="ing-list">'); open = true; }
     const k = ingIdx++;
     const body = ingInline(i);
-    ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}</span></label></li>`);
+    ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}${i.item ? swapNote(i.item) : ''}</span></label>${i.item ? swapButton('recipe', i.item) + swapPanel('recipe', i.item) : ''}</li>`);
   });
   if (open) ingHtml.push('</ul>');
 
@@ -1675,7 +1705,7 @@ function renderRecipe(r) {
     <section class="section" aria-labelledby="stepH" ${view === 'list' ? '' : 'hidden'} data-part="list">
       <h2 id="stepH">Directions <span class="hint">tap a step when it's done</span></h2>
       <ol class="step-list">
-        ${(r.steps || []).map((st, k) => `<li data-step="${k}" class="${ticks.step[k] ? 'done' : ''}" tabindex="0">${esc(st)}</li>`).join('')}
+        ${stepList(r).map(({ key, text }) => `<li data-step="${key}" class="${ticks.step[key] ? 'done' : ''}" tabindex="0">${esc(text)}</li>`).join('')}
       </ol>
     </section>
 
@@ -1798,7 +1828,7 @@ function vegPlan() {
   if (!g.length) return [{ do: 'Tick some veg in the steamed veg list.', mins: 5, use: 'wait' }];
   const chosen = VEG.filter((v) => store.veg.includes(v.id));
   return [
-    { do: `Cut the veg for steaming: ${chosen.map((v) => `${v.name.toLowerCase()} (${v.cut})`).join(', ')}.`, mins: 5 + 3 * chosen.length, use: 'hands', hold: 240 },
+    { do: `Cut the veg for steaming: ${chosen.map((v) => `${v.name.toLowerCase()} (${v.cut})`).join(', ')}.`, vegCut: true, mins: 5 + 3 * chosen.length, use: 'hands', hold: 240 },
     { do: 'Put 3 cm of water on to boil under the steamer, lid on.', mins: 10, use: 'hob', hold: 10 },
     { do: 'Steam the veg.', mins: g[0].mins, use: 'hob', hold: 0,
       adds: g.map((x, i) => ({ mins: x.mins, text: `${i ? 'Add the' : 'Into the steamer: the'} ${listWords(x.names)}. Lid ${i ? 'back ' : ''}on.` })) },
@@ -1981,7 +2011,7 @@ function buildPlan(dishes, kit) {
   return best;
 }
 
-const MEAL_DEFAULTS = { dishes: [], serve: null, ovens: 1, shelves: 2, rings: 4, cooks: 1, dial: 'fan', done: {}, ing: {} };
+const MEAL_DEFAULTS = { dishes: [], serve: null, ovens: 1, shelves: 2, rings: 4, cooks: 1, adults: '', children: '', dial: 'fan', done: {}, ing: {} };
 const meal = store.meal = Object.assign({}, MEAL_DEFAULTS, store.meal);
 if (meal.serve && Date.now() - meal.serve > 12 * 3600e3) { meal.serve = null; meal.done = {}; meal.ing = {}; }
 const MIN = 60000;
@@ -2005,15 +2035,131 @@ function toggleDish(id) {
 }
 function syncMealCount() { const n = mealDishes().length; $('mealLink').textContent = n ? `Meal (${n})` : 'Plan a meal'; }
 
+/* ---------------------------------------------------------------------------
+ * Swaps: what to use when an ingredient is missing. First match wins, so the
+ * specific ones go first. A chosen swap is saved by ingredient name.
+ * ------------------------------------------------------------------------- */
+const SWAPS = [
+  [/shallot/, ['1 small onion for every 2 shallots', 'The white part of a leek, same weight', '1 tsp onion powder for every 2 shallots']],
+  [/red onion/, ['White or brown onion', '2 to 3 shallots for each onion', 'A leek']],
+  [/onion/, ['Red onion', '3 shallots for each onion', 'A large leek', '1 tbsp onion powder for each onion']],
+  [/garlic powder/, ['1 clove of fresh garlic for each ¼ tsp', 'Garlic granules, same amount']],
+  [/garlic/, ['¼ tsp garlic powder for each clove', '½ tsp garlic paste for each clove', 'Leave it out']],
+  [/mushroom/, ['Any other fresh mushrooms', 'Dried mushrooms, soaked and squeezed: 50 g for every 500 g fresh', 'Cooked chestnuts, chopped very fine']],
+  [/puff pastry/, ['Shortcrust pastry: less flaky, same baking time', 'Filo: 6 to 8 buttered layers, and watch it closely as it browns faster']],
+  [/prosciutto|parma/, ['Serrano ham or other thin dry-cured ham', 'Thin streaky bacon, fried lightly and cooled first', 'Leave it out: the crêpes still protect the pastry']],
+  [/egg yolk/, ['A whole beaten egg', 'Milk or cream: paler, but it works', 'Melted butter']],
+  [/\beggs?\b/, ['For glazing: milk or melted butter', 'For crêpes: 60 ml extra milk plus 1 tbsp cornflour for each egg', 'For Yorkshires there is no good swap. Use fewer eggs and expect less rise']],
+  [/cauliflower/, ['Broccoli: boil it for 3 minutes instead of 5', 'Half cauliflower, half leeks']],
+  [/bouillon|stock/, ['A stock cube in hot water, same amount', 'Hot water with 1 tsp Marmite or soy sauce for each 500 ml', 'Vegetable cooking water with a stock cube']],
+  [/redcurrant/, ['Cranberry sauce', 'Any red jam', 'A pinch of sugar']],
+  [/wine vinegar|rice vinegar|apple cider vinegar|cider vinegar/, ['Any other vinegar, but use a little less malt vinegar', 'Lemon juice']],
+  [/red wine/, ['More stock with 1 tsp vinegar', 'Port or sherry, half the amount', 'Leave it out']],
+  [/white wine|madeira/, ['Sherry or dry vermouth', 'A splash of stock with a few drops of lemon', 'Leave it out']],
+  [/cheddar/, ['Red Leicester or Gruyère', 'Half Parmesan, half any mild cheese', 'Any melting cheese you have, with extra mustard']],
+  [/soy milk|plant milk/, ['Any other unsweetened milk']],
+  [/\bmilk\b/, ['Any unsweetened plant milk', 'Half cream, half water', 'Half evaporated milk, half water']],
+  [/english mustard/, ['Dijon or wholegrain mustard, a bit more as it is milder', '1 tsp mustard powder mixed with 1 tsp water for each tbsp', 'Horseradish sauce']],
+  [/cornflour|corn flour|cornstarch/, ['Potato starch or arrowroot, same amount', 'Plain flour, twice as much']],
+  [/flour/, ['Self-raising flour: fine for gravy and sauces, softer in crêpes and Yorkshires', 'For gravy or sauce: cornflour, half as much, mixed with cold water', 'Gluten-free plain flour']],
+  [/chocolate/, ['Any dark or milk chocolate']],
+  [/dripping|goose fat/, ['The fat from your beef trimmings', 'Lard or duck fat', 'Sunflower, vegetable or rapeseed oil']],
+  [/\bbutter\b(?!nut)/, ['Margarine or a baking spread', 'Beef dripping, for frying', 'Sunflower or olive oil: 3 tbsp for every 50 g']],
+  [/sesame oil/, ['Any neutral oil with a few toasted sesame seeds', 'Leave it out']],
+  [/\boil\b/, ['Any other cooking oil, but not extra virgin olive oil for searing', 'Beef dripping or lard']],
+  [/sage/, ['Dried mixed herbs, same amount', 'Thyme, half as much', 'Poultry seasoning']],
+  [/rosemary/, ['Thyme sprigs', '1 tsp dried rosemary or mixed herbs']],
+  [/parsley, chives or thyme/, ['1 tsp dried mixed herbs', 'Leave it out']],
+  [/thyme/, ['Dried thyme or mixed herbs, a third as much', 'Rosemary, finely chopped, half as much']],
+  [/sausage meat/, ['Sausages with the skins taken off', 'Pork mince with 1 tsp salt and extra sage for every 450 g', 'Vegetarian sausages, mashed']],
+  [/\bbread\b/, ['Breadcrumbs: 30 g for each slice', 'Rolls, crumpets or crackers, crumbled', 'Oats: 25 g for each slice']],
+  [/potatoes/, ['King Edward, Rooster or any floury potato', 'White or all-rounder potatoes: a little less fluffy', 'New potatoes, whole: no peeling, and they come out waxier']],
+  [/red cabbage/, ['White or savoy cabbage with a spoonful of cranberry sauce', 'A jar of pickled red cabbage: rinse it and leave out the vinegar']],
+  [/apple/, ['Two eating apples for each cooking apple, with less sugar', 'A pear', '3 tbsp apple sauce for each apple']],
+  [/brown sugar/, ['White sugar', 'Honey or maple syrup, a little less']],
+  [/mixed spice/, ['Cinnamon with a pinch of nutmeg or clove', 'A star anise or a cinnamon stick', 'Leave it out']],
+  [/parsnip/, ['More carrots', 'Swede or sweet potato: check it early']],
+  [/carrot/, ['Parsnips', 'Swede or sweet potato, in the same size pieces']],
+  [/honey|maple syrup/, ['Maple or golden syrup', 'Brown sugar, same amount', 'Marmalade, warmed']],
+  [/cherry tomato/, ['Any chopped tomato']],
+  [/spinach/, ['Kale: cook it a few minutes longer', 'Frozen spinach, thawed and squeezed']],
+  [/silken tofu/, ['Thick plain yoghurt or soft cheese', 'Extra chickpeas and a splash of milk']],
+  [/tofu/, ['Tempeh', 'Drained chickpeas or white beans']],
+  [/chickpea|cannellini/, ['Any tinned white beans']],
+  [/lemon/, ['Bottled lemon juice', 'Lime', 'A little white wine vinegar']],
+  [/soy sauce/, ['Tamari', 'Worcestershire sauce, half as much', 'Marmite thinned with water']],
+  [/gochujang/, ['Sriracha with a little miso or brown sugar']],
+  [/courgette/, ['Marrow, seeds removed', 'Broccoli stalks']],
+  [/nutritional yeast/, ['Grated Parmesan or strong cheddar (not vegan)']]
+];
+function swapsFor(name) { const n = norm(name); return (SWAPS.find(([re]) => re.test(n)) || [])[1] || null; }
+function swapPicked(name) { return (store.ui.swaps || {})[norm(name)] || ''; }
+let openSwap = ''; // `${place}|${ingredient}` of the list that is showing
+function swapButton(place, name, label) {
+  if (!swapsFor(name)) return label ? `<span class="need-chip">${label}</span>` : '';
+  return `<button type="button" class="${label ? 'need-chip' : 'swap-btn'}" data-swap="${esc(`${place}|${norm(name)}`)}" aria-expanded="${openSwap === `${place}|${norm(name)}`}">${label || 'Swap'}</button>`;
+}
+function swapPanel(place, name) {
+  const list = swapsFor(name);
+  if (!list || openSwap !== `${place}|${norm(name)}`) return '';
+  return `<div class="swap-panel"><b>No ${esc(name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase()))}? Use one of these:</b>
+    ${list.map((s) => `<button type="button" data-pick="${esc(norm(name))}" data-swap-text="${esc(s)}" aria-pressed="${swapPicked(name) === s}">${esc(s)}</button>`).join('')}
+    <span class="tl-info">Tap one to show it in your steps. Tap it again to undo. Check labels for allergies.</span></div>`;
+}
+function swapNote(name) { const s = swapPicked(name); return s ? ` <span class="swapped">Using instead: ${esc(s)}</span>` : ''; }
+
+/* ---------------------------------------------------------------------------
+ * How many are eating: a child counts as half an adult portion.
+ * ------------------------------------------------------------------------- */
+function portions() { return (+meal.adults || 0) + (+meal.children || 0) / 2; }
+function scaleOf(r) {
+  if (!portions() || !r.feeds) return 1;
+  const f = portions() / r.feeds;
+  return r.batch ? Math.ceil(f * r.batch - 1e-9) / r.batch : f;
+}
+const FRACTIONS = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+function scaleQty(qty, f) {
+  if (!qty || f === 1) return qty;
+  const kilos = /\bkg\b/.test(qty);
+  const unit = (/[\d¼½¾⅓⅔]\s*(kg|g|ml|tbsp|tsp|cups?)\b/.exec(qty) || [])[1];
+  const out = qty.replace(/(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?/g, (m, n, fr) => {
+    if (!m) return m;
+    const v = ((+n || 0) + (FRACTIONS[fr] || 0)) * f;
+    if (kilos) return String(v < 1 ? Math.max(50, Math.round(v * 20) * 50) : +v.toFixed(1));
+    if (unit === 'g' || unit === 'ml') return String(v > 100 ? Math.round(v / 10) * 10 : Math.max(5, Math.round(v / 5) * 5));
+    if (unit) { // spoons and cups, to the nearest quarter below 1 and half above
+      const q = v < 1 ? Math.max(0.25, Math.round(v * 4) / 4) : Math.round(v * 2) / 2, w = Math.floor(q);
+      return (w || '') + ({ 0.25: '¼', 0.5: '½', 0.75: '¾' }[q - w] || '') || '0';
+    }
+    return String(Math.max(1, Math.round(v)));
+  });
+  return kilos && !/^\d(\.\d)? /.test(out) ? out.replace('kg', 'g') : out;
+}
+function qtyFor(r, i) { return i.weighed && r.weight ? `${weightChoice(r).kg} kg` : scaleQty(i.qty, scaleOf(r)); }
+function vegEach() { const n = store.veg.length; return portions() && n ? `about ${Math.max(20, Math.round(portions() * 80 / n / 10) * 10)} g` : ''; }
+function findIngredient(r, start) {
+  const list = (r.ingredients || []).filter((i) => i.item);
+  return list.find((i) => norm(i.item) === start) || list.find((i) => norm(i.item).startsWith(start));
+}
+/* The amounts line under a step, each one a button if there are swaps for it. */
+function needsHtml(it) {
+  if (it.vegCut) return `<span class="needs"><span class="need-chip">${vegEach() ? `${vegEach()} of each veg` : 'about 80 g of raw veg per person in total'}</span></span>`;
+  const found = (it.needs || []).map((n) => findIngredient(it.recipe, n)).filter(Boolean);
+  if (!found.length) return '';
+  const place = it.key;
+  return `<span class="needs">${found.map((i) => swapButton(place, i.item, `${qtyFor(it.recipe, i) ? `<b>${esc(qtyFor(it.recipe, i))}</b> ` : ''}${esc(i.item)}`)).join('')}</span>
+    ${found.map((i) => swapPanel(place, i.item) + (swapPicked(i.item) ? `<span class="tl-info">${esc(i.item)}:${swapNote(i.item)}</span>` : '')).join('')}`;
+}
+
 /* One shopping list: the same item in two dishes becomes one line. */
 function combinedIngredients(dishes) {
   const items = new Map();
-  dishes.forEach((r) => [...(r.veg ? VEG.filter((v) => store.veg.includes(v.id)).map((v) => ({ item: v.name, note: v.cut })) : []), ...(r.ingredients || [])].forEach((i) => {
+  dishes.forEach((r) => [...(r.veg ? VEG.filter((v) => store.veg.includes(v.id)).map((v) => ({ item: v.name, note: v.cut, qty: vegEach() })) : []), ...(r.ingredients || [])].forEach((i) => {
     if (i.group) return;
     const o = typeof i === 'string' ? { item: i } : i;
     const key = norm(o.item);
     if (!items.has(key)) items.set(key, { key, name: o.item, uses: [] });
-    items.get(key).uses.push({ qty: o.qty, note: o.note, dish: r.title });
+    items.get(key).uses.push({ qty: qtyFor(r, o), note: o.note, dish: r.title });
   }));
   return [...items.values()].map((it) => {
     const parts = it.uses.map((u) => /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i.exec(u.qty || ''));
@@ -2057,9 +2203,15 @@ function timelineItems(plan, serve) {
       return;
     }
     list.push({
-      key: `${x.dish.id}:${x.k}`, t: at(x.from), end: at(x.to), order: s.use !== 'hands' ? 1.5 : 2, dish: x.dish.title, text: s.do,
-      steps: s.whole ? x.dish.steps : null, info: bits.join(' · '), mins, cooking: s.use !== 'hands'
+      key: `${x.dish.id}:${x.k}`, t: at(x.from), end: at(x.to), order: s.use !== 'hands' ? 1.5 : 2, dish: x.dish.title, text: s.do, recipe: x.dish, needs: s.needs, vegCut: s.vegCut,
+      steps: s.whole ? stepList(x.dish).map((q) => q.text) : null, info: bits.join(' · '), mins, cooking: s.use !== 'hands'
     });
+    if (s.also) {
+      list.push({ key: `${x.dish.id}:${s.also.id}`, t: at(x.to), order: 2, dish: x.dish.title, text: s.also.do, mins: s.also.mins, cooking: true, extra: true,
+        info: `${timeLabel(s.also.mins)}, until about ${clock(at(x.to) + s.also.mins * MIN)}` });
+      const began = meal.done[`${x.dish.id}:${s.also.id}`];
+      list.push({ key: `${x.dish.id}:${s.also.id}:out`, t: (began ? Math.floor(began / (5 * MIN)) * 5 * MIN : at(x.to)) + s.also.mins * MIN, order: 0, dish: x.dish.title, text: s.also.out, extra: true });
+    }
     // Food must come out on time even when its next step has to wait
     const next = plan.stages.find((y) => y.dish === x.dish && y.k === followOn(planOf(x.dish), x.k));
     const waits = next && x.to - next.from > holdOf(s) * SLOT;
@@ -2073,6 +2225,16 @@ function timelineItems(plan, serve) {
   return list.sort((a, b) => a.t - b.t || a.order - b.order);
 }
 
+function peopleNote(dishes) {
+  if (!portions()) return 'Fill in who is eating and every amount changes to suit. Until then you see each recipe as written.';
+  const mains = dishes.reduce((n, r) => n + (r.weight ? weightChoice(r).kg / 0.2 : r.boxed || 0), 0);
+  const big = dishes.filter((r) => scaleOf(r) > 1.3).map((r) => r.title);
+  return [
+    'Amounts are set for this many, counting a child as half an adult.',
+    mains ? `Your Wellingtons give about ${Math.floor(mains)} adult portions and you need ${portions()}.` : '',
+    big.length ? `Bigger than the usual amount: ${esc(listWords(big))}. Spread anything roasted over two trays, or it steams instead of crisping.` : ''
+  ].filter(Boolean).join(' ');
+}
 function renderMeal() {
   const dishes = mealDishes();
   const now = Date.now();
@@ -2098,7 +2260,7 @@ function renderMeal() {
   let body = '';
   if (plan) {
     const items = timelineItems(plan, serve);
-    const behind = Math.max(0, ...items.filter((i) => !meal.done[i.key] && !i.heat).map((i) => now - i.t));
+    const behind = Math.max(0, ...items.filter((i) => !meal.done[i.key] && !i.heat && !i.extra).map((i) => now - i.t));
     const started = Object.keys(meal.done).length > 0;
     let alert = '';
     if (meal.serve && behind >= 10 * MIN) {
@@ -2136,7 +2298,7 @@ function renderMeal() {
         <input type="checkbox" data-done="${esc(i.key)}" ${done ? 'checked' : ''}>
         <span><span class="tl-dish">${esc(i.dish)}</span><span class="tl-do">${esc(i.text)}</span>
         ${i.steps ? `<ol>${i.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-        ${info ? `<span class="tl-info">${esc(info)}</span>` : ''}</span></label>`;
+        ${info ? `<span class="tl-info">${esc(info)}</span>` : ''}${needsHtml(i)}</span></label>`;
     });
     html += '</li>';
 
@@ -2146,7 +2308,9 @@ function renderMeal() {
       <div class="meal-set">
         <label>Day<input type="date" id="serveDay" value="${dayKey(serve)}"></label>
         <label>Serve at<input type="time" id="serveTime" value="${clock(serve)}"></label>
-        ${sel('cooks', 'Cooks', [[1, 'Just me'], [2, 'Two of us']])}
+        <label>Adults eating<input type="number" inputmode="numeric" min="0" max="30" step="1" placeholder="?" data-set="adults" value="${esc(meal.adults)}"></label>
+        <label>Children eating<input type="number" inputmode="numeric" min="0" max="30" step="1" placeholder="?" data-set="children" value="${esc(meal.children)}"></label>
+        ${sel('cooks', 'People cooking', [[1, 'One'], [2, 'Two']])}
         ${sel('ovens', 'Ovens', [[1, 'One'], [2, 'Two']])}
         ${sel('shelves', 'Trays per oven', [[1, '1'], [2, '2'], [3, '3']])}
         ${sel('rings', 'Hob rings', [[2, '2'], [3, '3'], [4, '4'], [5, '5']])}
@@ -2159,13 +2323,14 @@ function renderMeal() {
       </div>
       <p class="meal-sum">Start at <b>${clock(serve - plan.span * MIN)}</b>, serve at <b>${clock(serve)}</b>. ${early
         ? `Everything finishes within the last ${early} minutes.` : 'Everything finishes together.'}${meal.serve ? '' : ' That is the soonest it can be ready if you start now.'}</p>
+      <p class="tl-info">${peopleNote(dishes)}</p>
       ${alert}${warn}
     </section>
     <details class="section need" ${store.ui.need ? 'open' : ''}>
       <summary>Everything you need <span class="hint">all ${dishes.length} dish${dishes.length === 1 ? '' : 'es'} together</span></summary>
       <ul class="ing-list">${combinedIngredients(dishes).map((i) => `<li><label><input type="checkbox" data-need="${esc(i.key)}" ${meal.ing[i.key] ? 'checked' : ''}>
-        <span>${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.name)} <span class="ing-note">(${esc(i.notes)})</span></span></label></li>`).join('')}</ul>
-      <p class="ing-note">Makes: ${dishes.filter((r) => r.serves).map((r) => `${esc(r.title)}, ${esc(r.serves)}`).join('; ')}.</p>
+        <span>${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.name)} <span class="ing-note">(${esc(i.notes)})</span>${swapNote(i.name)}</span></label>${swapButton('need', i.name)}${swapPanel('need', i.name)}</li>`).join('')}</ul>
+      <p class="ing-note">As written, makes: ${dishes.filter((r) => r.serves && !r.veg && scaleOf(r) === 1).map((r) => `${esc(r.title)}, ${esc(r.serves)}`).join('; ')}.</p>
     </details>
     <section class="section" aria-labelledby="tlH">
       <h2 id="tlH">Instructions <span class="hint">tick a step when you start it</span></h2>
@@ -2191,6 +2356,21 @@ function renderMeal() {
   $('mealView').querySelector('.need')?.addEventListener('toggle', (e) => { store.ui.need = e.target.open; saveStore(); });
 }
 
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-swap], [data-pick]');
+  if (!b) return;
+  e.preventDefault();
+  if (b.dataset.swap) openSwap = openSwap === b.dataset.swap ? '' : b.dataset.swap;
+  else {
+    const swaps = store.ui.swaps = store.ui.swaps || {};
+    if (swaps[b.dataset.pick] === b.dataset.swapText) delete swaps[b.dataset.pick]; else swaps[b.dataset.pick] = b.dataset.swapText;
+    saveStore();
+  }
+  const y = window.scrollY, again = b.dataset.swap ? `[data-swap="${b.dataset.swap}"]` : `[data-swap-text="${b.dataset.swapText}"]`;
+  if (!$('mealView').hidden) renderMeal(); else renderRecipe(RECIPES.find((r) => r.id === decodeURIComponent(location.hash.slice(1))));
+  document.querySelector(again)?.focus({ preventScroll: true });
+  window.scrollTo(0, y);
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-veg]');
   if (!b) return;
