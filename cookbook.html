@@ -245,11 +245,29 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
 .swapped { display: block; margin-top: 6px; color: var(--herb); font-weight: 600; font-size: 14px; }
 .tl-serve { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font: 700 20px var(--serif); }
 .tl ol { margin: 6px 0 0; padding-left: 20px; }
+.timer-chip { display: inline-flex; align-items: center; min-height: 32px; margin: 2px 0; padding: 3px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--card); color: var(--accent); font-weight: 600; font-size: 14px; line-height: 1.2; cursor: pointer; font-variant-numeric: tabular-nums; }
+.timer-chip.on { background: var(--accent); color: #fff; }
+.timer-chip.block { margin-top: 8px; min-height: 38px; }
+.timers { position: fixed; z-index: 20; right: 16px; bottom: 16px; width: 330px; max-height: 70vh; overflow-y: auto; padding: 8px; border-radius: 16px; background: var(--ink); color: var(--paper); box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+.timers ul { list-style: none; margin: 0; padding: 0; }
+.timers li { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 12px; }
+.timers .t-name { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.25; }
+.timers .t-left { font: 700 19px var(--sans); font-variant-numeric: tabular-nums; }
+.timers button { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 10px; background: transparent; color: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.timers li.rang { background: var(--accent); color: #fff; animation: ring 1s ease-in-out infinite alternate; }
+.timers li.rang .t-left { font-size: 14px; }
+.timers li.rang [data-t-act="stop"] { background: #fff; color: var(--ink); }
+.timers .t-foot { display: flex; align-items: center; gap: 8px; padding: 4px 6px 0; font-size: 12px; line-height: 1.35; }
+.timers .t-foot span { flex: 1; }
+.timers .t-foot.silent { font-weight: 700; font-size: 14px; }
+@keyframes ring { to { box-shadow: 0 0 0 3px #fff; } }
+body.has-timers { padding-bottom: var(--timers-h, 120px); }
+@media (max-width: 700px) { .timers { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 45vh; } }
 
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .timers li.rang { animation: none; } }
 @media print {
-  .topbar, .recipe-actions, .back-row, .meal > .summary, .meal section[aria-labelledby="pickH"], .meal-set, .alert button { display: none !important; }
+  .topbar, .timers, .timer-chip.block, .recipe-actions, .back-row, .meal > .summary, .meal section[aria-labelledby="pickH"], .meal-set, .alert button { display: none !important; }
   body { background: #fff; }
   .section, .hero { box-shadow: none; }
   .hero { max-height: 320px; }
@@ -309,6 +327,8 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
   <section id="mealView" class="meal" aria-label="Meal planner" hidden></section>
 </main>
 
+<aside class="timers" id="timers" aria-label="Timers" hidden></aside>
+<div id="timerSay" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <script>
 /*
  * ============================================================================
@@ -329,6 +349,7 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
  *                 rows:   ['4 oz butter', …]     defaults to the ingredients list
  *                 cols:   [[{rows:[first,last], text:'melt'}], …]  one array per
  *                         column, left to right; row numbers count from 0
+ *   short     a short name for its timers, if the title is long
  *   plan        optional timed stages, in order, so the meal planner can fit the
  *               dish around others (without one it is planned as a single block):
  *                 do    the instruction, naming the dish; leave out times and oven
@@ -369,6 +390,7 @@ const RECIPES = [
   {
     id: 'silverside-beef-wellington',
     title: 'Beef Wellington',
+    short: 'Beef',
     added: '2026-12-25',
     emoji: '🥩',
     meals: ['dinner'],
@@ -477,6 +499,8 @@ const RECIPES = [
             2: { do: 'Lift the brisket out of its liquid and pat it dry. Keep the liquid for gravy.', needs: [], hob: false },
             11: { do: 'Cover the beef Wellington loosely with foil and leave it in until the middle is steaming hot.', out: 'Take the beef Wellington out once the middle is steaming hot.' } } }
       ],
+      // which step each of these times belongs to, for its timer
+      stepTimes: { 2: 'slow', 6: 'chill', 10: 'bake', 11: 'foil', 12: 'rest' },
       times: [
         { key: 'slow', label: 'Slow roast', pink: { fan: 100, base: 25, perKg: 55 }, through: { fan: 160, base: 10, perKg: 50 } },
         { key: 'chill', label: 'Chill after searing', pink: { base: 30, perKg: 0 }, through: { base: 15, perKg: 0 } },
@@ -505,9 +529,9 @@ const RECIPES = [
       { do: 'Rest the beef Wellington.', time: 'rest', mins: 15, use: 'wait', hold: 10 },
       { do: 'Carve the beef Wellington across the grain with a serrated knife.', mins: 5, use: 'hands', hold: 5, last: true },
       { needs: ['chestnut', 'shallots', 'garlic', 'thyme leaves', 'butter', 'splash of white'], do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
-      { do: 'Spread the duxelles on a plate and leave to cool completely, then chill.', mins: 30, use: 'wait', hold: 1440, then: 5 },
+      { timer: 'mushrooms cooling', do: 'Spread the duxelles on a plate and leave to cool completely, then chill.', mins: 30, use: 'wait', hold: 1440, then: 5 },
       { needs: ['plain flour', 'large egg', 'milk', 'melted butter', 'chopped parsley'], do: 'Whisk the crêpe batter and cook 4 or 5 thin crêpes.', mins: 20, use: 'hands', hob: true, hold: 60 },
-      { do: 'Leave the crêpes to cool completely.', mins: 20, use: 'wait', hold: 1440, then: 5 }
+      { timer: 'crêpes cooling', do: 'Leave the crêpes to cool completely.', mins: 20, use: 'wait', hold: 1440, then: 5 }
     ],
     square: {
       before: ['Trim the silverside: netting, silver skin, thick fat (keep for dripping) and floppy ends'],
@@ -1132,6 +1156,7 @@ const RECIPES = [
   {
     id: 'salmon-wellington',
     title: 'Prawn & White Wine Salmon Wellington (Frozen)',
+    short: 'Salmon Wellington',
     added: '2026-12-25',
     emoji: '🐟',
     meals: ['dinner'],
@@ -1164,6 +1189,7 @@ const RECIPES = [
   {
     id: 'pork-sausage-stuffing',
     title: 'Pork Sausage Stuffing',
+    short: 'Stuffing',
     added: '2026-12-25',
     emoji: '🌿',
     meals: ['side'],
@@ -1240,7 +1266,7 @@ const RECIPES = [
       { needs: ['maris'], do: 'Peel the potatoes, cut into even chunks and put them in a pan of cold salted water.', mins: 20, use: 'hands', hold: 240 },
       { do: 'Bring the potatoes to the boil, then simmer 8 to 10 minutes until the edges are soft.', mins: 20, use: 'hob', hold: 0 },
       { do: 'Drain the potatoes, let them steam dry, then shake in the pan to rough up the edges.', mins: 5, use: 'hands', hold: 90 },
-      { needs: ['beef dripping'], do: 'Put the potato roasting tin and fat in the oven to get really hot.', mins: 10, use: 'oven', fan: 200, lo: 180, hi: 220, fixed: true, hold: 5 },
+      { needs: ['beef dripping'], timer: 'fat heating', do: 'Put the potato roasting tin and fat in the oven to get really hot.', mins: 10, use: 'oven', fan: 200, lo: 180, hi: 220, fixed: true, hold: 5 },
       { do: 'Carefully tip the potatoes into the hot fat, turn to coat and spread out.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Potatoes into the oven.', mins: 30, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 5 },
       { needs: ['garlic', 'rosemary'], do: 'Take the potatoes out, turn them and add the garlic and rosemary.', mins: 5, use: 'hands', hold: 0 },
@@ -1250,6 +1276,7 @@ const RECIPES = [
   {
     id: 'roast-sweet-potatoes',
     title: 'Roast Sweet Potatoes (Meat-Free)',
+    short: 'Sweet potatoes',
     added: '2026-12-25',
     emoji: '🍠',
     meals: ['side'],
@@ -1291,6 +1318,7 @@ const RECIPES = [
   {
     id: 'steamed-vegetables',
     title: 'Perfect Steamed Vegetables',
+    short: 'Steamed veg',
     added: '2026-12-25',
     emoji: '🥦',
     meals: ['side'],
@@ -1318,6 +1346,7 @@ const RECIPES = [
   {
     id: 'roast-dinner-gravy',
     title: 'Proper Gravy',
+    short: 'Gravy',
     added: '2026-12-25',
     meals: ['sauce', 'side'],
     tags: ['gravy', 'roast dinner', 'Christmas'],
@@ -1395,6 +1424,7 @@ const RECIPES = [
   {
     id: 'braised-red-cabbage',
     title: 'Braised Red Cabbage',
+    short: 'Red cabbage',
     added: '2026-12-25',
     emoji: '🥬',
     meals: ['side'],
@@ -1433,6 +1463,7 @@ const RECIPES = [
   {
     id: 'yorkshire-puddings',
     title: 'Yorkshire Puddings',
+    short: 'Yorkshires',
     added: '2026-12-25',
     meals: ['side'],
     tags: ['roast dinner', 'Christmas', 'batter', 'vegetarian'],
@@ -1463,7 +1494,7 @@ const RECIPES = [
     plan: [
       { needs: ['plain flour', 'eggs', 'milk', 'pinch'], do: 'Whisk the Yorkshire pudding batter: eggs into flour and salt, then the milk.', mins: 10, use: 'hands', hold: 0 },
       { do: 'Leave the Yorkshire batter to rest.', mins: 30, use: 'wait', hold: 240 },
-      { needs: ['beef dripping'], do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
+      { needs: ['beef dripping'], timer: 'tin heating', do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
       { do: 'Quickly pour the batter into the hot oil.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 25, use: 'oven', fan: 210, lo: 200, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.', crisp: 'While you dish up, put the Yorkshires in the hot oven for 5 minutes, as soon as a shelf is free.' }
     ]
@@ -1471,6 +1502,7 @@ const RECIPES = [
   {
     id: 'honey-roast-carrots-parsnips',
     title: 'Honey-Roast Carrots & Parsnips',
+    short: 'Carrots & parsnips',
     added: '2026-12-25',
     meals: ['side'],
     tags: ['vegetables', 'roast dinner', 'Christmas', 'vegetarian', 'gluten free'],
@@ -1798,9 +1830,9 @@ function renderRecipe(r) {
     </section>
 
     <section class="section" aria-labelledby="stepH" ${view === 'list' ? '' : 'hidden'} data-part="list">
-      <h2 id="stepH">Directions <span class="hint">tap a step when it's done</span></h2>
+      <h2 id="stepH">Directions <span class="hint">tap a step to tick it, or a time to start its timer</span></h2>
       <ol class="step-list">
-        ${stepList(r).map(({ key, text }) => `<li data-step="${key}" class="${ticks.step[key] ? 'done' : ''}" tabindex="0">${esc(text)}${(swapsAt[key] || []).join('')}</li>`).join('')}
+        ${stepList(r).map(({ key, text }) => `<li data-step="${key}" class="${ticks.step[key] ? 'done' : ''}" tabindex="0">${stepHtml(r, key, text)}${(swapsAt[key] || []).join('')}</li>`).join('')}
       </ol>
     </section>
 
@@ -1832,9 +1864,13 @@ function renderRecipe(r) {
       if (ticks.step[k]) delete ticks.step[k]; else ticks.step[k] = 1;
       li.classList.toggle('done', !!ticks.step[k]);
       persist();
+      // A step with one time in it starts its timer. With several, only the cook knows which is next.
+      const chips = li.querySelectorAll('[data-timer]');
+      if (!ticks.step[k]) stopTimers((t) => t.id.startsWith(`${r.id}|${k}|`));
+      else if (chips.length === 1) chips[0].click();
     };
-    li.addEventListener('click', toggle);
-    li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    li.addEventListener('click', (e) => { if (!e.target.closest('button')) toggle(); });
+    li.addEventListener('keydown', (e) => { if (e.target === li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } });
   });
   if (r.weight) {
     const saveWeight = () => {
@@ -1844,6 +1880,7 @@ function renderRecipe(r) {
       store.ui.weights[r.id] = { ...store.ui.weights[r.id], kg: Number.isFinite(kg) ? kg : r.weight.kg, mode };
       saveStore();
       $('wList').innerHTML = weightListHtml(r);
+      $('recipeView').querySelectorAll('[data-box]').forEach((x) => { x.outerHTML = boxChip(r, x.dataset.box); });
     };
     $('wKg').addEventListener('input', saveWeight);
     $('wCut')?.addEventListener('change', () => {
@@ -1887,7 +1924,7 @@ function renderRecipe(r) {
   };
   $('toMeal').addEventListener('click', () => { toggleDish(r.id); syncToMeal(); });
   syncToMeal();
-  $('wakeBtn').addEventListener('click', () => setWakeLock(!wantWake));
+  $('wakeBtn').addEventListener('click', () => { autoWake = false; setWakeLock(!wantWake); });
   $('resetBtn').addEventListener('click', () => {
     delete store.ticks[r.id]; saveStore(); renderRecipe(r);
   });
@@ -1932,9 +1969,9 @@ function vegPlan() {
   const chosen = VEG.filter((v) => store.veg.includes(v.id));
   return [
     { do: `Cut the veg for steaming: ${chosen.map((v) => `${v.name.toLowerCase()} (${v.cut})`).join(', ')}.`, vegCut: true, mins: 5 + 3 * chosen.length, use: 'hands', hold: 240 },
-    { do: 'Put 3 cm of water on to boil under the steamer, lid on.', mins: 10, use: 'hob', hold: 10 },
+    { timer: 'water heating', do: 'Put 3 cm of water on to boil under the steamer, lid on.', mins: 10, use: 'hob', hold: 10 },
     { do: 'Steam the veg.', mins: g[0].mins, use: 'hob', hold: 0,
-      adds: g.map((x, i) => ({ mins: x.mins, text: `${i ? 'Add the' : 'Into the steamer: the'} ${listWords(x.names)}. Lid ${i ? 'back ' : ''}on.` })) },
+      adds: g.map((x, i) => ({ mins: x.mins, timer: `${listWords(x.names).replace(/^./, (c) => c.toUpperCase())}: steaming`, text: `${i ? 'Add the' : 'Into the steamer: the'} ${listWords(x.names)}. Lid ${i ? 'back ' : ''}on.` })) },
     { do: 'Tip the steamed veg into a warm bowl and toss with butter, salt and pepper.', mins: 5, use: 'hands', hold: 5 }
   ];
 }
@@ -1983,7 +2020,7 @@ function readPlan(r) {
       const t = w[s.time], own = (w.cut.plan || {})[k] || {};
       if (!s.time) return { ...s, ...own };
       if (!t) return { ...s, skip: true };
-      const o = { ...s, ...(s[w.mode] || {}), ...own, mins: t.mins };
+      const o = { ...s, ...(s[w.mode] || {}), ...own, mins: t.mins, timer: t.label.toLowerCase() };
       if (t.fan && t.fan !== s.fan) Object.assign(o, { fan: t.fan, lo: own.lo || t.fan - 10, hi: own.hi || t.fan + 10 });
       return o;
     });
@@ -2515,16 +2552,17 @@ function timelineItems(plan, serve) {
     if (s.adds) {
       s.adds.forEach((v) => list.push({
         key: `${x.dish.id}:${v.text}`, t: at(x.to + v.mins), end: at(x.to), order: 1.5, dish: x.dish.title, text: v.text,
-        info: `${v.mins} min, until ${clock(at(x.to))}`, mins: v.mins, cooking: true
+        info: `${v.mins} min, until ${clock(at(x.to))}`, mins: v.mins, cooking: true, timer: v.timer
       }));
       return;
     }
     list.push({
       key: `${x.dish.id}:${x.k}`, t: at(x.from), end: at(x.to), order: s.use !== 'hands' ? 1.5 : 2, dish: x.dish.title, text: s.do, recipe: x.dish, needs: s.needs, vegCut: s.vegCut,
-      steps: s.whole ? stepList(x.dish).map((q) => q.text) : null, info: bits.join(' · '), mins, cooking: s.use !== 'hands'
+      steps: s.whole ? stepList(x.dish).map((q) => q.text) : null, info: bits.join(' · '), mins, cooking: s.use !== 'hands',
+      timer: `${shortTitle(x.dish)}: ${s.timer || (s.use === 'oven' ? 'in the oven' : doingWord(s.do) || (s.use === 'hob' ? 'on the hob' : 'waiting'))}`
     });
     if (s.also) {
-      list.push({ key: `${x.dish.id}:${s.also.id}`, t: at(x.to), order: 2, dish: x.dish.title, text: s.also.do, mins: s.also.mins, cooking: true, extra: true,
+      list.push({ key: `${x.dish.id}:${s.also.id}`, t: at(x.to), order: 2, dish: x.dish.title, text: s.also.do, mins: s.also.mins, cooking: true, extra: true, timer: s.also.do.split(':')[0],
         info: `${timeLabel(s.also.mins)}, until about ${clock(at(x.to) + s.also.mins * MIN)}` });
       const began = meal.done[`${x.dish.id}:${s.also.id}`];
       list.push({ key: `${x.dish.id}:${s.also.id}:out`, t: (began ? Math.floor(began / (5 * MIN)) * 5 * MIN : at(x.to)) + s.also.mins * MIN, order: 0, dish: x.dish.title, text: s.also.out, extra: true });
@@ -2548,7 +2586,7 @@ function timelineItems(plan, serve) {
       if (o?.soak) {
         const old = soaks.find((s) => s.key === `${id}:soak`), t = x.t - o.soak.mins * MIN;
         if (old) old.t = t;
-        else soaks.push({ key: `${id}:soak`, t, order: 2, dish: x.dish, text: o.soak.do, info: `${timeLabel(o.soak.mins)}, until ${clock(x.t)}`, mins: o.soak.mins, cooking: true, extra: true });
+        else soaks.push({ key: `${id}:soak`, t, order: 2, dish: x.dish, text: o.soak.do, info: `${timeLabel(o.soak.mins)}, until ${clock(x.t)}`, mins: o.soak.mins, cooking: true, extra: true, timer: `${o.to || i.item}: soaking` });
       }
       if (told.has(id) || !swapHow(x.recipe, o)) return false;
       told.add(id);
@@ -2568,6 +2606,7 @@ function peopleNote(dishes) {
     big.length ? `Bigger than the usual amount: ${esc(listWords(big))}. Spread anything roasted over two trays, or it steams instead of crisping.` : ''
   ].filter(Boolean).join(' ');
 }
+let lastItems = []; // what the plan on screen is showing
 function renderMeal() {
   const dishes = mealDishes();
   const now = Date.now();
@@ -2592,7 +2631,7 @@ function renderMeal() {
 
   let body = '';
   if (plan) {
-    const items = timelineItems(plan, serve);
+    const items = lastItems = timelineItems(plan, serve);
     const behind = Math.max(0, ...items.filter((i) => !meal.done[i.key] && !i.heat && !i.extra).map((i) => now - i.t));
     const started = Object.keys(meal.done).length > 0;
     let alert = '';
@@ -2631,7 +2670,8 @@ function renderMeal() {
         <input type="checkbox" data-done="${esc(i.key)}" ${done ? 'checked' : ''}>
         <span><span class="tl-dish">${esc(i.dish)}</span><span class="tl-do">${esc(i.text)}</span>
         ${i.steps ? `<ol>${i.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-        ${info ? `<span class="tl-info">${esc(info)}</span>` : ''}${needsHtml(i)}</span></label>`;
+        ${info ? `<span class="tl-info">${esc(info)}</span>` : ''}${i.cooking && done && (timerFor(`meal|${i.key}`) || done + i.mins * MIN > now)
+          ? timerChip(`meal|${i.key}`, i.timer, done + i.mins * MIN, i.mins, `Start timer, ${timeLabel(Math.ceil((done + i.mins * MIN - now) / MIN))} left`) : ''}${needsHtml(i)}</span></label>`;
     });
     html += '</li>';
 
@@ -2667,7 +2707,7 @@ function renderMeal() {
       <p class="ing-note">As written, makes: ${dishes.filter((r) => r.serves && !r.veg && scaleOf(r) === 1).map((r) => `${esc(r.title)}, ${esc(r.serves)}`).join('; ')}.</p>
     </details>
     <section class="section" aria-labelledby="tlH">
-      <h2 id="tlH">Instructions <span class="hint">tick a step when you start it</span></h2>
+      <h2 id="tlH">Instructions <span class="hint">tick a step when you start it, and its timer starts too</span></h2>
       <div class="recipe-actions">
         <button class="btn" type="button" id="wakeBtn" ${'wakeLock' in navigator ? '' : 'hidden'}>☀ Keep screen on</button>
         <button class="btn" type="button" id="mealReset">↺ Untick all</button>
@@ -2722,8 +2762,8 @@ $('mealView').addEventListener('click', (e) => {
     toggleDish(b.dataset.dish); renderMeal();
     $('mealView').querySelector(`[data-dish="${b.dataset.dish}"]`).focus({ preventScroll: true });
   } else if (b.dataset.move) { meal.serve = +b.dataset.move; saveStore(); renderMeal(); }
-  else if (b.id === 'wakeBtn') setWakeLock(!wantWake);
-  else if (b.id === 'mealReset') { meal.done = {}; saveStore(); renderMeal(); }
+  else if (b.id === 'wakeBtn') { autoWake = false; setWakeLock(!wantWake); }
+  else if (b.id === 'mealReset') { meal.done = {}; saveStore(); stopTimers((t) => t.id.startsWith('meal|')); renderMeal(); }
   else if (b.id === 'mealPrint') window.print();
 });
 $('mealView').addEventListener('change', (e) => {
@@ -2736,6 +2776,7 @@ $('mealView').addEventListener('change', (e) => {
     // Fix the serving time once cooking starts, or it would keep drifting later
     if (!meal.serve) meal.serve = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
     if (el.checked) meal.done[el.dataset.done] = Date.now(); else delete meal.done[el.dataset.done];
+    mealTimer(el.dataset.done, el.checked);
   } else if (el.dataset.frozen) store.ui.frozen = { ...store.ui.frozen, [el.dataset.frozen]: el.value };
   else if (el.dataset.weigh) {
     const r = RECIPES.find((x) => x.id === el.dataset.weigh);
@@ -2756,6 +2797,155 @@ setInterval(() => {
   if ($('mealView').hidden || document.hidden || /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox') return;
   renderMeal();
 }, 30000);
+
+/* ---------------------------------------------------------------------------
+ * Timers. Each one saves the moment it ends, not a count, so it is still right after a
+ * locked screen or a reload. Kept in store.timers: [{ id, name, end, rang? }].
+ * id is `meal|<step key>` in the meal plan and `<recipe id>|<step key>|<n>` in a recipe.
+ * ------------------------------------------------------------------------- */
+store.timers = store.timers || [];
+const RING_FOR = MIN; // stop beeping after this long, though the timer stays on screen
+let audio = null, ringUntil = 0, nextBeep = 0, allTimers = false, autoWake = false;
+const timerFor = (id) => store.timers.find((t) => t.id === id);
+function countdown(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), hr = Math.floor(s / 3600);
+  return `${hr ? `${hr}:${pad(Math.floor(s / 60) % 60)}` : Math.floor(s / 60)}:${pad(s % 60)}`;
+}
+/* Browsers only allow sound after a tap, so this runs on every one until it works. */
+function wakeSound() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume().then(drawTimers).catch(() => {});
+  } catch {}
+}
+function beep() {
+  navigator.vibrate?.([300, 120, 300, 120, 300]);
+  if (audio?.state !== 'running') return;
+  [0, .25, .5].forEach((d) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+    o.type = 'square'; o.frequency.value = d === .5 ? 1175 : 880;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.35, t + .01); g.gain.linearRampToValueAtTime(.0001, t + .2);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .22);
+  });
+}
+function startTimer(id, name, end) {
+  store.timers = store.timers.filter((t) => t.id !== id).concat({ id, name, end });
+  saveStore(); wakeSound();
+  if (!wantWake) { autoWake = true; setWakeLock(true); } // a sleeping phone can't play the sound
+  tickTimers(); drawTimers();
+}
+function stopTimers(test) {
+  const n = store.timers.length;
+  store.timers = store.timers.filter((t) => !test(t));
+  if (store.timers.length === n) return;
+  if (!store.timers.length && autoWake) { autoWake = false; setWakeLock(false); }
+  saveStore(); drawTimers();
+}
+function tickTimers() {
+  const now = Date.now(), ended = store.timers.filter((t) => !t.rang && t.end <= now);
+  if (ended.length) {
+    ended.forEach((t) => { t.rang = 1; });
+    ringUntil = now + RING_FOR; nextBeep = 0;
+    saveStore(); drawTimers();
+    $('timerSay').textContent = `Timer finished: ${listWords(ended.map((t) => t.name))}`;
+  }
+  if (now < ringUntil && now >= nextBeep && store.timers.some((t) => t.rang)) { beep(); nextBeep = now + 1900; }
+  document.querySelectorAll('[data-left]').forEach((el) => {
+    const t = timerFor(el.dataset.left);
+    if (t) el.textContent = leftText(t);
+  });
+}
+function leftText(t) {
+  const ago = Math.floor((Date.now() - t.end) / MIN);
+  return !t.rang ? countdown(t.end - Date.now()) : ago < 1 ? 'done now' : `done ${timeLabel(ago)} ago`;
+}
+function drawTimers() {
+  const box = $('timers'), had = document.activeElement?.dataset, list = [...store.timers].sort((a, b) => a.end - b.end);
+  box.hidden = !list.length;
+  const few = allTimers || list.length <= 3 ? list : list.slice(0, Math.max(2, list.filter((t) => t.rang).length));
+  const silent = audio?.state !== 'running';
+  box.innerHTML = `<ul>${few.map((t) => {
+    const less = t.end - Date.now() > 5 * MIN ? 5 : 1;
+    const b = (act, label, say) => `<button type="button" data-t-act="${act}" data-t-id="${esc(t.id)}" aria-label="${esc(`${say}: ${t.name}`)}">${label}</button>`;
+    return `<li class="${t.rang ? 'rang' : ''}"><span class="t-name">${esc(t.name)}</span><span class="t-left" data-left="${esc(t.id)}">${leftText(t)}</span>
+      ${t.rang ? '' : b(`-${less}`, `−${less}`, `Take off ${less} minutes`)}${b('5', '+5', 'Add 5 minutes')}${b('stop', t.rang ? 'OK' : '✕', t.rang ? 'Dismiss' : 'Remove timer')}</li>`;
+  }).join('')}</ul>
+  ${list.length > 3 ? `<button type="button" data-t-act="all">${allTimers ? 'Show fewer' : `Show ${list.length - few.length} more`}</button>` : ''}
+  <div class="t-foot ${silent ? 'silent' : ''}"><span>${silent ? 'Sound is off. Tap here to turn it on.' : 'Keep this page on screen. It may stay silent if the phone is locked or you switch apps.'}</span><button type="button" data-t-act="test">${silent ? 'Sound on' : 'Test'}</button></div>`;
+  document.body.classList.toggle('has-timers', !!list.length);
+  document.body.style.setProperty('--timers-h', `${box.offsetHeight + 24}px`);
+  if (had?.tAct) [...box.querySelectorAll('button')].find((x) => x.dataset.tAct === had.tAct && x.dataset.tId === had.tId)?.focus({ preventScroll: true });
+  // the buttons beside the steps
+  document.querySelectorAll('[data-timer]').forEach((el) => {
+    const on = !!timerFor(el.dataset.timer);
+    if (on !== el.classList.contains('on')) el.outerHTML = timerChip(el.dataset.timer, el.dataset.name, +el.dataset.end || 0, +el.dataset.mins, el.dataset.label, el.dataset.box);
+  });
+}
+/* A button that starts a timer, and shows the time left once it is running. end is for one already under way. */
+function timerChip(id, name, end, mins, label, box) {
+  const t = timerFor(id);
+  return `<button type="button" class="timer-chip ${t ? 'on' : ''} ${box || end ? 'block' : ''}" data-timer="${esc(id)}" data-name="${esc(name)}" data-end="${end || ''}" data-mins="${mins}" data-label="${esc(label)}" ${box ? `data-box="${box}"` : ''} aria-label="${esc(t ? `Timer running: ${name}` : `Start timer: ${name}, ${label}`)}">⏱&nbsp;${t ? `<span data-left="${esc(id)}">${leftText(t)}</span>` : esc(label)}</button>`;
+}
+const DOING = [['slow-?roast', 'slow roast'], ['steam dry', 'steaming dry'], ['thaw', 'thawing'], ['chill|fridge', 'chilling'], ['cool', 'cooling'], ['bak', 'baking'], ['roast(?!ing tin)', 'roasting'],
+  ['simmer', 'simmering'], ['boil|blanch', 'boiling'], ['soak', 'soaking'], ['rest', 'resting'], ['soften', 'softening'], ['grill', 'grilling'], ['sear|brown', 'browning'], ['steam', 'steaming'], ['cook|heat', 'cooking']];
+/* What is happening, from the last cooking word before the time. */
+function doingWord(text) {
+  let best = '', at = -1;
+  DOING.forEach(([re, word]) => { for (const m of text.matchAll(new RegExp(`\\b(?:${re})`, 'gi'))) if (m.index > at) { at = m.index; best = word; } });
+  return best;
+}
+function shortTitle(r) { return r.short || r.title.replace(/^(Perfect|Frozen|Classic|Easy|Homemade)\s+/i, ''); }
+/* The times written in a step: [{ at, text, mins }]. A range starts from its shorter end. */
+function timesIn(text) {
+  const num = (s) => { const f = { '¼': .25, '½': .5, '¾': .75 }[s.slice(-1)]; return f ? (+s.slice(0, -1) || 0) + f : +s; };
+  return [...text.matchAll(/(\d*[¼½¾]|\d+)(?:\s*(?:–|-|to)\s*(?:\d*[¼½¾]|\d+))?\s+(?:more\s+)?(minutes|mins?|hours?)\b/g)]
+    .filter((m) => !/(every|within|last|first)\s*$/i.test(text.slice(0, m.index)) && !/^\s*(before|ahead|in advance|early)/i.test(text.slice(m.index + m[0].length)))
+    .map((m) => ({ at: m.index, text: m[0], mins: num(m[1]) * (m[2].startsWith('h') ? 60 : 1) }));
+}
+function boxChip(r, key) {
+  const t = weightTimes(r)[r.weight.stepTimes[key]];
+  return t ? timerChip(`${r.id}|${key}|0`, `${shortTitle(r)}: ${t.label.toLowerCase()}`, 0, t.mins, `${t.label}, ${timeLabel(t.mins)}`, key) : '';
+}
+function stepHtml(r, key, text) {
+  if (r.weight?.stepTimes?.[key]) return `${esc(text)}<br>${boxChip(r, key)}`; // the box works these out, so not the times in the text
+  let out = '', from = 0;
+  timesIn(text).forEach((t, n) => {
+    out += esc(text.slice(from, t.at)) + timerChip(`${r.id}|${key}|${n}`, key === 'fat' ? 'Beef fat' : `${shortTitle(r)}: ${doingWord(text.slice(0, t.at)) || `step ${+key + 1 || ''}`}`, 0, t.mins, t.text);
+    from = t.at + t.text.length;
+  });
+  return out + esc(text.slice(from));
+}
+/* Ticking a step in the meal plan starts its timer; unticking removes it. */
+function mealTimer(key, on) {
+  if (!on) { stopTimers((t) => t.id === `meal|${key}`); return; }
+  if (key.endsWith(':out')) stopTimers((t) => t.id === `meal|${key.slice(0, -4)}`);
+  const i = lastItems.find((x) => x.key === key);
+  if (i?.cooking) startTimer(`meal|${key}`, i.timer, meal.done[key] + i.mins * MIN);
+}
+document.addEventListener('click', (e) => {
+  if (store.timers.length || e.target.closest('[data-timer]')) wakeSound();
+  const c = e.target.closest('[data-timer]');
+  if (c) {
+    e.preventDefault();
+    const id = c.dataset.timer;
+    if (!timerFor(id)) {
+      startTimer(id, c.dataset.name, +c.dataset.end || Date.now() + c.dataset.mins * MIN);
+      document.querySelector(`[data-timer="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    }
+    return;
+  }
+  const b = e.target.closest('[data-t-act]');
+  if (!b) return;
+  const act = b.dataset.tAct, t = timerFor(b.dataset.tId);
+  if (act === 'all') { allTimers = !allTimers; drawTimers(); }
+  else if (act === 'test') { wakeSound(); setTimeout(beep, 150); }
+  else if (act === 'stop') stopTimers((x) => x === t);
+  else if (t) {
+    t.end = (t.rang ? Date.now() : t.end) + act * MIN; delete t.rang;
+    saveStore(); tickTimers(); drawTimers();
+  }
+});
+setInterval(tickTimers, 500);
 
 /* ---------------------------------------------------------------------------
  * Router: #<recipe id> opens a recipe, #meal the meal planner, anything else shows the list
@@ -2782,7 +2972,7 @@ function route() {
     document.title = `${r.title} · Cookbook`;
     window.scrollTo(0, 0);
   } else {
-    if (wantWake) setWakeLock(false);
+    if (wantWake && !store.timers.length) setWakeLock(false);
     $('recipeView').hidden = true;
     $('listView').hidden = false;
     document.title = 'Cookbook';
@@ -2792,12 +2982,15 @@ function route() {
 }
 document.addEventListener('visibilitychange', () => {
   // The browser drops the wake lock when the tab is hidden; take it again on return.
-  if (document.visibilityState === 'visible' && wantWake && !wakeLock && $('listView').hidden) setWakeLock(true);
+  if (document.visibilityState === 'visible' && wantWake && !wakeLock && ($('listView').hidden || store.timers.length)) setWakeLock(true);
+  if (!document.hidden) { if (audio && audio.state !== 'running') wakeSound(); tickTimers(); }
 });
 window.addEventListener('hashchange', route);
 $('sort').value = state.sort;
 syncMealCount();
 route();
+if (store.timers.length) { autoWake = true; setWakeLock(true); }
+tickTimers(); drawTimers();
 </script>
 </body>
 </html>
