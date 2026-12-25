@@ -98,7 +98,7 @@ window.KEEP_MARKS = (() => {
     'pinch|#6f8fae|three-clawed grip mark': 'beldum',
     'slither|#5b8f96|wiggly trail': 'tynamo',
     'fin|#e0703c|tail-splash print': 'goldeen magikarp',
-    'fin|#5a93b8|tail-splash print': 'remoraid horsea chinchou carvanha finneon mantyke wishiwashi arrokuda basculin',
+    'fin|#5a93b8|tail-splash print': 'remoraid horsea chinchou carvanha finneon mantyke wishiwashi wishiwashi-school arrokuda basculin',
     'fin|#8a7a68|tail-splash print': 'barboach whiscash feebas relicanth skrelp',
     'fin|#c76aa0|tail-splash print': 'bruxish',
     'fin|#a8894a|flat flop print': 'stunfisk stunfisk-galar',
