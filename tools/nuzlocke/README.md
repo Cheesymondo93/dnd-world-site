@@ -5,6 +5,7 @@ scripts here; its words (key items, rules, gifts, Journey scenes) are written by
 
 1. Get the data, outside this repository:
    - `PokeAPI/pokeapi`: only `data/v2/csv` is used (encounters, stats, moves, evolutions, rolled back to the game's generation).
+   - Wild Pokémon that PokeAPI lacks (Brilliant Diamond, Shining Pearl): `altissimo1/altissimo1.github.io`, read by `altissimo.py` through the config's `ENC`; set `ALTISSIMO`.
    - Trainer teams: a `pret` decompilation such as `pret/pokeplatinum`, `leagues/<game>.txt` from `domtronn/nuzlocke.data` (see `black_2.py`),
      or type them into the config from a guide. A paired version only needs `ONLY = [...]` (see `white_2.py`).
 2. Write `games/<game>.py`, copying the closest one. It holds the version id, the chapters with one line per area, what each
