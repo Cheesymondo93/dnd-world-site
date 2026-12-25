@@ -215,3 +215,41 @@ html[data-theme="silverwing"] .btn.primary { background: linear-gradient(#3a78aa
 html[data-theme="silverwing"] .show-panel { background: linear-gradient(135deg, #3a78aa, #14273a); }
 html[data-theme="silverwing"] .modal { background-image: linear-gradient(90deg, #2d6796, #b9cee0 50%, #2d6796); background-size: 100% 4px; background-repeat: no-repeat; }
 @media (max-width: 640px) { html[data-theme="silverwing"] .page { background-position: -24px 0, 0 0; } }
+
+/* Pokémon X: clear blue and antlers full of light */
+html[data-theme="lifetree"] {
+  --ink: #1a2f47; --ink-2: #45607b; --ink-3: #5d758d; --paper: #f7fbff; --paper-2: #e6f1fb; --rule: #c8dcee; --margin: transparent;
+  --accent: #1a5fa3; --ok: #23784a; --bad: #b5303a; --gold: #d9a92c; --card: #ffffff; --card-2: rgba(255,255,255,.75); --desk: #102a49; --tape: #ffe08a;
+  --hand: Comfortaa, system-ui, sans-serif; --body: Quicksand, system-ui, sans-serif; --ui: Quicksand, system-ui, sans-serif; --hs: .74;
+}
+html[data-theme="lifetree"] body { font-weight: 500; background-image: radial-gradient(760px 360px at 80% -40px, rgba(120,200,255,.4), transparent 70%), linear-gradient(#24598f, #102a49); }
+html[data-theme="lifetree"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cg transform='translate(0 8)'%3E%3Cpath d='M0 40C14 40 22 32 26 20M12 37c12 2 22-2 28-10M20 31C16 24 15 16 18 8' fill='none' stroke='%23d9a92c' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='19' r='4' fill='%23e8504f'/%3E%3Ccircle cx='40' cy='26' r='4' fill='%234fb3e8'/%3E%3Ccircle cx='18' cy='7' r='4' fill='%2358c07a'/%3E%3C/g%3E%3Cg transform='translate(0 82)'%3E%3Cpath d='M0 40C14 40 22 32 26 20M12 37c12 2 22-2 28-10M20 31C16 24 15 16 18 8' fill='none' stroke='%23d9a92c' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='19' r='4' fill='%23b277e0'/%3E%3Ccircle cx='40' cy='26' r='4' fill='%23ff9d3c'/%3E%3Ccircle cx='18' cy='7' r='4' fill='%234fb3e8'/%3E%3C/g%3E%3Cg transform='translate(0 156)'%3E%3Cpath d='M0 40C14 40 22 32 26 20M12 37c12 2 22-2 28-10M20 31C16 24 15 16 18 8' fill='none' stroke='%23d9a92c' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='19' r='4' fill='%2358c07a'/%3E%3Ccircle cx='40' cy='26' r='4' fill='%23e8504f'/%3E%3Ccircle cx='18' cy='7' r='4' fill='%23b277e0'/%3E%3C/g%3E%3Cg transform='translate(0 230)'%3E%3Cpath d='M0 40C14 40 22 32 26 20M12 37c12 2 22-2 28-10M20 31C16 24 15 16 18 8' fill='none' stroke='%23d9a92c' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='19' r='4' fill='%234fb3e8'/%3E%3Ccircle cx='40' cy='26' r='4' fill='%2358c07a'/%3E%3Ccircle cx='18' cy='7' r='4' fill='%23ff9d3c'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(120,200,255,.26), transparent 260px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="lifetree"] .diary::before { content: none; }
+html[data-theme="lifetree"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 16px; }
+html[data-theme="lifetree"] .btn { border-radius: 999px; }
+html[data-theme="lifetree"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="lifetree"] h2.ch { border-left: 5px solid var(--gold); padding-left: 12px; }
+html[data-theme="lifetree"] .btn.primary { background: linear-gradient(#2f7fca, #1a5fa3); color: #fff; border-color: #174f88; font-weight: 700; }
+html[data-theme="lifetree"] .show-panel { background: linear-gradient(135deg, #2f7fca, #173a63); }
+html[data-theme="lifetree"] .modal { background-image: linear-gradient(90deg, #e8504f, #ff9d3c 20%, #ffd24a 40%, #58c07a 60%, #4fb3e8 80%, #b277e0); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="lifetree"] .page { background-position: -24px 0, 0 0; } }
+
+/* Pokémon Y: black ash and crimson feathers */
+html[data-theme="cocoon"] {
+  --ink: #f8ecec; --ink-2: #d8bfc1; --ink-3: #b3989b; --paper: #241317; --paper-2: #331b20; --rule: #4d2a31; --margin: transparent;
+  --accent: #ff7a87; --ok: #7fd6a4; --bad: #ff9a8b; --gold: #ffc46b; --card: #2d181d; --card-2: rgba(64,34,41,.8); --desk: #0d0709; --tape: #8a4a55; color-scheme: dark;
+  --hand: Comfortaa, system-ui, sans-serif; --body: Quicksand, system-ui, sans-serif; --ui: Quicksand, system-ui, sans-serif; --hs: .74;
+}
+html[data-theme="cocoon"] body { font-weight: 500; background-image: radial-gradient(760px 360px at 80% -40px, rgba(220,50,75,.32), transparent 70%), linear-gradient(#260f15, #0d0709); }
+html[data-theme="cocoon"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cg transform='translate(0 8)'%3E%3Cpath d='M0 2C18 6 34 20 38 46 26 44 20 40 16 36c1 5 3 9 6 13C10 47 4 42 0 36z' fill='%23b3263a'/%3E%3Cpath d='M0 10c12 5 22 14 28 27M0 24c7 4 12 9 16 18' fill='none' stroke='%231c0a0f' stroke-width='2.500'/%3E%3C/g%3E%3Cg transform='translate(0 82)'%3E%3Cpath d='M0 2C18 6 34 20 38 46 26 44 20 40 16 36c1 5 3 9 6 13C10 47 4 42 0 36z' fill='%23b3263a'/%3E%3Cpath d='M0 10c12 5 22 14 28 27M0 24c7 4 12 9 16 18' fill='none' stroke='%231c0a0f' stroke-width='2.500'/%3E%3C/g%3E%3Cg transform='translate(0 156)'%3E%3Cpath d='M0 2C18 6 34 20 38 46 26 44 20 40 16 36c1 5 3 9 6 13C10 47 4 42 0 36z' fill='%23b3263a'/%3E%3Cpath d='M0 10c12 5 22 14 28 27M0 24c7 4 12 9 16 18' fill='none' stroke='%231c0a0f' stroke-width='2.500'/%3E%3C/g%3E%3Cg transform='translate(0 230)'%3E%3Cpath d='M0 2C18 6 34 20 38 46 26 44 20 40 16 36c1 5 3 9 6 13C10 47 4 42 0 36z' fill='%23b3263a'/%3E%3Cpath d='M0 10c12 5 22 14 28 27M0 24c7 4 12 9 16 18' fill='none' stroke='%231c0a0f' stroke-width='2.500'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(220,50,75,.16), transparent 240px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="cocoon"] .diary::before { content: none; }
+html[data-theme="cocoon"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 4px 18px 4px 18px; }
+html[data-theme="cocoon"] .btn { border-radius: 3px 12px 3px 12px; }
+html[data-theme="cocoon"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="cocoon"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+html[data-theme="cocoon"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #6e3c46; box-shadow: 0 2px 0 #6e3c46; }
+html[data-theme="cocoon"] .btn.primary { background: linear-gradient(#e0405a, #a81f36); color: #fff; border-color: #ff8b98; font-weight: 700; }
+html[data-theme="cocoon"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(255,90,110,.4); }
+html[data-theme="cocoon"] .show-panel { background: linear-gradient(135deg, #7d1a2b, #1c0a0f); }
+html[data-theme="cocoon"] .modal { background-image: linear-gradient(90deg, #e0405a, #8fd0ff 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="cocoon"] .page { background-position: -22px 0, 0 0; } }
