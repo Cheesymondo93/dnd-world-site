@@ -93,3 +93,49 @@ html[data-theme="snowlight"] .btn { border-radius: 2px 12px 2px 12px; }
 html[data-theme="snowlight"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
 html[data-theme="snowlight"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
 @media (max-width: 640px) { html[data-theme="snowlight"] .page { background-position: -22px 0, 0 0; } }
+
+/* --- Kanto red: FireRed: A red cartridge, cream paper and stepped pixel edges. --- */
+html[data-theme="kantored"] {
+  --ink: #3b2320; --ink-2: #654540; --ink-3: #80605a; --paper: #fff8ec; --paper-2: #fbeeda; --rule: #efdcc4; --margin: transparent;
+  --accent: #b92c19; --ok: #2c7a4b; --bad: #b3261e; --gold: #9a6400; --card: #fffdf7; --card-2: rgba(252,240,222,.9); --desk: #7d2417; --tape: #e0a48c;
+  --hand: VT323, "Courier New", monospace; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: 1;
+}
+html[data-theme="kantored"] body { font-size: 16.5px; background: linear-gradient(#a83420, #5e1a10); }
+html[data-theme="kantored"] .page { /* a stepped pixel border down the edge, like an old game's map */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='96' shape-rendering='crispEdges'%3E%3Cpath fill='%23e8573a' d='M0 0h8v8h8v8h8v8h8v16h-8v8h-8v8H8v8H0z'/%3E%3Cpath fill='%23ffb04a' d='M0 16h8v8h8v8h8v0H16v8H8v8H0z'/%3E%3Cpath fill='%23e8573a' d='M0 80h8v8H0z'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255,170,90,.25), transparent 220px);
+  background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="kantored"] .diary::before { content: none; }
+html[data-theme="kantored"] :is(.diary, .page) { border-radius: 6px; }
+html[data-theme="kantored"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 4px; }
+html[data-theme="kantored"] .btn { border-radius: 4px; }
+html[data-theme="kantored"] :is(.btn, .preset, .poke-card, .key-item) { border-color: var(--tape); box-shadow: 0 3px 0 var(--tape); }
+html[data-theme="kantored"] .btn.primary { background: #b92c19; color: #fff; border-color: #7d2417; font-weight: 700; }
+html[data-theme="kantored"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="kantored"] h2.ch { border-left: 8px solid var(--accent); padding-left: 12px; }
+html[data-theme="kantored"] .battle.next { box-shadow: 0 0 0 2px var(--accent), 0 4px 0 var(--accent); }
+html[data-theme="kantored"] .show-panel { background: linear-gradient(135deg, #b92c19, #7d2417); }
+html[data-theme="kantored"] .modal { background-image: linear-gradient(90deg, #b92c19, #7d2417); background-size: 100% 6px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="kantored"] .page { background-position: -22px 0, 0 0; } }
+
+/* --- Kanto green: LeafGreen: A green cartridge, cream paper and stepped pixel edges. --- */
+html[data-theme="kantogreen"] {
+  --ink: #24361f; --ink-2: #465c3f; --ink-3: #61775a; --paper: #fbfcef; --paper-2: #eef4d9; --rule: #dce6c2; --margin: transparent;
+  --accent: #2a6f30; --ok: #1f7a5a; --bad: #b3322a; --gold: #8a6a00; --card: #fffff8; --card-2: rgba(240,246,220,.9); --desk: #24552c; --tape: #a5c98c;
+  --hand: VT323, "Courier New", monospace; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: 1;
+}
+html[data-theme="kantogreen"] body { font-size: 16.5px; background: linear-gradient(#3c7f42, #17391d); }
+html[data-theme="kantogreen"] .page { /* a stepped pixel border down the edge, like an old game's map */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='96' shape-rendering='crispEdges'%3E%3Cpath fill='%235bab4f' d='M0 0h8v8h8v8h8v8h8v16h-8v8h-8v8H8v8H0z'/%3E%3Cpath fill='%23b7dc6a' d='M0 16h8v8h8v8h8v0H16v8H8v8H0z'/%3E%3Cpath fill='%235bab4f' d='M0 80h8v8H0z'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(170,220,110,.25), transparent 220px);
+  background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="kantogreen"] .diary::before { content: none; }
+html[data-theme="kantogreen"] :is(.diary, .page) { border-radius: 6px; }
+html[data-theme="kantogreen"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 4px; }
+html[data-theme="kantogreen"] .btn { border-radius: 4px; }
+html[data-theme="kantogreen"] :is(.btn, .preset, .poke-card, .key-item) { border-color: var(--tape); box-shadow: 0 3px 0 var(--tape); }
+html[data-theme="kantogreen"] .btn.primary { background: #2a6f30; color: #fff; border-color: #1d4d24; font-weight: 700; }
+html[data-theme="kantogreen"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="kantogreen"] h2.ch { border-left: 8px solid var(--accent); padding-left: 12px; }
+html[data-theme="kantogreen"] .battle.next { box-shadow: 0 0 0 2px var(--accent), 0 4px 0 var(--accent); }
+html[data-theme="kantogreen"] .show-panel { background: linear-gradient(135deg, #2a6f30, #1d4d24); }
+html[data-theme="kantogreen"] .modal { background-image: linear-gradient(90deg, #2a6f30, #1d4d24); background-size: 100% 6px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="kantogreen"] .page { background-position: -22px 0, 0 0; } }
