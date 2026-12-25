@@ -237,6 +237,7 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
 .swap-panel { display: block; margin: 8px 0 10px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
 .swap-panel button { display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 8px 12px; text-align: left; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); cursor: pointer; }
 .swap-panel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.weight-box select { min-height: 42px; max-width: 100%; font: 500 16px var(--sans); padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); margin-bottom: 10px; }
 .swap-panel > b { display: block; margin-top: 12px; }
 .swap-panel > b:first-child { margin-top: 0; }
 .swap-panel button span { display: block; margin-top: 3px; }
@@ -353,7 +354,7 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
  *   frozen      optional {label, kept, fresh}: lets the meal planner ask if it starts frozen
  *   weight      optional box that scales times by the weight of the meat: {label,
  *               min, max, step, kg (default), modes:[{id,label}], times:[{key, label,
- *               <mode>:{fan?, base, perKg}}], tips:{<mode>: text}}; read the cook's
+ *               <mode>:{fan?, base, perKg}}], cuts?:[{id, label, item, about, …}], tips:{<mode>: text}}; read the cook's
  *               choice with weightTimes(r)
  *   feeds       adult portions the amounts make, so the meal planner can scale them;
  *               leave it out for a joint or a boxed dish. batch: 3 scales in thirds
@@ -367,14 +368,14 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
 const RECIPES = [
   {
     id: 'silverside-beef-wellington',
-    title: 'Silverside Beef Wellington',
+    title: 'Beef Wellington',
     added: '2026-12-25',
     emoji: '🥩',
     meals: ['dinner'],
-    tags: ['beef', 'Christmas', 'roast', 'pastry', 'showstopper'],
+    tags: ['beef', 'silverside', 'fillet', 'topside', 'Christmas', 'roast', 'pastry', 'showstopper'],
     minutes: 270,
     serves: '6 to 8',
-    summary: 'A budget Wellington made with silverside instead of fillet. The lean joint is slow-roasted to rare first so it stays tender. Then it is seared hard, wrapped in mustard, prosciutto, herby crêpes and a dry mushroom duxelles, and baked hot in puff pastry.',
+    summary: 'Works with whatever joint you have: pick the cut below and the method changes to suit. Tougher cuts such as silverside are slow-roasted first so they stay tender. Then everything is seared, wrapped in mustard, prosciutto, crêpes and mushroom duxelles, and baked in puff pastry.',
     ingredients: [
       { group: 'Beef' },
       { qty: '1.2–1.5 kg', item: 'beef silverside joint', weighed: true },
@@ -406,8 +407,8 @@ const RECIPES = [
       'Pat the beef bone-dry and season well with salt and pepper. If you have time, salt it the night before and leave it uncovered in the fridge. It seasons deeper and browns better.',
       'Slow-roast (the step that cooks and tenderises silverside): heat the oven to 100°C fan / 110°C conventional. Roast the beef on a rack over a tray until the centre reads 45°C on a probe thermometer. That takes about 1½ to 2 hours for 1.2–1.5 kg. No thermometer: put your weight in the Timings box above for an estimate, and check with the skewer or knife-tip test (see notes); it is ready when the skewer feels barely warm. A thicker joint takes longer: thickness matters more than weight. The longer, gentler cook is what makes this lean cut tender.',
       { key: 'fat', text: 'As soon as the beef is in the oven, render the fat. Chop the trimmed fat small and put it in a small pan with 3 tbsp water on the lowest heat, no lid. Stir now and then for 45 to 60 minutes, until the bits are golden and the fat is clear. Strain it into a heatproof jug, away from water because it is very hot. That is your dripping for the roast potatoes and Yorkshires.' },
-      'While it roasts, make the duxelles. Blitz the mushrooms, shallots and garlic very finely in a food processor (or chop by hand). Cook in a wide pan with the butter and thyme over a medium-high heat for 15–20 minutes, stirring, until all the liquid has gone and it is a dry, dark paste. Add the wine if using and cook it off completely. Season and spread on a plate to cool completely.',
-      'Also while it roasts, make the crêpes. Whisk the flour, salt and egg, then gradually whisk in the milk and melted butter until smooth, like single cream. Stir in the herbs. Wipe a non-stick pan with buttered kitchen paper over a medium heat. Add 3–4 tbsp batter and swirl it paper-thin. Cook 45–60 seconds, flip, and give it 20–30 seconds more. Make 4–5 and let them cool completely.',
+      'Make the duxelles (while the beef is in the oven, if your cut goes in first). Blitz the mushrooms, shallots and garlic very finely in a food processor (or chop by hand). Cook in a wide pan with the butter and thyme over a medium-high heat for 15–20 minutes, stirring, until all the liquid has gone and it is a dry, dark paste. Add the wine if using and cook it off completely. Season and spread on a plate to cool completely.',
+      'Make the crêpes at the same time. Whisk the flour, salt and egg, then gradually whisk in the milk and melted butter until smooth, like single cream. Stir in the herbs. Wipe a non-stick pan with buttered kitchen paper over a medium heat. Add 3–4 tbsp batter and swirl it paper-thin. Cook 45–60 seconds, flip, and give it 20–30 seconds more. Make 4–5 and let them cool completely.',
       'Sear the beef straight from the oven. Heat a stainless steel pan dry over a high heat for 2–3 minutes until a drop of water dances. Add the oil and lay in the beef. Leave it alone for 1–2 minutes until a crust forms and it releases. Brown every side and both ends, about 5–8 minutes in total; it is already cooked, so you only want colour. Keep the pan for gravy.',
       'Brush the beef all over with English mustard. Roll it up tightly in a large sheet of cling film. Hold the twisted ends like a giant cracker and roll it along the worktop so it pulls into a firm cylinder, then tie off the ends. Chill for only 30–45 minutes, just until the outside is cool and firm. A long chill leaves the middle cold, and the pastry bake cannot reheat a joint this thick.',
       'Assemble. Lay out a fresh large sheet of cling film. Overlap the cool crêpes into a rectangle big enough to wrap the beef. Lay the prosciutto over them, then spread the cold duxelles evenly on top. Unwrap the beef and put it on the near edge. Use the film to roll everything tightly around the beef, twist the ends and chill for 10–15 minutes.',
@@ -435,6 +436,46 @@ const RECIPES = [
       modes: [
         { id: 'pink', label: 'One solid piece, served pink' },
         { id: 'through', label: 'Rolled or in flaps, cooked through' }
+      ],
+      // times: replaces the ones below for this cut, null to leave the job out.
+      // steps and plan: replacements by step number, null to leave a step out.
+      cuts: [
+        { id: 'silverside', label: 'Silverside', item: 'beef silverside joint', about: 'Lean and hard-working, so it is slow-roasted first and carved thinly.' },
+        { id: 'topside', label: 'Topside', item: 'beef topside joint', about: 'Very like silverside but a little more tender. Same method, and still best carved thinly.' },
+        { id: 'rump', label: 'Rump or top rump joint', item: 'beef rump joint', about: 'More flavour than silverside, and a bit more tender. It still needs the slow roast. Cut out any line of gristle between the muscles.' },
+        { id: 'sirloin', label: 'Sirloin (boneless)', item: 'boneless beef sirloin joint', square: false,
+          about: 'Tender enough to skip the slow roast. Trim the fat cap right off, because it won\'t melt inside pastry, and render it for dripping.',
+          times: { slow: null, foil: { pink: { fan: 180, base: 5, perKg: 12 }, through: { fan: 180, base: 25, perKg: 15 } } },
+          steps: { 0: 'Trim the beef: cut off the whole fat cap and shave off any shiny silver skin, sliding a sharp knife just underneath it. Keep the fat for the next job. You want an even cylinder.', 2: null,
+            fat: 'Render the fat while you get on with the wrapping. Chop it small and put it in a small pan with 3 tbsp water on the lowest heat, no lid. Stir now and then for 45 to 60 minutes, until the bits are golden and the fat is clear. Strain it into a heatproof jug, away from water because it is very hot. That is your dripping for the roast potatoes and Yorkshires.',
+            5: 'Sear the beef. Heat a stainless steel pan dry over a high heat for 2 to 3 minutes. Add the oil and brown the beef for 1 to 2 minutes on every side and both ends. It is still raw inside and finishes in the pastry. Keep the pan for gravy.',
+            6: 'Brush the beef all over with English mustard and let it cool for 10 minutes. Roll it up tightly in a large sheet of cling film. Hold the twisted ends like a giant cracker and roll it along the worktop so it pulls into a firm cylinder, then tie off the ends. Chill for the time in the box above.',
+            11: 'Cover loosely with foil, turn the oven down to 180°C fan / 200°C conventional, and bake for the time in the box above. Then push a skewer through the end of the pastry into the centre for 10 seconds: warm on your lip is medium-rare (50–52°C). A joint that was rolled must be steaming hot with no pink.' },
+          tip: { pink: 'The beef goes into the pastry raw in the middle, so check it before you rest it: a skewer left in the centre for 10 seconds should feel warm on your lip (50–52°C). If it is cold, give it 5 more minutes and check again.' },
+          plan: { 0: { do: 'Trim the beef: cut off the whole fat cap and any silver skin. Pat it dry and season well. Keep the fat for the next job.' } } },
+        { id: 'fillet', label: 'Fillet', item: 'beef fillet, from the thick middle', square: false,
+          about: 'The classic cut. It is so tender that slow-roasting would spoil it: sear it, chill it, wrap it and bake it.',
+          times: { slow: null, foil: { pink: { fan: 180, base: 0, perKg: 10 }, through: { fan: 180, base: 20, perKg: 15 } } },
+          steps: { 0: 'Trim the fillet: slide a sharp knife under the shiny silver skin and shave it off. Tuck the thin tail end underneath, or cut it off and save it, so the joint is the same thickness all along.', 2: null, fat: null,
+            5: 'Sear the beef. Heat a stainless steel pan dry over a high heat for 2 to 3 minutes. Add the oil and brown the fillet for about a minute on every side and both ends, no longer. It is still raw inside and finishes in the pastry. Keep the pan for gravy.',
+            6: 'Brush the beef all over with English mustard and let it cool for 10 minutes. Roll it up tightly in a large sheet of cling film. Hold the twisted ends like a giant cracker and roll it along the worktop so it pulls into a firm cylinder, then tie off the ends. Chill for the time in the box above.',
+            11: 'Cover loosely with foil, turn the oven down to 180°C fan / 200°C conventional, and bake for the time in the box above. Then push a skewer through the end of the pastry into the centre for 10 seconds: warm on your lip is medium-rare (50–52°C). A joint that was rolled must be steaming hot with no pink.' },
+          tip: { pink: 'The beef goes into the pastry raw in the middle, so check it before you rest it: a skewer left in the centre for 10 seconds should feel warm on your lip (50–52°C). If it is cold, give it 5 more minutes and check again.' },
+          plan: { 0: { do: 'Trim the silver skin off the fillet and tuck the thin tail under. Pat it dry and season well.', also: null } } },
+        { id: 'brisket', label: 'Brisket', item: 'beef brisket joint', modes: ['through'], square: false,
+          about: 'Too tough to serve pink. It is braised until soft first, then chilled so it holds its shape in the pastry. Allow several more hours, or braise it the day before.',
+          times: { slow: { label: 'Braise, lid on', through: { fan: 140, base: 120, perKg: 60 } }, chill: { through: { base: 30, perKg: 0 } } },
+          extra: [{ group: 'For braising the brisket' }, { qty: '500 ml', item: 'beef stock' }, { qty: '1', item: 'onion', note: 'halved' }],
+          tip: { through: 'The brisket is ready to come out of the braise when a fork slides in easily. After the pastry bake the middle must be steaming hot. If it isn\'t, give it 10 more minutes at 180°C fan.' },
+          steps: { 2: 'Braise it. Brown the brisket quickly in a hot casserole. Add 500 ml beef stock and a halved onion, put the lid on, and cook at 140°C fan / 160°C conventional for the time in the box above, until a fork slides in easily.',
+            5: 'Lift the brisket out carefully and pat it dry. Keep the liquid, which makes excellent gravy. It is already browned, so it needs no second sear.',
+            6: 'Brush the brisket all over with English mustard. Roll it up tightly in a large sheet of cling film, twist the ends and tie them off. Chill for the time in the box above, just until it is firm enough to handle.',
+            11: 'Cover loosely with foil, turn the oven down to 180°C fan / 200°C conventional, and bake for the time in the box above, until the middle is steaming hot.',
+            12: 'Rest for 15 minutes, then carve into thick slices with a serrated knife, cutting across the grain. If the middle is not steaming hot, put it back in for 10 minutes.' },
+          plan: { 0: { do: 'Trim the thick fat off the brisket, season it and brown it quickly in a hot casserole. Add 500 ml beef stock and a halved onion. Keep the fat for the next job.', needs: ['beef silverside', 'salt and black', 'sunflower', 'beef stock', 'onion'], mins: 20, hob: true },
+            1: { do: 'Brisket into the oven with the lid on, until a fork slides in easily.', out: 'Take the brisket out once a fork slides in easily. If it resists, give it another 30 minutes.', lo: 130, hi: 160 },
+            2: { do: 'Lift the brisket out of its liquid and pat it dry. Keep the liquid for gravy.', needs: [], hob: false },
+            11: { do: 'Cover the beef Wellington loosely with foil and leave it in until the middle is steaming hot.', out: 'Take the beef Wellington out once the middle is steaming hot.' } } }
       ],
       times: [
         { key: 'slow', label: 'Slow roast', pink: { fan: 100, base: 25, perKg: 55 }, through: { fan: 160, base: 10, perKg: 50 } },
@@ -1511,32 +1552,36 @@ RECIPES.forEach((r) => { r._hay = haystack(r); });
 function weightChoice(r) {
   const w = r.weight, saved = (store.ui.weights || {})[r.id] || {};
   const kg = Math.min(w.max, Math.max(w.min, Number(saved.kg) || w.kg));
-  const mode = w.modes.some((m) => m.id === saved.mode) ? saved.mode : w.modes[0].id;
-  return { kg, mode };
+  const cut = (w.cuts || []).find((c) => c.id === saved.cut) || (w.cuts || [])[0] || {};
+  const modes = w.modes.filter((m) => !cut.modes || cut.modes.includes(m.id));
+  const mode = modes.some((m) => m.id === saved.mode) ? saved.mode : modes[0].id;
+  return { kg, mode, modes, cut };
 }
 /* { kg, mode, <key>: { label, mins, fan } } with minutes rounded to 5; null if the recipe has no weight box. */
 function weightTimes(r) {
   if (!r.weight) return null;
-  const { kg, mode } = weightChoice(r), out = { kg, mode };
+  const { kg, mode, cut } = weightChoice(r), out = { kg, mode, cut };
   r.weight.times.forEach((t) => {
-    const x = t[mode];
-    out[t.key] = { label: t.label, mins: Math.max(5, Math.round((x.base + x.perKg * kg) / 5) * 5), fan: x.fan || null };
+    const own = cut.times && t.key in cut.times ? cut.times[t.key] : t, x = own && (own[mode] || t[mode]);
+    if (!x) return; // this cut skips the job
+    out[t.key] = { label: (own && own.label) || t.label, mins: Math.max(5, Math.round((x.base + x.perKg * kg) / 5) * 5), fan: x.fan || null };
   });
   return out;
 }
 function weightListHtml(r) {
   const t = weightTimes(r);
-  const rows = r.weight.times.map((x) => t[x.key]).map((x) =>
+  const rows = r.weight.times.map((x) => t[x.key]).filter(Boolean).map((x) =>
     `<li><span>${esc(x.label)}</span><b>${timeLabel(x.mins)}${x.fan ? ` at ${x.fan}°C fan` : ''}</b></li>`).join('');
-  return `<ul class="w-times">${rows}</ul><p class="hint">${esc(r.weight.tips[t.mode] || '')} These times are estimates; a flatter or thinner joint cooks faster.</p>`;
+  return `${t.cut.about ? `<p class="hint">${esc(t.cut.about)}</p>` : ''}<ul class="w-times">${rows}</ul><p class="hint">${esc((t.cut.tip || {})[t.mode] || r.weight.tips[t.mode] || '')} These times are estimates; a flatter or thinner joint cooks faster.</p>`;
 }
 function weightBoxHtml(r) {
   const w = r.weight, c = weightChoice(r);
   return `<section class="section weight-box" aria-labelledby="wH">
       <h2 id="wH">Timings for your joint</h2>
+      ${w.cuts ? `<label class="w-kg">Cut of beef <select id="wCut">${w.cuts.map((x) => `<option value="${x.id}" ${x === c.cut ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
       <label class="w-kg">${esc(w.label)} <span><input id="wKg" type="number" inputmode="decimal" min="${w.min}" max="${w.max}" step="${w.step}" value="${c.kg}"> kg</span></label>
       <div class="w-modes" role="radiogroup" aria-label="How it will be cooked">
-        ${w.modes.map((m) => `<label><input type="radio" name="wMode" value="${esc(m.id)}" ${m.id === c.mode ? 'checked' : ''}> ${esc(m.label)}</label>`).join('')}
+        ${c.modes.map((m) => `<label><input type="radio" name="wMode" value="${esc(m.id)}" ${m.id === c.mode ? 'checked' : ''}> ${esc(m.label)}</label>`).join('')}
       </div>
       <div id="wList">${weightListHtml(r)}</div>
     </section>`;
@@ -1656,7 +1701,9 @@ function ingInline(i) {
 }
 function stepList(r) {
   let n = 0;
-  return (r.steps || []).map((s) => (typeof s === 'string' ? { key: String(n++), text: s } : s));
+  const own = (r.weight && weightChoice(r).cut.steps) || {};
+  return (r.steps || []).map((s) => (typeof s === 'string' ? { key: String(n++), text: s } : s))
+    .map((s) => (s.key in own ? own[s.key] && { ...s, text: own[s.key] } : s)).filter(Boolean);
 }
 function squareHtml(r, ticks) {
   const sq = r.square;
@@ -1693,7 +1740,7 @@ function renderRecipe(r) {
   let ingIdx = 0;
   const ingHtml = [];
   let open = false;
-  (r.ingredients || []).forEach((i) => {
+  ingredientsOf(r).forEach((i) => {
     if (i && i.group) {
       if (open) ingHtml.push('</ul>');
       ingHtml.push(`<h3>${esc(i.group)}</h3><ul class="ing-list">`);
@@ -1701,7 +1748,7 @@ function renderRecipe(r) {
     }
     if (!open) { ingHtml.push('<ul class="ing-list">'); open = true; }
     const k = ingIdx++;
-    const body = ingInline(i);
+    const body = ingInline(i.weighed ? { ...i, item: weightChoice(r).cut.item || i.item } : i);
     const o = i.item && swapPicked(r, i.item);
     const swapped = !o ? '' : `<span class="swapped">${o.to ? `Using ${esc([swapQty(r, i, o), o.to].filter(Boolean).join(' '))} instead` : 'Leaving this out'}</span>`;
     ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}${swapped}</span></label>${i.item ? swapButton('recipe', norm(i.item), [{ r, i }]) + swapPanel('recipe', norm(i.item), [{ r, i }]) : ''}</li>`);
@@ -1711,7 +1758,7 @@ function renderRecipe(r) {
   const swapsAt = stepSwaps(r);
   const s = r.source || {};
   const fav = !!store.favs[r.id];
-  const sq = squareHtml(r, ticks);
+  const sq = r.weight && weightChoice(r).cut.square === false ? '' : squareHtml(r, ticks);
   const view = sq && store.ui.view === 'square' ? 'square' : 'list';
   $('recipeView').innerHTML = `
     <div class="back-row"><a class="btn" href="#">← All recipes</a></div>
@@ -1794,11 +1841,19 @@ function renderRecipe(r) {
       const kg = parseFloat(String($('wKg').value).replace(',', '.'));
       const mode = ($('recipeView').querySelector('input[name="wMode"]:checked') || {}).value;
       store.ui.weights = store.ui.weights || {};
-      store.ui.weights[r.id] = { kg: Number.isFinite(kg) ? kg : r.weight.kg, mode };
+      store.ui.weights[r.id] = { ...store.ui.weights[r.id], kg: Number.isFinite(kg) ? kg : r.weight.kg, mode };
       saveStore();
       $('wList').innerHTML = weightListHtml(r);
     };
     $('wKg').addEventListener('input', saveWeight);
+    $('wCut')?.addEventListener('change', () => {
+      saveWeight();
+      store.ui.weights[r.id].cut = $('wCut').value; saveStore();
+      const y = window.scrollY;
+      renderRecipe(r); // the steps change too
+      $('wCut').focus({ preventScroll: true });
+      window.scrollTo(0, y);
+    });
     $('recipeView').querySelectorAll('input[name="wMode"]').forEach((x) => x.addEventListener('change', saveWeight));
   }
   $('recipeView').querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
@@ -1910,7 +1965,8 @@ function slots0(mins) { return Math.floor(mins / SLOT); }
 /* Index of the stage that needs stage k finished, or null if it goes to the table. */
 function followOn(plan, k) {
   if (plan[k].then !== undefined) return plan[k].then;
-  return plan[k].last || k === plan.length - 1 ? null : k + 1;
+  if (plan[k].last || k === plan.length - 1) return null;
+  return plan[k + 1].skip ? followOn(plan, k + 1) : k + 1;
 }
 let planMemo = new Map(); // emptied whenever a plan is about to be built
 function planOf(r) {
@@ -1923,11 +1979,12 @@ function readPlan(r) {
   if (r.frozen) return isFrozen(r) ? r.plan.map((s) => ({ ...s, ...s.frozen })) : r.plan.filter((s) => !s.frozenOnly);
   if (r.plan && r.weight) {
     const w = weightTimes(r);
-    return r.plan.map((s) => {
-      const t = w[s.time];
-      if (!t) return s;
-      const o = { ...s, ...(s[w.mode] || {}), mins: t.mins };
-      if (t.fan && t.fan !== s.fan) Object.assign(o, { fan: t.fan, lo: t.fan - 10, hi: t.fan + 10 });
+    return r.plan.map((s, k) => {
+      const t = w[s.time], own = (w.cut.plan || {})[k] || {};
+      if (!s.time) return { ...s, ...own };
+      if (!t) return { ...s, skip: true };
+      const o = { ...s, ...(s[w.mode] || {}), ...own, mins: t.mins };
+      if (t.fan && t.fan !== s.fan) Object.assign(o, { fan: t.fan, lo: own.lo || t.fan - 10, hi: own.hi || t.fan + 10 });
       return o;
     });
   }
@@ -1944,7 +2001,7 @@ function tryPlan(dishes, kit, rand) {
   const todo = [];
   const ready = (r, k, next) => {
     const plan = planOf(r);
-    plan.forEach((s, j) => { if (followOn(plan, j) === k) todo.push({ r, plan, k: j, next }); });
+    plan.forEach((s, j) => { if (!s.skip && followOn(plan, j) === k) todo.push({ r, plan, k: j, next }); });
   };
   dishes.forEach((r) => ready(r, null, 0));
   const out = [];
@@ -2346,9 +2403,11 @@ function swapQty(r, i, o) {
   return `${niceNumber(v, rule[2])}${rule[2] ? ` ${rule[2]}` : ''}`;
 }
 /* What is really being used for an ingredient: {name, qty, was} after any swap. */
+/* The ingredients, plus any that only the chosen cut of beef needs. They go last, because ticks are saved by position. */
+function ingredientsOf(r) { return [...(r.ingredients || []), ...((r.weight && weightChoice(r).cut.extra) || [])]; }
 function using(r, i) {
   const o = swapPicked(r, i.item), was = [qtyFor(r, i), i.item].filter(Boolean).join(' ');
-  if (!o) return { name: i.item, qty: qtyFor(r, i), note: i.note };
+  if (!o) return { name: (i.weighed && r.weight && weightChoice(r).cut.item) || i.item, qty: qtyFor(r, i), note: i.note };
   return { name: o.to || 'nothing', qty: swapQty(r, i, o), was, out: !o.to, o };
 }
 
@@ -2373,7 +2432,7 @@ function swapPanel(place, key, uses) {
 }
 function vegEach() { const n = store.veg.length; return portions() && n ? `about ${Math.max(20, Math.round(portions() * 80 / n / 10) * 10)} g` : ''; }
 function findIngredient(r, start) {
-  const list = (r.ingredients || []).filter((i) => i.item);
+  const list = ingredientsOf(r).filter((i) => i.item);
   return list.find((i) => norm(i.item) === start) || list.find((i) => norm(i.item).startsWith(start));
 }
 function neededFor(r, needs) { return (needs || []).map((n) => findIngredient(r, n)).filter(Boolean); }
@@ -2393,7 +2452,7 @@ function needsHtml(it) {
 /* On a recipe page: puts each swap's instructions under the first step that mentions the ingredient. */
 function stepSwaps(r) {
   const steps = stepList(r), by = {};
-  (r.ingredients || []).filter((i) => i.item && swapPicked(r, i.item)).forEach((i) => {
+  ingredientsOf(r).filter((i) => i.item && swapPicked(r, i.item)).forEach((i) => {
     const o = swapPicked(r, i.item);
     const words = norm(i.item).replace(/\(.*?\)/g, '').split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(large|small|fresh|chopped|melted|chestnut|english|mature|cooking|dried|plain|white|splash|pinch)$/.test(w));
     const at = steps.find((s) => words.some((w) => norm(s.text).includes(w.replace(/s$/, '')))) || steps[0];
@@ -2413,7 +2472,7 @@ function combinedIngredients(dishes) {
   };
   dishes.forEach((r) => {
     if (r.veg) VEG.filter((v) => store.veg.includes(v.id)).forEach((v) => put(v.name, { qty: vegEach(), note: v.cut, dish: r.title }));
-    (r.ingredients || []).forEach((x) => {
+    ingredientsOf(r).forEach((x) => {
       if (x.group) return;
       const i = typeof x === 'string' ? { item: x } : x, u = using(r, i);
       put(u.out ? `No ${i.item}` : u.name, { qty: u.qty, note: u.was && !u.out ? `instead of ${u.was}` : u.note, dish: r.title, r, i });
@@ -2591,8 +2650,9 @@ function renderMeal() {
         ${dishes.filter((r) => r.frozen).map((r) => `
         <label>${esc(r.frozen.label)}<select id="frozen-${r.id}" data-frozen="${r.id}">${opt('kept', esc(r.frozen.kept), isFrozen(r) ? 'kept' : 'fresh')}${opt('fresh', esc(r.frozen.fresh), isFrozen(r) ? 'kept' : 'fresh')}</select></label>`).join('')}
         ${dishes.filter((r) => r.weight).map((r) => { const c = weightChoice(r); return `
+        <label>Cut of beef<select id="mealCut" data-weigh="${r.id}">${(r.weight.cuts || []).map((x) => opt(x.id, esc(x.label), c.cut.id)).join('')}</select></label>
         <label>Beef weight, kg<input type="number" inputmode="decimal" min="${r.weight.min}" max="${r.weight.max}" step="${r.weight.step}" value="${c.kg}" id="mealKg" data-weigh="${r.id}"></label>
-        <label>Beef joint<select id="mealJoint" data-weigh="${r.id}">${r.weight.modes.map((m) => opt(m.id, esc(m.label), c.mode)).join('')}</select></label>`; }).join('')}
+        <label>Beef joint<select id="mealJoint" data-weigh="${r.id}">${c.modes.map((m) => opt(m.id, esc(m.label), c.mode)).join('')}</select></label>`; }).join('')}
         ${sel('dial', 'Oven type', [['fan', 'Fan'], ['conv', 'Conventional'], ['gas', 'Gas']])}
       </div>
       <p class="meal-sum">Start at <b>${clock(serve - plan.span * MIN)}</b>, serve at <b>${clock(serve)}</b>. ${early
@@ -2679,7 +2739,7 @@ $('mealView').addEventListener('change', (e) => {
   } else if (el.dataset.frozen) store.ui.frozen = { ...store.ui.frozen, [el.dataset.frozen]: el.value };
   else if (el.dataset.weigh) {
     const r = RECIPES.find((x) => x.id === el.dataset.weigh);
-    store.ui.weights = { ...store.ui.weights, [r.id]: { kg: parseFloat($('mealKg').value) || r.weight.kg, mode: $('mealJoint').value } };
+    store.ui.weights = { ...store.ui.weights, [r.id]: { kg: parseFloat($('mealKg').value) || r.weight.kg, mode: $('mealJoint').value, cut: $('mealCut').value } };
   } else if (el.dataset.set) meal[el.dataset.set] = el.value;
   else if (el.id === 'serveDay' || el.id === 'serveTime') {
     const t = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
