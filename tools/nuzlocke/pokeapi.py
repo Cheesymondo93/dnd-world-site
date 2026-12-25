@@ -8,9 +8,10 @@ csv.field_size_limit(10**9)
 
 
 class Dex:
-    def __init__(self, folder, version, dexmax, region=None, extra=()):
+    def __init__(self, folder, version, dexmax, region=None, extra=(), pokedex=None):
         """region: (suffix, 'Alolan', region id) when every wild Pokémon with a form from there has it, whatever PokeAPI says.
-        extra: {pokemon identifier: name} for forms that need their own entry, such as a boss with other types."""
+        extra: {pokemon identifier: name} for forms that need their own entry, such as a boss with other types.
+        pokedex: name of a regional Pokédex, for games that don't know every Pokémon."""
         self.folder = folder
         rows = self.rows
         vs = {r['identifier']: r for r in rows('versions')}
@@ -23,6 +24,10 @@ class Dex:
         self.now = self.order[self.vg]
         self.dexmax = dexmax
         self.species = OrderedDict((r['id'], r) for r in rows('pokemon_species') if int(r['id']) <= dexmax)
+        if pokedex:
+            no = next(r['id'] for r in rows('pokedexes') if r['identifier'] == pokedex)
+            here = {r['species_id'] for r in rows('pokemon_dex_numbers') if r['pokedex_id'] == no}
+            self.species = OrderedDict((i, r) for i, r in self.species.items() if i in here)
         self.key = {i: r['identifier'] for i, r in self.species.items()}
         self.pid = {}  # species id -> default pokemon id
         self.sp_of = {}
