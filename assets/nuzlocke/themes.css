@@ -139,3 +139,43 @@ html[data-theme="kantogreen"] .battle.next { box-shadow: 0 0 0 2px var(--accent)
 html[data-theme="kantogreen"] .show-panel { background: linear-gradient(135deg, #2a6f30, #1d4d24); }
 html[data-theme="kantogreen"] .modal { background-image: linear-gradient(90deg, #2a6f30, #1d4d24); background-size: 100% 6px; background-repeat: no-repeat; }
 @media (max-width: 640px) { html[data-theme="kantogreen"] .page { background-position: -22px 0, 0 0; } }
+
+/* --- Black & white fire: Black. Charcoal, Reshiram's white feathers down the edge, ember orange. --- */
+html[data-theme="truth"] {
+  --ink: #f4f1ec; --ink-2: #cbc6be; --ink-3: #a39d95; --paper: #1d1d21; --paper-2: #2a2a2f; --rule: #3c3c43; --margin: transparent;
+  --accent: #ff8f5c; --ok: #7fd6a4; --bad: #ff8f8b; --gold: #ffc46b; --card: #25252a; --card-2: rgba(52,52,58,.8); --desk: #0c0c0e; --tape: #77747a; color-scheme: dark;
+  --hand: "Chakra Petch", system-ui, sans-serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .74;
+}
+html[data-theme="truth"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cg fill='%23f4f1ec' fill-opacity='.88'%3E%3Cpath d='M0 10c22 4 36 20 40 48-18-2-32-12-40-28z'/%3E%3Cpath d='M0 92c18 2 30 14 34 40-15-1-27-9-34-22z'/%3E%3Cpath d='M0 164c22 4 36 20 40 48-18-2-32-12-40-28z'/%3E%3Cpath d='M0 240c16 2 26 12 30 34-13-1-24-8-30-18z'/%3E%3C/g%3E%3Cg stroke='%23ff7a45' stroke-width='1.6' fill='none'%3E%3Cpath d='M0 20c16 8 30 20 40 38M0 100c12 6 24 16 34 32M0 174c16 8 30 20 40 38M0 247c10 5 20 13 30 27'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255,255,255,.09), transparent 240px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="truth"] .diary::before { content: none; }
+html[data-theme="truth"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 2px 14px 2px 2px; }
+html[data-theme="truth"] .btn { border-radius: 2px 10px 2px 2px; }
+html[data-theme="truth"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="truth"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+html[data-theme="truth"] body { font-size: 16.5px; background-image: radial-gradient(760px 360px at 85% -40px, rgba(255,122,69,.28), transparent 70%), linear-gradient(#1b1a1d, #0c0c0e); }
+html[data-theme="truth"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #5e5c62; box-shadow: 0 2px 0 #5e5c62; }
+html[data-theme="truth"] .btn.primary { background: linear-gradient(#fffdf8, #ded8ce); color: #1d1d21; border-color: #ff8f5c; font-weight: 700; }
+html[data-theme="truth"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(255,122,69,.4); }
+html[data-theme="truth"] .show-panel { background: linear-gradient(135deg, #34343a, #a3441f); }
+html[data-theme="truth"] .modal { background-image: linear-gradient(90deg, #ff8f5c, #f4f1ec 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="truth"] .page { background-position: -22px 0, 0 0; } }
+
+/* --- White & black lightning: White. Bright paper, Zekrom's black bolts down the edge, electric blue. --- */
+html[data-theme="ideals"] {
+  --ink: #17181c; --ink-2: #43464f; --ink-3: #646873; --paper: #fbfbfd; --paper-2: #eff0f4; --rule: #dcdee5; --margin: transparent;
+  --accent: #1668c7; --ok: #1f7a55; --bad: #b52f2f; --gold: #8c6400; --card: #ffffff; --card-2: rgba(240,242,247,.9); --desk: #30343c; --tape: #aab2c0;
+  --hand: "Chakra Petch", system-ui, sans-serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .74;
+}
+html[data-theme="ideals"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cpath d='M0 0h18l-8 44h20L4 112h12L0 150z' fill='%2317181c'/%3E%3Cpath d='M0 150h18l-8 44h20L4 262h12L0 300z' fill='%2317181c'/%3E%3Cpath d='M18 0l-8 44h20L4 112h12L0 150M18 150l-8 44h20L4 262h12L0 300' fill='none' stroke='%231e8bff' stroke-width='2'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(60,150,255,.16), transparent 240px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="ideals"] .diary::before { content: none; }
+html[data-theme="ideals"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 2px 14px 2px 2px; }
+html[data-theme="ideals"] .btn { border-radius: 2px 10px 2px 2px; }
+html[data-theme="ideals"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="ideals"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+html[data-theme="ideals"] body { font-size: 16.5px; background-image: radial-gradient(760px 360px at 85% -40px, rgba(90,175,255,.4), transparent 70%), linear-gradient(#4b515d, #23262d); }
+html[data-theme="ideals"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #9aa1af; box-shadow: 0 2px 0 #9aa1af; }
+html[data-theme="ideals"] .btn.primary { background: linear-gradient(#2a2c33, #17181c); color: #fff; border-color: #1e8bff; font-weight: 700; }
+html[data-theme="ideals"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgba(30,139,255,.4); }
+html[data-theme="ideals"] .show-panel { background: linear-gradient(135deg, #17181c, #1668c7); }
+html[data-theme="ideals"] .modal { background-image: linear-gradient(90deg, #17181c, #1e8bff 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="ideals"] .page { background-position: -22px 0, 0 0; } }
