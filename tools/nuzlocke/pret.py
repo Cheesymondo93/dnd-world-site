@@ -15,6 +15,11 @@ def hg_party(repo, i):
     return _ds(json.load(open(os.path.join(repo, 'files/poketool/trainer/trainers.json'), encoding='utf-8'))['trainers'][i]['party'])
 
 
+def dp_party(repo, i):
+    """pokediamond: trainer number i in files/poketool/trainer/trdata.json"""
+    return _ds(json.load(open(os.path.join(repo, 'files/poketool/trainer/trdata.json'), encoding='utf-8'))['trdata'][i]['party'])
+
+
 def _ds(party):
     out = []
     for p in party:

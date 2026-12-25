@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 67, DIR = './assets/nuzlocke/';
+  const V = 68, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
@@ -28,6 +28,8 @@
     { id: 'black-2', game: 'Pokémon Black 2', region: 'Unova', theme: 'frozen', blurb: 'Unova two years on, a flying ship of ice, Hidden Grottoes and Champion Iris.', cover: { color: '#1d2b44', pattern: 'shards', sticker: 'blackkyurem' }, starters: [495, 498, 501], files: ['shared', 'black-2'] },
     { id: 'white-2', game: 'Pokémon White 2', region: 'Unova', theme: 'snowlight', blurb: 'Unova two years on, a flying ship of ice, Hidden Grottoes and Champion Iris.', cover: { color: '#3f82ab', pattern: 'shards', sticker: 'whitekyurem' }, starters: [495, 498, 501], files: ['shared', 'black-2', 'white-2'] },
     { id: 'platinum', game: 'Pokémon Platinum', region: 'Sinnoh', theme: 'distortion', blurb: 'Sinnoh’s snow and legends, Team Galactic, the Distortion World and Champion Cynthia.', cover: { color: '#5b5672', pattern: 'islands', sticker: 'griseous' }, starters: [387, 390, 393], files: ['shared', 'platinum'] },
+    { id: 'diamond', game: 'Pokémon Diamond', region: 'Sinnoh', theme: 'dialgadiamond', blurb: 'The first trip to Sinnoh: snow, old legends, Team Galactic, and Dialga at the top of the world.', cover: { color: '#2f5f9e', pattern: 'islands', sticker: 'diamondgem' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond'] },
+    { id: 'pearl', game: 'Pokémon Pearl', region: 'Sinnoh', theme: 'palkiapearl', blurb: 'The first trip to Sinnoh: snow, old legends, Team Galactic, and Palkia at the top of the world.', cover: { color: '#a8568a', pattern: 'islands', sticker: 'pearlgem' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond', 'pearl'] },
     { id: 'emerald', game: 'Pokémon Emerald', region: 'Hoenn', theme: 'jade', blurb: 'The original Hoenn, with both teams at once, Rayquaza’s sky and Champion Wallace.', cover: { color: '#0f7a55', pattern: 'rings', sticker: 'emerald' }, starters: [252, 255, 258], files: ['shared', 'hoenn', 'emerald'] },
     { id: 'omega-ruby', game: 'Pokémon Omega Ruby', region: 'Hoenn', theme: 'magma', blurb: 'Hoenn’s routes and seas, Team Magma and the road to Champion Steven.', cover: { color: '#a3192b', pattern: 'lava', sticker: 'ruby' }, starters: [252, 255, 258], files: ['hoenn', 'omega-ruby'] },
     { id: 'alpha-sapphire', game: 'Pokémon Alpha Sapphire', region: 'Hoenn', theme: 'abyss', blurb: 'Hoenn’s routes and seas, Team Aqua and the road to Champion Steven.', cover: { color: '#14509e', pattern: 'bubbles', sticker: 'sapphire' }, starters: [252, 255, 258], files: ['hoenn', 'omega-ruby', 'alpha-sapphire'] },
