@@ -30,38 +30,44 @@ for _c in copy.deepcopy(platinum.CHAPTERS):
     CHAPTERS.append(_c)
 
 
+B = lambda id, who, at, kind, ch, team, major=0, type='', badge='': {'id': id, 'who': who, 'at': at, 'kind': kind, 'major': major, 'ch': ch, 'type': type, **({'badge': badge} if badge else {}), 'team': team}
+G = lambda n, who, city, i, type, badge, ch: B(n, 'Gym Leader ' + who, city + ' Gym', 'gym', ch, i, 1, type, badge + ' Badge')
+# team: the trainer's number in the game; for Barry the first of three, against Turtwig's, Chimchar's and Piplup's owner in turn
+BATTLES = [
+    B('r2', 'Barry', 'Route 203', 'rival', 'ch1', ('R', 247)),
+    G('1', 'Roark', 'Oreburgh', 246, 'rock', 'Coal', 'ch1'),
+    B('mars1', 'Commander Mars', 'Valley Windworks', 'boss', 'ch2', 295, 1),
+    G('2', 'Gardenia', 'Eterna', 315, 'grass', 'Forest', 'ch2'),
+    B('jup1', 'Commander Jupiter', 'the Team Galactic Eterna Building', 'boss', 'ch2', 406, 1),
+    B('r3', 'Barry', 'Hearthome City, by the Route 209 gate', 'rival', 'ch4', ('R', 470)),
+    G('3', 'Maylene', 'Veilstone', 317, 'fighting', 'Cobble', 'ch4'),
+    G('4', 'Crasher Wake', 'Pastoria', 316, 'water', 'Fen', 'ch5'),
+    B('r4', 'Barry', 'Pastoria City', 'rival', 'ch5', ('R', 473)),
+    G('5', 'Fantina', 'Hearthome', 318, 'ghost', 'Relic', 'ch6'),
+    B('r5', 'Barry', 'Canalave City', 'rival', 'ch6', ('R', 476)),
+    G('6', 'Byron', 'Canalave', 250, 'steel', 'Mine', 'ch6'),
+    B('sat1', 'Commander Saturn', 'the cavern at Lake Valor', 'boss', 'ch7', 408, 1),
+    B('mars2', 'Commander Mars', 'Lake Verity', 'boss', 'ch7', 405, 1),
+    G('7', 'Candice', 'Snowpoint', 319, 'ice', 'Icicle', 'ch7'),
+    B('cy1', 'Cyrus', 'Galactic HQ, Veilstone City', 'boss', 'ch8', 403, 1),
+    B('sat2', 'Commander Saturn', 'Galactic HQ, Veilstone City', 'boss', 'ch8', 409),
+    B('mars3', 'Commanders Mars & Jupiter', 'Spear Pillar (Barry fights beside you)', 'boss', 'ch8',
+      [('Mars’s', 528), ('Jupiter’s', 407)], 1),
+    B('cy2', 'Cyrus', 'Spear Pillar', 'boss', 'ch8', 404, 1),
+    G('8', 'Volkner', 'Sunyshore', 320, 'electric', 'Beacon', 'ch8'),
+    B('r6', 'Barry', 'the Pokémon League entrance', 'rival', 'ch9', ('R', 479)),
+    B('e1', 'Aaron', 'the Pokémon League', 'cup', 'ch9', 261, 1, 'bug'),
+    B('e2', 'Bertha', 'the Pokémon League', 'cup', 'ch9', 262, 1, 'ground'),
+    B('e3', 'Flint', 'the Pokémon League', 'cup', 'ch9', 263, 1, 'fire'),
+    B('e4', 'Lucian', 'the Pokémon League', 'cup', 'ch9', 264, 1, 'psychic'),
+    B('ca', 'Champion Cynthia', 'the Pokémon League', 'champion', 'ch9', 267, 1),
+    B('p1', 'Barry', 'the Fight Area', 'rival', 'after', ('R', 837)),
+]
+
+
 def battles(pret, dex):
-    T = lambda i: dp_party(pret, i)
-    R = lambda i: by_starter({t: T(i + n) for n, t in enumerate(('water', 'grass', 'fire'))})  # Barry with Turtwig, Chimchar, Piplup
-    B = lambda id, who, at, kind, ch, mons, major=0, type='', badge='': {'id': id, 'who': who, 'at': at, 'kind': kind, 'major': major, 'ch': ch, 'type': type, **({'badge': badge} if badge else {}), 'mons': mons}
-    G = lambda n, who, city, i, type, badge, ch: B(n, 'Gym Leader ' + who, city + ' Gym', 'gym', ch, T(i), 1, type, badge + ' Badge')
-    return [
-        B('r2', 'Barry', 'Route 203', 'rival', 'ch1', R(247)),
-        G('1', 'Roark', 'Oreburgh', 246, 'rock', 'Coal', 'ch1'),
-        B('mars1', 'Commander Mars', 'Valley Windworks', 'boss', 'ch2', T(295), 1),
-        G('2', 'Gardenia', 'Eterna', 315, 'grass', 'Forest', 'ch2'),
-        B('jup1', 'Commander Jupiter', 'the Team Galactic Eterna Building', 'boss', 'ch2', T(406), 1),
-        B('r3', 'Barry', 'Hearthome City, by the Route 209 gate', 'rival', 'ch4', R(470)),
-        G('3', 'Maylene', 'Veilstone', 317, 'fighting', 'Cobble', 'ch4'),
-        G('4', 'Crasher Wake', 'Pastoria', 316, 'water', 'Fen', 'ch5'),
-        B('r4', 'Barry', 'Pastoria City', 'rival', 'ch5', R(473)),
-        G('5', 'Fantina', 'Hearthome', 318, 'ghost', 'Relic', 'ch6'),
-        B('r5', 'Barry', 'Canalave City', 'rival', 'ch6', R(476)),
-        G('6', 'Byron', 'Canalave', 250, 'steel', 'Mine', 'ch6'),
-        B('sat1', 'Commander Saturn', 'the cavern at Lake Valor', 'boss', 'ch7', T(408), 1),
-        B('mars2', 'Commander Mars', 'Lake Verity', 'boss', 'ch7', T(405), 1),
-        G('7', 'Candice', 'Snowpoint', 319, 'ice', 'Icicle', 'ch7'),
-        B('cy1', 'Cyrus', 'Galactic HQ, Veilstone City', 'boss', 'ch8', T(403), 1),
-        B('sat2', 'Commander Saturn', 'Galactic HQ, Veilstone City', 'boss', 'ch8', T(409)),
-        B('mars3', 'Commanders Mars & Jupiter', 'Spear Pillar (Barry fights beside you)', 'boss', 'ch8',
-          [{**m, 'note': n} for n, i in (('Mars’s', 528), ('Jupiter’s', 407)) for m in T(i)], 1),
-        B('cy2', 'Cyrus', 'Spear Pillar', 'boss', 'ch8', T(404), 1),
-        G('8', 'Volkner', 'Sunyshore', 320, 'electric', 'Beacon', 'ch8'),
-        B('r6', 'Barry', 'the Pokémon League entrance', 'rival', 'ch9', R(479)),
-        B('e1', 'Aaron', 'the Pokémon League', 'cup', 'ch9', T(261), 1, 'bug'),
-        B('e2', 'Bertha', 'the Pokémon League', 'cup', 'ch9', T(262), 1, 'ground'),
-        B('e3', 'Flint', 'the Pokémon League', 'cup', 'ch9', T(263), 1, 'fire'),
-        B('e4', 'Lucian', 'the Pokémon League', 'cup', 'ch9', T(264), 1, 'psychic'),
-        B('ca', 'Champion Cynthia', 'the Pokémon League', 'champion', 'ch9', T(267), 1),
-        B('p1', 'Barry', 'the Fight Area', 'rival', 'after', R(837)),
-    ]
+    def mons(t):
+        if isinstance(t, list): return [{**m, 'note': n} for n, i in t for m in dp_party(pret, i)]
+        if isinstance(t, tuple): return by_starter({s: dp_party(pret, t[1] + n) for n, s in enumerate(('water', 'grass', 'fire'))})
+        return dp_party(pret, t)
+    return [{**{k: v for k, v in b.items() if k != 'team'}, 'mons': mons(b['team'])} for b in BATTLES]

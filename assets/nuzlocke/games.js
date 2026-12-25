@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 68, DIR = './assets/nuzlocke/';
+  const V = 69, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
@@ -33,6 +33,8 @@
     { id: 'emerald', game: 'Pokémon Emerald', region: 'Hoenn', theme: 'jade', blurb: 'The original Hoenn, with both teams at once, Rayquaza’s sky and Champion Wallace.', cover: { color: '#0f7a55', pattern: 'rings', sticker: 'emerald' }, starters: [252, 255, 258], files: ['shared', 'hoenn', 'emerald'] },
     { id: 'omega-ruby', game: 'Pokémon Omega Ruby', region: 'Hoenn', theme: 'magma', blurb: 'Hoenn’s routes and seas, Team Magma and the road to Champion Steven.', cover: { color: '#a3192b', pattern: 'lava', sticker: 'ruby' }, starters: [252, 255, 258], files: ['hoenn', 'omega-ruby'] },
     { id: 'alpha-sapphire', game: 'Pokémon Alpha Sapphire', region: 'Hoenn', theme: 'abyss', blurb: 'Hoenn’s routes and seas, Team Aqua and the road to Champion Steven.', cover: { color: '#14509e', pattern: 'bubbles', sticker: 'sapphire' }, starters: [252, 255, 258], files: ['hoenn', 'omega-ruby', 'alpha-sapphire'] },
+    { id: 'brilliant-diamond', game: 'Pokémon Brilliant Diamond', region: 'Sinnoh', theme: 'brilliantdiamond', blurb: 'Sinnoh again, small and shining: the Grand Underground, tougher bosses, and Dialga at the top of the world.', cover: { color: '#1f7f9c', pattern: 'islands', sticker: 'brilliantgem' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond', 'brilliant-diamond'] },
+    { id: 'shining-pearl', game: 'Pokémon Shining Pearl', region: 'Sinnoh', theme: 'shiningpearl', blurb: 'Sinnoh again, small and shining: the Grand Underground, tougher bosses, and Palkia at the top of the world.', cover: { color: '#c0628e', pattern: 'islands', sticker: 'shiningorb' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond', 'brilliant-diamond', 'shining-pearl'] },
     { id: 'sword', game: 'Pokémon Sword', region: 'Galar', theme: 'scrapbook', blurb: 'Galar’s gyms, the Wild Area and the road to Champion Leon.', cover: { color: '#c8506a', pattern: 'dots', sticker: 'star' }, starters: [810, 813, 816], files: ['sword'] }
   ];
   const src = (f) => `${DIR}${f}.js?v=${V}`, asked = {};

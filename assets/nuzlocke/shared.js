@@ -42,7 +42,7 @@ window.NUZ_SHARED = (() => {
       { id: 'hardcore', name: 'Hardcore Nuzlocke', level: 'Hard', desc: `Hard level caps, Set mode, no items in battle and no trades${hardDesc}.`, rules: has([...BASE, 'hardCap', 'setMode', 'noItems', 'noTrades', ...hard]) },
       { id: 'wedlocke', name: 'Wedlocke', level: 'Hard', desc: 'Classic rules, but your team fights in loving pairs.', rules: has([...BASE, 'wedlocke']) },
       { id: 'mono', name: 'Monotype', level: 'Hard', desc: 'Classic rules with a single type. Pick wisely.', rules: has([...BASE, 'mono']) },
-      { id: 'ultimate', name: 'Ultimate Challenge', level: 'Brutal', desc: 'Hardcore with limited healing, no Exp. Share and no dupes clause to save you.', rules: has(['firstEncounter', 'faintDeath', 'nickname', 'whiteout', ...base, 'hardCap', 'setMode', 'noItems', 'noTrades', 'noExpShare', 'limitHeals', ...hard]) }
+      { id: 'ultimate', name: 'Ultimate Challenge', level: 'Brutal', desc: `Hardcore with limited healing${has(['noExpShare'])[0] ? ', no Exp. Share' : ''} and no dupes clause to save you.`, rules: has(['firstEncounter', 'faintDeath', 'nickname', 'whiteout', ...base, 'hardCap', 'setMode', 'noItems', 'noTrades', 'noExpShare', 'limitHeals', ...hard]) }
     ];
   };
   /* A Journey scene: title, the one-picture version, three speech captions, three comic panels. {T} = the trainer and their team. */
