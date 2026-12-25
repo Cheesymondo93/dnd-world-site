@@ -47,3 +47,15 @@ def by_starter(teams):
                 if s not in done: done.add(s); out.append(p[i])
             else: out.append({**p[i], 'vs': t})
     return out
+
+
+def league_txt(path):
+    """domtronn/nuzlocke.data: leagues/<game>.txt, blocks of 'species|level|moves|ability|item|starter type'."""
+    out, cur = {}, None
+    for line in open(path, encoding='utf-8'):
+        line = line.strip()
+        if line.startswith('--'): cur = out.setdefault(line[2:].split('|')[0], [])
+        elif line and not line.startswith('#') and cur is not None:
+            k, l, m, a, i, vs = (line.split('|') + [''] * 6)[:6]
+            cur.append({'k': k, 'l': int(l), 'm': m.split(','), **({'a': a} if a else {}), **({'i': i} if i else {}), **({'vs': vs} if vs else {})})
+    return out
