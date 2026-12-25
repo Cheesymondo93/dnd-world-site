@@ -2,9 +2,10 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 72, DIR = './assets/nuzlocke/';
+  const V = 73, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
+    { id: 'legends-arceus', game: 'Pokémon Legends: Arceus', region: 'Hisui', theme: 'hisuiscroll', blurb: 'Hisui long ago: wide wild lands, five frenzied Nobles and a very old mystery at the top of the mountain.', cover: { color: '#2f6f8f', pattern: 'waves', sticker: 'arcscroll' }, starters: [722, 155, 501], files: ['shared', 'legends-arceus'] },
     { id: 'scarlet', game: 'Pokémon Scarlet', region: 'Paldea', theme: 'naranja', blurb: 'Paldea in any order you like: eight Gyms, five Titans, Team Star and a trip to Area Zero, with the professor from the past.', cover: { color: '#d8552b', pattern: 'rays', sticker: 'orangeslice' }, starters: [906, 909, 912], files: ['shared', 'scarlet'] },
     { id: 'violet', game: 'Pokémon Violet', region: 'Paldea', theme: 'uva', blurb: 'Paldea in any order you like: eight Gyms, five Titans, Team Star and a trip to Area Zero, with the professor from the future.', cover: { color: '#6a3fa8', pattern: 'rays', sticker: 'grapebunch' }, starters: [906, 909, 912], files: ['shared', 'scarlet', 'violet'] },
     { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
