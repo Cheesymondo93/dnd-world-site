@@ -141,7 +141,7 @@ window.KEEP = (() => {
     const won = BATTLES.filter((b) => b.badge && d.defeated[b.id] && d.defeated[b.id] >= met && d.defeated[b.id] <= end).length;
     const M = [[true, '🌱', `Met at ${areaName(e.k)}`], [!!e.nick, '🏷️', `Got the name ${e.nick || '…'}`]];
     [5, 10, 20, 30, 40].forEach((n) => M.push([g >= n, '📈', `${n} levels together`]));
-    [1, 4, 8].forEach((n) => M.push([won >= n, '🏅', n === 1 ? 'First badge together' : `${n} badges together`]));
+    [1, 4, 8].forEach((n) => M.push([won >= n, '🏅', n === 1 ? `First ${badgeWord(1)} together` : `${n} ${badgeWord(n)} together`]));
     [7, 30, 100].forEach((n) => M.push([days >= n, '📅', n === 7 ? 'A week of friendship' : n === 30 ? 'A month of friendship' : '100 days of friendship']));
     if ((e.history || []).length > 1) M.push([true, '✨', `Grew up into ${mon(e.species).name}`]);
     if (e.close) M.push([true, '🩹', e.close === 1 ? 'Survived a close call' : `Survived ${e.close} close calls`]);

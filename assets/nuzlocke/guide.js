@@ -397,7 +397,7 @@ const Guide = (() => {
    * photos and the slideshow song. Version 2 files ({ diary }, no photos) still load.
    * ========================================================================*/
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const facts = (d) => `${gameOf(d).game.replace('Pokémon ', '')} · ${plural(gameOf(d).data.BATTLES.filter((b) => b.badge && (d.defeated || {})[b.id]).length, 'badge')} · ${plural(Object.values(d.enc || {}).filter((e) => e && e.status === 'caught' && e.species).length, 'Pokémon').replace('Pokémons', 'Pokémon')}`;
+  const facts = (d) => `${gameOf(d).game.replace('Pokémon ', '')} · ${plural(gameOf(d).data.BATTLES.filter((b) => b.badge && (d.defeated || {})[b.id]).length, gameOf(d).badgeWord || 'badge')} · ${plural(Object.values(d.enc || {}).filter((e) => e && e.status === 'caught' && e.species).length, 'Pokémon').replace('Pokémons', 'Pokémon')}`;
   const readUrl = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
   function toBlob(url) {
     const m = /^data:((?:image|audio|video)\/[\w.+-]+|application\/ogg|application\/octet-stream|)(?:;[^,]*)?;base64,/.exec(url); if (!m) throw new Error('bad file');
