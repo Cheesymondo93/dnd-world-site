@@ -5,14 +5,14 @@
  * What you tick is saved on each Pokémon: enc.care = { h: hearts 0-5, t: { atk: 1, spe: 1, last: 1 } }.
  *
  * Numbers: Bulbapedia (Pokémon-Amie, Affection, Super Training, Effort values, Berry Picker talk page for the Poké Puff table)
- * and Serebii (star scores). The training plans are worked out here from base stats, level-up moves and nature. */
+ * and Serebii (star scores). How to win at Super Training: ORAS Wiki, NamuWiki, Gamer Guides and Bulbapedia. The training plans are worked out here from base stats, level-up moves and nature. */
 const CARE_STATS = {
-  hp: { i: 0, n: 'HP', ic: '❤️', bot: 'Wailord' },
-  atk: { i: 1, n: 'Attack', ic: '⚔️', bot: 'Haxorus' },
-  def: { i: 2, n: 'Defence', ic: '🛡️', bot: 'Golem' },
-  spa: { i: 3, n: 'Sp. Atk', ic: '🔮', bot: 'Magnezone' },
-  spd: { i: 4, n: 'Sp. Def', ic: '🌟', bot: 'Dragalge' },
-  spe: { i: 5, n: 'Speed', ic: '💨', bot: 'Noivern' }
+  hp: { i: 0, n: 'HP', ic: '❤️', bots: ['Wailmer', 'Relicanth', 'Wailord'] },
+  atk: { i: 1, n: 'Attack', ic: '⚔️', bots: ['Axew', 'Fraxure', 'Haxorus'] },
+  def: { i: 2, n: 'Defence', ic: '🛡️', bots: ['Geodude', 'Graveler', 'Golem'] },
+  spa: { i: 3, n: 'Sp. Atk', ic: '🔮', bots: ['Magnemite', 'Magneton', 'Magnezone'] },
+  spd: { i: 4, n: 'Sp. Def', ic: '🌟', bots: ['Tentacool', 'Tentacruel', 'Dragalge'] },
+  spe: { i: 5, n: 'Speed', ic: '💨', bots: ['Noibat', 'Aerodactyl', 'Noivern'] }
 };
 const CARE_HEARTS = [
   'No hearts yet. Any treat or stroke starts it off.',
@@ -22,6 +22,22 @@ const CARE_HEARTS = [
   'Four hearts: may also shake off poison, sleep and the like. Close to five hearts it starts dodging too.',
   'All five! Critical hits come twice as often, and it hangs on at 1 HP about 1 time in 4.'
 ];
+
+/* Super Training: which ball each Pokémon shoots, one letter per National Dex number (- = differs by form, or not known).
+ * From Bulbagarden's "Super Training Pokémon ball type" project. Complete up to #493; only partly recorded after that. */
+const CARE_SHOTS = 'YYYOOOGGGKKOKKYBBBKKBBYYYYGGYYGYYGKKOOKKBBYYYYYBBGGKKOOGGOOKKGOOOGGGYYYYYGGGKKOOOOBYYKKGGYYOOOGKKGGBBYYBBKGKOOGGKYGBBKKBBOBOBGYKKGOKKOBGKOOG' +
+  'GBGOBGKBGOKBBBYYYGGGKKOOYYYYBBBYKKKKBBOOOYOOGOYYYKKGYOOOOBOOKKOYYKYGKKYGYGBKKOOGGOBBBOBOOBGGYKKGKOBGKKBGOKKGBOYBBBKKKGGGOOKKKKBKOOOOBBBBBOOB' +
+  'BBYBKKKKGKBYOOOGGOGKKYOGGGKKBBYYYYOYYGGGGOOGKKKGBBYYBBOGKKGGOOYYYYGGKOKKOOOOYOKKYYKKKKGOGBKKBKGGGGGBBOGBYKGGGYYYBBBBBBKKYYOOOYYKKGG--' +
+  'BYYYOOYYGGKOOKKOBKKOGGOOGOKBOGGGKOOGGYYYYBBBOYYBOKGYBGKYYBYGBOGOYKKKKYBGGKBKKO-KYOOOGGGBBBKKOOOKKYYGGBBOOBBBKKGGGBBGGKGGGOOOGKYYYGGGYYBBK' +
+  '-----Y--KKBKKOOBBYYOOYYBB-OO---KKKYYY--Y---K';
+const CARE_BALLS = {
+  K: { ic: '⚫', n: 'Black', feel: 'Average in every way, and quick to fire', use: 'Tap steadily at white goals, then as fast as you can at the red one.' },
+  B: { ic: '🔵', n: 'Blue', feel: 'Fast and strong, but small', use: 'Great for moving or far-off goals. Aim carefully and charge most shots.' },
+  G: { ic: '🟢', n: 'Green', feel: 'Big, slow and the hardest hitter', use: 'Move closer and fire early, where the goal is heading. Save full charges for the red goal.' },
+  O: { ic: '🟠', n: 'Orange', feel: 'Huge but weak', use: 'The easiest to land, so clear white goals quickly. Try to catch two with one shot.' },
+  Y: { ic: '🟡', n: 'Yellow', feel: 'A charged shot becomes a burst of small ones', use: 'Unleash the burst on the red goal. You can’t move while it fires, so only do it when it’s safe.' }
+};
+const ballOf = (k) => CARE_BALLS[CARE_SHOTS[mon(k).dex - 1]];
 
 /* A nature raises one stat by 10% and lowers another. NATURES is in the games' own order: rows raise, columns lower. */
 function natureMult(nature, stat) {
@@ -95,11 +111,13 @@ function wireCarePanel(box, k) {
 
 /* ---------- The page ---------- */
 function careBodyHtml(e) {
+  const ball = ballOf(e.species);
   const p = trainPlan(e), c = e.care || {}, t = c.t || {}, h = c.h || 0, lv = myLevel(e) || 5, noAmie = rule('noAmie');
   const step = (id, s, title, sub) => `<li><label><input type="checkbox" data-train="${id}" ${t[id] ? 'checked' : ''}><span><b>${CARE_STATS[s].ic} ${title}</b><small>${sub}</small></span></label></li>`;
-  const max = (s) => step(s, s, `Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bot}, Level 3, 21 times. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
+  const max = (s) => step(s, s, `Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bots[0]} 3 times, ${CARE_STATS[s].bots[1]} 12, then ${CARE_STATS[s].bots[2]} 12. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
   return `<ul class="care-steps">${max(p.main[0])}${max(p.main[1])}${step('last', p.last, `Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.')}</ul>
     <p class="care-why">${esc(p.why)}${canBranch(e.species) ? ' It can evolve more than one way, so check this again before you train it.' : ''}</p>
+    ${ball ? `<p class="care-why"><b>${ball.ic} Shoots ${ball.n.toLowerCase()} balls.</b> ${ball.use}</p>` : ''}
     <div class="care-hearts" role="group" aria-label="${esc(displayName(e))}’s Pokémon-Amie hearts">${[1, 2, 3, 4, 5].map((n) => `<button data-heart="${n}" class="${n <= h ? 'on' : ''}" aria-pressed="${n <= h}" aria-label="${n} heart${n > 1 ? 's' : ''}">${n <= h ? '♥' : '♡'}</button>`).join('')}<small>${noAmie && h >= 2 ? 'Your rules say to stay below two hearts. Hearts never go down, so be careful with this one.' : CARE_HEARTS[h]}</small></div>`;
 }
 function careMonHtml(e) {
@@ -119,21 +137,37 @@ function careTrainingHtml() {
     <h3 class="care-h">The quickest way</h3>
     ${careList([
       'Get the PlayNav from Wally in Petalburg Gym, just after you help him catch Ralts. Super Training and Pokémon-Amie are both in it.',
-      'Unlock Level 3 first. Finishing all six Level 1 sessions opens Level 2, and all six Level 2 sessions open Level 3. Any Pokémon can do this, so use one you don’t plan to battle with, because its points get scattered. Let it do the tutorials too: they add Defence.',
-      'Then only do Level 3 sessions: 12 points each, so 21 fill a stat (Level 1 gives 4, Level 2 gives 8).',
-      'Train the attacking stat first. It makes each shot score more, so the later sessions go faster.',
+      '<b>Share out the unlocking.</b> All six Level 1 sessions open Level 2, and all six Level 2 sessions open Level 3. Different Pokémon can each do one, so give every session to someone who needs that stat.',
+      '<b>Train the attacking stat first.</b> It makes every shot score more, whichever session you play.',
+      '<b>Climb, don’t jump.</b> For each stat, play Level 1 three times, Level 2 twelve times, then Level 3 twelve times. That’s exactly 252 points in 27 sessions. Level 3 alone takes 21, but with an untrained Pokémon it’s miserable.',
+      'Move up when you win with time to spare. Move back down if you keep running out of time. Losing costs nothing.',
       'Finish with one Level 1 session in a third stat.'
     ], 'ol')}
-    <h3 class="care-h">Winning a session</h3>
+    <h3 class="care-h">Why Level 3 hurts</h3>
+    <p>The targets leap up while your Pokémon’s shots stay weak. Each stat you train also makes it better at the game itself:</p>
+    ${careTable(['Session', 'Level 1', 'Level 2', 'Level 3'], [['❤️ HP', '500', '2,500', '4,000'], ['⚔️ Attack', '300', '1,500', '2,500'], ['🛡️ Defence', '250', '1,500', '2,500'], ['🔮 Sp. Atk', '300', '1,500', '2,500'], ['🌟 Sp. Def', '200', '1,000', '2,000'], ['💨 Speed', '200', '1,000', '2,000']])}
+    ${careTable(['Training this', 'Does this in the game'], [['Attack, Sp. Atk', 'Shots score more'], ['HP', 'Bigger balls, and you lose fewer points when hit'], ['Defence, Sp. Def', 'Charge refills faster, and your shield lasts longer'], ['Speed', 'You and your shots move faster']])}
+    <h3 class="care-h">The trick: clear the whole set</h3>
+    <p><b>White goals aren’t the main prize. They’re how you get the red goal.</b> From Level 2, score in every white goal before any vanish and a big red one appears. You can hit it again and again, so it’s your best source of points.</p>
     ${careList([
-      'Slide with the Circle Pad and never stand still, except to charge a big shot.',
-      'Tap for quick shots. Hold the stylus down for a charged Energy Shot, which scores much more and breaks barriers.',
-      'Aim where the goal is going, not where it is.',
-      'Hit enough white goals and a red one appears. Tap it as fast as you can: that’s where the big points are.',
-      'Hold L to block. Being hit takes points away.'
+      '<b>White goals: be quick.</b> They turn yellow after about 8 seconds and vanish about 4 seconds later. Go for yellow ones first, and don’t wait for a full charge if a small shot will reach.',
+      '<b>Look for pairs.</b> One shot can score in two goals.',
+      '<b>Red goal: pour everything in.</b> It stays until you go about 10 seconds without scoring, so keep hitting it. Arrive with a full charge, then keep firing.',
+      '<b>Then start the next set.</b> Goals come back in the same places, so you’ll soon know where to aim.'
+    ], 'ol')}
+    <h3 class="care-h">Staying out of trouble</h3>
+    ${careList([
+      'A purple glow means the balloon is about to fire. Let go of your shot, then move.',
+      'Its shots chase where you’ve been, so keep sliding one way instead of wobbling on the spot.',
+      'L blocks one hit. You can’t shoot while it’s up or use it twice in a row, so save it for shots you can’t dodge. Getting hit can cost 50 to 400 points.',
+      'If the balloon raises a barrier, hit the yellow target on it once to break it.',
+      'Up and down move you closer and further away. Closer helps slow balls land.'
     ])}
+    <h3 class="care-h">Know your ball</h3>
+    <p>Each kind of Pokémon has its own ball, shown at the top right of the touch screen. It changes how you should play, and evolving can change it.</p>
+    ${careTable(['Ball', 'What it’s like', 'How to use it'], Object.values(CARE_BALLS).map((b) => [`${b.ic} ${b.n}`, b.feel, b.use]))}
     <h3 class="care-h">Punching bags worth keeping</h3>
-    ${careTable(['Bag', 'What it does'], [['Double-Up', 'Doubles your next session, so Level 3 gives 24. Always use it on Level 3.'], ['Large stat bag', '12 points without playing (Medium gives 4, Small gives 1).'], ['Strength', 'Your shots score double in the next session.'], ['Soothing', '+20 friendship, handy for Pokémon that evolve through friendship.'], ['Reset', 'Wipes all its training so you can start again. Tap the empty bag spot to find one; sessions never give it.']])}
+    ${careTable(['Bag', 'What it does'], [['Double-Up', 'Doubles your next session, so Level 3 gives 24. Save it for Level 3.'], ['Large stat bag', '12 points without playing (Medium gives 4, Small gives 1).'], ['Strength', 'Your shots score double in the next session. The best one for your first try at Level 3.'], ['Big Shot, Toughen-Up, Swiftness', 'For the next session: bigger balls, fewer points lost when hit, or faster movement.'], ['Soothing', '+20 friendship, handy for Pokémon that evolve through friendship.'], ['Reset', 'Wipes all its training so you can start again. Tap the empty bag spot to find one; sessions never give it.']])}
     <h3 class="care-h">For a Nuzlocke</h3>
     ${careList([
       'Super Training gives no experience and nobody can faint, so it makes your team stronger without touching the level cap.',
@@ -186,6 +220,7 @@ function renderCare(page) {
   html += `<dl class="care-qa">
     <div><dt>Can I train everything the same?</dt><dd>No. There are only enough points to max two stats, so pick two for each Pokémon.</dd></div>
     <div><dt>Which two?</dt><dd>Usually its best attack, then Speed if it’s quick or something sturdy if it’s slow. Your own team’s plans are below.</dd></div>
+    <div><dt>Winning Super Training?</dt><dd>Score in every white goal before any vanish. A big red goal appears, and you can hit it over and over. Work up through the levels.</dd></div>
     <div><dt>Five hearts, fast?</dt><dd>${rule('noAmie') ? 'Not with your rules on. Everyone stays below two hearts.' : 'Play, stroke, feed, repeat, with three Pokémon at once. Contests give the biggest single boost.'}</dd></div>
     <div><dt>Best treats, fast?</dt><dd>Get one minigame to Unlimited and aim for three stars each time.</dd></div>
   </dl>`;
@@ -194,10 +229,10 @@ function renderCare(page) {
   if (party.length) html += `<div class="care-grid">${party.map(careMonHtml).join('')}</div>`;
   if (box.length) html += foldSec('care:box', !party.length, '<h3 class="care-h">In the box</h3>', `${box.length} resting`, `<div class="care-grid">${box.map(careMonHtml).join('')}</div>`);
   const sec = (id, title, sum, body) => foldSec('care:' + id, false, `<h2 class="ch">${title}</h2>`, sum, body);
-  html += sec('train', '🏋️ Super Training guide', 'Points, the quickest way, how to win, punching bags', careTrainingHtml());
+  html += sec('train', '🏋️ Super Training guide', 'The red goal trick, when to move up a level, and punching bags', careTrainingHtml());
   html += sec('amie', '💗 Five hearts in Pokémon-Amie', 'What hearts do and the loop that fills them', careAmieHtml());
   html += sec('puffs', '🧁 The best treats, fast', 'Which minigame, star scores and rewards', carePuffsHtml());
-  html += `<p class="source">Numbers are from <a href="https://bulbapedia.bulbagarden.net/wiki/Pokemon-Amie" target="_blank" rel="noopener">Bulbapedia</a> and <a href="https://www.serebii.net/xy/pokemonamie.shtml" target="_blank" rel="noopener">Serebii</a>. The treat rewards were noted down by players, so yours may differ slightly. Training plans are worked out from base stats, level-up moves and nature. Bulbapedia also lists <a href="https://bulbapedia.bulbagarden.net/wiki/Petting" target="_blank" rel="noopener">favourite stroking spots</a>.</p>`;
+  html += `<p class="source">Numbers are from <a href="https://bulbapedia.bulbagarden.net/wiki/Pokemon-Amie" target="_blank" rel="noopener">Bulbapedia</a> and <a href="https://www.serebii.net/xy/pokemonamie.shtml" target="_blank" rel="noopener">Serebii</a>. The Super Training tips also use the <a href="https://oraswiki.com/extras-side-quests/secret-super-training/" target="_blank" rel="noopener">ORAS Wiki</a>. The treat rewards were noted down by players, so yours may differ slightly. Training plans are worked out from base stats, level-up moves and nature. Bulbapedia also lists <a href="https://bulbapedia.bulbagarden.net/wiki/Petting" target="_blank" rel="noopener">favourite stroking spots</a>.</p>`;
   page.innerHTML = html;
   wireFolds(page);
   page.querySelector('#care-back').addEventListener('click', () => { ui.care = false; renderPage(); window.scrollTo(0, 0); });
