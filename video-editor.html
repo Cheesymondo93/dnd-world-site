@@ -414,7 +414,7 @@
 <div class="modal-bg" id="grabModal">
   <div class="modal" style="width:min(760px, calc(100vw - 24px))">
     <h3>📸 Frame grabber</h3>
-    <p class="hint">Pick a recording on this device. Nothing is uploaded and it isn't added to your project. It saves the finished recipe from every crafting or inventory screen (the last moment before it closes), plus the moments you stop and do something without a menu, like placing a block or using a bucket. So you can send a handful of pictures instead of a huge video.</p>
+    <p class="hint">Pick a recording on this device. Nothing is uploaded and it isn't added to your project. It saves the finished recipe from every crafting or inventory screen (the moment the grid is fullest, before you take the result out), plus the moments you stop and do something without a menu, like placing a block or using a bucket. So you can send a handful of pictures instead of a huge video.</p>
     <div class="row"><button class="primary" id="grabPick">Choose a video…</button><span id="grabName" class="hint"></span></div>
     <div id="grabMain" hidden>
       <video id="grabVid" muted playsinline style="width:100%;max-height:34vh;background:#000;border-radius:8px"></video>
@@ -432,7 +432,7 @@
           <option value="1">every 1 s</option>
           <option value="3">every 3 s</option>
         </select>
-        <label class="hint" style="width:auto" title="Normally you get the last moment each menu is open, so the finished recipe"><input type="checkbox" id="grabEvery"> every change inside a menu</label>
+        <label class="hint" style="width:auto" title="Normally you get one still per menu: the moment its grid is fullest, so the finished recipe"><input type="checkbox" id="grabEvery"> every change inside a menu</label>
         <button class="primary" id="grabScan">Scan the video</button>
       </div>
       <div class="bar" id="grabBarBox" hidden><div id="grabBar"></div></div>
@@ -1921,6 +1921,23 @@ function grabFmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); retu
 const grabProbe = document.createElement('canvas');
 grabProbe.width = 64; grabProbe.height = 36;
 const grabPg = grabProbe.getContext('2d', { willReadFrequently: true });
+const grabGrid = document.createElement('canvas');
+grabGrid.width = 96; grabGrid.height = 96;
+const grabGg = grabGrid.getContext('2d', { willReadFrequently: true });
+/* How much is going on where a menu's crafting grid and result slot sit (centre, upper middle):
+   a filled grid has far more edges than an empty one, so the busiest moment is the finished recipe. */
+function grabDetail(v) {
+  const W = v.videoWidth, H = v.videoHeight;
+  grabGg.drawImage(v, W * 0.4, H * 0.3, W * 0.2, H * 0.2, 0, 0, 96, 96);
+  const d = grabGg.getImageData(0, 0, 96, 96).data;
+  let g = 0;
+  const L = (i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+  for (let y = 0; y < 95; y++) for (let x = 0; x < 95; x++) {
+    const i = (y * 96 + x) * 4, l = L(i);
+    g += Math.abs(l - L(i + 4)) + Math.abs(l - L(i + 384));
+  }
+  return g / (95 * 95);
+}
 function grabSeek(v, t) {
   return new Promise((res) => {
     const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
@@ -1970,7 +1987,7 @@ async function grabScan() {
   $('#grabBarBox').hidden = false;
   const mode = $('#grabMode').value, step = +$('#grabStep').value, D = v.duration, everyChange = $('#grabEvery').checked;
   let found = 0, prevLum = null;
-  let gui = null;    // the open menu: { t: last time seen, sig: last grabbed }
+  let gui = null;    // the open menu: { t: its busiest moment so far, best: how busy, sig: last grabbed }
   let still = null;  // a pause in play: { t0, t }
   let lastPause = null;
   const STILL = 3 * Math.sqrt(step / 0.25), MIN_PAUSE = 1;
@@ -1996,8 +2013,9 @@ async function grabScan() {
     prevLum = m.lum;
     if (m.gui) {
       if (still) { await endPause(); await grabSeek(v, t); }
-      if (!gui) gui = { t, sig: null };
-      gui.t = t;
+      const busy = grabDetail(v);
+      if (!gui) gui = { t, best: -1, sig: null };
+      if (busy >= gui.best * 0.97) { gui.t = t; gui.best = Math.max(gui.best, busy); }
       if (everyChange && (!gui.sig || grabDiff(m.sig, gui.sig, 4) > 5)) { await grabShot(v, t, 'menu'); found++; gui.sig = m.sig; }
       continue;
     }
