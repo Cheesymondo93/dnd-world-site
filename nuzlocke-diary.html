@@ -694,7 +694,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
-<link rel="stylesheet" href="./assets/nuzlocke/themes.css?v=57">
+<link rel="stylesheet" href="./assets/nuzlocke/themes.css?v=58">
 <link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=53">
 <link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
@@ -712,7 +712,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/games.js?v=57"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/games.js?v=58"></script><!-- the list of games; loads the files of the games you have diaries for -->
 <script src="./assets/nuzlocke/guide.js?v=56"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=55"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
@@ -784,6 +784,8 @@ const THEMES = {
   shores: { n: 'Hoenn shores', s: 'Sea glass, sand and postcards', c: ['#0d5c6b', '#f4fbf8', '#e8604c', '#12444f'], font: 'Pacifico', fontW: 400, fontScale: .72 },
   distortion: { n: 'Distortion World', s: 'Floating islands, violet half-light and gold', c: ['#100d18', '#231f30', '#e8c15a', '#c8374c'], font: 'Philosopher', fontScale: .82, dark: 1 },
   jade: { n: 'Sky pillar jade', s: 'Rayquaza green, golden rings and drifting cloud', c: ['#04150f', '#0d2f24', '#ffd85e', '#5fe0a0'], font: '"Baloo 2"', fontScale: .78, dark: 1 },
+  frozen: { n: 'Frozen midnight', s: 'Black ice, frost edges and a crackle of blue', c: ['#05080f', '#141d2e', '#7fe0ff', '#ffd25e'], font: '"Exo 2"', fontW: 800, fontScale: .7, dark: 1 },
+  snowlight: { n: 'White ice', s: 'Fresh snow, pale ice and ember orange', c: ['#1f4f70', '#f8fcff', '#d9551f', '#1d3a52'], font: '"Exo 2"', fontW: 800, fontScale: .7 },
   heraldry: { n: 'Knight’s chronicle', s: 'Royal blue, gold and an old legend', c: ['#16203c', '#f3f1ea', '#2c4f9e', '#b98a2a'], font: '"Grenze Gotisch"', fontW: 600, fontScale: .95 },
   starlit: { n: 'Starlit camp', s: 'A soft dark page for late nights', c: ['#0b0f22', '#1a2040', '#f7a8c8', '#ffe08a'], dark: 1 }
 };
@@ -838,7 +840,7 @@ const NATURES = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','R
  * Sources: Marriland walkthrough, DittoBase item pages, RankedBoost key item list, PowerPyx (Water Mode). */
 const METHODS = { land: ['🌿', 'grass'], fish: ['🎣', 'rod', 'fishing'], water: ['🌊', 'surf', 'surfing'], strong: ['⭐', 'strong'], gift: ['🎁', 'gift'],
   honey: ['🍯', 'honey tree', 'honey trees'], swarm: ['📢', 'swarm', 'daily swarms'], radar: ['📻', 'Poké Radar', 'using the Poké Radar'], headbutt: ['🌳', 'Headbutt', 'headbutting trees'], rustle: ['🍃', 'rustling grass', 'rustling grass'],
-  horde: ['🐾', 'horde'], smash: ['🪨', 'rock smash', 'smashing rocks'], dive: ['🤿', 'dive', 'diving'], dexnav: ['📡', 'DexNav'], static: ['❕', 'waiting there'] };
+  horde: ['🐾', 'horde'], grotto: ['🕳️', 'Hidden Grotto', 'in the Hidden Grotto'], smash: ['🪨', 'rock smash', 'smashing rocks'], dive: ['🤿', 'dive', 'diving'], dexnav: ['📡', 'DexNav'], static: ['❕', 'waiting there'] };
 const spriteUrl = (id, shiny) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${id}.png`;
 
 /* ---------- Rules and presets ---------- */
@@ -861,6 +863,7 @@ const PATTERNS = {
   lava: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 5l8 5 5 10 9 1 6-7M8 10l8-10M13 20l-4 8M22 21l1 7' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")`,
   bubbles: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='19' r='5'/%3E%3Ccircle cx='20' cy='9' r='3.4'/%3E%3Ccircle cx='21' cy='23' r='1.8'/%3E%3C/g%3E%3Cpath d='M5.4 17.6a3 3 0 0 1 2-1.8' stroke='white' stroke-width='1.4' fill='none'/%3E%3C/svg%3E")`,
   rings: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.8'%3E%3Cellipse cx='9' cy='9' rx='6' ry='3.4'/%3E%3Cellipse cx='9' cy='9' rx='2.4' ry='1.1'/%3E%3Cpath d='M17 22h8m-6-3h4'/%3E%3C/g%3E%3C/svg%3E")`,
+  shards: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M8 2l4 9-4 9-4-9zM8 2v18M4 11h8M21 12l3 6-3 7-3-7z'/%3E%3C/g%3E%3C/svg%3E")`,
   islands: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='white'%3E%3Cpath d='M3 6h12l-3 4-2 1-1 5-3-5-2-1z'/%3E%3Cpath d='M14 25h11l-3-4-2-1-1-4-2 4-2 1z'/%3E%3C/g%3E%3C/svg%3E")`,
   stars: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='m14 6 2.2 5 5.3.4-4 3.5 1.2 5.2L14 17.4 9.3 20l1.2-5.2-4-3.5 5.3-.4z' fill='white'/%3E%3C/svg%3E")`
 };
@@ -878,6 +881,8 @@ STICKERS.ruby = '<svg viewBox="0 0 64 64"><path d="M18 8h28l14 18-28 32L4 26z" f
 STICKERS.sapphire = '<svg viewBox="0 0 64 64"><path d="M32 4c10 14 20 24 20 36a20 20 0 0 1-40 0C12 28 22 18 32 4z" fill="#2f7be8" stroke="#0d2348" stroke-width="3" stroke-linejoin="round"/><path d="M32 4v18l-14 14m14-14 14 14M18 36l14 24 14-24z" fill="none" stroke="#0d2348" stroke-width="2" stroke-linejoin="round"/><path d="M32 22 18 36h28z" fill="#a9dcff" opacity=".8"/></svg>';
 STICKERS.emerald = '<svg viewBox="0 0 64 64"><path d="M20 6h24l12 12v28L44 58H20L8 46V18z" fill="#1fae74" stroke="#0a3324" stroke-width="3" stroke-linejoin="round"/><path d="M24 18h16l6 6v16l-6 6H24l-6-6V24z" fill="#5fe0a0" stroke="#0a3324" stroke-width="2"/><path d="M20 6l4 12M44 6l-4 12M56 18l-10 6M56 46l-10-6M44 58l-4-12M20 58l4-12M8 46l10-6M8 18l10 6" stroke="#0a3324" stroke-width="2"/><path d="M22 34 34 21" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>';
 STICKERS.griseous = '<svg viewBox="0 0 64 64"><path d="M20 6h24l14 18-10 28-16 8-16-8L6 24z" fill="#b9b4c8" stroke="#2a2338" stroke-width="3" stroke-linejoin="round"/><path d="M20 6l12 20L44 6M6 24l26 2 26-2M32 26 16 52M32 26l16 26M32 26v34" fill="none" stroke="#2a2338" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 6l12 20L6 24z" fill="#fff" opacity=".5"/><circle cx="32" cy="26" r="5" fill="#c8374c" stroke="#2a2338" stroke-width="2"/></svg>';
+STICKERS.blackkyurem = '<svg viewBox="0 0 64 64"><path d="M32 3l9 14 16-3-7 15 11 11-16 3-3 17-10-10-10 10-3-17-16-3 11-11-7-15 16 3z" fill="#4a5a78" stroke="#0a1020" stroke-width="3" stroke-linejoin="round"/><path d="M32 17l11 14-11 16-11-16z" fill="#7fe0ff" stroke="#0a1020" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 17v30M21 31h22" stroke="#0a1020" stroke-width="1.6"/><path d="M32 17 21 31h11z" fill="#fff" opacity=".55"/></svg>';
+STICKERS.whitekyurem = '<svg viewBox="0 0 64 64"><path d="M32 3l9 14 16-3-7 15 11 11-16 3-3 17-10-10-10 10-3-17-16-3 11-11-7-15 16 3z" fill="#eaf6ff" stroke="#24445e" stroke-width="3" stroke-linejoin="round"/><path d="M32 17l11 14-11 16-11-16z" fill="#ff9a4d" stroke="#24445e" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 17v30M21 31h22" stroke="#24445e" stroke-width="1.6"/><path d="M32 17 21 31h11z" fill="#fff" opacity=".55"/></svg>';
 STICKERS.volcano = '<svg viewBox="0 0 64 64"><path d="M4 58 24 24h16l20 34z" fill="#6b3a32" stroke="#2a1512" stroke-width="3" stroke-linejoin="round"/><path d="M24 24h16l5 9-6 5-4-4-4 9-4-7-7-1z" fill="#ff7a2f" stroke="#2a1512" stroke-width="2" stroke-linejoin="round"/><path d="M32 20V9M24 17l-5-8M40 17l5-8" stroke="#ffb648" stroke-width="4" stroke-linecap="round"/></svg>';
 STICKERS.shell = '<svg viewBox="0 0 64 64"><path d="M32 56 8 34C6 16 20 8 32 8s26 8 24 26z" fill="#ffc9b0" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M32 54V10M30 52 18 14M34 52l12-38M28 52 10 26M36 52l18-26" stroke="#d98a6c" stroke-width="2.5" fill="none"/></svg>';
 const ICONS = {
@@ -1430,7 +1435,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 57 · New games: Pokémon Emerald and Pokémon Platinum, each with its own look and rules. The page now only loads the games you play.</p>`;
+  html += `<p class="source">Diary version 58 · New games: Pokémon Black 2 and Pokémon White 2, with seasons, Hidden Grottoes and tournament rules.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
