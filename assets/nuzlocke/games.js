@@ -2,9 +2,11 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 60, DIR = './assets/nuzlocke/';
+  const V = 61, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
+    { id: 'heartgold', game: 'Pokémon HeartGold', region: 'Johto', theme: 'rainbowwing', blurb: 'Johto’s old towers and festivals, a partner at your heels, Ho-Oh, and all of Kanto after the credits.', cover: { color: '#b8761a', pattern: 'feathers', sticker: 'rainbowfeather' }, starters: [152, 155, 158], files: ['shared', 'heartgold'] },
+    { id: 'soulsilver', game: 'Pokémon SoulSilver', region: 'Johto', theme: 'silverwing', blurb: 'Johto’s old towers and festivals, a partner at your heels, Lugia, and all of Kanto after the credits.', cover: { color: '#5a7690', pattern: 'feathers', sticker: 'silverfeather' }, starters: [152, 155, 158], files: ['shared', 'heartgold', 'soulsilver'] },
     { id: 'firered', game: 'Pokémon FireRed', region: 'Kanto', theme: 'kantored', blurb: 'Where it all began: Kanto, Team Rocket, the Sevii Islands and one lifelong rival.', cover: { color: '#c8402c', pattern: 'pixels', sticker: 'flame' }, starters: [1, 4, 7], files: ['shared', 'firered'] },
     { id: 'leafgreen', game: 'Pokémon LeafGreen', region: 'Kanto', theme: 'kantogreen', blurb: 'Where it all began: Kanto, Team Rocket, the Sevii Islands and one lifelong rival.', cover: { color: '#4f9a4a', pattern: 'pixels', sticker: 'leafy' }, starters: [1, 4, 7], files: ['shared', 'firered', 'leafgreen'] },
     { id: 'black', game: 'Pokémon Black', region: 'Unova', theme: 'truth', blurb: 'Two friends, Team Plasma, a young king called N and a dragon of white fire.', cover: { color: '#26262b', pattern: 'halves', sticker: 'lightstone' }, starters: [495, 498, 501], files: ['shared', 'black'] },

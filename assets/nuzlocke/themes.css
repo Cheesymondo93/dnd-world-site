@@ -179,3 +179,39 @@ html[data-theme="ideals"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 
 html[data-theme="ideals"] .show-panel { background: linear-gradient(135deg, #17181c, #1668c7); }
 html[data-theme="ideals"] .modal { background-image: linear-gradient(90deg, #17181c, #1e8bff 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
 @media (max-width: 640px) { html[data-theme="ideals"] .page { background-position: -22px 0, 0 0; } }
+
+/* HeartGold: Bell Tower gold and a rainbow feather */
+html[data-theme="rainbowwing"] {
+  --ink: #3d2614; --ink-2: #6a4c34; --ink-3: #80644b; --paper: #fff9ea; --paper-2: #f9edcf; --rule: #e8d5aa; --margin: transparent;
+  --accent: #a83c17; --ok: #2f7a4b; --bad: #b3322c; --gold: #b9801a; --card: #fffefb; --card-2: rgba(255,255,255,.72); --desk: #4e1f0e; --tape: #f2cf7a;
+  --hand: Philosopher, Georgia, serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .82;
+}
+html[data-theme="rainbowwing"] body { background-image: radial-gradient(760px 360px at 80% -40px, rgba(255,196,84,.4), transparent 70%), linear-gradient(#8a3f1a, #4e1f0e); }
+html[data-theme="rainbowwing"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cpath transform='translate(4 8)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%23e8432e' fill-opacity='.85'/%3E%3Cpath transform='translate(4 82)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%23f0ae1e' fill-opacity='.85'/%3E%3Cpath transform='translate(4 156)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%2359b86a' fill-opacity='.85'/%3E%3Cpath transform='translate(4 230)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%233f8fd6' fill-opacity='.85'/%3E%3Cg stroke='%23fff' stroke-width='1.5' stroke-opacity='.8' fill='none'%3E%3Cpath d='M30 16C20 26 13 36 7 48'/%3E%3Cpath d='M30 90C20 100 13 110 7 122'/%3E%3Cpath d='M30 164C20 174 13 184 7 196'/%3E%3Cpath d='M30 238C20 248 13 258 7 270'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255,205,96,.28), transparent 260px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="rainbowwing"] .diary::before { content: none; }
+html[data-theme="rainbowwing"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 18px 4px 18px 4px; }
+html[data-theme="rainbowwing"] .btn { border-radius: 12px 3px 12px 3px; }
+html[data-theme="rainbowwing"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="rainbowwing"] h2.ch { border-left: 5px solid var(--gold); padding-left: 12px; }
+html[data-theme="rainbowwing"] .btn.primary { background: linear-gradient(#c5521f, #97350f); color: #fff; border-color: #97350f; font-weight: 700; }
+html[data-theme="rainbowwing"] .show-panel { background: linear-gradient(135deg, #c5521f, #4e1f0e); }
+html[data-theme="rainbowwing"] .modal { background-image: linear-gradient(90deg, #e8432e, #ffcf3f 33%, #59b86a 66%, #3f8fd6); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="rainbowwing"] .page { background-position: -24px 0, 0 0; } }
+
+/* SoulSilver: moonlight on deep water */
+html[data-theme="silverwing"] {
+  --ink: #1f3245; --ink-2: #465d73; --ink-3: #5f7488; --paper: #f6f9fc; --paper-2: #e6eef5; --rule: #cbd9e5; --margin: transparent;
+  --accent: #25608f; --ok: #2f7a4b; --bad: #b3322c; --gold: #7f96ab; --card: #fffefb; --card-2: rgba(255,255,255,.72); --desk: #14273a; --tape: #c9d8e6;
+  --hand: Philosopher, Georgia, serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .82;
+}
+html[data-theme="silverwing"] body { background-image: radial-gradient(760px 360px at 80% -40px, rgba(190,220,245,.32), transparent 70%), linear-gradient(#30557a, #14273a); }
+html[data-theme="silverwing"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='300'%3E%3Cpath transform='translate(4 8)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%239db7cd' fill-opacity='.85'/%3E%3Cpath transform='translate(4 82)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%23b9cee0' fill-opacity='.85'/%3E%3Cpath transform='translate(4 156)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%2386a7c4' fill-opacity='.85'/%3E%3Cpath transform='translate(4 230)' d='M30 0c5 12 1 26-9 33l-13 7-7 3 3-8C1 20 12 5 30 0z' fill='%23a9c1d6' fill-opacity='.85'/%3E%3Cg stroke='%23fff' stroke-width='1.5' stroke-opacity='.8' fill='none'%3E%3Cpath d='M30 16C20 26 13 36 7 48'/%3E%3Cpath d='M30 90C20 100 13 110 7 122'/%3E%3Cpath d='M30 164C20 174 13 184 7 196'/%3E%3Cpath d='M30 238C20 248 13 258 7 270'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(150,185,215,.28), transparent 260px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="silverwing"] .diary::before { content: none; }
+html[data-theme="silverwing"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 18px 4px 18px 4px; }
+html[data-theme="silverwing"] .btn { border-radius: 12px 3px 12px 3px; }
+html[data-theme="silverwing"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="silverwing"] h2.ch { border-left: 5px solid var(--gold); padding-left: 12px; }
+html[data-theme="silverwing"] .btn.primary { background: linear-gradient(#3a78aa, #235682); color: #fff; border-color: #235682; font-weight: 700; }
+html[data-theme="silverwing"] .show-panel { background: linear-gradient(135deg, #3a78aa, #14273a); }
+html[data-theme="silverwing"] .modal { background-image: linear-gradient(90deg, #2d6796, #b9cee0 50%, #2d6796); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="silverwing"] .page { background-position: -24px 0, 0 0; } }
