@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="54 (memento cards and more special looks)">
+<meta name="diary-version" content="55 (how to win at Super Training)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -715,7 +715,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
 <script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
 <script src="./assets/nuzlocke/guide.js?v=54"></script><!-- next on your journey, search, undo, backup -->
-<script src="./assets/nuzlocke/amie-training.js?v=52"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
+<script src="./assets/nuzlocke/amie-training.js?v=55"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=53"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=53"></script>
@@ -1412,7 +1412,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 54 · Make a memento card of every Pokémon and print the set (Keepsakes, then Cards), with many more special looks to choose from.</p>`;
+  html += `<p class="source">Diary version 55 · How to win at Super Training, and which ball each of your Pokémon shoots (Omega Ruby and Alpha Sapphire).</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
