@@ -8,7 +8,7 @@
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Nunito:wght@500;700;800&family=Chakra+Petch:wght@500;700&family=Exo+2:wght@500;700;800&family=Pacifico&family=Baloo+2:wght@500;700;800&family=Comfortaa:wght@600;700&family=Quicksand:wght@500;700&family=Grenze+Gotisch:wght@600&family=Alegreya:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Nunito:wght@500;700;800&family=Chakra+Petch:wght@500;700&family=Exo+2:wght@500;700;800&family=Pacifico&family=Baloo+2:wght@500;700;800&family=Comfortaa:wght@600;700&family=Quicksand:wght@500;700&family=Grenze+Gotisch:wght@600&family=Alegreya:wght@500;700&family=Philosopher:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #3a2e2a;
@@ -648,18 +648,18 @@ html[data-theme="starlit"] body { background-image:
 html[data-theme="starlit"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #5a64a0; box-shadow: 2px 2px 0 #5a64a0; }
 html[data-theme="starlit"] .btn.primary { background: var(--accent); color: #2a1430; }
 /* light pieces that stay light on a dark page get their dark ink back */
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) :is(.cap-pill, .tip.goal, .eg-wait, .ki-tip, .jc, .polaroid, .grave, .pk.goal, .pk-badge, .mark-chip.set, .evo-btn, .swatch.stk, .show-panel .btn, .show-panel select.line, .sp-mini .btn, .to-top, .lvl.over, .mchip, .mu-mon.mid .mu-v) {
+html[data-dark] :is(.cap-pill, .tip.goal, .eg-wait, .ki-tip, .jc, .polaroid, .grave, .pk.goal, .pk-badge, .mark-chip.set, .evo-btn, .swatch.stk, .show-panel .btn, .show-panel select.line, .sp-mini .btn, .to-top, .lvl.over, .mchip, .mu-mon.mid .mu-v) {
   --ink: #3a2e2a; --ink-2: #6d5c55; --ink-3: #84736b; --paper: #fffaf0; --paper-2: #f8efdf; --rule: #e0d2ba; --card: #fff; --card-2: rgba(255,255,255,.72); --accent: #c23a4e; --ok: #2f7a4a; --bad: #b8342c; color: var(--ink); color-scheme: light; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .mchip { color: #3d6b3a; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .mchip.locked { background: var(--rule); color: #6d5c55; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .enc.failed { background: rgba(0,0,0,.25); }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .ki-unl { color: #8fd0ee; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .key-item.got { background: color-mix(in srgb, var(--ok) 16%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .jm.k-death { background: color-mix(in srgb, #8a7f99 20%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .jm.k-hof { background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .tag.bad { color: #a82a22; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .toast { background: #fff6e6; color: #2a1a18; }
-html:is([data-theme="magma"], [data-theme="abyss"], [data-theme="starlit"]) .btn.danger { border-color: var(--bad); box-shadow: 2px 2px 0 var(--bad); }
+html[data-dark] .mchip { color: #3d6b3a; }
+html[data-dark] .mchip.locked { background: var(--rule); color: #6d5c55; }
+html[data-dark] .enc.failed { background: rgba(0,0,0,.25); }
+html[data-dark] .ki-unl { color: #8fd0ee; }
+html[data-dark] .key-item.got { background: color-mix(in srgb, var(--ok) 16%, var(--card)); }
+html[data-dark] .jm.k-death { background: color-mix(in srgb, #8a7f99 20%, var(--card)); }
+html[data-dark] .jm.k-hof { background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
+html[data-dark] .tag.bad { color: #a82a22; }
+html[data-dark] .toast { background: #fff6e6; color: #2a1a18; }
+html[data-dark] .btn.danger { border-color: var(--bad); box-shadow: 2px 2px 0 var(--bad); }
 /* --- Hoenn shores: sea glass, sand and postcards --- */
 html[data-theme="shores"] {
   --ink: #12383f; --ink-2: #42646a; --ink-3: #6f8d91; --paper: #f4fbf8; --paper-2: #e2f2ee; --rule: #cbe5e0; --margin: transparent;
@@ -694,6 +694,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
+<link rel="stylesheet" href="./assets/nuzlocke/themes.css?v=58">
 <link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=53">
 <link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
@@ -711,17 +712,15 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/sword.js?v=49"></script>
-<script src="./assets/nuzlocke/omega-ruby.js?v=50"></script>
-<script src="./assets/nuzlocke/alpha-sapphire.js?v=50"></script><!-- after omega-ruby.js: it builds on it -->
-<script src="./assets/nuzlocke/guide.js?v=54"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/games.js?v=58"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=56"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=55"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=53"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=53"></script>
 <script src="./assets/nuzlocke/keepsakes-art.js?v=53"></script>
 <script src="./assets/nuzlocke/keepsakes-scenes.js?v=53"></script>
-<script src="./assets/nuzlocke/keepsakes.js?v=54"></script>
+<script src="./assets/nuzlocke/keepsakes.js?v=56"></script>
 <script src="./assets/nuzlocke/cards-scenes.js?v=54"></script>
 <script src="./assets/nuzlocke/cards.js?v=54"></script><!-- memento cards: the maker, the binder and the print sheets -->
 <script>
@@ -731,9 +730,11 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
  * This page is the diary itself. Everything about one game (routes, battles,
  * key items, rules, wording, journey scenes, default cover and theme) lives in
  * its own file in assets/nuzlocke/, which adds itself to window.NUZLOCKE_GAMES.
- * To add a game: copy the shape of omega-ruby.js, add its <script> above and,
- * if you like, a theme in THEMES below (plus its CSS block).
+ * To add a game: see tools/nuzlocke/README.md. In short: its own file, a line in
+ * assets/nuzlocke/games.js and, if you like, a theme in THEMES below (plus its CSS in themes.css).
  * A second version of the same region can build on the first: see alpha-sapphire.js.
+ * Only the games you have a diary for are loaded, so GAMES can be missing some: GAME_INDEX lists them all
+ * and loadGame(id) fetches one.
  *
  * pack.data:
  * DEX      key: [name, spriteId, "type/type", familyId, evolvesFromKey, dexNo]
@@ -745,25 +746,30 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
  *          mons[].vs = only appears when the player picked the starter of that type.
  * ==========================================================================*/
 const GAMES = window.NUZLOCKE_GAMES || {};
+const GAME_INDEX = window.NUZLOCKE_INDEX;
 const gameOf = (d) => GAMES[(d && d.game) || 'sword'] || GAMES.sword;
 const adventureOf = (d) => { const r = gameOf(d).region; return d.trainer ? `${d.trainer}’s ${r} adventure` : `${/^[aeiou]/i.test(r) ? 'An' : 'A'} ${r} adventure`; };
 /* Rules every game shares, added here so each new game gets them too.
  * "Favourites": one Pokémon per area, but you choose which. Named for Karen's line in Gold, Silver and Crystal. */
 const FREE_CHOICE = { id: 'freeChoice', g: 'core', name: 'Your choice in each area', desc: 'Catch one Pokémon from each area, and you choose which. Look for as long as you like, by any method you can use. Replaces “First encounter only”.' };
 const FIRST_ONLY = ['firstEncounter', 'firstSighting', 'retry', 'horde', 'dexnav', 'overlevel']; // rules about the first encounter: they make no sense with your choice
-Object.values(GAMES).forEach(({ data: { RULES: rs, PRESETS: ps } }) => {
+function prepGame(g) {
+  if (g.ready) return; g.ready = true;
+  const { RULES: rs, PRESETS: ps } = g.data;
   rs.splice(rs.findIndex((r) => r.id === 'firstEncounter') + 1, 0, FREE_CHOICE);
   const i = ps.findIndex((p) => p.id === 'classic');
   ps.splice(i + 1, 0, { id: 'favourites', name: 'Favourites', level: 'Standard', desc: 'One Pokémon from each area, your choice. Fainted still means gone, and everyone gets a nickname.',
     quote: 'Strong Pokémon. Weak Pokémon. That is only the selfish perception of people. Truly skilled trainers should try to win with their favorites.', by: 'Karen of the Elite Four',
     rules: ['freeChoice', ...ps[i].rules.filter((r) => r !== 'dupes' && !FIRST_ONLY.includes(r))] });
-});
+}
+Object.values(GAMES).forEach(prepGame);
+async function loadGame(id) { await window.nuzlockeLoad(id); Object.values(GAMES).forEach(prepGame); return GAMES[id]; }
 let G = null; // the open diary's game
 let DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_LIMIT, RULES, PRESETS, EVO_HOW, EVO_ITEMS, EVO_NOTE, COMMUNITY_PICKS, EXTRA_SPOTS, SHINY_SPOTS, EXTRA_KINDS,
   STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS, EVOS;
 function useGame(g) {
   if (G === g) return;
-  G = g;
+  G = g; WEATHERS = (g.conds || WEATHER_CONDS).list; TYPE_LIST = Object.keys(TYPE_COLORS).filter((t) => t !== 'fairy' || !(g.gen < 6));
   ({ DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_LIMIT, RULES, PRESETS, EVO_HOW, EVO_ITEMS, EVO_NOTE, COMMUNITY_PICKS, EXTRA_SPOTS, SHINY_SPOTS, EXTRA_KINDS,
     STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS } = g.data);
   EVOS = {}; FAMILY_TOP = null;
@@ -773,11 +779,15 @@ function useGame(g) {
  * The CSS is the html[data-theme="…"] blocks; font/fontScale are for the slideshow canvas. c = preview colours. */
 const THEMES = {
   scrapbook: { n: 'Cosy scrapbook', s: 'Cream paper, ring binding, handwriting', c: ['#241c22', '#fffaf0', '#e0607e', '#3a2e2a'] },
-  magma: { n: 'Magma & ruby', s: 'Volcanic rock, glowing cracks, ember light', c: ['#0d090a', '#1c1416', '#ff5a3c', '#ffb648'], font: '"Chakra Petch"', fontScale: .74 },
-  abyss: { n: 'Deep sea & sapphire', s: 'Midnight water, sunbeams and rising bubbles', c: ['#020b1c', '#0b2545', '#4cc9ff', '#ffd9a0'], font: 'Comfortaa', fontScale: .74 },
+  magma: { n: 'Magma & ruby', s: 'Volcanic rock, glowing cracks, ember light', c: ['#0d090a', '#1c1416', '#ff5a3c', '#ffb648'], font: '"Chakra Petch"', fontScale: .74, dark: 1 },
+  abyss: { n: 'Deep sea & sapphire', s: 'Midnight water, sunbeams and rising bubbles', c: ['#020b1c', '#0b2545', '#4cc9ff', '#ffd9a0'], font: 'Comfortaa', fontScale: .74, dark: 1 },
   shores: { n: 'Hoenn shores', s: 'Sea glass, sand and postcards', c: ['#0d5c6b', '#f4fbf8', '#e8604c', '#12444f'], font: 'Pacifico', fontW: 400, fontScale: .72 },
+  distortion: { n: 'Distortion World', s: 'Floating islands, violet half-light and gold', c: ['#100d18', '#231f30', '#e8c15a', '#c8374c'], font: 'Philosopher', fontScale: .82, dark: 1 },
+  jade: { n: 'Sky pillar jade', s: 'Rayquaza green, golden rings and drifting cloud', c: ['#04150f', '#0d2f24', '#ffd85e', '#5fe0a0'], font: '"Baloo 2"', fontScale: .78, dark: 1 },
+  frozen: { n: 'Frozen midnight', s: 'Black ice, frost edges and a crackle of blue', c: ['#05080f', '#141d2e', '#7fe0ff', '#ffd25e'], font: '"Exo 2"', fontW: 800, fontScale: .7, dark: 1 },
+  snowlight: { n: 'White ice', s: 'Fresh snow, pale ice and ember orange', c: ['#1f4f70', '#f8fcff', '#d9551f', '#1d3a52'], font: '"Exo 2"', fontW: 800, fontScale: .7 },
   heraldry: { n: 'Knight’s chronicle', s: 'Royal blue, gold and an old legend', c: ['#16203c', '#f3f1ea', '#2c4f9e', '#b98a2a'], font: '"Grenze Gotisch"', fontW: 600, fontScale: .95 },
-  starlit: { n: 'Starlit camp', s: 'A soft dark page for late nights', c: ['#0b0f22', '#1a2040', '#f7a8c8', '#ffe08a'] }
+  starlit: { n: 'Starlit camp', s: 'A soft dark page for late nights', c: ['#0b0f22', '#1a2040', '#f7a8c8', '#ffe08a'], dark: 1 }
 };
 const themeOf = (d) => (THEMES[d.theme] ? d.theme : gameOf(d).theme);
 
@@ -786,8 +796,8 @@ const TYPE_COLORS = {
   normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5bf1f', grass: '#5fb33c', ice: '#6fc9c6', fighting: '#c22e28', poison: '#a33ea1', ground: '#d6b456',
   flying: '#9a87e8', psychic: '#f95587', bug: '#9aab1a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#8f8fae', fairy: '#e08ac6'
 };
-const TYPE_LIST = Object.keys(TYPE_COLORS);
-/* Type chart (Gen 8): attacking type → defending type → multiplier, only the ones that aren't ×1. */
+let TYPE_LIST = Object.keys(TYPE_COLORS); // without Fairy in games from before it existed (useGame)
+/* Type chart (since Gen 6; typeEff puts older games right): attacking type → defending type → multiplier, only the ones that aren't ×1. */
 const TYPE_CHART = {
   normal: { rock: .5, ghost: 0, steel: .5 },
   fire: { fire: .5, water: .5, grass: 2, ice: 2, bug: 2, rock: .5, dragon: .5, steel: 2 },
@@ -816,8 +826,8 @@ const ABILITY_DEF = {
   'thick-fat': { fire: .5, ice: .5 }, heatproof: { fire: .5 }, 'fluffy': { fire: 2 }
 };
 function typeEff(atk, defTypes, ability) {
-  let x = 1; defTypes.forEach((t) => { const v = (TYPE_CHART[atk] || {})[t]; if (v !== undefined) x *= v; });
-  const a = ability && ABILITY_DEF[ability]; if (a && a[atk] !== undefined) x *= a[atk];
+  let x = 1; defTypes.forEach((t) => { const v = G.gen < 6 && t === 'steel' && (atk === 'ghost' || atk === 'dark') ? .5 : (TYPE_CHART[atk] || {})[t]; if (v !== undefined) x *= v; }); // Steel stopped resisting Ghost and Dark in Gen 6
+  const a = ability && !(G.gen < 5 && (ability === 'storm-drain' || ability === 'lightning-rod')) && ABILITY_DEF[ability]; // those two only drew moves in before Gen 5 if (a && a[atk] !== undefined) x *= a[atk];
   return x;
 }
 const effTxt = (x) => x === 0 ? 'no effect' : x === .25 ? '¼' : x === .5 ? '½' : x === 1 ? '×1' : '×' + (Math.round(x * 100) / 100);
@@ -829,7 +839,8 @@ const NATURES = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','R
  * when = stage id it becomes available; method = encounter method it unlocks (links the 🎣/🌊 chips).
  * Sources: Marriland walkthrough, DittoBase item pages, RankedBoost key item list, PowerPyx (Water Mode). */
 const METHODS = { land: ['🌿', 'grass'], fish: ['🎣', 'rod', 'fishing'], water: ['🌊', 'surf', 'surfing'], strong: ['⭐', 'strong'], gift: ['🎁', 'gift'],
-  horde: ['🐾', 'horde'], smash: ['🪨', 'rock smash', 'smashing rocks'], dive: ['🤿', 'dive', 'diving'], dexnav: ['📡', 'DexNav'], static: ['❕', 'waiting there'] };
+  honey: ['🍯', 'honey tree', 'honey trees'], swarm: ['📢', 'swarm', 'daily swarms'], radar: ['📻', 'Poké Radar', 'using the Poké Radar'], headbutt: ['🌳', 'Headbutt', 'headbutting trees'], rustle: ['🍃', 'rustling grass', 'rustling grass'],
+  horde: ['🐾', 'horde'], grotto: ['🕳️', 'Hidden Grotto', 'in the Hidden Grotto'], smash: ['🪨', 'rock smash', 'smashing rocks'], dive: ['🤿', 'dive', 'diving'], dexnav: ['📡', 'DexNav'], static: ['❕', 'waiting there'] };
 const spriteUrl = (id, shiny) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${shiny ? 'shiny/' : ''}${id}.png`;
 
 /* ---------- Rules and presets ---------- */
@@ -851,6 +862,9 @@ const PATTERNS = {
   waves: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 9q7-7 14 0t14 0M0 23q7-7 14 0t14 0' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")`,
   lava: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 5l8 5 5 10 9 1 6-7M8 10l8-10M13 20l-4 8M22 21l1 7' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")`,
   bubbles: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='8' cy='19' r='5'/%3E%3Ccircle cx='20' cy='9' r='3.4'/%3E%3Ccircle cx='21' cy='23' r='1.8'/%3E%3C/g%3E%3Cpath d='M5.4 17.6a3 3 0 0 1 2-1.8' stroke='white' stroke-width='1.4' fill='none'/%3E%3C/svg%3E")`,
+  rings: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.8'%3E%3Cellipse cx='9' cy='9' rx='6' ry='3.4'/%3E%3Cellipse cx='9' cy='9' rx='2.4' ry='1.1'/%3E%3Cpath d='M17 22h8m-6-3h4'/%3E%3C/g%3E%3C/svg%3E")`,
+  shards: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M8 2l4 9-4 9-4-9zM8 2v18M4 11h8M21 12l3 6-3 7-3-7z'/%3E%3C/g%3E%3C/svg%3E")`,
+  islands: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='white'%3E%3Cpath d='M3 6h12l-3 4-2 1-1 5-3-5-2-1z'/%3E%3Cpath d='M14 25h11l-3-4-2-1-1-4-2 4-2 1z'/%3E%3C/g%3E%3C/svg%3E")`,
   stars: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='m14 6 2.2 5 5.3.4-4 3.5 1.2 5.2L14 17.4 9.3 20l1.2-5.2-4-3.5 5.3-.4z' fill='white'/%3E%3C/svg%3E")`
 };
 const STICKERS = {
@@ -865,6 +879,10 @@ const STICKERS = {
 };
 STICKERS.ruby = '<svg viewBox="0 0 64 64"><path d="M18 8h28l14 18-28 32L4 26z" fill="#e8344a" stroke="#3a1216" stroke-width="3" stroke-linejoin="round"/><path d="M18 8l14 18L46 8M4 26h56M32 26v32" fill="none" stroke="#3a1216" stroke-width="2" stroke-linejoin="round"/><path d="M18 8l14 18H4z" fill="#ff8d8d" opacity=".75"/></svg>';
 STICKERS.sapphire = '<svg viewBox="0 0 64 64"><path d="M32 4c10 14 20 24 20 36a20 20 0 0 1-40 0C12 28 22 18 32 4z" fill="#2f7be8" stroke="#0d2348" stroke-width="3" stroke-linejoin="round"/><path d="M32 4v18l-14 14m14-14 14 14M18 36l14 24 14-24z" fill="none" stroke="#0d2348" stroke-width="2" stroke-linejoin="round"/><path d="M32 22 18 36h28z" fill="#a9dcff" opacity=".8"/></svg>';
+STICKERS.emerald = '<svg viewBox="0 0 64 64"><path d="M20 6h24l12 12v28L44 58H20L8 46V18z" fill="#1fae74" stroke="#0a3324" stroke-width="3" stroke-linejoin="round"/><path d="M24 18h16l6 6v16l-6 6H24l-6-6V24z" fill="#5fe0a0" stroke="#0a3324" stroke-width="2"/><path d="M20 6l4 12M44 6l-4 12M56 18l-10 6M56 46l-10-6M44 58l-4-12M20 58l4-12M8 46l10-6M8 18l10 6" stroke="#0a3324" stroke-width="2"/><path d="M22 34 34 21" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>';
+STICKERS.griseous = '<svg viewBox="0 0 64 64"><path d="M20 6h24l14 18-10 28-16 8-16-8L6 24z" fill="#b9b4c8" stroke="#2a2338" stroke-width="3" stroke-linejoin="round"/><path d="M20 6l12 20L44 6M6 24l26 2 26-2M32 26 16 52M32 26l16 26M32 26v34" fill="none" stroke="#2a2338" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 6l12 20L6 24z" fill="#fff" opacity=".5"/><circle cx="32" cy="26" r="5" fill="#c8374c" stroke="#2a2338" stroke-width="2"/></svg>';
+STICKERS.blackkyurem = '<svg viewBox="0 0 64 64"><path d="M32 3l9 14 16-3-7 15 11 11-16 3-3 17-10-10-10 10-3-17-16-3 11-11-7-15 16 3z" fill="#4a5a78" stroke="#0a1020" stroke-width="3" stroke-linejoin="round"/><path d="M32 17l11 14-11 16-11-16z" fill="#7fe0ff" stroke="#0a1020" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 17v30M21 31h22" stroke="#0a1020" stroke-width="1.6"/><path d="M32 17 21 31h11z" fill="#fff" opacity=".55"/></svg>';
+STICKERS.whitekyurem = '<svg viewBox="0 0 64 64"><path d="M32 3l9 14 16-3-7 15 11 11-16 3-3 17-10-10-10 10-3-17-16-3 11-11-7-15 16 3z" fill="#eaf6ff" stroke="#24445e" stroke-width="3" stroke-linejoin="round"/><path d="M32 17l11 14-11 16-11-16z" fill="#ff9a4d" stroke="#24445e" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 17v30M21 31h22" stroke="#24445e" stroke-width="1.6"/><path d="M32 17 21 31h11z" fill="#fff" opacity=".55"/></svg>';
 STICKERS.volcano = '<svg viewBox="0 0 64 64"><path d="M4 58 24 24h16l20 34z" fill="#6b3a32" stroke="#2a1512" stroke-width="3" stroke-linejoin="round"/><path d="M24 24h16l5 9-6 5-4-4-4 9-4-7-7-1z" fill="#ff7a2f" stroke="#2a1512" stroke-width="2" stroke-linejoin="round"/><path d="M32 20V9M24 17l-5-8M40 17l5-8" stroke="#ffb648" stroke-width="4" stroke-linecap="round"/></svg>';
 STICKERS.shell = '<svg viewBox="0 0 64 64"><path d="M32 56 8 34C6 16 20 8 32 8s26 8 24 26z" fill="#ffc9b0" stroke="#3a2e2a" stroke-width="3" stroke-linejoin="round"/><path d="M32 54V10M30 52 18 14M34 52l12-38M28 52 10 26M36 52l18-26" stroke="#d98a6c" stroke-width="2.5" fill="none"/></svg>';
 const ICONS = {
@@ -932,8 +950,8 @@ window.addEventListener('beforeunload', () => save(true));
 const D = () => store.diaries[store.active];
 /* Points the whole page (data, wording and theme) at the open diary's game. Called whenever a diary is shown. */
 function applyGame() {
-  const d = D(); useGame(d ? gameOf(d) : GAMES.sword);
-  document.documentElement.dataset.theme = d ? themeOf(d) : 'scrapbook';
+  const d = D(), theme = d ? themeOf(d) : 'scrapbook'; if (d) useGame(gameOf(d));
+  document.documentElement.dataset.theme = theme; document.documentElement.toggleAttribute('data-dark', !!THEMES[theme].dark);
   if (d && G.rivals) BATTLES.forEach((b) => { if (b.who0 || b.who === '{rival}') { b.who0 = '{rival}'; b.who = d.opts.rival || G.rivals[0]; } });
 }
 
@@ -1176,9 +1194,14 @@ function renderCoverScreen(closing) {
 
 /* ---------- Which game? ---------- */
 function gameCardsHtml(foot = (g) => `Theme: ${THEMES[g.theme].n}`) {
-  return `<div class="game-cards">${Object.values(GAMES).map((g) => `<button class="game-card gc-${g.id}" data-game="${g.id}" style="${esc(`--gc:${g.cover.color};--pattern:${PATTERNS[g.cover.pattern]}`)}">
-    <span class="gc-spr">${Object.keys(g.data.STARTER_TYPE).map((k) => `<img src="${spriteUrl(g.data.DEX[k][1])}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</span>
+  return `<div class="game-cards">${GAME_INDEX.map((g) => `<button class="game-card gc-${g.id}" data-game="${g.id}" style="${esc(`--gc:${g.cover.color};--pattern:${PATTERNS[g.cover.pattern]}`)}">
+    <span class="gc-spr">${g.starters.map((k) => `<img src="${spriteUrl(k)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</span>
     <span class="gc-n">${esc(g.game)}</span><span class="gc-s">${esc(g.blurb)}</span><span class="gc-t">${esc(foot(g))}</span></button>`).join('')}</div>`;
+}
+/* Runs what needs a game's file, fetching the file first if it isn't here yet. */
+async function withGame(id, then) {
+  try { if (!GAMES[id]) { toast('Opening the map…'); await loadGame(id); } } catch (e) { toast('That game couldn’t be loaded. Check your connection and try again.'); return; }
+  then();
 }
 function startGame(id) {
   const n = Object.keys(store.diaries).length, nd = newDiary(n, id); if (n) nd.title = `Diary ${n + 1}`;
@@ -1186,7 +1209,7 @@ function startGame(id) {
 }
 function chooseGame() {
   modal(`<h2>Which adventure is next?</h2><p class="note">Each game has its own routes, battles, key items and look. You can change the theme later on the Cover tab.</p>${gameCardsHtml()}`, (box, close) => {
-    box.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { close(); startGame(b.dataset.game); }));
+    box.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { close(); withGame(b.dataset.game, () => startGame(b.dataset.game)); }));
   });
 }
 /* The game's diary to carry on with: the open one if it's this game, otherwise the newest. */
@@ -1210,7 +1233,7 @@ function renderGameChoice() {
   document.getElementById('close-diary').hidden = true; document.title = 'Nuzlocke Diary';
   const foot = (g) => { const d = diaryFor(g.id); return d ? `Carry on: ${d.title}` : 'Start a new diary'; };
   root.innerHTML = `<section class="cover-screen"><h1 class="first-h">${any ? 'Which game are you playing?' : 'Which adventure is first?'}</h1>${any ? gameCardsHtml(foot) : gameCardsHtml()}${Guide.coverTools()}</section>`;
-  root.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { clearHash(); goToGame(b.dataset.game); renderCoverScreen(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { withGame(b.dataset.game, () => { clearHash(); goToGame(b.dataset.game); renderCoverScreen(); window.scrollTo(0, 0); }); }));
 }
 function themePickerHtml(d) {
   const own = gameOf(d).theme;
@@ -1412,7 +1435,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 55 · How to win at Super Training, and which ball each of your Pokémon shoots (Omega Ruby and Alpha Sapphire).</p>`;
+  html += `<p class="source">Diary version 58 · New games: Pokémon Black 2 and Pokémon White 2, with seasons, Hidden Grottoes and tournament rules.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1553,7 +1576,12 @@ function renderExtras(page) {
 }
 
 /* ---------- Picker ---------- */
-const WEATHERS = [['c', '🌤️', 'Clear'], ['o', '☁️', 'Overcast'], ['r', '🌧️', 'Raining'], ['t', '⛈️', 'Thunderstorm'], ['s', '🌞', 'Intense sun'], ['n', '🌨️', 'Snowing'], ['b', '❄️', 'Snowstorm'], ['d', '🌪️', 'Sandstorm'], ['f', '🌫️', 'Heavy fog']];
+/* What changes who turns up: the weather, unless the game names something else (pack.conds: time of day, season).
+ * list = [code used in g.wx/g.wr, icon, name, how to say it in a sentence]. */
+const WEATHER_CONDS = { label: 'Weather', any: '🌦️ Any weather', intro: 'The weather changes who turns up here. Pick today’s weather (it’s on the map in your game). ', need: 'Icons show the weather each one needs. No icons means any weather.',
+  list: [['c', '🌤️', 'Clear'], ['o', '☁️', 'Overcast'], ['r', '🌧️', 'Raining'], ['t', '⛈️', 'Thunderstorm'], ['s', '🌞', 'Intense sun'], ['n', '🌨️', 'Snowing'], ['b', '❄️', 'Snowstorm'], ['d', '🌪️', 'Sandstorm'], ['f', '🌫️', 'Heavy fog']] };
+let WEATHERS = WEATHER_CONDS.list;
+const conds = () => G.conds || WEATHER_CONDS;
 /* Encounter rate for one Pokémon in a group: a fixed % or, where weather matters, the % in the chosen weather (or the range across weathers). */
 function rateText(g, k, wsel) {
   if (g.r) return g.r[k] ? g.r[k] + '%' : '';
@@ -1580,8 +1608,8 @@ function openPicker(area) {
       <input class="line" id="pk-q" type="search" placeholder="Search by name or type…" style="max-width:260px" autocomplete="off">
       ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
     </div>
-    ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="Weather"><button data-wx="all">🌦️ Any weather</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
-    <p class="note" style="margin:4px 0 0">${hasWx ? 'The weather changes who turns up here. Pick today’s weather (it’s on the map in your game). ' : ''}${area.g && CATCH_LIMIT ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
+    ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="${conds().label}"><button data-wx="all">${conds().any}</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
+    <p class="note" style="margin:4px 0 0">${hasWx ? conds().intro : ''}${area.g && CATCH_LIMIT ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
@@ -1612,7 +1640,7 @@ function openPicker(area) {
           const notes = [g.gate ? `<span class="tag ${locked ? 'warn' : 'good'}">${locked ? '🔒 ' : '✓ '}${esc(GATE[g.gate].text)}</span>` : '',
             gItem ? `<button class="link-btn" data-item="${gItem}">Where do I get the ${esc(KEY_ITEMS.find((x) => x.id === gItem).name)}?</button>` : '',
             tooHigh && g.m !== 'gift' ? `<span class="tag bad">Too strong to catch until ${badgesFor(min)} badges</span>` : '',
-            g.wx ? `<span class="wx-note">${wsel === 'all' ? 'Icons show the weather each one needs. No icons means any weather.' : `Who you can find here in ${WEATHERS.find((w) => w[0] === wsel)[2].toLowerCase()} weather.`}</span>` : ''].join(' ');
+            g.wx ? `<span class="wx-note">${wsel === 'all' ? conds().need : `Who you can find here ${WEATHERS.filter((w) => w[0] === wsel).map((w) => w[3] || `in ${w[2].toLowerCase()} weather`)[0]}.`}</span>` : ''].join(' ');
           return `<div class="pk-group ${locked ? 'locked' : ''}" style="grid-column:1/-1"><span class="pk-gh">${g.ic || METHODS[g.m][0]} ${esc(g.l)}</span>${g.lv ? ` <span class="note">Lv ${esc(g.lv)}</span>` : ''} ${notes}</div>`
             + list.map(([k, lv]) => card(k, lv, locked, g.wx && wsel === 'all' ? weathersFor(g, k) : null, rateText(g, k, wsel))).join('');
         }).join('') + (any ? '' : '<p class="note" style="grid-column:1/-1">Nobody by that name here. Try “Show every Pokémon”.</p>');
@@ -3273,7 +3301,11 @@ function modal(html, wire, onClose) {
 function closeDiary() { ui.care = false; Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 /* Game Guides links to #games: choose which game to play. A game's own link (#sword, #omega-ruby…) goes straight to its diary. */
-if (location.hash === '#games') renderGameChoice();
+const missing = Object.values(store.diaries).find((x) => !GAMES[x.game || 'sword']); // its file didn't arrive: show nothing rather than the wrong game
+if (missing) {
+  root.innerHTML = '<section class="cover-screen"><h1 class="first-h">Your diary is safe</h1><p class="note" style="text-align:center">But part of the page didn’t load, so I can’t open it properly. Check your connection and try again.</p><div class="toolbar" style="justify-content:center"><button class="btn primary" id="again">Try again</button></div></section>';
+  document.getElementById('again').addEventListener('click', () => location.reload());
+} else if (location.hash === '#games') renderGameChoice();
 else {
   const want = location.hash.slice(1);
   if (GAMES[want]) { clearHash(); goToGame(want); }

@@ -1,0 +1,61 @@
+"""Reads trainer teams out of the pret decompilations (Gen 3 and 4 games)."""
+import json, os, re
+
+SPECIES_FIX = {'NIDORAN_F': 'nidoran-f', 'NIDORAN_M': 'nidoran-m', 'MR_MIME': 'mr-mime', 'MIME_JR': 'mime-jr', 'HO_OH': 'ho-oh', 'PORYGON_Z': 'porygon-z', 'FARFETCHD': 'farfetchd'}
+sp = lambda s: SPECIES_FIX.get(s, s.lower().replace('_', '-'))
+
+
+def ds_party(path):
+    """pokeplatinum: res/trainers/data/*.json"""
+    out = []
+    for p in json.load(open(path, encoding='utf-8'))['party']:
+        m = {'k': sp(p['species'].replace('SPECIES_', '')), 'l': p['level'], 'm': [x.replace('MOVE_', '') for x in p.get('moves') or [] if x and x != 'MOVE_NONE']}
+        i = (p.get('item') or '').replace('ITEM_', '').lower().replace('_', '-')
+        if i and i != 'none': m['i'] = i
+        out.append(m)
+    return out
+
+
+def gba_party(repo, name):
+    """pokeemerald, pokefirered: the party named in src/data/trainers.h, read from src/data/trainer_parties.h.
+    Teams without set moves come back without 'm'; build_game.py works out what they know at that level."""
+    tr = open(os.path.join(repo, 'src/data/trainers.h'), encoding='utf-8').read()
+    party = re.search(r'\[TRAINER_' + name + r'\] =.*?(sParty_\w+)', tr, re.S).group(1)
+    src = open(os.path.join(repo, 'src/data/trainer_parties.h'), encoding='utf-8').read()
+    body = re.search(r'\b' + party + r'\[\] = \{(.*?)\n\};', src, re.S).group(1)
+    out = []
+    for b in re.findall(r'\{\s*\.iv.*?\n    \}', body, re.S):
+        m = {'k': sp(re.search(r'SPECIES_(\w+)', b).group(1)), 'l': int(re.search(r'\.lvl = (\d+)', b).group(1))}
+        mv = [x for x in re.findall(r'MOVE_(\w+)', b) if x != 'NONE']
+        if mv: m['m'] = mv
+        i = re.search(r'ITEM_(\w+)', b)
+        if i and i.group(1) != 'NONE': m['i'] = i.group(1).lower().replace('_', '-')
+        out.append(m)
+    return out
+
+
+def by_starter(teams):
+    """teams = {type the player picked: party}. Pokémon everyone faces are listed once, the rest say which starter they go with."""
+    out, sig = [], lambda m: json.dumps(m, sort_keys=True)
+    sets = {t: [sig(m) for m in p] for t, p in teams.items()}
+    done = set()
+    for i in range(max(len(p) for p in teams.values())):
+        for t, p in teams.items():
+            if i >= len(p): continue
+            s = sig(p[i])
+            if all(s in v for v in sets.values()):
+                if s not in done: done.add(s); out.append(p[i])
+            else: out.append({**p[i], 'vs': t})
+    return out
+
+
+def league_txt(path):
+    """domtronn/nuzlocke.data: leagues/<game>.txt, blocks of 'species|level|moves|ability|item|starter type'."""
+    out, cur = {}, None
+    for line in open(path, encoding='utf-8'):
+        line = line.strip()
+        if line.startswith('--'): cur = out.setdefault(line[2:].split('|')[0], [])
+        elif line and not line.startswith('#') and cur is not None:
+            k, l, m, a, i, vs = (line.split('|') + [''] * 6)[:6]
+            cur.append({'k': k, 'l': int(l), 'm': m.split(','), **({'a': a} if a else {}), **({'i': i} if i else {}), **({'vs': vs} if vs else {})})
+    return out

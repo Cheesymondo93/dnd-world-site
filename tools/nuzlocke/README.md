@@ -1,0 +1,15 @@
+# Adding a game to the Nuzlocke diary
+
+Each game is one file in `assets/nuzlocke/`. Its tables (Pokémon, encounters, battles, evolutions, moves) are built by the
+scripts here; its words (key items, rules, gifts, Journey scenes) are written by hand underneath and never overwritten.
+
+1. Get the data, outside this repository:
+   - `PokeAPI/pokeapi`: only `data/v2/csv` is used (encounters, stats, moves, evolutions, rolled back to the game's generation).
+   - Trainer teams: a `pret` decompilation such as `pret/pokeplatinum`, `leagues/<game>.txt` from `domtronn/nuzlocke.data` (see `black_2.py`),
+     or type them into the config from a guide. A paired version only needs `ONLY = [...]` (see `white_2.py`).
+2. Write `games/<game>.py`, copying the closest one. It holds the version id, the chapters with one line per area, what each
+   stage and gate means, and the battles. An area line is `key | name | stage it opens | places | flags`.
+3. `POKEAPI=/path/to/pokeapi ./run.sh <game> /path/to/pret-repo`. It stops on any unknown place, move or Pokémon, and lists places you left out.
+4. `node show.js <game> [area]` prints the result, to check against a walkthrough. `node show.js <game> battles` prints the teams.
+5. Write the hand half (see `platinum.js`; shared wording is in `shared.js`), add the game to `games.js` (bump `V`), give it a theme in
+   `THEMES` (`nuzlocke-diary.html`) and `themes.css`, and add its name to the Nuzlocke card in `game-guides.html`.

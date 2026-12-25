@@ -1,0 +1,95 @@
+/* Themes for the games added after Pokémon Sword and the Hoenn remakes, whose looks are in nuzlocke-diary.html.
+ * Each needs an entry in THEMES there; dark ones say dark: 1, which switches on the shared html[data-dark] fixes. */
+
+/* --- Distortion World: Platinum. Violet-grey half-light, floating islands, gold from Giratina's armour, a thread of red. --- */
+html[data-theme="distortion"] {
+  --ink: #efeaf6; --ink-2: #c3bad4; --ink-3: #a097b6; --paper: #231f30; --paper-2: #322c44; --rule: #453d5c; --margin: transparent;
+  --accent: #e8c15a; --ok: #7ed3a6; --bad: #ff8b86; --gold: #e8c15a; --card: #2d273d; --card-2: rgba(58,50,79,.8); --desk: #100d18; --tape: #9a86c9;
+  --hand: Philosopher, Georgia, serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .8; color-scheme: dark;
+}
+html[data-theme="distortion"] body { font-size: 16.5px; background-image:
+    radial-gradient(760px 380px at 82% 0%, rgba(150,120,210,.32), transparent 70%),
+    radial-gradient(620px 460px at 0% 100%, rgba(150,30,50,.28), transparent 70%), linear-gradient(#1a1526, #100d18); }
+html[data-theme="distortion"] .page { /* islands drifting up the edge, some of them upside down */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='440'%3E%3Cg fill='%23514570'%3E%3Cpath d='M6 40h34l-7 12-5 3-4 14-6-12-6-4z'/%3E%3Cpath d='M14 176h26l-5-11-6-2-3-11-5 9-5 3z'/%3E%3Cpath d='M4 286h24l-5 9-4 2-3 12-5-11-4-3z'/%3E%3Cpath d='M12 404h30l-6-12-5-3-5-13-4 12-6 4z'/%3E%3C/g%3E%3Cg stroke='%23e8c15a' stroke-opacity='.75' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 40h34M14 176h26M4 286h24M12 404h30'/%3E%3C/g%3E%3Cg fill='%23b9a6e6' fill-opacity='.5'%3E%3Ccircle cx='34' cy='102' r='2'/%3E%3Ccircle cx='12' cy='128' r='1.4'/%3E%3Ccircle cx='36' cy='236' r='1.6'/%3E%3Ccircle cx='14' cy='346' r='2'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(154,134,201,.14), transparent 260px);
+  background-repeat: repeat-y, no-repeat; background-position: 2px 0, 0 0; }
+html[data-theme="distortion"] .diary::before { content: none; }
+html[data-theme="distortion"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 14px 3px 14px 3px; }
+html[data-theme="distortion"] .btn { border-radius: 10px 3px 10px 3px; }
+html[data-theme="distortion"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #6b5f8c; box-shadow: 0 2px 0 #6b5f8c; }
+html[data-theme="distortion"] .btn.primary { background: linear-gradient(#f0cf74, #cf9f35); color: #241a08; border-color: #f7e0a0; font-weight: 700; }
+html[data-theme="distortion"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="distortion"] h2.ch { border-left: 4px solid #c8374c; padding-left: 12px; }
+html[data-theme="distortion"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(154,134,201,.45); }
+html[data-theme="distortion"] .show-panel { background: linear-gradient(135deg, #3a3156, #6a2338); }
+html[data-theme="distortion"] .modal { background-image: linear-gradient(90deg, #c8374c, #e8c15a 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="distortion"] .page { background-position: -18px 0, 0 0; } }
+
+/* --- Sky pillar jade: Emerald. Deep green, Rayquaza's golden rings down the edge, cloud light at the top. --- */
+html[data-theme="jade"] {
+  --ink: #e9f8f0; --ink-2: #b4d8c6; --ink-3: #8fb9a6; --paper: #0d2f24; --paper-2: #164234; --rule: #24594a; --margin: transparent;
+  --accent: #ffd85e; --ok: #6fe3a4; --bad: #ff9c8c; --gold: #ffd85e; --card: #133c2f; --card-2: rgba(28,80,63,.78); --desk: #04150f; --tape: #3fbf8a;
+  --hand: "Baloo 2", "Trebuchet MS", sans-serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .76; color-scheme: dark;
+}
+html[data-theme="jade"] body { font-size: 16.5px; background-image:
+    radial-gradient(900px 300px at 50% -60px, rgba(190,255,225,.28), transparent 70%),
+    linear-gradient(#0f5a44, #07281d 46%, #04150f); }
+html[data-theme="jade"] .page { /* a long green body with golden rings, coiling down the edge */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='420'%3E%3Cpath d='M22 0c-16 35-16 70 0 105s16 70 0 105-16 70 0 105 16 70 0 105' fill='none' stroke='%231f7a5a' stroke-width='16'/%3E%3Cpath d='M22 0c-16 35-16 70 0 105s16 70 0 105-16 70 0 105 16 70 0 105' fill='none' stroke='%232f9d76' stroke-width='6' stroke-opacity='.6'/%3E%3Cg fill='none' stroke='%23ffd85e' stroke-width='2.4' stroke-opacity='.9'%3E%3Cellipse cx='11' cy='52' rx='5.5' ry='9'/%3E%3Cellipse cx='33' cy='157' rx='5.5' ry='9'/%3E%3Cellipse cx='11' cy='262' rx='5.5' ry='9'/%3E%3Cellipse cx='33' cy='367' rx='5.5' ry='9'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(190,255,225,.12), transparent 240px);
+  background-repeat: repeat-y, no-repeat; background-position: 2px 0, 0 0; }
+html[data-theme="jade"] .diary::before { content: none; }
+html[data-theme="jade"] :is(.diary, .page) { border-radius: 18px; }
+html[data-theme="jade"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 16px; }
+html[data-theme="jade"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #3d8a6d; box-shadow: 0 2px 0 #3d8a6d; }
+html[data-theme="jade"] .btn { border-radius: 999px; }
+html[data-theme="jade"] .btn.primary { background: linear-gradient(#ffe58c, #f0bb35); color: #23290a; border-color: #fff0b8; font-weight: 700; }
+html[data-theme="jade"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="jade"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+html[data-theme="jade"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(95,224,160,.4); }
+html[data-theme="jade"] .show-panel { background: linear-gradient(135deg, #0f5a44, #1c7a4d); }
+html[data-theme="jade"] .modal { background-image: linear-gradient(90deg, #ffd85e, #5fe0a0 45%, transparent); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="jade"] .page { background-position: -20px 0, 0 0; } }
+
+/* --- Frozen midnight: Black 2. Black ice, a frosted edge, electric blue and a little Zekrom gold. --- */
+html[data-theme="frozen"] {
+  --ink: #eaf4ff; --ink-2: #b6c8de; --ink-3: #93a7c0; --paper: #141d2e; --paper-2: #1e2a40; --rule: #2f3f5c; --margin: transparent;
+  --accent: #7fe0ff; --ok: #7be0b0; --bad: #ff938f; --gold: #ffd25e; --card: #1a2539; --card-2: rgba(38,54,82,.8); --desk: #05080f; --tape: #4d7fb8;
+  --hand: "Exo 2", system-ui, sans-serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .7; color-scheme: dark;
+}
+html[data-theme="frozen"] body { font-size: 16.5px; background-image: radial-gradient(800px 360px at 80% -40px, rgba(127,224,255,.24), transparent 70%), radial-gradient(600px 420px at 0% 100%, rgba(60,90,190,.28), transparent 70%), linear-gradient(#0e1626, #05080f); }
+html[data-theme="frozen"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #4a648c; box-shadow: 0 2px 0 #4a648c; }
+html[data-theme="frozen"] .btn.primary { background: linear-gradient(#b5efff, #56bfe8); color: #06202e; border-color: #dcf8ff; font-weight: 700; }
+html[data-theme="frozen"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(127,224,255,.4); }
+html[data-theme="frozen"] .show-panel { background: linear-gradient(135deg, #1d3a66, #0d5a78); }
+html[data-theme="frozen"] .modal { background-image: linear-gradient(90deg, #7fe0ff, #ffd25e 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+html[data-theme="frozen"] .page { /* splinters of ice growing in from the edge */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='420'%3E%3Cg stroke='%237fc8ea' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%2329405f' d='M0 6l34 22L0 60zM0 60l22 30L0 128zM0 150l40 34L0 214zM0 214l18 24L0 262zM0 286l30 26L0 344zM0 344l42 26L0 408z'/%3E%3C/g%3E%3Cpath d='M0 28h34M0 90h22M0 184h40M0 238h18M0 312h30M0 370h42' stroke='%23dff6ff' stroke-opacity='.6'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(127,224,255,.13), transparent 240px);
+  background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="frozen"] .diary::before { content: none; }
+html[data-theme="frozen"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 3px 16px 3px 16px; }
+html[data-theme="frozen"] .btn { border-radius: 2px 12px 2px 12px; }
+html[data-theme="frozen"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="frozen"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+@media (max-width: 640px) { html[data-theme="frozen"] .page { background-position: -22px 0, 0 0; } }
+
+/* --- White ice: White 2. Fresh snow, pale blue ice and Reshiram's ember orange. --- */
+html[data-theme="snowlight"] {
+  --ink: #1d3a52; --ink-2: #3f5d75; --ink-3: #5a758b; --paper: #f8fcff; --paper-2: #e6f2fa; --rule: #cfe2ee; --margin: transparent;
+  --accent: #c24612; --ok: #1f7f5c; --bad: #b8302c; --gold: #a86a00; --card: #ffffff; --card-2: rgba(232,244,252,.85); --desk: #1f4f70; --tape: #9fd0ea;
+  --hand: "Exo 2", system-ui, sans-serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .7;
+}
+html[data-theme="snowlight"] body { font-size: 16.5px; background-image: radial-gradient(800px 360px at 80% -40px, rgba(190,232,255,.34), transparent 70%), radial-gradient(500px 380px at 0% 100%, rgba(255,140,70,.4), transparent 70%), linear-gradient(#2c668a, #173f5b); }
+html[data-theme="snowlight"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #8fb7cf; box-shadow: 0 2px 0 #8fb7cf; }
+html[data-theme="snowlight"] .btn.primary { background: linear-gradient(#dd5a20, #bd420f); color: #fff; border-color: #8f300a; font-weight: 700; }
+html[data-theme="snowlight"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgba(255,150,80,.45); }
+html[data-theme="snowlight"] .show-panel { background: linear-gradient(135deg, #2b6f96, #b8501f); }
+html[data-theme="snowlight"] .modal { background-image: linear-gradient(90deg, #d9551f, #8fd0f0 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+html[data-theme="snowlight"] .page { /* splinters of ice growing in from the edge */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='420'%3E%3Cg stroke='%238fc3de' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23d3eaf7' d='M0 6l34 22L0 60zM0 60l22 30L0 128zM0 150l40 34L0 214zM0 214l18 24L0 262zM0 286l30 26L0 344zM0 344l42 26L0 408z'/%3E%3C/g%3E%3Cpath d='M0 28h34M0 90h22M0 184h40M0 238h18M0 312h30M0 370h42' stroke='%23ffffff' stroke-opacity='.6'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(150,205,235,.3), transparent 240px);
+  background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="snowlight"] .diary::before { content: none; }
+html[data-theme="snowlight"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 3px 16px 3px 16px; }
+html[data-theme="snowlight"] .btn { border-radius: 2px 12px 2px 12px; }
+html[data-theme="snowlight"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="snowlight"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+@media (max-width: 640px) { html[data-theme="snowlight"] .page { background-position: -22px 0, 0 0; } }
