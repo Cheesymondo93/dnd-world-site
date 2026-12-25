@@ -237,7 +237,11 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
 .swap-panel { display: block; margin: 8px 0 10px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
 .swap-panel button { display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 8px 12px; text-align: left; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); cursor: pointer; }
 .swap-panel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.swapped { color: var(--herb); font-weight: 600; font-size: 14px; }
+.swap-panel > b { display: block; margin-top: 12px; }
+.swap-panel > b:first-child { margin-top: 0; }
+.swap-panel button span { display: block; margin-top: 3px; }
+.swap-panel .allergy { font-weight: 600; }
+.swapped { display: block; margin-top: 6px; color: var(--herb); font-weight: 600; font-size: 14px; }
 .tl-serve { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font: 700 20px var(--serif); }
 .tl ol { margin: 6px 0 0; padding-left: 20px; }
 
@@ -1203,6 +1207,47 @@ const RECIPES = [
     ]
   },
   {
+    id: 'roast-sweet-potatoes',
+    title: 'Roast Sweet Potatoes (Meat-Free)',
+    added: '2026-12-25',
+    emoji: '🍠',
+    meals: ['side'],
+    tags: ['sweet potato', 'roast dinner', 'Christmas', 'crispy', 'vegetarian', 'vegan', 'gluten free'],
+    minutes: 75,
+    serves: '4',
+    feeds: 4,
+    summary: 'Done like proper roast potatoes, but in oil with no animal fat. A light coat of cornflour gives sweet potatoes the crisp edges they don\'t get by themselves.',
+    ingredients: [
+      { qty: '1 kg', item: 'sweet potatoes' },
+      { qty: '2 tbsp', item: 'cornflour' },
+      { qty: '4 tbsp', item: 'sunflower or vegetable oil' },
+      { qty: '3 sprigs', item: 'rosemary or thyme' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan (220°C conventional). Peel the sweet potatoes and cut into 4 cm chunks. They shrink, so keep them big.',
+      'Boil in salted water for 4 minutes only, until just the outsides soften. They fall apart if they go longer.',
+      'Drain and leave to steam dry for 5 minutes. Toss gently with the cornflour, salt and pepper, then with the oil. Don\'t shake them hard like ordinary potatoes.',
+      'Spread out on their own lined tray with space between them. Roast for 20 minutes.',
+      'Turn them, add the herbs and roast for another 15 to 20 minutes until browned at the edges.',
+      'Salt and serve straight away.'
+    ],
+    notes: [
+      'Meat-free: use a clean pan, tray and spoon, and no beef dripping. If the roast potatoes are in dripping, keep the two on separate trays with this one on the shelf above, so nothing spits onto it.',
+      'Sweet potatoes are softer than ordinary roasties however you cook them, because they hold more sugar and water.',
+      'A little crumbled feta or a knob of butter at the end is good, if dairy is fine.',
+      'Written up by Claude from the standard method, not from a video.'
+    ],
+    plan: [
+      { needs: ['sweet potatoes'], do: 'Peel the sweet potatoes, cut into 4 cm chunks and put them in a clean pan of cold salted water. Use a clean knife and board to keep them meat-free.', mins: 15, use: 'hands', hold: 120 },
+      { do: 'Bring the sweet potatoes to the boil, then boil for 4 minutes only.', mins: 10, use: 'hob', hold: 0 },
+      { needs: ['cornflour', 'sunflower'], do: 'Drain the sweet potatoes and steam dry for 5 minutes. Toss gently with the cornflour, seasoning and oil, and spread out on their own lined tray. No dripping on this one.', mins: 10, use: 'hands', hold: 30 },
+      { do: 'Sweet potatoes into the oven, on a shelf above anything cooking in meat fat.', mins: 20, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 5 },
+      { needs: ['rosemary'], do: 'Take the sweet potatoes out and turn them with a clean spoon. Add the herbs.', mins: 5, use: 'hands', hold: 0 },
+      { do: 'Sweet potatoes back in until browned at the edges.', mins: 15, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 10, out: 'Take the sweet potatoes out and salt them. Serve with their own spoon.', crisp: 'While you dish up, put the sweet potatoes in the hot oven for 5 minutes, as soon as a shelf is free.' }
+    ]
+  },
+  {
     id: 'steamed-vegetables',
     title: 'Perfect Steamed Vegetables',
     added: '2026-12-25',
@@ -1657,10 +1702,13 @@ function renderRecipe(r) {
     if (!open) { ingHtml.push('<ul class="ing-list">'); open = true; }
     const k = ingIdx++;
     const body = ingInline(i);
-    ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}${i.item ? swapNote(i.item) : ''}</span></label>${i.item ? swapButton('recipe', i.item) + swapPanel('recipe', i.item) : ''}</li>`);
+    const o = i.item && swapPicked(r, i.item);
+    const swapped = !o ? '' : `<span class="swapped">${o.to ? `Using ${esc([swapQty(r, i, o), o.to].filter(Boolean).join(' '))} instead` : 'Leaving this out'}</span>`;
+    ingHtml.push(`<li><label><input type="checkbox" data-ing="${k}" ${ticks.ing[k] ? 'checked' : ''}><span>${body}${swapped}</span></label>${i.item ? swapButton('recipe', norm(i.item), [{ r, i }]) + swapPanel('recipe', norm(i.item), [{ r, i }]) : ''}</li>`);
   });
   if (open) ingHtml.push('</ul>');
 
+  const swapsAt = stepSwaps(r);
   const s = r.source || {};
   const fav = !!store.favs[r.id];
   const sq = squareHtml(r, ticks);
@@ -1705,7 +1753,7 @@ function renderRecipe(r) {
     <section class="section" aria-labelledby="stepH" ${view === 'list' ? '' : 'hidden'} data-part="list">
       <h2 id="stepH">Directions <span class="hint">tap a step when it's done</span></h2>
       <ol class="step-list">
-        ${stepList(r).map(({ key, text }) => `<li data-step="${key}" class="${ticks.step[key] ? 'done' : ''}" tabindex="0">${esc(text)}</li>`).join('')}
+        ${stepList(r).map(({ key, text }) => `<li data-step="${key}" class="${ticks.step[key] ? 'done' : ''}" tabindex="0">${esc(text)}${(swapsAt[key] || []).join('')}</li>`).join('')}
       </ol>
     </section>
 
@@ -2036,77 +2084,224 @@ function toggleDish(id) {
 function syncMealCount() { const n = mealDishes().length; $('mealLink').textContent = n ? `Meal (${n})` : 'Plan a meal'; }
 
 /* ---------------------------------------------------------------------------
- * Swaps: what to use when an ingredient is missing. First match wins, so the
- * specific ones go first. A chosen swap is saved by ingredient name.
+ * Swaps: what to use when an ingredient is missing. The first rule whose words
+ * match the ingredient (and whose `only` recipes include this one) is used, so
+ * specific rules go first.
+ *   has   allergens in the original; each option lists its own
+ *   to    what to use instead ('' means leave it out)
+ *   x     how much: a number multiplies the original amount; ['', 0.25, 'tsp']
+ *         means a quarter teaspoon for each one; several of those can be listed
+ *   how   what to do differently, shown on the step where it is used
+ *   soak  {mins, do}: a job that has to start that long before the step
  * ------------------------------------------------------------------------- */
+const CHEESE = ['cauliflower-cheese'], WELLY = ['silverside-beef-wellington'], YORKS = ['yorkshire-puddings'], GRAVY = ['roast-dinner-gravy'], STUFF = ['pork-sausage-stuffing'], ROASTIES = ['roast-potatoes'];
+const OUT = (how) => ({ to: '', how });
 const SWAPS = [
-  [/shallot/, ['1 small onion for every 2 shallots', 'The white part of a leek, same weight', '1 tsp onion powder for every 2 shallots']],
-  [/red onion/, ['White or brown onion', '2 to 3 shallots for each onion', 'A leek']],
-  [/onion/, ['Red onion', '3 shallots for each onion', 'A large leek', '1 tbsp onion powder for each onion']],
-  [/garlic powder/, ['1 clove of fresh garlic for each ¼ tsp', 'Garlic granules, same amount']],
-  [/garlic/, ['¼ tsp garlic powder for each clove', '½ tsp garlic paste for each clove', 'Leave it out']],
-  [/mushroom/, ['Any other fresh mushrooms', 'Dried mushrooms, soaked and squeezed: 50 g for every 500 g fresh', 'Cooked chestnuts, chopped very fine']],
-  [/puff pastry/, ['Shortcrust pastry: less flaky, same baking time', 'Filo: 6 to 8 buttered layers, and watch it closely as it browns faster']],
-  [/prosciutto|parma/, ['Serrano ham or other thin dry-cured ham', 'Thin streaky bacon, fried lightly and cooled first', 'Leave it out: the crêpes still protect the pastry']],
-  [/egg yolk/, ['A whole beaten egg', 'Milk or cream: paler, but it works', 'Melted butter']],
-  [/\beggs?\b/, ['For glazing: milk or melted butter', 'For crêpes: 60 ml extra milk plus 1 tbsp cornflour for each egg', 'For Yorkshires there is no good swap. Use fewer eggs and expect less rise']],
-  [/cauliflower/, ['Broccoli: boil it for 3 minutes instead of 5', 'Half cauliflower, half leeks']],
-  [/bouillon|stock/, ['A stock cube in hot water, same amount', 'Hot water with 1 tsp Marmite or soy sauce for each 500 ml', 'Vegetable cooking water with a stock cube']],
-  [/redcurrant/, ['Cranberry sauce', 'Any red jam', 'A pinch of sugar']],
-  [/wine vinegar|rice vinegar|apple cider vinegar|cider vinegar/, ['Any other vinegar, but use a little less malt vinegar', 'Lemon juice']],
-  [/red wine/, ['More stock with 1 tsp vinegar', 'Port or sherry, half the amount', 'Leave it out']],
-  [/white wine|madeira/, ['Sherry or dry vermouth', 'A splash of stock with a few drops of lemon', 'Leave it out']],
-  [/cheddar/, ['Red Leicester or Gruyère', 'Half Parmesan, half any mild cheese', 'Any melting cheese you have, with extra mustard']],
-  [/soy milk|plant milk/, ['Any other unsweetened milk']],
-  [/\bmilk\b/, ['Any unsweetened plant milk', 'Half cream, half water', 'Half evaporated milk, half water']],
-  [/english mustard/, ['Dijon or wholegrain mustard, a bit more as it is milder', '1 tsp mustard powder mixed with 1 tsp water for each tbsp', 'Horseradish sauce']],
-  [/cornflour|corn flour|cornstarch/, ['Potato starch or arrowroot, same amount', 'Plain flour, twice as much']],
-  [/flour/, ['Self-raising flour: fine for gravy and sauces, softer in crêpes and Yorkshires', 'For gravy or sauce: cornflour, half as much, mixed with cold water', 'Gluten-free plain flour']],
-  [/chocolate/, ['Any dark or milk chocolate']],
-  [/dripping|goose fat/, ['The fat from your beef trimmings', 'Lard or duck fat', 'Sunflower, vegetable or rapeseed oil']],
-  [/\bbutter\b(?!nut)/, ['Margarine or a baking spread', 'Beef dripping, for frying', 'Sunflower or olive oil: 3 tbsp for every 50 g']],
-  [/sesame oil/, ['Any neutral oil with a few toasted sesame seeds', 'Leave it out']],
-  [/\boil\b/, ['Any other cooking oil, but not extra virgin olive oil for searing', 'Beef dripping or lard']],
-  [/sage/, ['Dried mixed herbs, same amount', 'Thyme, half as much', 'Poultry seasoning']],
-  [/rosemary/, ['Thyme sprigs', '1 tsp dried rosemary or mixed herbs']],
-  [/parsley, chives or thyme/, ['1 tsp dried mixed herbs', 'Leave it out']],
-  [/thyme/, ['Dried thyme or mixed herbs, a third as much', 'Rosemary, finely chopped, half as much']],
-  [/sausage meat/, ['Sausages with the skins taken off', 'Pork mince with 1 tsp salt and extra sage for every 450 g', 'Vegetarian sausages, mashed']],
-  [/\bbread\b/, ['Breadcrumbs: 30 g for each slice', 'Rolls, crumpets or crackers, crumbled', 'Oats: 25 g for each slice']],
-  [/potatoes/, ['King Edward, Rooster or any floury potato', 'White or all-rounder potatoes: a little less fluffy', 'New potatoes, whole: no peeling, and they come out waxier']],
-  [/red cabbage/, ['White or savoy cabbage with a spoonful of cranberry sauce', 'A jar of pickled red cabbage: rinse it and leave out the vinegar']],
-  [/apple/, ['Two eating apples for each cooking apple, with less sugar', 'A pear', '3 tbsp apple sauce for each apple']],
-  [/brown sugar/, ['White sugar', 'Honey or maple syrup, a little less']],
-  [/mixed spice/, ['Cinnamon with a pinch of nutmeg or clove', 'A star anise or a cinnamon stick', 'Leave it out']],
-  [/parsnip/, ['More carrots', 'Swede or sweet potato: check it early']],
-  [/carrot/, ['Parsnips', 'Swede or sweet potato, in the same size pieces']],
-  [/honey|maple syrup/, ['Maple or golden syrup', 'Brown sugar, same amount', 'Marmalade, warmed']],
-  [/cherry tomato/, ['Any chopped tomato']],
-  [/spinach/, ['Kale: cook it a few minutes longer', 'Frozen spinach, thawed and squeezed']],
-  [/silken tofu/, ['Thick plain yoghurt or soft cheese', 'Extra chickpeas and a splash of milk']],
-  [/tofu/, ['Tempeh', 'Drained chickpeas or white beans']],
-  [/chickpea|cannellini/, ['Any tinned white beans']],
-  [/lemon/, ['Bottled lemon juice', 'Lime', 'A little white wine vinegar']],
-  [/soy sauce/, ['Tamari', 'Worcestershire sauce, half as much', 'Marmite thinned with water']],
-  [/gochujang/, ['Sriracha with a little miso or brown sugar']],
-  [/courgette/, ['Marrow, seeds removed', 'Broccoli stalks']],
-  [/nutritional yeast/, ['Grated Parmesan or strong cheddar (not vegan)']]
+  { re: /shallot/, options: [
+    { to: 'small onion', x: 0.5 },
+    { to: 'leek', x: 0.5, how: 'Use the white part only, washed and finely chopped.' },
+    { to: 'onion powder', x: ['', 0.5, 'tsp'], how: 'Nothing to chop: stir the onion powder in with the butter.' }] },
+  { re: /onion/, only: STUFF, options: [
+    { to: 'red onion', x: 1 }, { to: 'shallots', x: 3 },
+    { to: 'leek', x: 1, how: 'Wash it well and chop it finely. It softens in about 6 minutes.' },
+    { to: 'onion powder', x: ['', 1, 'tbsp'], how: 'No chopping or simmering. Stir the powder into the hot water and pour that over the bread.' }] },
+  { re: /onion/, only: GRAVY, options: [
+    { to: 'red onion', x: 1 }, { to: 'shallots', x: 3 }, { to: 'leek', x: 1, how: 'Wash it well. It softens in about 5 minutes.' },
+    { to: 'onion powder', x: ['', 1, 'tbsp'], how: 'Skip the softening: melt the butter and add the powder with the flour.' }] },
+  { re: /onion/, options: [
+    { to: 'white, brown or red onion', x: 1 }, { to: 'shallots', x: 3 }, { to: 'leek', x: 1, how: 'Wash it well. It cooks a few minutes faster than onion.' }] },
+  { re: /garlic powder/, options: [{ to: 'fresh garlic cloves', x: ['tsp', 4, ''], how: 'Crush the garlic. Add it a minute before the end so it doesn\'t burn.' }, { to: 'garlic granules', x: 1 }] },
+  { re: /garlic/, only: ROASTIES, options: [
+    { to: 'garlic powder', x: ['', 0.25, 'tsp'], how: 'Sprinkle the garlic powder on for the last 10 minutes only, because it burns.' },
+    OUT('Leave the garlic out. The rosemary is enough.')] },
+  { re: /garlic/, options: [
+    { to: 'garlic powder', x: ['', 0.25, 'tsp'] }, { to: 'garlic paste', x: ['', 0.5, 'tsp'] }, OUT('Leave the garlic out.')] },
+  { re: /mushroom/, only: WELLY, options: [
+    { to: 'any other fresh mushrooms', x: 1 },
+    { to: 'dried mushrooms', x: 0.1, soak: { mins: 30, do: 'Cover the dried mushrooms with boiling water and leave them to soak. Keep the liquid for the gravy.' }, how: 'Squeeze the soaked mushrooms very dry before blitzing. They need only about 10 minutes in the pan.' },
+    { to: 'cooked chestnuts', x: 0.4, a: ['chestnuts'], how: 'Blitz the chestnuts and fry with the shallots for 5 minutes. They hold little water, so there is no long drying out.' }] },
+  { re: /mushroom/, options: [{ to: 'any other fresh mushrooms', x: 1 }, { to: 'aubergine, diced small', how: 'Fry the aubergine for 5 minutes longer than the mushrooms.' }] },
+  { re: /puff pastry/, has: ['wheat'], options: [
+    { to: 'shortcrust pastry', x: 1, a: ['wheat'], how: 'Roll shortcrust a little thicker, about 5 mm. It bakes in the same time but won\'t puff up.' },
+    { to: 'filo pastry', x: 0.5, a: ['wheat'], how: 'Wrap the beef in 6 to 8 sheets of filo, brushing each with melted butter. Filo browns fast, so put the foil on after 10 to 15 minutes.' },
+    { to: 'gluten-free puff pastry', x: 1, how: 'Gluten-free pastry cracks easily. Roll it between two sheets of baking paper and patch any splits. The crêpes contain wheat too, so swap their flour as well.' }] },
+  { re: /prosciutto|parma/, options: [
+    { to: 'Serrano or other thin dry-cured ham', x: 1 },
+    { to: 'thin streaky bacon', x: 1, how: 'Fry the bacon gently for 2 minutes a side and let it cool before you wrap. Raw bacon would not cook properly under the pastry.' },
+    OUT('Leave the ham out. Spread the duxelles straight onto the crêpes, which still protect the pastry.')] },
+  { re: /egg yolk/, has: ['egg'], options: [
+    { to: 'whole egg, beaten', x: 1, a: ['egg'] },
+    { to: 'milk', x: ['', 1, 'tbsp'], a: ['milk'], how: 'Brush the milk on twice. The pastry comes out paler.' },
+    { to: 'unsweetened soy milk', x: ['', 1, 'tbsp'], a: ['soya'], how: 'Brush the soy milk on twice. The pastry comes out paler.' }] },
+  { re: /\begg/, only: WELLY, has: ['egg'], options: [
+    { to: 'extra milk', x: ['', 60, 'ml'], a: ['milk'], how: 'Add this milk to the batter with 1 tbsp cornflour for each egg. Rest it for 10 minutes, and wait until the edges are dry before you flip.' }] },
+  { re: /\begg/, only: YORKS, has: ['egg'], options: [
+    { to: 'egg whites', x: 1.5, a: ['egg'], how: 'Whites alone rise well and come out crisper. Whisk them in the same way.' },
+    { to: 'ready-made Yorkshire puddings', x: 8 / 3, a: ['egg', 'wheat', 'milk'], how: 'Skip the batter and hot oil steps. Heat ready-made ones for the time on the packet, usually 3 to 5 minutes, just before serving.' }] },
+  { re: /frozen cauliflower/, options: [{ to: 'frozen courgette', x: 1 }, { to: 'fresh cauliflower', x: 1, how: 'Steam fresh cauliflower until soft and cool it first. Add a few ice cubes for thickness.' }] },
+  { re: /cauliflower/, only: CHEESE, options: [
+    { to: 'heads of broccoli', x: 2, how: 'Boil the broccoli for only 3 minutes, not 5.' },
+    { to: 'leeks', x: 4, how: 'Cut the leeks into thick rounds, boil for 6 minutes and drain very well, because they hold water.' },
+    { to: 'Romanesco', x: 1 }] },
+  { re: /cauliflower/, options: [{ to: 'courgette', x: ['head', 4, ''], how: 'Steam peeled courgette for 5 minutes and squeeze it dry.' }] },
+  { re: /bouillon/, options: [{ to: 'crumbled stock cube', how: 'One cube replaces about 2 tsp of bouillon.' }] },
+  { re: /stock/, has: ['celery', 'wheat'], options: [
+    { to: 'boiling water with a stock cube', x: 1, a: ['check the cube: often celery and wheat'], how: 'Use one stock cube for every 500 ml of water.' },
+    { to: 'boiling water with Marmite', x: 1, a: ['barley', 'celery'], how: 'Stir in 1 tsp of Marmite for every 500 ml, and go easy on the salt.' },
+    { to: 'the water from boiling your veg', x: 1, a: [], how: 'Taste it first, because it may already be salty. Add any meat juices at the end.' }] },
+  { re: /redcurrant/, options: [{ to: 'cranberry sauce', x: 1 }, { to: 'any red jam', x: 1 }, OUT('Leave the jelly out. Add a pinch of sugar if the gravy tastes sharp.')] },
+  { re: /vinegar/, options: [
+    { to: 'any other wine or cider vinegar', x: 1 }, { to: 'lemon juice', x: 1 },
+    { to: 'malt vinegar', x: 0.75, a: ['barley'], how: 'Malt vinegar is stronger, so taste before adding any more.' }] },
+  { re: /red wine/, has: ['sulphites'], options: [
+    { to: 'extra stock', x: 1, how: 'Add 1 tsp of vinegar with the extra stock for a bit of sharpness.' },
+    { to: 'port or sherry', x: 0.5, a: ['sulphites'], how: 'Leave out the redcurrant jelly, because port and sherry are sweet.' }, OUT('Leave the wine out.')] },
+  { re: /white wine|madeira/, not: /wellington/, has: ['sulphites'], options: [{ to: 'splash of sherry or dry vermouth', a: ['sulphites'] }, OUT('Leave the wine out.')] },
+  { re: /cheddar/, has: ['milk'], options: [
+    { to: 'nutritional yeast', x: 0.25, how: 'Take the sauce off the heat and whisk in the yeast with ½ tsp salt and an extra 1 tsp mustard. It won\'t melt or thicken like cheese, so simmer the sauce for 2 minutes longer first. Keep back 2 tbsp, mix it with a handful of breadcrumbs and a little oil, and scatter that on top, because yeast won\'t brown by itself.' },
+    { to: 'Red Leicester or Gruyère', x: 1, a: ['milk'] },
+    { to: 'Parmesan', x: 0.6, a: ['milk'], how: 'Parmesan is saltier, so don\'t add salt until you have tasted the sauce.' },
+    { to: 'vegan cheddar', x: 1, a: ['check the pack: some have soya or nuts'], how: 'Melt it in slowly over a low heat, stirring. It browns less, so give the top a few minutes under the grill.' }] },
+  { re: /nutritional yeast/, options: [
+    { to: 'Parmesan, finely grated', x: 0.75, a: ['milk'], how: 'Stir Parmesan in off the heat, and leave out the salt until you have tasted it.' },
+    { to: 'mature cheddar, grated', x: 1.5, a: ['milk'], how: 'Stir the cheddar in off the heat until it melts.' },
+    { to: 'white miso', x: 0.2, a: ['soya'], how: 'Whisk the miso with a splash of the warm sauce first. It is salty, so leave out other salt.' }] },
+  { re: /soy milk|plant milk/, options: [{ to: 'oat milk', x: 1, a: ['oats'] }, { to: 'almond milk', x: 1, a: ['nuts'] }, { to: 'cow\'s milk', x: 1, a: ['milk'] }] },
+  { re: /\bmilk\b/, has: ['milk'], options: [
+    { to: 'unsweetened oat milk', x: 1, a: ['oats'], how: { 'yorkshire-puddings': 'They rise a little less with plant milk, so make sure the oil is smoking hot.', 'cauliflower-cheese': 'Simmer the sauce for 2 minutes longer, because it thickens less.' } },
+    { to: 'unsweetened soy milk', x: 1, a: ['soya'] },
+    { to: 'evaporated milk', x: 0.5, a: ['milk'], how: 'Top the evaporated milk up with the same amount of water.' },
+    { to: 'cream', x: 0.5, a: ['milk'], how: 'Top the cream up with the same amount of water.' }] },
+  { re: /english mustard/, has: ['mustard'], options: [
+    { to: 'Dijon or wholegrain mustard', x: 1.5, a: ['mustard'] },
+    { to: 'mustard powder', x: 1 / 3, a: ['mustard'], how: 'Mix the powder with the same amount of cold water and leave it for 10 minutes before using.' },
+    { to: 'horseradish sauce', x: 1, a: ['check the jar: often milk and mustard'] }, OUT('Leave the mustard out and add extra black pepper.')] },
+  { re: /corn ?flour|cornstarch/, options: [{ to: 'potato starch or arrowroot', x: 1 }, { to: 'plain flour', x: 2, a: ['wheat'], how: 'Cook it for 2 minutes longer so it doesn\'t taste floury.' }] },
+  { re: /flour/, only: GRAVY, has: ['wheat'], options: [
+    { to: 'cornflour', x: 0.5, how: 'Don\'t stir it into the onions. Add the stock on its own, simmer it, then mix the cornflour with 2 tbsp cold water and whisk it in for the last 2 minutes.' },
+    { to: 'gravy granules', x: 1, a: ['check the tub: often wheat and milk'], how: 'Skip the flour, and whisk the granules into the hot stock at the end until it is thick enough.' },
+    { to: 'gluten-free plain flour', x: 1 }] },
+  { re: /flour/, only: CHEESE, has: ['wheat'], options: [
+    { to: 'cornflour', x: 0.5, how: 'Skip the butter and flour paste. Heat the milk and butter, mix the cornflour with a splash of cold milk, then whisk it in and simmer for 1 minute until thick.' },
+    { to: 'gluten-free plain flour', x: 1 }] },
+  { re: /flour/, only: YORKS, has: ['wheat'], options: [
+    { to: 'cornflour', x: 1, how: 'Cornflour makes good gluten-free Yorkshires. It sinks to the bottom, so stir the batter again just before you pour it.' },
+    { to: 'gluten-free plain flour', x: 1, how: 'They rise less. Get the oil properly smoking.' },
+    { to: 'self-raising flour', x: 1, a: ['wheat'], how: 'They come out softer and rise less. Don\'t rest the batter.' }] },
+  { re: /flour/, has: ['wheat'], options: [
+    { to: 'gluten-free plain flour', x: 1, how: 'Rest the batter for 20 minutes and flip the crêpes gently, because they tear more easily. The pastry contains wheat too.' },
+    { to: 'self-raising flour', x: 1, a: ['wheat'], how: 'The crêpes come out thicker, so use a little less batter each time.' }] },
+  { re: /cocoa/, options: [{ to: 'dark chocolate, melted', x: ['tbsp', 15, 'g'], a: ['check the bar: often milk or soya'] }] },
+  { re: /chocolate/, options: [{ to: 'milk chocolate', x: 1, a: ['milk', 'soya'] }, { to: 'cocoa powder with coconut oil', how: 'Mix equal amounts with a little sweetener, and chill it to set.' }] },
+  { re: /dripping|goose fat/, options: [
+    { to: 'the dripping from your beef trimmings', x: 1, how: 'Top it up with oil if there isn\'t enough.' }, { to: 'lard or duck fat', x: 1 },
+    { to: 'sunflower or vegetable oil', x: [['g', 1.1, 'ml'], ['tbsp', 1, 'tbsp']], how: 'Heat the oil just as hot as you would the dripping.' }] },
+  { re: /\bbutter\b/, only: CHEESE, has: ['milk'], options: [
+    { to: 'margarine or baking spread', x: 1, a: ['check the tub: often milk or soya'] },
+    { to: 'sunflower or light olive oil', x: ['g', 0.9, 'ml'], how: 'Warm the oil, then stir in the flour exactly as you would with butter.' }] },
+  { re: /\bbutter\b/, has: ['milk'], options: [
+    { to: 'margarine or baking spread', x: 1, a: ['check the tub: often milk or soya'] },
+    { to: 'sunflower or olive oil', x: [['g', 0.9, 'ml'], ['tbsp', 1, 'tbsp']] },
+    { to: 'beef dripping', x: 1, only: [...GRAVY, ...WELLY] }] },
+  { re: /sesame oil/, has: ['sesame'], options: [{ to: 'any plain cooking oil', x: 1 }, OUT('Leave the sesame oil out.')] },
+  { re: /olive oil/, options: [{ to: 'sunflower or vegetable oil', x: 1 }, { to: 'beef dripping, melted', x: 1 }, { to: 'butter, melted', x: 1, a: ['milk'], how: 'Butter browns faster, so check the tray 5 minutes early.' }] },
+  { re: /\boil\b/, options: [{ to: 'any other plain cooking oil', x: 1, how: 'Not extra virgin olive oil, because it smokes at high heat.' }, { to: 'beef dripping or lard', x: 1 }] },
+  { re: /sage/, only: STUFF, not: /sausage/, options: [{ to: 'fresh sage, chopped', x: 2 }, { to: 'dried mixed herbs', x: 1 }, { to: 'dried thyme', x: 0.5 }] },
+  { re: /rosemary/, options: [{ to: 'thyme', x: 1.5 }, { to: 'dried rosemary or mixed herbs', x: ['', 1 / 3, 'tsp'], how: 'Sprinkle dried herbs on for the last 10 minutes only, because they burn.' }, OUT('Leave the rosemary out.')] },
+  { re: /parsley/, options: [{ to: 'dried mixed herbs', x: 1 / 3 }, { to: 'fresh coriander or basil', x: 1 }, OUT('Leave the herbs out.')] },
+  { re: /thyme/, options: [{ to: 'dried thyme or mixed herbs', x: [['tsp', 1 / 3, 'tsp'], ['', 0.25, 'tsp']] }, { to: 'rosemary, finely chopped', x: [['tsp', 0.5, 'tsp'], ['', 0.5, 'sprigs']] }, OUT('Leave the thyme out.')] },
+  { re: /sausage meat/, has: ['wheat'], options: [
+    { to: 'sausages, skins off', x: 1, a: ['check the pack: often wheat'], how: 'Slit the skins and peel them off. Thaw frozen sausages in the same way, but separate ones take about 45 minutes.' },
+    { to: 'pork mince', x: 1, how: 'Mince has no seasoning. For every 450 g add 1 tsp salt, ½ tsp pepper and an extra 1 tsp of sage.' },
+    { to: 'vegetarian sausages', x: 1, a: ['check the pack: often wheat, egg or soya'], how: 'Thaw them, mash them with a fork and add 1 tbsp oil. Bake for about 30 minutes, not 40.' }] },
+  { re: /\bbread\b/, has: ['wheat'], options: [
+    { to: 'breadcrumbs', x: ['', 30, 'g'], a: ['wheat'], how: 'Add the onion water a little at a time, because crumbs need less than cubes.' },
+    { to: 'gluten-free bread', x: 1, how: 'Check that the sausage meat is gluten-free too.' },
+    { to: 'porridge oats', x: ['', 25, 'g'], a: ['oats'], how: 'Leave the oats in the hot onion water for 10 minutes before you add the meat.' }] },
+  { re: /sweet potato/, options: [
+    { to: 'butternut squash', x: 1, how: 'Don\'t boil squash. Toss it raw in the cornflour and oil, and roast for about 40 minutes.' },
+    { to: 'ordinary floury potatoes', x: 1, how: 'Boil them for 8 to 10 minutes and roast for about 55 minutes, still in oil and in their own tin.' },
+    { to: 'carrots and parsnips', x: 1, how: 'Skip the boiling and roast them for about 35 minutes.' }] },
+  { re: /potatoes/, only: ROASTIES, options: [
+    { to: 'any other floury potatoes', x: 1 },
+    { to: 'white or all-rounder potatoes', x: 1, how: 'Boil them for 2 minutes less. They come out a little less fluffy.' },
+    { to: 'new potatoes', x: 1, how: 'Don\'t peel them. Boil whole for 12 minutes, drain, then squash each one lightly before it goes in the hot fat.' },
+    { to: 'sweet potatoes', x: 1, how: 'Boil for only 4 minutes and don\'t shake them. They need about 35 minutes of roasting in total, so take them out early.' }] },
+  { re: /potato/, options: [{ to: 'frozen hash browns', how: 'Skip the boiling and grating, and cook them from frozen as the pack says.' }, { to: 'sweet potatoes', x: 1, how: 'Squeeze out extra water, and watch them because they brown faster.' }] },
+  { re: /red cabbage/, options: [
+    { to: 'white or savoy cabbage', x: 1, how: 'Cook it for about 45 minutes, not 75, and stir in 1 tbsp of cranberry sauce.' },
+    { to: 'jar of pickled red cabbage, drained', x: 1, how: 'Rinse it well and leave out the vinegar. It needs only 30 minutes.' }] },
+  { re: /cabbage/, options: [{ to: 'any other cabbage, or spring greens', x: 1 }] },
+  { re: /apple/, options: [
+    { to: 'eating apples', x: 2, how: 'Use half the sugar, because eating apples are sweeter.' }, { to: 'pear', x: 1, how: 'Use half the sugar, because pears are sweeter.' },
+    { to: 'apple sauce', x: ['', 100, 'g'], how: 'Stir the apple sauce in for the last 20 minutes, and use half the sugar.' }] },
+  { re: /sugar/, options: [{ to: 'white sugar', x: 1 }, { to: 'honey', x: 0.75 }, { to: 'maple or golden syrup', x: 0.75 }] },
+  { re: /mixed spice/, options: [{ to: 'ground cinnamon', x: 1 }, { to: 'star anise', x: ['tsp', 2, ''], how: 'Add it whole, and fish it out before serving.' }, OUT('Leave the spice out.')] },
+  { re: /butternut/, options: [{ to: 'sweet potato', x: 1 }, { to: 'extra carrots', x: 1, how: 'Steam carrots for 5 minutes longer than squash.' }] },
+  { re: /parsnip/, options: [{ to: 'extra carrots', x: 1 }, { to: 'swede', x: 1, how: 'Cut swede smaller, about 2 cm, and start it 10 minutes before the rest.' }, { to: 'sweet potato', x: 1, how: 'Check sweet potato 10 minutes early.' }] },
+  { re: /carrot/, options: [{ to: 'parsnips', x: 1 }, { to: 'swede', x: 1, how: 'Cut swede smaller, about 2 cm, because it takes longer.' }, { to: 'sweet potato', x: 1, how: 'Check sweet potato 10 minutes early.' }] },
+  { re: /honey|maple/, options: [{ to: 'maple syrup, golden syrup or honey', x: 1 }, { to: 'brown sugar', x: 1 }, { to: 'marmalade', x: 1, how: 'Warm the marmalade first so it runs.' }] },
+  { re: /tomato/, options: [{ to: 'larger tomatoes, chopped', x: 1 }] },
+  { re: /spinach/, options: [{ to: 'kale', x: 1, how: 'Take out the stalks and cook kale for 3 to 4 minutes longer.' }, { to: 'frozen spinach', x: 1, how: 'Thaw it and squeeze it dry first.' }] },
+  { re: /silken tofu/, has: ['soya'], options: [{ to: 'thick plain yoghurt', x: 1, a: ['milk'], how: 'Stir yoghurt in off the heat so it doesn\'t split.' }, { to: 'cannellini beans, drained', x: 1, how: 'Add a splash more liquid when you blend.' }] },
+  { re: /tofu/, has: ['soya'], options: [{ to: 'tempeh', x: 1, a: ['soya'] }, { to: 'paneer', x: 1, a: ['milk'] }, { to: 'drained chickpeas', how: 'Use one 400 g can for each block of tofu.' }] },
+  { re: /what the cluck/, has: ['soya'], options: [{ to: 'extra firm tofu, torn into pieces', x: ['', 1, 'blocks'], a: ['soya'], how: 'Press the tofu dry first, and fry it for 5 minutes longer.' }, { to: 'seitan pieces', x: 1, a: ['wheat'] }] },
+  { re: /chickpea|cannellini/, options: [{ to: 'any other tinned white beans', x: 1 }] },
+  { re: /lemon/, options: [{ to: 'bottled lemon juice', x: ['', 3, 'tbsp'] }, { to: 'lime', x: 1.5 }, { to: 'white wine vinegar', x: ['', 1.5, 'tbsp'] }] },
+  { re: /soy sauce/, has: ['soya', 'wheat'], options: [{ to: 'tamari', x: 1, a: ['soya'] }, { to: 'Worcestershire sauce', x: 0.5, a: ['fish', 'barley'], how: 'Add a pinch of salt as well.' }] },
+  { re: /gochujang/, has: ['soya', 'wheat'], options: [{ to: 'sriracha', x: 0.75, how: 'Add a teaspoon of brown sugar, and miso if you have it.' }] },
+  { re: /courgette/, options: [{ to: 'marrow, seeds removed', x: 1 }, { to: 'aubergine', x: 1, how: 'Cook aubergine for 5 minutes longer.' }] },
+  { re: /bok choy/, options: [{ to: 'spring greens or savoy cabbage', x: 1, how: 'Shred it and fry for 3 minutes longer.' }, { to: 'tenderstem broccoli', x: ['', 80, 'g'] }] },
+  { re: /broccoli/, options: [{ to: 'tenderstem broccoli', how: 'Cook tenderstem for a minute less.' }, { to: 'cauliflower', x: 0.5, how: 'Cook cauliflower for 2 to 3 minutes longer.' }] },
+  { re: /banana/, options: [{ to: 'apple sauce', x: ['', 100, 'g'], how: 'It is less sweet than banana, so add a date or a little syrup.' }] },
+  { re: /\boats\b/, has: ['oats'], options: [{ to: 'cooked quinoa or rice', x: 1 }, { to: 'rice flakes', x: 1 }] },
+  { re: /vanilla/, options: [{ to: 'maple syrup', x: 1 }, OUT('Leave the vanilla out.')] },
+  { re: /rice cakes/, options: [{ to: 'puffed rice cereal', how: 'About 10 g replaces each rice cake.' }, { to: 'porridge oats', a: ['oats'], how: 'About 10 g replaces each rice cake.' }] },
+  { re: /\bdates\b/, options: [{ to: 'dried apricots or prunes', x: 1 }, { to: 'maple syrup', x: ['', 1, 'tbsp'], how: 'Use less of the other liquid.' }] },
+  { re: /pb&j/, has: ['peanuts'], options: [{ to: 'peanut butter', a: ['peanuts'] }, OUT('Leave the powder out.')] },
+  { re: /pasta|macaroni/, has: ['wheat'], options: [{ to: 'any other pasta shape', x: 1, a: ['wheat'], how: 'Boil it for the time on its own packet.' }, { to: 'gluten-free pasta', x: 1, how: 'Boil it for the time on its own packet and rinse it so it doesn\'t stick.' }] },
+  { re: /\bpeas\b/, options: [{ to: 'frozen sweetcorn', x: 1 }, { to: 'edamame beans', x: 1, a: ['soya'] }] },
+  { re: /sprouts/, options: [{ to: 'finely shredded cabbage', x: 1 }] },
+  { re: /cucumber/, options: [{ to: 'radish or raw courgette', x: 1 }] },
+  { re: /sesame seeds/, has: ['sesame'], options: [{ to: 'sunflower or pumpkin seeds, chopped', x: 1 }, OUT('Leave the seeds out, and use a little oil in the pan.')] },
+  { re: /rice paper/, options: [{ to: 'dumpling wrappers', x: 1, a: ['wheat'], how: 'Seal with water. Fry until golden underneath, add a splash of water and cover for 4 minutes to steam.' }] },
+  { re: /sweet chili/, options: [{ to: 'honey with chilli flakes', x: 1 }, { to: 'ketchup with sriracha', x: 1 }] },
+  { re: /oregano/, options: [{ to: 'dried mixed herbs or basil', x: 1 }] },
+  { re: /chilli flakes/, options: [{ to: 'cayenne or chilli powder', x: 0.5 }, { to: 'fresh chilli, chopped' }] },
+  { re: /salmon wellington/, has: ['fish', 'crustaceans', 'wheat', 'milk', 'egg', 'mustard'], options: [
+    { to: 'another frozen fish or veggie Wellington', a: ['check its box'], how: 'Follow the time and temperature on its own box. The times in this plan are only for the Specially Selected one.' }] },
+  { re: /flaky sea salt/, options: [{ to: 'pinch of ordinary salt' }, OUT('Leave the salt off the top.')] },
+  { re: /pepper$/, options: [{ to: 'salt and white pepper', how: 'White pepper is hotter, so use half as much.' }] },
+  { re: /^(pinch of )?salt$/, options: [{ to: 'sea salt', how: 'Flaky sea salt is lighter, so use a little more.' }] }
 ];
-function swapsFor(name) { const n = norm(name); return (SWAPS.find(([re]) => re.test(n)) || [])[1] || null; }
-function swapPicked(name) { return (store.ui.swaps || {})[norm(name)] || ''; }
-let openSwap = ''; // `${place}|${ingredient}` of the list that is showing
-function swapButton(place, name, label) {
-  if (!swapsFor(name)) return label ? `<span class="need-chip">${label}</span>` : '';
-  return `<button type="button" class="${label ? 'need-chip' : 'swap-btn'}" data-swap="${esc(`${place}|${norm(name)}`)}" aria-expanded="${openSwap === `${place}|${norm(name)}`}">${label || 'Swap'}</button>`;
+function swapRule(r, name) {
+  const n = norm(name);
+  return SWAPS.find((s) => s.re.test(n) && !(s.not && s.not.test(n)) && (!s.only || s.only.includes(r.id)));
 }
-function swapPanel(place, name) {
-  const list = swapsFor(name);
-  if (!list || openSwap !== `${place}|${norm(name)}`) return '';
-  return `<div class="swap-panel"><b>No ${esc(name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase()))}? Use one of these:</b>
-    ${list.map((s) => `<button type="button" data-pick="${esc(norm(name))}" data-swap-text="${esc(s)}" aria-pressed="${swapPicked(name) === s}">${esc(s)}</button>`).join('')}
-    <span class="tl-info">Tap one to show it in your steps. Tap it again to undo. Check labels for allergies.</span></div>`;
+function swapOptions(r, name) { return (swapRule(r, name)?.options || []).filter((o) => !o.only || o.only.includes(r.id)); }
+const swapId = (r, name) => `${r.id}|${norm(name)}`;
+function swapPicked(r, name) { const to = (store.ui.swaps || {})[swapId(r, name)]; return to === undefined ? null : swapOptions(r, name).find((o) => o.to === to) || null; }
+function swapHow(r, o) { return !o || !o.how ? '' : typeof o.how === 'string' ? o.how : o.how[r.id] || ''; }
+{ // the first version saved a swap by ingredient alone, as a sentence
+  const saved = store.ui.swaps || {};
+  Object.keys(saved).filter((k) => !k.includes('|')).forEach((k) => {
+    RECIPES.forEach((r) => (r.ingredients || []).forEach((i) => {
+      if (!i.item || norm(i.item) !== k) return;
+      const o = swapOptions(r, i.item).find((x) => x.to && norm(saved[k]).includes(norm(x.to)));
+      if (o) saved[swapId(r, i.item)] = o.to;
+    }));
+    delete saved[k];
+  });
 }
-function swapNote(name) { const s = swapPicked(name); return s ? ` <span class="swapped">Using instead: ${esc(s)}</span>` : ''; }
+/* Which allergens a swap brings in, and which it takes out of the whole recipe. */
+function swapAllergens(r, name, o) {
+  const has = swapRule(r, name).has || [], now = o.a || [];
+  const others = new Set((r.ingredients || []).filter((i) => i.item && norm(i.item) !== norm(name)).flatMap((i) => swapPicked(r, i.item)?.a || swapRule(r, i.item)?.has || []));
+  const adds = now.filter((a) => !has.includes(a) && !a.startsWith('check'));
+  const check = now.filter((a) => a.startsWith('check'));
+  const gone = has.filter((a) => !now.includes(a) && !others.has(a) && !check.length);
+  return [adds.length ? `Adds ${listWords(adds)}` : '', gone.length ? `No ${listWords(gone)} left in the recipe` : '', ...check.map((c) => `Allergens: ${c}`)].filter(Boolean).join('. ');
+}
 
 /* ---------------------------------------------------------------------------
  * How many are eating: a child counts as half an adult portion.
@@ -2118,49 +2313,112 @@ function scaleOf(r) {
   return r.batch ? Math.ceil(f * r.batch - 1e-9) / r.batch : f;
 }
 const FRACTIONS = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+const NUMBER = /(\d+(?:\.\d+)?)([¼½¾⅓⅔])?|([¼½¾⅓⅔])/g;
+const numberOf = (m, n, f1, f2) => (+n || 0) + (FRACTIONS[f1 || f2] || 0);
+const unitOf = (qty) => (/[\d¼½¾⅓⅔]\s*(kg|g|ml|tbsp|tsp|cups?|head)\b/.exec(qty) || [])[1] || '';
+/* One number in kitchen-friendly steps for its unit. */
+function niceNumber(v, unit) {
+  if (unit === 'g' || unit === 'ml') return String(v > 100 ? Math.round(v / 10) * 10 : Math.max(5, Math.round(v / 5) * 5));
+  if (/^(tbsp|tsp|cups?|head)$/.test(unit)) { // to the nearest quarter below 1 and half above
+    const q = v < 1 ? Math.max(0.25, Math.round(v * 4) / 4) : Math.round(v * 2) / 2, w = Math.floor(q);
+    return (w || '') + ({ 0.25: '¼', 0.5: '½', 0.75: '¾' }[q - w] || '');
+  }
+  return String(Math.max(1, Math.round(v)));
+}
 function scaleQty(qty, f) {
   if (!qty || f === 1) return qty;
-  const kilos = /\bkg\b/.test(qty);
-  const unit = (/[\d¼½¾⅓⅔]\s*(kg|g|ml|tbsp|tsp|cups?)\b/.exec(qty) || [])[1];
-  const out = qty.replace(/(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?/g, (m, n, fr) => {
-    if (!m) return m;
-    const v = ((+n || 0) + (FRACTIONS[fr] || 0)) * f;
-    if (kilos) return String(v < 1 ? Math.max(50, Math.round(v * 20) * 50) : +v.toFixed(1));
-    if (unit === 'g' || unit === 'ml') return String(v > 100 ? Math.round(v / 10) * 10 : Math.max(5, Math.round(v / 5) * 5));
-    if (unit) { // spoons and cups, to the nearest quarter below 1 and half above
-      const q = v < 1 ? Math.max(0.25, Math.round(v * 4) / 4) : Math.round(v * 2) / 2, w = Math.floor(q);
-      return (w || '') + ({ 0.25: '¼', 0.5: '½', 0.75: '¾' }[q - w] || '') || '0';
-    }
-    return String(Math.max(1, Math.round(v)));
-  });
-  return kilos && !/^\d(\.\d)? /.test(out) ? out.replace('kg', 'g') : out;
+  const unit = unitOf(qty);
+  if (unit === 'kg') {
+    const all = [...qty.matchAll(NUMBER)].map((m) => numberOf(...m) * f), small = all.every((v) => v < 1);
+    return `${all.map((v) => (small ? Math.max(50, Math.round(v * 20) * 50) : +v.toFixed(1))).join('–')} ${small ? 'g' : 'kg'}`;
+  }
+  return qty.replace(NUMBER, (...m) => niceNumber(numberOf(...m) * f, unit));
 }
 function qtyFor(r, i) { return i.weighed && r.weight ? `${weightChoice(r).kg} kg` : scaleQty(i.qty, scaleOf(r)); }
+/* The amount of a swap that matches the original amount, or '' if it can't be worked out. */
+function swapQty(r, i, o) {
+  if (!i.qty || !o.x || !o.to) return '';
+  if (typeof o.x === 'number') return scaleQty(i.qty, scaleOf(r) * o.x);
+  const nums = [...i.qty.matchAll(NUMBER)].map((m) => numberOf(...m));
+  const rule = (Array.isArray(o.x[0]) ? o.x : [o.x]).find((x) => x[0] === unitOf(i.qty));
+  if (!rule || !nums.length) return '';
+  const v = Math.max(...nums) * scaleOf(r) * rule[1];
+  return `${niceNumber(v, rule[2])}${rule[2] ? ` ${rule[2]}` : ''}`;
+}
+/* What is really being used for an ingredient: {name, qty, was} after any swap. */
+function using(r, i) {
+  const o = swapPicked(r, i.item), was = [qtyFor(r, i), i.item].filter(Boolean).join(' ');
+  if (!o) return { name: i.item, qty: qtyFor(r, i), note: i.note };
+  return { name: o.to || 'nothing', qty: swapQty(r, i, o), was, out: !o.to, o };
+}
+
+let openSwap = ''; // `${place}|${ingredient}` of the list that is showing
+/* A button that opens the swaps. uses: [{ r, i }], more than one when several dishes share the item. */
+function swapButton(place, key, uses, label) {
+  if (!uses.some(({ r, i }) => swapOptions(r, i.item).length)) return label ? `<span class="need-chip">${label}</span>` : '';
+  const id = `${place}|${key}`;
+  return `<button type="button" class="${label ? 'need-chip' : 'swap-btn'}" data-swap="${esc(id)}" aria-expanded="${openSwap === id}">${label || 'Swap'}</button>`;
+}
+function swapPanel(place, key, uses) {
+  if (openSwap !== `${place}|${key}`) return '';
+  return `<div class="swap-panel">${uses.map(({ r, i }) => {
+    const list = swapOptions(r, i.item), now = swapPicked(r, i.item);
+    if (!list.length) return '';
+    const pick = (to, on, main, more) => `<button type="button" data-pick="${esc(swapId(r, i.item))}" data-to="${esc(to)}" aria-pressed="${on}"><b>${main}</b>${more}</button>`;
+    return `<b>${uses.length > 1 ? esc(r.title) : `Instead of ${esc(i.item)}`}</b>
+      ${pick('*', !now, `Keep ${esc([qtyFor(r, i), i.item].filter(Boolean).join(' '))}`, '')}
+      ${list.map((o) => pick(o.to, now === o, o.to ? esc([swapQty(r, i, o), o.to].filter(Boolean).join(' ')) : 'Leave it out',
+        `${swapHow(r, o) ? `<span>${esc(o.soak ? `${o.soak.do} That takes ${timeLabel(o.soak.mins)}. ${swapHow(r, o)}` : swapHow(r, o))}</span>` : ''}${swapAllergens(r, i.item, o) ? `<span class="allergy">${esc(swapAllergens(r, i.item, o))}</span>` : ''}`)).join('')}`;
+  }).join('')}</div>`;
+}
 function vegEach() { const n = store.veg.length; return portions() && n ? `about ${Math.max(20, Math.round(portions() * 80 / n / 10) * 10)} g` : ''; }
 function findIngredient(r, start) {
   const list = (r.ingredients || []).filter((i) => i.item);
   return list.find((i) => norm(i.item) === start) || list.find((i) => norm(i.item).startsWith(start));
 }
+function neededFor(r, needs) { return (needs || []).map((n) => findIngredient(r, n)).filter(Boolean); }
+function swapLine(r, i) { return `<span class="swapped">Swap: ${esc(swapHow(r, swapPicked(r, i.item)))}</span>`; }
 /* The amounts line under a step, each one a button if there are swaps for it. */
 function needsHtml(it) {
   if (it.vegCut) return `<span class="needs"><span class="need-chip">${vegEach() ? `${vegEach()} of each veg` : 'about 80 g of raw veg per person in total'}</span></span>`;
-  const found = (it.needs || []).map((n) => findIngredient(it.recipe, n)).filter(Boolean);
+  const r = it.recipe, found = r ? neededFor(r, it.needs) : [];
   if (!found.length) return '';
-  const place = it.key;
-  return `<span class="needs">${found.map((i) => swapButton(place, i.item, `${qtyFor(it.recipe, i) ? `<b>${esc(qtyFor(it.recipe, i))}</b> ` : ''}${esc(i.item)}`)).join('')}</span>
-    ${found.map((i) => swapPanel(place, i.item) + (swapPicked(i.item) ? `<span class="tl-info">${esc(i.item)}:${swapNote(i.item)}</span>` : '')).join('')}`;
+  const chip = (i) => {
+    const u = using(r, i);
+    return u.out ? `<s>${esc(u.was)}</s>` : `${u.qty ? `<b>${esc(u.qty)}</b> ` : ''}${esc(u.name)}${u.was ? ` <i>instead of ${esc(u.was)}</i>` : ''}`;
+  };
+  return `<span class="needs">${found.map((i) => swapButton(it.key, norm(i.item), [{ r, i }], chip(i))).join('')}</span>
+    ${(it.hows || []).map((i) => swapLine(r, i)).join('')}${found.map((i) => swapPanel(it.key, norm(i.item), [{ r, i }])).join('')}`;
+}
+/* On a recipe page: puts each swap's instructions under the first step that mentions the ingredient. */
+function stepSwaps(r) {
+  const steps = stepList(r), by = {};
+  (r.ingredients || []).filter((i) => i.item && swapPicked(r, i.item)).forEach((i) => {
+    const o = swapPicked(r, i.item);
+    const words = norm(i.item).replace(/\(.*?\)/g, '').split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(large|small|fresh|chopped|melted|chestnut|english|mature|cooking|dried|plain|white|splash|pinch)$/.test(w));
+    const at = steps.find((s) => words.some((w) => norm(s.text).includes(w.replace(/s$/, '')))) || steps[0];
+    const text = `${o.to ? `Use ${[swapQty(r, i, o), o.to].filter(Boolean).join(' ')} instead of ${i.item}. ` : ''}${o.soak ? `${timeLabel(o.soak.mins)} before: ${o.soak.do} ` : ''}${swapHow(r, o)}`;
+    (by[at.key] = by[at.key] || []).push(`<span class="swapped">Swap: ${esc(text.trim())}</span>`);
+  });
+  return by;
 }
 
 /* One shopping list: the same item in two dishes becomes one line. */
 function combinedIngredients(dishes) {
   const items = new Map();
-  dishes.forEach((r) => [...(r.veg ? VEG.filter((v) => store.veg.includes(v.id)).map((v) => ({ item: v.name, note: v.cut, qty: vegEach() })) : []), ...(r.ingredients || [])].forEach((i) => {
-    if (i.group) return;
-    const o = typeof i === 'string' ? { item: i } : i;
-    const key = norm(o.item);
-    if (!items.has(key)) items.set(key, { key, name: o.item, uses: [] });
-    items.get(key).uses.push({ qty: qtyFor(r, o), note: o.note, dish: r.title });
-  }));
+  const put = (name, use) => {
+    const key = norm(name);
+    if (!items.has(key)) items.set(key, { key, name, uses: [] });
+    items.get(key).uses.push(use);
+  };
+  dishes.forEach((r) => {
+    if (r.veg) VEG.filter((v) => store.veg.includes(v.id)).forEach((v) => put(v.name, { qty: vegEach(), note: v.cut, dish: r.title }));
+    (r.ingredients || []).forEach((x) => {
+      if (x.group) return;
+      const i = typeof x === 'string' ? { item: x } : x, u = using(r, i);
+      put(u.out ? `No ${i.item}` : u.name, { qty: u.qty, note: u.was && !u.out ? `instead of ${u.was}` : u.note, dish: r.title, r, i });
+    });
+  });
   return [...items.values()].map((it) => {
     const parts = it.uses.map((u) => /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i.exec(u.qty || ''));
     const same = parts.every((p) => p && p[2] === parts[0][2]);
@@ -2169,7 +2427,7 @@ function combinedIngredients(dishes) {
     const notes = it.uses.length > 1
       ? it.uses.map((u) => `${u.dish}${u.qty ? ': ' + u.qty : ''}${u.note ? ', ' + u.note : ''}`).join('; ')
       : [it.uses[0].note, it.uses[0].dish].filter(Boolean).join('; ');
-    return { key: it.key, name: it.name, qty, notes };
+    return { key: it.key, name: it.name, qty, notes, uses: it.uses.filter((u) => u.r) };
   });
 }
 
@@ -2222,7 +2480,23 @@ function timelineItems(plan, serve) {
     if (s.out && x.to > 0) list.push({ key: `${x.dish.id}:${x.k}:out`, t: at(x.to), order: 0, dish: x.dish.title, text: s.out });
     else if (s.out) list.push({ key: `${x.dish.id}:${x.k}:out`, t: serve, order: 0, dish: x.dish.title, text: s.out });
   });
-  return list.sort((a, b) => a.t - b.t || a.order - b.order);
+  list.sort((a, b) => a.t - b.t || a.order - b.order);
+  // A swap's instructions go on the last step that uses it, and any soaking goes in ahead of the first
+  const told = new Set(), soaks = [];
+  [...list].reverse().filter((x) => x.recipe).forEach((x) => {
+    x.hows = neededFor(x.recipe, x.needs).filter((i) => {
+      const id = swapId(x.recipe, i.item), o = swapPicked(x.recipe, i.item);
+      if (o?.soak) {
+        const old = soaks.find((s) => s.key === `${id}:soak`), t = x.t - o.soak.mins * MIN;
+        if (old) old.t = t;
+        else soaks.push({ key: `${id}:soak`, t, order: 2, dish: x.dish, text: o.soak.do, info: `${timeLabel(o.soak.mins)}, until ${clock(x.t)}`, mins: o.soak.mins, cooking: true, extra: true });
+      }
+      if (told.has(id) || !swapHow(x.recipe, o)) return false;
+      told.add(id);
+      return true;
+    });
+  });
+  return list.concat(soaks).sort((a, b) => a.t - b.t || a.order - b.order);
 }
 
 function peopleNote(dishes) {
@@ -2329,7 +2603,7 @@ function renderMeal() {
     <details class="section need" ${store.ui.need ? 'open' : ''}>
       <summary>Everything you need <span class="hint">all ${dishes.length} dish${dishes.length === 1 ? '' : 'es'} together</span></summary>
       <ul class="ing-list">${combinedIngredients(dishes).map((i) => `<li><label><input type="checkbox" data-need="${esc(i.key)}" ${meal.ing[i.key] ? 'checked' : ''}>
-        <span>${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.name)} <span class="ing-note">(${esc(i.notes)})</span>${swapNote(i.name)}</span></label>${swapButton('need', i.name)}${swapPanel('need', i.name)}</li>`).join('')}</ul>
+        <span>${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.name)} <span class="ing-note">(${esc(i.notes)})</span></span></label>${swapButton('need', i.key, i.uses)}${swapPanel('need', i.key, i.uses)}</li>`).join('')}</ul>
       <p class="ing-note">As written, makes: ${dishes.filter((r) => r.serves && !r.veg && scaleOf(r) === 1).map((r) => `${esc(r.title)}, ${esc(r.serves)}`).join('; ')}.</p>
     </details>
     <section class="section" aria-labelledby="tlH">
@@ -2363,10 +2637,11 @@ document.addEventListener('click', (e) => {
   if (b.dataset.swap) openSwap = openSwap === b.dataset.swap ? '' : b.dataset.swap;
   else {
     const swaps = store.ui.swaps = store.ui.swaps || {};
-    if (swaps[b.dataset.pick] === b.dataset.swapText) delete swaps[b.dataset.pick]; else swaps[b.dataset.pick] = b.dataset.swapText;
+    if (b.dataset.to === '*') delete swaps[b.dataset.pick]; else swaps[b.dataset.pick] = b.dataset.to;
     saveStore();
+    if (openSwap.startsWith('need|')) openSwap = ''; // that line may now have another name
   }
-  const y = window.scrollY, again = b.dataset.swap ? `[data-swap="${b.dataset.swap}"]` : `[data-swap-text="${b.dataset.swapText}"]`;
+  const y = window.scrollY, again = b.dataset.swap ? `[data-swap="${b.dataset.swap}"]` : `[data-pick="${b.dataset.pick}"][data-to="${b.dataset.to}"]`;
   if (!$('mealView').hidden) renderMeal(); else renderRecipe(RECIPES.find((r) => r.id === decodeURIComponent(location.hash.slice(1))));
   document.querySelector(again)?.focus({ preventScroll: true });
   window.scrollTo(0, y);
