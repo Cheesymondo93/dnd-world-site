@@ -14,3 +14,5 @@ scripts here; its words (key items, rules, gifts, Journey scenes) are written by
 4. `node show.js <game> [area]` prints the result, to check against a walkthrough. `node show.js <game> battles` prints the teams.
 5. Write the hand half (see `platinum.js`; shared wording is in `shared.js`), add the game to `games.js` (bump `V`), give it a theme in
    `THEMES` (`nuzlocke-diary.html`) and `themes.css`, and add its name to the Nuzlocke card in `game-guides.html`.
+
+Pokémon Shield is the exception: `sword.js` is older than these scripts, so `shield.py` makes Shield's tables from it (see the note at its top).
