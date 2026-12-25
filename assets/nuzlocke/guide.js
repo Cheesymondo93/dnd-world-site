@@ -262,7 +262,7 @@ const Guide = (() => {
   function battleCard(b) {
     const cap = levelCap(), big = cap && cap.battle.id !== b.id ? cap.battle : null, ms = battleMons(b);
     return `<section class="nx"><span class="nx-k">Next battle</span><h2>${esc(b.who)}</h2><p>${esc(b.at)} · strongest is Lv ${battleTop(b)}</p>
-      ${sprites([...new Set(ms.map((m) => m.k))])}${!playerStarterType() && ms.some((m) => m.vs) ? '<p class="note">The team depends on your first partner.</p>' : ''}
+      ${sprites([...new Set(ms.map((m) => m.k))])}${!rivalKey() && ms.some((m) => m.vs) ? `<p class="note">${G.rivalPath ? G.rivalPath.head(null) : 'The team depends on your first partner.'}</p>` : ''}
       ${big ? `<p class="note">Next big one: <b>${esc(big.who)}</b>, ${esc(big.at)}.</p>` : ''}
       <div class="toolbar"><button class="btn primary" data-guide="battle" data-v="${b.id}">Plan this battle</button><button class="btn" data-guide="won" data-v="${b.id}">I won!</button></div></section>`;
   }

@@ -82,3 +82,34 @@ def gb_party(repo, group, n):
         k = {'FARFETCH_D': 'farfetchd', 'MR__MIME': 'mr-mime'}.get(k) or sp(k)
         out.append({'k': k, 'l': int(l), **({'m': [x.replace('PSYCHIC_M', 'PSYCHIC') for x in mv if x != 'NO_MOVE']} if mv else {})})
     return out
+
+
+def rb_party(repo, group, n, lone=None, slots=None):
+    """pokered, pokeyellow: team number n of <group>Data in data/trainers/parties.asm. Everyone knows the last four moves learned by
+    that level. lone = (Pokémon, move) for Red and Blue's Gym Leaders; slots = [(Pokémon, slot, move)]; all counted from 1."""
+    read = lambda f: open(os.path.join(repo, f), encoding='utf-8').read()
+    body = re.search(r'^' + group + r'Data:\n(.*?)(?=^\w+Data:|\Z)', read('data/trainers/parties.asm'), re.S | re.M).group(1)
+    row = [x.strip() for x in re.findall(r'^\s*db (.+?)(?:;.*)?$', body, re.M)[n - 1].split(',')]
+    assert row.pop() == '0', row
+    team = [(int(row[i]), row[i + 1]) for i in range(1, len(row), 2)] if row[0] == '$FF' else [(int(row[0]), k) for k in row[1:]]
+    out = []
+    for l, k in team:
+        name = k.lower().replace('_', '')
+        mv = [x for x in re.findall(r'\w+', re.search(r'db (.+?) *; level 1 learnset', read(f'data/pokemon/base_stats/{name}.asm')).group(1)) if x != 'NO_MOVE']
+        learn = re.search(r'^' + name + r'EvosMoves:.*?; Learnset\n(.*?)db 0\n', read('data/pokemon/evos_moves.asm'), re.S | re.M | re.I).group(1)
+        for at, m in re.findall(r'db (\d+), (\w+)', learn):
+            if int(at) <= l and m not in mv: mv = (mv + [m])[-4:]
+        out.append({'k': {'mrmime': 'mr-mime', 'nidoranm': 'nidoran-m', 'nidoranf': 'nidoran-f'}.get(name, name), 'l': l, 'm': mv})
+    for i, slot, m in ([(lone[0], 3, lone[1])] if lone else []) + list(slots or []):
+        out[i - 1]['m'][slot - 1:slot] = [m]
+    for x in out: x['m'] = [m.replace('PSYCHIC_M', 'PSYCHIC') for m in dict.fromkeys(x['m'])]
+    return out
+
+
+def yellow_moves(repo):
+    """pokeyellow: {(trainer class, team number): [(Pokémon, slot, move)]} from data/trainers/special_moves.asm"""
+    out = {}
+    for block in re.split(r'\n\s*db 0\n', open(os.path.join(repo, 'data/trainers/special_moves.asm'), encoding='utf-8').read()):
+        head = re.search(r'db ([A-Z]\w*), (\d+)', block)
+        if head: out[head.group(1), int(head.group(2))] = [(int(a), int(b), m) for a, b, m in re.findall(r'db (\d+), (\d+), (\w+)', block)]
+    return out

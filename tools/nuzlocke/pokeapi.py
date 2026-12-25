@@ -81,6 +81,9 @@ class Dex:
             for gen in sorted(g, reverse=True):  # nearest generation last, so it wins
                 for r in g[gen]:
                     cur[p][r['stat_id']] = r['base_stat']
+        if self.gen == 1:  # one Special stat, listed under both
+            for v in cur.values():
+                if '9' in v: v['4'] = v['5'] = v['9']
         self.stats = {p: '/'.join(v[s] for s in '123456') for p, v in cur.items() if all(s in v for s in '123456')}
 
     def _moves(self):
