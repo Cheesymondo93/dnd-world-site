@@ -8,6 +8,12 @@
  * A game file's DEX adds a species? Add its key to one line here (anything missing falls back to its type). */
 window.KEEP_MARKS = (() => {
   const PRINTS = {
+    'paw|#c25a3a|fluffy paw print': 'growlithe-hisui',
+    'orb|#c98a4a|round, crackling print': 'voltorb-hisui electrode-hisui',
+    'fin|#4a4a6a|spiky little fin print': 'qwilfish-hisui',
+    'claw|#8a6fae|sharp little claw print': 'sneasel-hisui',
+    'paw|#b8b0b8|chilly paw print': 'zorua-hisui',
+    'drip|#a89ac0|sticky puddle print': 'sliggoo-hisui',
     'paw|#6fae4e|paw print': 'sprigatito floragato meowscarada',
     'claw|#e0a030|paw print with little claws': 'pawmi pawmo pawmot',
     'claw|#5a5560|paw print with little claws': 'maschiff mabosstiff greavard houndstone',
@@ -202,6 +208,22 @@ window.KEEP_MARKS = (() => {
     'feet|#5b8a80|two tiny footprints': 'elgyem beheeyem'
   };
   const TOKENS = {
+    'fur|#c25a3a,#f0e0c0|a tuft of fiery mane': 'arcanine-hisui',
+    'fur|#5a4a7a,#d06a9a|a tuft of ghostly fluff': 'typhlosion-hisui',
+    'shell|#2f3a5a,#c23a3a|a chip of dark seashell armour': 'samurott-hisui',
+    'leaf|#7fae4a,#d06a9a|a leaf from its dancing skirt': 'lilligant-hisui',
+    'fur|#e8e4ea,#c23a4a|a cold white tuft': 'zoroark-hisui',
+    'feather|#e4e0ec,#6a5aa0|a pale feather': 'braviary-hisui',
+    'shell|#8a8aa0,#6a6a80|a flake of iron shell': 'goodra-hisui',
+    'rock|#b8d4e0,#6a8a9a|a chip of frozen rock': 'avalugg-hisui',
+    'feather|#c25a3a,#7a3a2a|a red-brown feather': 'decidueye-hisui',
+    'antler|#c9a070,#8a6a4a|a piece of shed antler': 'wyrdeer',
+    'rock|#7a6a52,#4a3f30|a chip of stone axe': 'kleavor',
+    'fur|#8a6a4a,#5a4030|a tuft of peaty fur': 'ursaluna',
+    'scale|#3a4a3a,#c23a3a|a ghostly scale': 'basculegion',
+    'claw|#8a6fae,#c23a5a|a shed claw': 'sneasler',
+    'tusk|#3a3a52,#6a6a8a|a broken spine': 'overqwil',
+    'silk|#e88ab0,#f4c8d8|a ribbon of pink cloud': 'enamorus',
     'horn|#7a5a42,#d8c0a0|a chip of horn': 'tauros-paldea-combat-breed tauros-paldea-blaze-breed tauros-paldea-aqua-breed',
     'fang|#e0502f,#ffd0a0|a warm lost tooth': 'skeledirge scovillain',
     'feather|#2f7fc8,#8fe0f0|a dancer’s feather': 'quaquaval',
