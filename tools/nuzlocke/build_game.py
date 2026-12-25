@@ -22,6 +22,9 @@ dex = Dex(args.pokeapi, cfg.VERSION, cfg.DEXMAX, getattr(cfg, 'REGION', None), g
 enc = Encounters(dex, cfg.CONDS)
 for place, k in getattr(cfg, 'DROP', ()):  # one-off battles that PokeAPI files under wild Pokémon
     for meth in enc.at[place]: enc.at[place][meth] = [x for x in enc.at[place][meth] if x[0] != k]
+for a, z in getattr(cfg, 'MERGE', {}).items():  # methods to list together
+    for place in enc.at:
+        if a in enc.at[place]: enc.at[place][z] += enc.at[place].pop(a)
 stage_no = {s: i for i, s in enumerate(cfg.STAGES)}
 later = lambda *s: max(s, key=lambda x: stage_no[x])
 used = set()
@@ -53,8 +56,8 @@ def area(line, dlc):
             if meth in getattr(cfg, 'NO_RATES', ()):
                 for x in ('r', 'wr'): gs[-1].pop(x, None)
     allp = [p for _, ps in parts for p in ps]
-    for on, m, label, gate in cfg.SPECIAL:
-        g = enc.extra_species(allp, 'walk', on)
+    for on, m, label, gate, *by in cfg.SPECIAL:
+        g = enc.extra_species(allp, by[0] if by else 'walk', on)
         if g: gs.append(OrderedDict(m=m, l=label, lv=g['lv'], gate=gate, k=g['k']))
     for g in getattr(cfg, 'ADD', {}).get(key, []):
         gs.insert(g.get('_at', len(gs)), OrderedDict((k, v) for k, v in g.items() if k != '_at'))
