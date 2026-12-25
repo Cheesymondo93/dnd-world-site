@@ -8,7 +8,9 @@ csv.field_size_limit(10**9)
 
 
 class Dex:
-    def __init__(self, folder, version, dexmax):
+    def __init__(self, folder, version, dexmax, region=None, extra=()):
+        """region: (suffix, 'Alolan', region id) when every wild Pokémon with a form from there has it, whatever PokeAPI says.
+        extra: {pokemon identifier: name} for forms that need their own entry, such as a boss with other types."""
         self.folder = folder
         rows = self.rows
         vs = {r['identifier']: r for r in rows('versions')}
@@ -30,6 +32,21 @@ class Dex:
                 if r['is_default'] == '1':
                     self.pid[r['species_id']] = r['id']
         self.name = self.names('pokemon_species_names', 'pokemon_species_id')
+        self.no = {i: int(i) for i in self.species}  # National Dex number
+        self.region = region
+        self.regional = set()
+        by_id = {r['identifier']: r for r in rows('pokemon')}
+        if region:
+            for i, r in self.species.items():
+                f = by_id.get(f"{r['identifier']}-{region[0]}")
+                if f:
+                    self.regional.add(i)
+                    self.key[i], self.pid[i], self.name[i] = f['identifier'], f['id'], f'{region[1]} {self.name[i]}'
+        for k, n in dict(extra).items():
+            f = by_id[k]
+            self.no[f['id']] = int(f['species_id'])
+            self.species[f['id']] = {**self.species[f['species_id']], 'id': f['id'], 'identifier': k, 'evolves_from_species_id': ''}
+            self.key[f['id']], self.pid[f['id']], self.name[f['id']] = k, f['id'], n
         self._types(); self._stats(); self._moves(); self._abilities(); self._evolutions()
 
     def rows(self, f):
@@ -122,11 +139,13 @@ class Dex:
         pick = {}
         for r in self.rows('pokemon_evolution'):
             sp = r['evolved_species_id']
-            if sp not in self.species or self.order.get(r['version_group_id'], 999) > self.now or r['region_id']:
+            if sp not in self.species or self.order.get(r['version_group_id'], 999) > self.now or (r['region_id'] and not (self.region and r['region_id'] == str(self.region[2]))):
                 continue
             pick.setdefault(sp, []).append(r)
         self.evo = {}
         for sp, rs in pick.items():
+            if sp in self.regional:  # its own way of evolving, where it has one
+                rs = [r for r in rs if self.gen_of[r['version_group_id']] == self.gen] or rs
             best = max(self.gen_of[r['version_group_id']] for r in rs if r['location_id']) if any(r['location_id'] for r in rs) else None
             r = next((x for x in rs if x['location_id'] and self.gen_of[x['version_group_id']] == best), rs[0])
             t, bits, use = trig[r['evolution_trigger_id']], [], []
@@ -168,14 +187,14 @@ class Dex:
     def tables(self, evo_text, drop=()):
         fam, seen = {}, {}
         dex, stats, learn, evo_how, evo_lv, used = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict(), set()
-        order = sorted(self.species.values(), key=lambda r: int(r['id']))
+        order = sorted(self.species.values(), key=lambda r: (self.no[r['id']], int(r['id'])))
         for r in order:
             c = r['evolution_chain_id']
             fam[r['id']] = seen.setdefault(c, len(seen) + 1)
         for r in order:
-            sp, k, p = r['id'], r['identifier'], self.pid[r['id']]
+            sp, k, p = r['id'], self.key[r['id']], self.pid[r['id']]
             frm = r['evolves_from_species_id']
-            dex[k] = [self.name[sp], int(p), self.types[p], fam[sp], self.key.get(frm, ''), int(sp)]
+            dex[k] = [self.name[sp], int(p), self.types[p], fam[sp], self.key.get(frm, ''), self.no[sp]]
             stats[k] = self.stats[p]
             ls = sorted(((l, m) for m, l in self.levelup.get(p, {}).items() if self.move[m]['p'] > 0), key=lambda x: x[0])
             if ls:
@@ -301,7 +320,7 @@ class Encounters:
         return {'lv': f'{min(lv)}-{max(lv)}', 'k': list(r), 'r': r}
 
     def dex_no(self, k):
-        return next(int(i) for i, x in self.dex.key.items() if x == k)
+        return next(self.dex.no[i] for i, x in self.dex.key.items() if x == k)
 
     def extra_species(self, places, method, on):
         """Species that only turn up with these conditions on (swarms, the Poké Radar…)."""

@@ -253,3 +253,41 @@ html[data-theme="cocoon"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 
 html[data-theme="cocoon"] .show-panel { background: linear-gradient(135deg, #7d1a2b, #1c0a0f); }
 html[data-theme="cocoon"] .modal { background-image: linear-gradient(90deg, #e0405a, #8fd0ff 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
 @media (max-width: 640px) { html[data-theme="cocoon"] .page { background-position: -22px 0, 0 0; } }
+
+/* Pokémon Ultra Sun: warm sand and hibiscus */
+html[data-theme="blazingsun"] {
+  --ink: #43261a; --ink-2: #6e4a39; --ink-3: #87604d; --paper: #fff8ea; --paper-2: #ffedcd; --rule: #f2d9ae; --margin: transparent;
+  --accent: #b83a0b; --ok: #2f7a45; --bad: #b3261e; --gold: #a86400; --card: #fffdf7; --card-2: rgba(255,240,212,.85); --desk: #6d2414; --tape: #ffc56b;
+  --hand: "Baloo 2", system-ui, sans-serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .9;
+}
+html[data-theme="blazingsun"] body { font-weight: 500; background-image: radial-gradient(620px 420px at 50% -120px, rgba(255,190,80,.55), transparent 70%), linear-gradient(#9c3a1c, #5c1d14); }
+html[data-theme="blazingsun"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='258'%3E%3Cg transform='translate(6 40)'%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23e8564a' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23e8564a' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23e8564a' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23e8564a' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23e8564a' transform='rotate(288)'/%3E%3Ccircle r='3.500' fill='%23ffd24a'/%3E%3C/g%3E%3Cg transform='translate(16 128)'%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23ff9d3c' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23ff9d3c' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23ff9d3c' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23ff9d3c' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23ff9d3c' transform='rotate(288)'/%3E%3Ccircle r='3.500' fill='%23ffd24a'/%3E%3C/g%3E%3Cg transform='translate(4 214)'%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23f07f9a' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23f07f9a' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23f07f9a' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23f07f9a' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-9' rx='6.5' ry='9' fill='%23f07f9a' transform='rotate(288)'/%3E%3Ccircle r='3.500' fill='%23ffd24a'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255,190,80,.3), transparent 240px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="blazingsun"] .diary::before { content: none; }
+html[data-theme="blazingsun"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 18px; }
+html[data-theme="blazingsun"] .btn { border-radius: 999px; }
+html[data-theme="blazingsun"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="blazingsun"] h2.ch { border-left: 5px solid #ff9d2e; padding-left: 12px; }
+html[data-theme="blazingsun"] .btn.primary { background: linear-gradient(#d9561d, #a93509); color: #fff; border-color: #8a2a08; font-weight: 700; }
+html[data-theme="blazingsun"] .show-panel { background: linear-gradient(135deg, #b83a0b, #6d2414); }
+html[data-theme="blazingsun"] .modal { background-image: linear-gradient(90deg, #ff9d2e, #e8564a 50%, #f07f9a); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="blazingsun"] .page { background-position: -26px 0, 0 0; } }
+
+/* Pokémon Ultra Moon: a violet night full of stars */
+html[data-theme="velvetmoon"] {
+  --ink: #f1edff; --ink-2: #c9c0ec; --ink-3: #a79dd0; --paper: #1f1a45; --paper-2: #2c2560; --rule: #40377c; --margin: transparent;
+  --accent: #c0abff; --ok: #7fe0b0; --bad: #ff9aa8; --gold: #ffdc8a; --card: #282152; --card-2: rgba(54,46,112,.8); --desk: #120e2e; --tape: #6a5bb5; color-scheme: dark;
+  --hand: "Baloo 2", system-ui, sans-serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .9;
+}
+html[data-theme="velvetmoon"] body { font-weight: 500; background-image: radial-gradient(700px 380px at 78% -60px, rgba(150,120,255,.38), transparent 70%), linear-gradient(#241b58, #120e2e); }
+html[data-theme="velvetmoon"] .page { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='240'%3E%3Cpath transform='translate(14 24) scale(1.2)' d='M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z' fill='%23b9a2ff'/%3E%3Cpath transform='translate(30 62) scale(0.6)' d='M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z' fill='%23ffffff'/%3E%3Cpath transform='translate(9 98) scale(0.8)' d='M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z' fill='%237fe0e6'/%3E%3Cpath transform='translate(26 176) scale(1)' d='M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z' fill='%23ffe9a8'/%3E%3Cpath transform='translate(10 214) scale(0.6)' d='M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z' fill='%23b9a2ff'/%3E%3Cpath d='M22 122a17 17 0 1 0 10 27 14 14 0 0 1-10-27z' fill='%23e6ddff'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(150,120,255,.18), transparent 240px); background-repeat: repeat-y, no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="velvetmoon"] .diary::before { content: none; }
+html[data-theme="velvetmoon"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 18px; }
+html[data-theme="velvetmoon"] .btn { border-radius: 999px; }
+html[data-theme="velvetmoon"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="velvetmoon"] h2.ch { border-left: 5px solid #7fe0e6; padding-left: 12px; }
+html[data-theme="velvetmoon"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #5b4fa6; box-shadow: 0 2px 0 #5b4fa6; }
+html[data-theme="velvetmoon"] .btn.primary { background: linear-gradient(#7a63dc, #5140ac); color: #fff; border-color: #b9a2ff; font-weight: 700; }
+html[data-theme="velvetmoon"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(160,130,255,.4); }
+html[data-theme="velvetmoon"] .show-panel { background: linear-gradient(135deg, #5140ac, #17123a); }
+html[data-theme="velvetmoon"] .modal { background-image: linear-gradient(90deg, #b9a2ff, #7fe0e6 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="velvetmoon"] .page { background-position: -26px 0, 0 0; } }

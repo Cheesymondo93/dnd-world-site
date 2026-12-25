@@ -18,8 +18,10 @@ args = ap.parse_args()
 spec = importlib.util.spec_from_file_location('cfg', os.path.join(HERE, 'games', args.game.replace('-', '_') + '.py'))
 cfg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cfg)
 
-dex = Dex(args.pokeapi, cfg.VERSION, cfg.DEXMAX)
+dex = Dex(args.pokeapi, cfg.VERSION, cfg.DEXMAX, getattr(cfg, 'REGION', None), getattr(cfg, 'EXTRA', ()))
 enc = Encounters(dex, cfg.CONDS)
+for place, k in getattr(cfg, 'DROP', ()):  # one-off battles that PokeAPI files under wild Pokémon
+    for meth in enc.at[place]: enc.at[place][meth] = [x for x in enc.at[place][meth] if x[0] != k]
 stage_no = {s: i for i, s in enumerate(cfg.STAGES)}
 later = lambda *s: max(s, key=lambda x: stage_no[x])
 used = set()
@@ -43,8 +45,9 @@ def area(line, dlc):
             g = enc.mixed(places, meth, cfg.MIX[meth]) if meth in getattr(cfg, 'MIX', {}) else enc.group(places, meth)
             if not g: continue
             if meth == 'grass-spots' and set(g['k']) <= {'drilbur', 'excadrill'}: m, label, gate, *ic = cfg.METHODS['cave-spots']  # filed under grass, but they live in dust clouds
+            if hasattr(cfg, 'RELABEL'): m, label, gate, *ic = cfg.RELABEL(meth, g, {x for pl in places for x in enc.at[pl]}, (m, label, gate, *ic))
             if meth == 'walk' and 'cave' in flags: label = 'Walking around inside'
-            if meth == 'walk' and gate2: gate = gate2.group(1)
+            if meth in ('walk', *getattr(cfg, 'WITH_WALK', ())) and gate2 and not gate: gate = gate2.group(1)
             if own and (not gate or stage_no[cfg.GATES[own]] > stage_no[cfg.GATES[gate]]): gate = own
             gs.append(OrderedDict(m=m, l=label + (f' · {lab}' if lab else ''), lv=g.pop('lv'), gate=gate, **({'ic': ic[0]} if ic else {}), **g))
             if meth in getattr(cfg, 'NO_RATES', ()):
