@@ -43,6 +43,23 @@ def gba_party(repo, name):
     return out
 
 
+def ruby_party(repo, name):
+    """pokeruby: the party of trainer TRAINER_<name>, like gba_party but with that repository's file names."""
+    tr = open(os.path.join(repo, 'src/data/trainers_en.h'), encoding='utf-8').read()
+    party = re.search(r'\[TRAINER_' + name + r'\] =.*?(gTrainerParty_\w+)', tr, re.S).group(1)
+    src = open(os.path.join(repo, 'src/data/trainer_parties.h'), encoding='utf-8').read()
+    body = re.search(r'\b' + party + r'\[\] = \{(.*?)\n\};', src, re.S).group(1)
+    out = []
+    for b in body.split('.level = ')[1:]:
+        m = {'k': sp(re.search(r'SPECIES_(\w+)', b).group(1)), 'l': int(re.match(r'\d+', b).group())}
+        mv = [x for x in re.findall(r'MOVE_(\w+)', b) if x != 'NONE']
+        if mv: m['m'] = mv
+        i = re.search(r'ITEM_(\w+)', b)
+        if i and i.group(1) != 'NONE': m['i'] = i.group(1).lower().replace('_', '-')
+        out.append(m)
+    return out
+
+
 def by_starter(teams):
     """teams = {type the player picked: party}. Pokémon everyone faces are listed once, the rest say which starter they go with."""
     out, sig = [], lambda m: json.dumps(m, sort_keys=True)

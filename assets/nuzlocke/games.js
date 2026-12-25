@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 66, DIR = './assets/nuzlocke/';
+  const V = 67, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
@@ -13,6 +13,8 @@
     { id: 'y', game: 'Pokémon Y', region: 'Kalos', theme: 'cocoon', blurb: 'Kalos in bloom, Mega Evolution, Team Flare and Yveltal, the wings of destruction.', cover: { color: '#8c1f2f', pattern: 'helix', sticker: 'darkwing' }, starters: [650, 653, 656], files: ['shared', 'x', 'y'] },
     { id: 'heartgold', game: 'Pokémon HeartGold', region: 'Johto', theme: 'rainbowwing', blurb: 'Johto’s old towers and festivals, a partner at your heels, Ho-Oh, and all of Kanto after the credits.', cover: { color: '#b8761a', pattern: 'feathers', sticker: 'rainbowfeather' }, starters: [152, 155, 158], files: ['shared', 'johto', 'heartgold'] },
     { id: 'soulsilver', game: 'Pokémon SoulSilver', region: 'Johto', theme: 'silverwing', blurb: 'Johto’s old towers and festivals, a partner at your heels, Lugia, and all of Kanto after the credits.', cover: { color: '#5a7690', pattern: 'feathers', sticker: 'silverfeather' }, starters: [152, 155, 158], files: ['shared', 'johto', 'heartgold', 'soulsilver'] },
+    { id: 'ruby', game: 'Pokémon Ruby', region: 'Hoenn', theme: 'magmaruby', blurb: 'The first trip to Hoenn: Team Magma, a sun that won’t set, and Steven waiting at the very end.', cover: { color: '#a81e2c', pattern: 'rings', sticker: 'rubygem' }, starters: [252, 255, 258], files: ['shared', 'hoenn', 'emerald', 'ruby'] },
+    { id: 'sapphire', game: 'Pokémon Sapphire', region: 'Hoenn', theme: 'aquasapphire', blurb: 'The first trip to Hoenn: Team Aqua, a storm that won’t stop, and Steven waiting at the very end.', cover: { color: '#1d4f9e', pattern: 'rings', sticker: 'sapphiregem' }, starters: [252, 255, 258], files: ['shared', 'hoenn', 'emerald', 'ruby', 'sapphire'] },
     { id: 'crystal', game: 'Pokémon Crystal', region: 'Johto', theme: 'crystalbell', blurb: 'The first journey through Johto: Suicune’s trail, the Odd Egg, sixteen Badges and Red on the mountain.', cover: { color: '#2f8fae', pattern: 'gems', sticker: 'northwind' }, starters: [152, 155, 158], files: ['shared', 'johto', 'crystal'] },
     { id: 'gold', game: 'Pokémon Gold', region: 'Johto', theme: 'phoenixgold', blurb: 'The first journey through Johto: roaming beasts, Ho-Oh over the Tin Tower, sixteen Badges and Red on the mountain.', cover: { color: '#b98a1e', pattern: 'pixels', sticker: 'rainbowfeather' }, starters: [152, 155, 158], files: ['shared', 'johto', 'crystal', 'gold'] },
     { id: 'silver', game: 'Pokémon Silver', region: 'Johto', theme: 'tidesilver', blurb: 'The first journey through Johto: roaming beasts, Lugia under the Whirl Islands, sixteen Badges and Red on the mountain.', cover: { color: '#6f7f8f', pattern: 'pixels', sticker: 'silverfeather' }, starters: [152, 155, 158], files: ['shared', 'johto', 'crystal', 'gold', 'silver'] },
