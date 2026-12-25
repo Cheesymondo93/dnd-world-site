@@ -189,10 +189,45 @@ table.square td.blank { background: #fff; }
 table.square tr.ticked td.ing { color: var(--ink-3); text-decoration: line-through; }
 table.square td.ing { cursor: pointer; }
 
+/* ---------- Meal planner ---------- */
+.meal { max-width: 760px; margin: 0 auto; }
+.meal h1 { font: 700 clamp(28px, 5vw, 40px)/1.1 var(--serif); margin: 20px 0 8px; letter-spacing: -.01em; }
+.meal h3 { font: 600 14px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 16px 0 8px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick .chip { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: left; border-radius: 16px; min-height: 44px; }
+.meal-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; margin-top: 12px; }
+.meal-set label { font-weight: 600; font-size: 13px; color: var(--ink-2); display: block; }
+.meal-set input, .meal-set select {
+  display: block; width: 100%; min-width: 0; height: 46px; margin-top: 4px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: #fff; color: var(--ink); font: 500 16px var(--sans);
+}
+.meal-sum { font-size: 17px; margin: 14px 0 0; }
+.alert { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); }
+.alert p { margin: 0 0 10px; }
+.alert ul { margin: 4px 0 8px; padding-left: 20px; }
+.need summary { font: 700 22px var(--serif); cursor: pointer; }
+.need summary .hint { font: 500 13px var(--sans); color: var(--ink-2); }
+.steam { list-style: none; margin: 14px 0 0; padding: 0; }
+.steam li { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.steam b { flex: 0 0 92px; color: var(--accent); }
+.alert p:last-child { margin: 0; }
+.tl { list-style: none; margin: 12px 0 0; padding: 0; }
+.tl-time { font: 700 20px var(--serif); padding: 16px 0 4px; border-top: 1px solid var(--line); margin-top: 8px; }
+.tl > li:first-child .tl-time { border-top: 0; margin-top: 0; }
+.tl-item { display: flex; gap: 12px; padding: 10px; border-radius: 12px; cursor: pointer; align-items: flex-start; }
+.tl-item input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--herb); flex: none; }
+.tl-item.due { background: var(--herb-soft); }
+.tl-item.done .tl-do { color: var(--ink-3); text-decoration: line-through; }
+.tl-dish { display: block; font-weight: 700; font-size: 13px; color: var(--accent); }
+.tl-info { display: block; font-size: 14px; color: var(--ink-2); }
+.tl-item.heat .tl-dish { color: var(--ink-2); }
+.tl-serve { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font: 700 20px var(--serif); }
+.tl ol { margin: 6px 0 0; padding-left: 20px; }
+
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 @media print {
-  .topbar, .recipe-actions, .back-row { display: none !important; }
+  .topbar, .recipe-actions, .back-row, .meal > .summary, .meal section[aria-labelledby="pickH"], .meal-set, .alert button { display: none !important; }
   body { background: #fff; }
   .section, .hero { box-shadow: none; }
   .hero { max-height: 320px; }
@@ -205,6 +240,7 @@ table.square td.ing { cursor: pointer; }
 <header class="topbar">
   <div class="topbar-inner">
     <h1 class="brand"><a href="#" style="color:inherit;text-decoration:none">Cookbook</a><small id="brandSub">Recipes saved from videos</small></h1>
+    <a class="btn" id="mealLink" href="#meal">Plan a meal</a>
     <a class="btn" href="./index.html">Home</a>
   </div>
 </header>
@@ -246,6 +282,9 @@ table.square td.ing { cursor: pointer; }
 
   <!-- Single recipe view -->
   <article id="recipeView" class="recipe" hidden></article>
+
+  <!-- Meal planner -->
+  <section id="mealView" class="meal" aria-label="Meal planner" hidden></section>
 </main>
 
 <script>
@@ -267,6 +306,22 @@ table.square td.ing { cursor: pointer; }
  *                 rows:   ['4 oz butter', …]     defaults to the ingredients list
  *                 cols:   [[{rows:[first,last], text:'melt'}], …]  one array per
  *                         column, left to right; row numbers count from 0
+ *   plan        optional timed stages, in order, so the meal planner can fit the
+ *               dish around others (without one it is planned as a single block):
+ *                 do    the instruction, naming the dish; leave out times and oven
+ *                       temperatures, the planner prints the ones it chose
+ *                 mins  how long it takes; use  'hands' (needs the cook), 'oven',
+ *                       'hob' or 'wait' (resting, chilling)
+ *                 hob   true if a 'hands' stage also needs a hob ring
+ *                 hold  minutes it can sit afterwards without harm (default 5)
+ *                 then  number of the stage (from 0) that needs this one, if it is not
+ *                       the next in the list; lets side jobs run alongside
+ *                 last  true on the final stage, if side jobs are listed after it
+ *                 fan   ideal oven °C fan, with lo and hi the range it can cope with
+ *                 fixed true if mins should not change with oven temperature
+ *                 shut  true if the oven door should stay closed throughout
+ *                 trays shelves needed (default 1); out  what to do when it ends
+ *   veg         true for the steamed veg recipe: its plan comes from the ticked VEG
  *   notes       tips, swaps, and anything the video left unclear (amounts Claude
  *               suggests are marked as suggestions, never passed off as the source's)
  *   source      {url, title, channel, platform, from} where `from` says where the
@@ -333,6 +388,25 @@ const RECIPES = [
       'Order: slow-roasting first and searing after (the reverse sear) gives the best crust and the most even pink. Searing first and then slow-roasting also works if you prefer; just keep the same temperatures.',
       'Rather than fully wrapped, you can do it deconstructed. Slow-roast and sear the beef the same way, then serve it sliced with the duxelles and a separately baked pastry lid.',
       'Written up by Claude from your pasted notes, with the pre-cook, duxelles and probe temperatures filled in. The low-oven method for lean roasts follows America\'s Test Kitchen (low oven, pulled at about 46°C). There is no source video.'
+    ],
+    plan: [
+      { do: 'Trim the beef: netting, silver skin, thick fat and floppy ends. Pat it dry and season well.', mins: 15, use: 'hands', hold: 60 },
+      { do: 'Beef into the oven on a rack over a tray, until the centre reads 45°C. Start checking after an hour.', mins: 90, use: 'oven', fan: 110, lo: 100, hi: 120, hold: 15, out: 'Take the beef out once the centre reads 45°C.' },
+      { do: 'Sear the beef hard on every side and both ends. Keep the pan for gravy.', mins: 10, use: 'hands', hob: true, hold: 0 },
+      { do: 'Brush the beef with mustard, let it cool for 10 minutes, then roll it up tightly in cling film and twist the ends.', mins: 15, use: 'hands', hold: 30 },
+      { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', mins: 60, use: 'wait', hold: 240 },
+      { do: 'Lay out cling film, then crêpes, prosciutto and cold duxelles. Unwrap the beef, put it on top and roll it all up tightly.', mins: 15, use: 'hands', hold: 15 },
+      { do: 'Chill the wrapped beef in the fridge.', mins: 20, use: 'wait', hold: 180 },
+      { do: 'Roll out the pastry, wrap the beef in it and seal, seam-side down.', mins: 10, use: 'hands', hold: 10 },
+      { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 15, use: 'wait', hold: 120 },
+      { do: 'Brush the beef Wellington with egg yolk, chill 5 minutes, brush again, then score the top and salt it. Have a baking tray heating in the oven.', mins: 10, use: 'hands', hold: 5 },
+      { do: 'Beef Wellington into the oven on the hot tray. Check from 25 minutes: you want deep golden pastry and 52 to 55°C in the centre for medium-rare.', mins: 35, use: 'oven', fan: 200, lo: 180, hi: 210, hold: 0, out: 'Take the beef Wellington out of the oven.' },
+      { do: 'Rest the beef Wellington.', mins: 15, use: 'wait', hold: 10 },
+      { do: 'Carve the beef Wellington across the grain with a serrated knife.', mins: 5, use: 'hands', hold: 5, last: true },
+      { do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
+      { do: 'Spread the duxelles on a plate and leave to cool completely, then chill.', mins: 30, use: 'wait', hold: 1440, then: 5 },
+      { do: 'Whisk the crêpe batter and cook 4 or 5 thin crêpes.', mins: 20, use: 'hands', hob: true, hold: 60 },
+      { do: 'Leave the crêpes to cool completely.', mins: 20, use: 'wait', hold: 1440, then: 5 }
     ],
     square: {
       before: ['Trim the silverside: netting, silver skin, thick fat (keep for dripping) and floppy ends'],
@@ -953,6 +1027,251 @@ const RECIPES = [
       platform: 'YouTube Shorts',
       from: 'the creator\'s pinned comment under the video'
     }
+  },
+  {
+    id: 'salmon-wellington',
+    title: 'Prawn & White Wine Salmon Wellington (Frozen)',
+    added: '2026-12-25',
+    emoji: '🐟',
+    meals: ['dinner'],
+    tags: ['fish', 'prawn', 'pastry', 'Christmas', 'from frozen', 'shop-bought'],
+    minutes: 75,
+    serves: '4',
+    summary: 'The Specially Selected frozen one from the box: pink salmon with a prawn and white wine filling, wrapped in puff pastry. It goes straight from the freezer into the oven.',
+    ingredients: [
+      { qty: '1', item: 'Specially Selected Prawn & White Wine Salmon Wellington', note: 'keep it frozen until it goes in the oven' }
+    ],
+    steps: [
+      'Heat the oven to 180°C fan (200°C electric, gas 6).',
+      'Take off all the packaging and put the Wellington on a baking tray. Cook it from frozen, so don\'t thaw it.',
+      'Bake on the middle shelf for 65 minutes, until it is piping hot all the way through.',
+      'Rest for 5 minutes, then slice.'
+    ],
+    notes: [
+      'Times and temperatures are from the box. It says all ovens vary, so check the middle is piping hot before serving.',
+      'The box says do not reheat it and do not microwave it.',
+      'Allergens I could read on the box: fish, crustaceans, wheat, milk, egg and mustard. Part of the list is out of the photo, so check the box itself.',
+      'It is raw fish and pastry, so wash your hands, surfaces and tools after handling it.'
+    ],
+    plan: [
+      { do: 'Take all the packaging off the frozen salmon Wellington, put it on a baking tray and into the hot oven, middle shelf.', mins: 65, use: 'oven', fan: 180, lo: 180, hi: 180, fixed: true, hold: 0, out: 'Check the salmon Wellington is piping hot in the middle, then take it out.' },
+      { do: 'Rest the salmon Wellington.', mins: 5, use: 'wait', hold: 10 },
+      { do: 'Slice the salmon Wellington.', mins: 5, use: 'hands', hold: 5 }
+    ]
+  },
+  {
+    id: 'pork-sausage-stuffing',
+    title: 'Pork Sausage Stuffing',
+    added: '2026-12-25',
+    emoji: '🌿',
+    meals: ['side'],
+    tags: ['pork', 'stuffing', 'sage', 'roast dinner', 'Christmas'],
+    minutes: 75,
+    serves: '6',
+    summary: 'Sausage meat, cubed bread, sage and white onion softened in water, baked until crisp on top.',
+    ingredients: [
+      { qty: '450 g', item: 'pork sausage meat', note: 'or sausages, skins off' },
+      { qty: '4 slices', item: 'bread', note: 'cut into 1 cm cubes' },
+      { qty: '1', item: 'large white onion', note: 'finely chopped' },
+      { qty: '1 tbsp', item: 'dried sage', note: 'or 2 tbsp fresh, chopped' },
+      { qty: '150 ml', item: 'water', note: 'to soften the onion' },
+      { item: 'Black pepper' }
+    ],
+    steps: [
+      'Finely chop the onion. Simmer it in the water for about 10 minutes until soft.',
+      'Tip the onion and its water over the bread cubes, stir in the sage and pepper, and leave until cool enough to handle.',
+      'Mix in the sausage meat with your hands until just combined.',
+      'Press loosely into a greased baking dish and rough up the top.',
+      'Bake at 180°C fan (200°C conventional) for about 40 minutes, until crisp on top and at least 75°C in the middle.'
+    ],
+    notes: [
+      'The ingredients are yours. You didn\'t give amounts or timings, so those are my suggestion.',
+      'Sausage meat is already salty, so taste a small fried piece before adding salt.',
+      'It can be mixed a few hours ahead and kept covered in the fridge. Wash your hands after handling the raw meat.',
+      'Rolled into balls instead, it takes about 25 minutes.'
+    ],
+    plan: [
+      { do: 'Finely chop the white onion and put it in a small pan with the water.', mins: 5, use: 'hands', hold: 60 },
+      { do: 'Simmer the onion for the stuffing until soft.', mins: 10, use: 'hob', hold: 10 },
+      { do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240 },
+      { do: 'Stuffing into the oven, until crisp on top and at least 75°C in the middle.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 15, out: 'Check the stuffing is at least 75°C in the middle, then take it out.' }
+    ]
+  },
+  {
+    id: 'roast-potatoes',
+    title: 'Perfect Roast Potatoes',
+    added: '2026-12-25',
+    meals: ['side'],
+    tags: ['potato', 'roast dinner', 'Christmas', 'crispy', 'gluten free'],
+    minutes: 120,
+    serves: '6',
+    summary: 'Parboiled until the edges go fluffy, shaken rough, then roasted in properly hot fat until crisp all over.',
+    ingredients: [
+      { qty: '2 kg', item: 'Maris Piper or King Edward potatoes' },
+      { qty: '100 g', item: 'beef dripping or goose fat', note: 'or 6 tbsp sunflower oil to make it vegan' },
+      { qty: '4', item: 'garlic cloves', note: 'unpeeled' },
+      { qty: '3 sprigs', item: 'rosemary' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Peel the potatoes and cut them into even pieces, roughly the size of a small egg. Put them in a pan of cold, well salted water.',
+      'Bring to the boil and simmer for 8 to 10 minutes, until the edges are soft but the middles still hold.',
+      'Drain, leave to steam dry for a few minutes, then put the lid on and shake to rough up the edges.',
+      'Meanwhile heat the fat in a large roasting tin in a 200°C fan (220°C conventional) oven for 10 minutes.',
+      'Carefully tip the potatoes into the hot fat, turn to coat and spread out in one layer.',
+      'Roast for 30 minutes, turn them and add the garlic and rosemary, then roast for another 25 minutes until deep golden.',
+      'Salt and serve straight away.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'Give them space. A crowded tin steams them, so split 2 kg over two tins if yours is small, and count that as a shelf each.',
+      'Parboiled and shaken potatoes can sit, uncovered, for a few hours in the fridge before roasting.'
+    ],
+    plan: [
+      { do: 'Peel the potatoes, cut into even chunks and put them in a pan of cold salted water.', mins: 20, use: 'hands', hold: 240 },
+      { do: 'Bring the potatoes to the boil, then simmer 8 to 10 minutes until the edges are soft.', mins: 20, use: 'hob', hold: 0 },
+      { do: 'Drain the potatoes, let them steam dry, then shake in the pan to rough up the edges.', mins: 5, use: 'hands', hold: 90 },
+      { do: 'Put the potato roasting tin and fat in the oven to get really hot.', mins: 10, use: 'oven', fan: 200, lo: 180, hi: 220, fixed: true, hold: 5 },
+      { do: 'Carefully tip the potatoes into the hot fat, turn to coat and spread out.', mins: 5, use: 'hands', hold: 0 },
+      { do: 'Potatoes into the oven.', mins: 30, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 5 },
+      { do: 'Take the potatoes out, turn them and add the garlic and rosemary.', mins: 5, use: 'hands', hold: 0 },
+      { do: 'Potatoes back in until deep golden and crisp.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 10, out: 'Take the roast potatoes out and salt them. Don\'t cover them or they go soft.' }
+    ]
+  },
+  {
+    id: 'steamed-vegetables',
+    title: 'Perfect Steamed Vegetables',
+    added: '2026-12-25',
+    emoji: '🥦',
+    meals: ['side'],
+    tags: ['vegetables', 'broccoli', 'courgette', 'carrot', 'roast dinner', 'Christmas', 'quick', 'vegetarian', 'gluten free'],
+    minutes: 30,
+    serves: 'as many as you like, about 80 g of raw veg each',
+    summary: 'Tick the veg you have and it shows what goes in the steamer when, so it all finishes together.',
+    veg: true,
+    ingredients: [
+      { qty: '25 g', item: 'butter', note: 'or olive oil to make it vegan' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Tick your veg above and cut each one as it says. Even pieces cook evenly.',
+      'Bring 3 cm of water to the boil in a pan with a steamer basket and a tight lid. The water should not touch the veg.',
+      'Put the veg in at the times shown above, slowest first. Put the lid straight back on each time.',
+      'Check with a knife: it should go in with a little resistance.',
+      'Toss with the butter, salt and pepper and serve straight away.'
+    ],
+    notes: [
+      'Times are my guide for one layer of veg over properly boiling water. Add a couple of minutes if the basket is packed full.',
+      'No steamer? A metal colander over a pan with a lid or foil on top works.'
+    ]
+  },
+  {
+    id: 'roast-dinner-gravy',
+    title: 'Proper Gravy',
+    added: '2026-12-25',
+    meals: ['sauce', 'side'],
+    tags: ['gravy', 'roast dinner', 'Christmas'],
+    minutes: 40,
+    serves: '6',
+    summary: 'Slow-softened onion, flour and good stock, simmered until glossy, with any meat juices stirred in at the end.',
+    ingredients: [
+      { qty: '1', item: 'onion', note: 'finely sliced' },
+      { qty: '25 g', item: 'butter' },
+      { qty: '2 tbsp', item: 'plain flour' },
+      { qty: '700 ml', item: 'hot beef or vegetable stock' },
+      { qty: '100 ml', item: 'red wine', note: 'optional' },
+      { qty: '1 tsp', item: 'redcurrant jelly', note: 'optional' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Slice the onion and start it off in the butter over a medium heat. If you seared a joint, use the same pan so the browned bits go in.',
+      'Soften for 10 minutes, stirring now and then, until golden.',
+      'Stir in the flour for a minute, add the wine and let it bubble, then whisk in the hot stock a little at a time.',
+      'Simmer for 15 minutes until glossy and thick enough to coat a spoon.',
+      'Stir in the redcurrant jelly and any juices from the resting meat. Season, and strain if you like it smooth.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'It keeps well on the lowest heat with a lid on. Loosen it with a splash of stock if it gets too thick.',
+      'It can be made a day ahead and reheated until bubbling.'
+    ],
+    plan: [
+      { do: 'Slice the onion for the gravy and start it off in the butter. Use the pan you seared meat in, if you did.', mins: 5, use: 'hands', hob: true, hold: 0 },
+      { do: 'Soften the gravy onions, stirring now and then.', mins: 10, use: 'hob', hold: 5 },
+      { do: 'Stir the flour into the onions, then the wine, then whisk in the hot stock.', mins: 5, use: 'hands', hob: true, hold: 0 },
+      { do: 'Simmer the gravy until glossy.', mins: 15, use: 'hob', hold: 30, out: 'Turn the gravy to its lowest heat, lid on. Stir in any meat juices and season just before serving.' }
+    ]
+  },
+  {
+    id: 'yorkshire-puddings',
+    title: 'Yorkshire Puddings',
+    added: '2026-12-25',
+    meals: ['side'],
+    tags: ['roast dinner', 'Christmas', 'batter', 'vegetarian'],
+    minutes: 75,
+    serves: '12 puddings',
+    summary: 'A rested batter poured into smoking-hot oil and left alone, so they rise tall and stay crisp.',
+    ingredients: [
+      { qty: '140 g', item: 'plain flour' },
+      { qty: '4', item: 'eggs' },
+      { qty: '200 ml', item: 'milk' },
+      { qty: '6 tbsp', item: 'sunflower oil or beef dripping', note: 'for the tin' },
+      { qty: '½ tsp', item: 'salt' }
+    ],
+    steps: [
+      'Beat the eggs into the flour and salt until smooth, then whisk in the milk. Pour into a jug and rest for at least 30 minutes.',
+      'Heat the oven to 220°C fan (240°C conventional). Put about 1½ tsp of oil in each hole of a 12-hole tin and heat it in the oven for 10 minutes until smoking hot.',
+      'Working quickly, pour the batter evenly into the hot oil.',
+      'Bake for 20 minutes without opening the door, until tall, brown and crisp. Serve straight away.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'Opening the oven early makes them sink.',
+      'They reheat well: 5 minutes in a hot oven brings back the crunch, so you can make them earlier if the oven is full.'
+    ],
+    plan: [
+      { do: 'Whisk the Yorkshire pudding batter: eggs into flour and salt, then the milk.', mins: 10, use: 'hands', hold: 0 },
+      { do: 'Leave the Yorkshire batter to rest.', mins: 30, use: 'wait', hold: 240 },
+      { do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 220, lo: 210, hi: 230, fixed: true, hold: 0 },
+      { do: 'Quickly pour the batter into the hot oil.', mins: 5, use: 'hands', hold: 0 },
+      { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 20, use: 'oven', fan: 220, lo: 210, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.' }
+    ]
+  },
+  {
+    id: 'honey-roast-carrots-parsnips',
+    title: 'Honey-Roast Carrots & Parsnips',
+    added: '2026-12-25',
+    meals: ['side'],
+    tags: ['vegetables', 'roast dinner', 'Christmas', 'vegetarian', 'gluten free'],
+    minutes: 50,
+    serves: '6',
+    summary: 'Roasted until tender, then glazed with honey and thyme for the last few minutes so they go sticky without burning.',
+    ingredients: [
+      { qty: '500 g', item: 'parsnips', note: 'peeled and quartered lengthways' },
+      { qty: '500 g', item: 'carrots', note: 'peeled and halved lengthways' },
+      { qty: '3 tbsp', item: 'olive oil' },
+      { qty: '2 tbsp', item: 'honey', note: 'or maple syrup to make it vegan' },
+      { qty: '4 sprigs', item: 'thyme' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 190°C fan (210°C conventional). Peel the veg and cut into even lengths.',
+      'Toss with the oil, thyme, salt and pepper in one layer on a tray.',
+      'Roast for 25 minutes.',
+      'Drizzle over the honey and turn to coat.',
+      'Roast for 10 more minutes until sticky and browned at the edges.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'Honey burns if it goes in at the start, so keep it for the end.',
+      'Cut out the woody core of any large parsnips.'
+    ],
+    plan: [
+      { do: 'Peel and cut the carrots and parsnips. Toss on a tray with the oil, thyme, salt and pepper.', mins: 15, use: 'hands', hold: 180 },
+      { do: 'Carrots and parsnips into the oven.', mins: 25, use: 'oven', fan: 190, lo: 170, hi: 220, hold: 5 },
+      { do: 'Take the carrots and parsnips out, drizzle with honey and turn to coat.', mins: 5, use: 'hands', hold: 0 },
+      { do: 'Carrots and parsnips back in until sticky.', mins: 10, use: 'oven', fan: 190, lo: 170, hi: 220, hold: 10, out: 'Take the carrots and parsnips out.' }
+    ]
   }
 ];
 
@@ -1181,9 +1500,12 @@ function renderRecipe(r) {
         <button type="button" data-view="square" aria-pressed="${view === 'square'}">▦ Recipe square</button>
       </div>` : ''}
       <button class="btn" type="button" id="favBtn" aria-pressed="${fav}">${fav ? '♥ Favourite' : '♡ Favourite'}</button>
+      <button class="btn" type="button" id="toMeal"></button>
       <button class="btn" type="button" id="wakeBtn" aria-pressed="false" ${'wakeLock' in navigator ? '' : 'hidden'}>☀ Keep screen on</button>
       <button class="btn" type="button" id="resetBtn">↺ Untick all</button>
     </div>
+
+    ${r.veg ? vegPickerHtml() : ''}
 
     ${sq ? `<section class="section" aria-labelledby="sqH" ${view === 'square' ? '' : 'hidden'} data-part="square">
       <h2 id="sqH">Recipe square <span class="hint">read left to right; tap an ingredient to tick it</span></h2>
@@ -1258,6 +1580,13 @@ function renderRecipe(r) {
     $('favBtn').setAttribute('aria-pressed', String(on));
     $('favBtn').textContent = on ? '♥ Favourite' : '♡ Favourite';
   });
+  const syncToMeal = () => {
+    const on = meal.dishes.includes(r.id);
+    $('toMeal').setAttribute('aria-pressed', String(on));
+    $('toMeal').textContent = on ? '✓ In your meal' : '+ Add to a meal';
+  };
+  $('toMeal').addEventListener('click', () => { toggleDish(r.id); syncToMeal(); });
+  syncToMeal();
   $('wakeBtn').addEventListener('click', () => setWakeLock(!wantWake));
   $('resetBtn').addEventListener('click', () => {
     delete store.ticks[r.id]; saveStore(); renderRecipe(r);
@@ -1266,14 +1595,472 @@ function renderRecipe(r) {
 }
 
 /* ---------------------------------------------------------------------------
- * Router: #<recipe id> opens a recipe, anything else shows the list
+ * Steamed veg tick list: minutes in the steamer once the water is boiling.
+ * ------------------------------------------------------------------------- */
+const VEG = [
+  { id: 'carrot', name: 'Carrots', mins: 10, cut: '1 cm batons' },
+  { id: 'broccoli', name: 'Broccoli', mins: 6, cut: 'even florets' },
+  { id: 'courgette', name: 'Courgette', mins: 4, cut: '1 cm slices' },
+  { id: 'new-potato', name: 'New potatoes', mins: 20, cut: 'halved' },
+  { id: 'swede', name: 'Swede', mins: 15, cut: '2 cm cubes' },
+  { id: 'squash', name: 'Butternut squash', mins: 12, cut: '2 cm cubes' },
+  { id: 'parsnip', name: 'Parsnips', mins: 10, cut: '1 cm batons' },
+  { id: 'sprouts', name: 'Sprouts', mins: 9, cut: 'halved' },
+  { id: 'cauliflower', name: 'Cauliflower', mins: 8, cut: 'even florets' },
+  { id: 'green-beans', name: 'Green beans', mins: 6, cut: 'trimmed' },
+  { id: 'leek', name: 'Leeks', mins: 6, cut: '1 cm slices' },
+  { id: 'cabbage', name: 'Cabbage', mins: 6, cut: 'shredded' },
+  { id: 'kale', name: 'Kale', mins: 5, cut: 'stalks removed' },
+  { id: 'tenderstem', name: 'Tenderstem', mins: 5, cut: 'ends trimmed' },
+  { id: 'asparagus', name: 'Asparagus', mins: 4, cut: 'woody ends snapped off' },
+  { id: 'mangetout', name: 'Mangetout', mins: 3, cut: 'left whole' },
+  { id: 'peas', name: 'Frozen peas', mins: 3, cut: 'from frozen' },
+  { id: 'spinach', name: 'Spinach', mins: 2, cut: 'left whole' }
+];
+if (!store.veg) store.veg = ['broccoli', 'courgette', 'carrot'];
+function listWords(a) { return a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`; }
+/* Ticked veg grouped by cooking time, slowest first: [{mins, names}] */
+function steamGroups() {
+  const by = new Map();
+  VEG.filter((v) => store.veg.includes(v.id)).sort((a, b) => b.mins - a.mins)
+    .forEach((v) => by.set(v.mins, [...(by.get(v.mins) || []), v.name.toLowerCase()]));
+  return [...by].map(([mins, names]) => ({ mins, names }));
+}
+function vegPlan() {
+  const g = steamGroups();
+  if (!g.length) return [{ do: 'Tick some veg in the steamed veg list.', mins: 5, use: 'wait' }];
+  const chosen = VEG.filter((v) => store.veg.includes(v.id));
+  return [
+    { do: `Cut the veg for steaming: ${chosen.map((v) => `${v.name.toLowerCase()} (${v.cut})`).join(', ')}.`, mins: 5 + 3 * chosen.length, use: 'hands', hold: 240 },
+    { do: 'Put 3 cm of water on to boil under the steamer, lid on.', mins: 10, use: 'hob', hold: 10 },
+    { do: 'Steam the veg.', mins: g[0].mins, use: 'hob', hold: 0,
+      adds: g.map((x, i) => ({ mins: x.mins, text: `${i ? 'Add the' : 'Into the steamer: the'} ${listWords(x.names)}. Lid ${i ? 'back ' : ''}on.` })) },
+    { do: 'Tip the steamed veg into a warm bowl and toss with butter, salt and pepper.', mins: 5, use: 'hands', hold: 5 }
+  ];
+}
+function vegPickerHtml() {
+  const g = steamGroups();
+  return `<section class="section" data-veg-box aria-labelledby="vegH">
+    <h2 id="vegH">What veg have you got? <span class="hint">tap to add or remove</span></h2>
+    <div class="pick" style="margin-top:10px">${VEG.map((v) => `<button type="button" class="chip" data-veg="${v.id}" aria-pressed="${store.veg.includes(v.id)}">${v.name}</button>`).join('')}</div>
+    ${g.length ? `<ol class="steam">${g.map((x, i) => `<li><b>${i ? `${g[0].mins - x.mins} min in` : 'Start'}</b><span>${i ? 'Add the' : 'Put in the'} ${listWords(x.names)} <span class="ing-note">(${x.mins} min; ${VEG.filter((v) => x.names.includes(v.name.toLowerCase())).map((v) => x.names.length > 1 ? `${v.name.toLowerCase()} ${v.cut}` : v.cut).join(', ')})</span></span></li>`).join('')}
+      <li><b>${g[0].mins} min in</b><span>Everything out</span></li></ol>` : '<p class="ing-note">Tick at least one to see the order.</p>'}
+  </section>`;
+}
+
+/* ---------------------------------------------------------------------------
+ * Meal planner: combines the `plan` stages of several recipes into one list of
+ * instructions that ends at a single serving time.
+ *
+ * It works backwards from serving in 5 minute slots (slot 1 is the last five
+ * minutes). Each stage goes as late as it can without needing more cooks, hob
+ * rings or oven shelves than there are, and dishes sharing an oven agree on one
+ * temperature that is within range for all of them. Many orders are tried and the
+ * one that leaves food waiting least is kept.
+ * ------------------------------------------------------------------------- */
+const SLOT = 5;
+const slots = (mins) => Math.max(1, Math.ceil(mins / SLOT - 1e-9));
+const holdOf = (s) => slots0(s.hold ?? 5);
+function slots0(mins) { return Math.floor(mins / SLOT); }
+/* Index of the stage that needs stage k finished, or null if it goes to the table. */
+function followOn(plan, k) {
+  if (plan[k].then !== undefined) return plan[k].then;
+  return plan[k].last || k === plan.length - 1 ? null : k + 1;
+}
+function planOf(r) {
+  if (r.veg) return vegPlan();
+  if (r.plan) return r.plan;
+  return [{ do: 'Make this from its own recipe:', whole: true, mins: r.minutes || 30, use: 'whole', hold: 5 }];
+}
+/* Cooler oven, longer in it: about 10% for every 10°C, and the reverse. */
+function ovenSlots(s, temp) { return slots(s.fixed ? s.mins : s.mins * (1 + (s.fan - temp) / 100)); }
+
+function tryPlan(dishes, kit, rand) {
+  const hands = [], rings = [];
+  const ovens = Array.from({ length: kit.ovens }, () => ({ temp: [], trays: [], shut: [], doors: [] }));
+  // Stages whose follow-on is already placed, starting with the last of each dish
+  const todo = [];
+  const ready = (r, k, next) => {
+    const plan = planOf(r);
+    plan.forEach((s, j) => { if (followOn(plan, j) === k) todo.push({ r, plan, k: j, next }); });
+  };
+  dishes.forEach((r) => ready(r, null, 0));
+  const out = [];
+  let cost = 0;
+  const free = (arr, a, len, cap) => { for (let t = a; t < a + len; t++) if ((arr[t] || 0) >= cap) return false; return true; };
+  const add = (arr, a, len, n = 1) => { for (let t = a; t < a + len; t++) arr[t] = (arr[t] || 0) + n; };
+  // `a` is the slot the stage finishes at, counted back from serving; it runs a … a+len-1
+  function ovenCost(o, s, a, len, temp) {
+    const trays = Math.min(s.trays || 1, kit.shelves);
+    let c = Math.abs(s.fan - temp) / 10;
+    for (let t = a - 2; t < a + len + 2; t++) {
+      const there = o.temp[t];
+      if (there === undefined) continue;
+      const inside = t >= a && t < a + len;
+      if (inside ? there !== temp || o.trays[t] + trays > kit.shelves : Math.abs(there - temp) >= 30) return null;
+      if (!inside && there !== temp) c += 0.5; // turning the dial is a small nuisance
+    }
+    for (let t = a + 1; t < a + len; t++) if (s.shut && o.doors[t]) c += 2;
+    if (o.shut[a]) c += 2;
+    if (o.shut[a + len]) c += 2;
+    return c;
+  }
+  while (todo.length) {
+    // Usually place whichever dish is wanted latest; the randomness explores other orders
+    todo.sort((x, y) => x.next - y.next);
+    const i = Math.min(todo.length - 1, Math.floor(rand() * rand() * todo.length));
+    const job = todo.splice(i, 1)[0], s = job.plan[job.k], hold = holdOf(s);
+    // Now and then leave a gap, or insist on one oven temperature, to reach plans that always taking the best spot would miss
+    const wander = rand(), dial = rand();
+    const first = wander > 0.9 ? Math.ceil((wander - 0.9) * 40) : 0;
+    const only = s.use === 'oven' && dial > 0.6 ? s.lo + 10 * Math.floor((dial - 0.6) / 0.4 * ((s.hi - s.lo) / 10 + 1)) : null;
+    let best = null;
+    for (let gap = first; gap < 400; gap++) {
+      const late = Math.max(0, gap - hold);
+      const base = gap * 0.05 + late * (hold ? 4 : 10); // worst when it should follow straight on
+      if (best && base >= best.c) break;
+      const a = job.next + gap;
+      if (s.use === 'oven') {
+        for (let temp = s.lo; temp <= s.hi; temp += 10) {
+          if (only !== null && temp !== only) continue;
+          const len = ovenSlots(s, temp);
+          ovens.forEach((o, oi) => {
+            const oc = ovenCost(o, s, a, len, temp);
+            if (oc !== null && (!best || base + oc < best.c)) best = { c: base + oc, a, len, temp, oi, late };
+          });
+        }
+      } else {
+        const len = slots(s.mins);
+        if (s.use === 'hands' && !free(hands, a, len, kit.cooks)) continue;
+        if ((s.use === 'hob' || s.hob) && !free(rings, a, len, kit.rings)) continue;
+        best = { c: base, a, len, late };
+      }
+    }
+    if (s.use === 'hands') add(hands, best.a, best.len);
+    if (s.use === 'hob' || s.hob) add(rings, best.a, best.len);
+    if (s.use === 'oven') {
+      const o = ovens[best.oi];
+      add(o.trays, best.a, best.len, Math.min(s.trays || 1, kit.shelves));
+      for (let t = best.a; t < best.a + best.len; t++) o.temp[t] = best.temp;
+      o.doors[best.a] = o.doors[best.a + best.len] = true;
+      if (s.shut) for (let t = best.a + 1; t < best.a + best.len; t++) o.shut[t] = true;
+    }
+    cost += best.c;
+    out.push({ dish: job.r, k: job.k, s, from: (best.a + best.len) * SLOT, to: best.a * SLOT, temp: best.temp, oven: best.oi, late: best.late * SLOT });
+    ready(job.r, job.k, best.a + best.len);
+  }
+  const span = Math.max(...out.map((x) => x.from));
+  return { stages: out, span, cost: cost + span * 0.01 };
+}
+
+let planCache = { key: '' };
+function buildPlan(dishes, kit) {
+  const key = dishes.map((r) => r.id).join() + JSON.stringify([kit, store.veg]);
+  if (planCache.key === key) return planCache.plan;
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let best = null;
+  // Each try is a list of choices. Early tries are random, later ones tweak the best so far.
+  const size = dishes.reduce((n, r) => n + planOf(r).length, 0) * 4;
+  // Three separate searches, because one can settle on a poor arrangement
+  for (let go = 0; go < 3; go++) {
+    let mine = null, bestPicks = null;
+    for (let n = 0; n < 2500; n++) {
+      const picks = Array.from({ length: size }, (_, i) => (!n ? 0 : n > 500 && rand() > 0.12 ? bestPicks[i] : rand()));
+      let at = 0;
+      const p = tryPlan(dishes, kit, () => picks[at++]);
+      if (!mine || p.cost <= mine.cost) { mine = p; bestPicks = picks; }
+    }
+    if (!best || mine.cost < best.cost) best = mine;
+  }
+  // Oven dial instructions, from what is in each oven over time
+  best.heat = [];
+  for (let o = 0; o < kit.ovens; o++) {
+    const use = best.stages.filter((x) => x.oven === o).sort((x, y) => y.from - x.from);
+    let temp = null, end = null;
+    use.forEach((x) => {
+      if (temp === null || end - x.from > 45) {
+        if (temp !== null) best.heat.push({ o, at: end, off: true, again: true });
+        best.heat.push({ o, at: x.from + 20, temp: x.temp, on: true });
+      } else if (x.temp !== temp) best.heat.push({ o, at: Math.max(x.from, end), temp: x.temp, up: x.temp > temp });
+      temp = x.temp; end = end === null ? x.to : Math.min(end, x.to);
+      if (best.heat[best.heat.length - 1].on) end = x.to;
+    });
+    if (temp !== null) best.heat.push({ o, at: end, off: true });
+  }
+  best.span = Math.max(best.span, ...best.heat.map((h) => h.at));
+  planCache = { key, plan: best };
+  return best;
+}
+
+const MEAL_DEFAULTS = { dishes: [], serve: null, ovens: 1, shelves: 2, rings: 4, cooks: 1, dial: 'fan', done: {}, ing: {} };
+const meal = store.meal = Object.assign({}, MEAL_DEFAULTS, store.meal);
+if (meal.serve && Date.now() - meal.serve > 12 * 3600e3) { meal.serve = null; meal.done = {}; meal.ing = {}; }
+const MIN = 60000;
+const pad = (n) => String(n).padStart(2, '0');
+const clock = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const roundUp = (ms, mins) => Math.ceil(ms / (mins * MIN)) * mins * MIN;
+function dialTemp(fan) {
+  if (meal.dial === 'conv') return `${fan + 20}°C`;
+  if (meal.dial === 'gas') return `gas mark ${Math.max(1, Math.round((fan + 20 - 121) / 14))}`;
+  return `${fan}°C fan`;
+}
+function mealDishes() { return meal.dishes.map((id) => RECIPES.find((r) => r.id === id)).filter(Boolean); }
+function toggleDish(id) {
+  if (meal.dishes.includes(id)) {
+    meal.dishes = meal.dishes.filter((x) => x !== id);
+    Object.keys(meal.done).forEach((k) => { if (k.startsWith(id + ':')) delete meal.done[k]; });
+  } else meal.dishes.push(id);
+  if (!meal.dishes.length) { meal.serve = null; meal.done = {}; meal.ing = {}; }
+  saveStore(); syncMealCount();
+}
+function syncMealCount() { const n = mealDishes().length; $('mealLink').textContent = n ? `Meal (${n})` : 'Plan a meal'; }
+
+/* One shopping list: the same item in two dishes becomes one line. */
+function combinedIngredients(dishes) {
+  const items = new Map();
+  dishes.forEach((r) => [...(r.veg ? VEG.filter((v) => store.veg.includes(v.id)).map((v) => ({ item: v.name, note: v.cut })) : []), ...(r.ingredients || [])].forEach((i) => {
+    if (i.group) return;
+    const o = typeof i === 'string' ? { item: i } : i;
+    const key = norm(o.item);
+    if (!items.has(key)) items.set(key, { key, name: o.item, uses: [] });
+    items.get(key).uses.push({ qty: o.qty, note: o.note, dish: r.title });
+  }));
+  return [...items.values()].map((it) => {
+    const parts = it.uses.map((u) => /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i.exec(u.qty || ''));
+    const same = parts.every((p) => p && p[2] === parts[0][2]);
+    const qty = same ? `${+parts.reduce((n, p) => n + +p[1], 0).toFixed(2)}${parts[0][2] ? ' ' + parts[0][2] : ''}`
+      : it.uses.map((u) => u.qty).filter(Boolean).join(' + ');
+    const notes = it.uses.length > 1
+      ? it.uses.map((u) => `${u.dish}${u.qty ? ': ' + u.qty : ''}${u.note ? ', ' + u.note : ''}`).join('; ')
+      : [it.uses[0].note, it.uses[0].dish].filter(Boolean).join('; ');
+    return { key: it.key, name: it.name, qty, notes };
+  });
+}
+
+function timelineItems(plan, serve) {
+  const at = (mins) => serve - mins * MIN;
+  const list = [];
+  plan.heat.forEach((h) => {
+    const name = meal.ovens > 1 ? `Oven ${h.o + 1}` : 'Oven';
+    const what = h.again ? 'Turn it off for now.' : h.off ? 'Turn it off, unless you are keeping plates warm.'
+      : h.on ? `Turn it on to ${dialTemp(h.temp)}.` : `Turn it ${h.up ? 'up' : 'down'} to ${dialTemp(h.temp)}.`;
+    list.push({ key: `heat:${h.o}:${h.at}:${h.temp || 0}`, t: at(h.at), order: h.off ? 3 : 1,  dish: name, text: what, heat: true });
+  });
+  plan.stages.forEach((x) => {
+    const mins = x.from - x.to, s = x.s;
+    const bits = [];
+    if (s.use === 'hands') bits.push(`about ${mins} min`);
+    else bits.push(`${timeLabel(mins)}, until ${clock(at(x.to))}`);
+    if (s.use === 'oven') {
+      bits.push(`${meal.ovens > 1 ? `oven ${x.oven + 1}, ` : ''}${dialTemp(x.temp)}`);
+      if (x.temp !== s.fan) bits.push(`sharing the oven, so not its usual ${dialTemp(s.fan)}. The time allows for that, but check it`);
+    }
+    if (s.whole) bits.push('timed as one block, so check it doesn\'t clash with other jobs');
+    if (s.adds) {
+      s.adds.forEach((v) => list.push({
+        key: `${x.dish.id}:${v.text}`, t: at(x.to + v.mins), end: at(x.to), order: 1.5, dish: x.dish.title, text: v.text,
+        info: `${v.mins} min, until ${clock(at(x.to))}`, mins: v.mins, cooking: true
+      }));
+      return;
+    }
+    list.push({
+      key: `${x.dish.id}:${x.k}`, t: at(x.from), end: at(x.to), order: s.use !== 'hands' ? 1.5 : 2, dish: x.dish.title, text: s.do,
+      steps: s.whole ? x.dish.steps : null, info: bits.join(' · '), mins, cooking: s.use !== 'hands'
+    });
+    // Food must come out on time even when its next step has to wait
+    const next = plan.stages.find((y) => y.dish === x.dish && y.k === followOn(planOf(x.dish), x.k));
+    const waits = next && x.to - next.from > holdOf(s) * SLOT;
+    if (!s.out && waits && !s.fixed && (s.use === 'oven' || s.use === 'hob')) list.push({
+      key: `${x.dish.id}:${x.k}:out`, t: at(x.to), order: 0, dish: x.dish.title,
+      text: s.use === 'oven' ? 'Take it out of the oven and set it aside until its next step.' : 'Turn the heat off and set it aside until its next step.'
+    });
+    if (s.out && x.to > 0) list.push({ key: `${x.dish.id}:${x.k}:out`, t: at(x.to), order: 0, dish: x.dish.title, text: s.out });
+    else if (s.out) list.push({ key: `${x.dish.id}:${x.k}:out`, t: serve, order: 0, dish: x.dish.title, text: s.out });
+  });
+  return list.sort((a, b) => a.t - b.t || a.order - b.order);
+}
+
+function renderMeal() {
+  const dishes = mealDishes();
+  const now = Date.now();
+  const kit = { ovens: +meal.ovens, shelves: +meal.shelves, rings: +meal.rings, cooks: +meal.cooks };
+  const plan = dishes.length ? buildPlan(dishes, kit) : null;
+  const soonest = plan ? roundUp(now + plan.span * MIN, 15) : null;
+  const serve = plan ? (meal.serve || soonest) : null;
+  const opt = (v, label, cur) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${label}</option>`;
+  const sel = (id, label, opts) => `<label>${label}<select data-set="${id}">${opts.map(([v, l]) => opt(v, l, meal[id])).join('')}</select></label>`;
+  const groups = [
+    ['Mains', (r) => (r.meals || []).some((m) => m === 'dinner' || m === 'lunch') && !r.meals.includes('side')],
+    ['Sides and sauces', (r) => (r.meals || []).some((m) => m === 'side' || m === 'sauce')],
+    ['Everything else', () => true]
+  ];
+  const seen = new Set();
+  const picker = groups.map(([name, test]) => {
+    const list = RECIPES.filter((r) => !seen.has(r.id) && test(r)).sort((a, b) => !!(b.plan || b.veg) - !!(a.plan || a.veg));
+    list.forEach((r) => seen.add(r.id));
+    return list.length ? `<h3>${name}</h3><div class="pick">${list.map((r) =>
+      `<button type="button" class="chip" data-dish="${esc(r.id)}" aria-pressed="${meal.dishes.includes(r.id)}">${esc(r.title)}</button>`).join('')}</div>` : '';
+  }).join('');
+
+  let body = '';
+  if (plan) {
+    const items = timelineItems(plan, serve);
+    const behind = Math.max(0, ...items.filter((i) => !meal.done[i.key] && !i.heat).map((i) => now - i.t));
+    const started = Object.keys(meal.done).length > 0;
+    let alert = '';
+    if (meal.serve && behind >= 10 * MIN) {
+      const moved = roundUp(serve + behind, 5);
+      const day = dayKey(moved) === dayKey(now) ? '' : ' tomorrow';
+      alert = `<div class="alert" role="status"><p>${started
+        ? `The next unticked step was due ${timeLabel(Math.round(behind / MIN))} ago. If it isn't done, dinner moves to about ${clock(moved)}${day}. Anything already cooking still finishes at its own time, shown under the step you ticked.`
+        : `This needed to start at ${clock(serve - plan.span * MIN)}. Starting now, everything can be ready at ${clock(moved)}${day}.`}</p>
+        <button class="btn" type="button" data-move="${moved}">Serve at ${clock(moved)} instead</button></div>`;
+    }
+    const sat = plan.stages.filter((x) => x.late >= (holdOf(x.s) ? 10 : 5));
+    const lasts = dishes.map((r) => Math.min(...plan.stages.filter((x) => x.dish === r).map((x) => x.to)));
+    const early = Math.max(...lasts);
+    const warn = sat.length ? `<div class="alert"><b>Tight spots</b><ul>${sat.sort((x, y) => y.late - x.late).slice(0, 4).map((x) => {
+      const last = followOn(planOf(x.dish), x.k) === null;
+      return last ? `<li>${esc(x.dish.title)} is ready ${x.to} minutes before serving, so cover it loosely and keep it warm.</li>`
+        : `<li>${esc(x.dish.title)}: a ${x.late} minute wait after "${esc(x.s.do.split(/[.:,]/)[0])}".</li>`;
+    }).join('')}</ul><p>If you have a second pair of hands, or room for another tray, change it above and these should shrink.</p></div>` : '';
+
+    let html = '', lastT = null, lastDay = dayKey(serve);
+    const firstDay = dayKey(items[0].t);
+    items.forEach((i) => {
+      if (i.t !== lastT) {
+        if (lastT !== null) html += '</li>';
+        const d = dayKey(i.t);
+        const label = firstDay !== dayKey(serve) && (lastT === null || d !== lastDay)
+          ? ` <span class="tl-info" style="display:inline">${new Date(i.t).toLocaleDateString('en-GB', { weekday: 'long' })}</span>` : '';
+        html += `<li><div class="tl-time">${clock(i.t)}${label}</div>`;
+        lastT = i.t; lastDay = d;
+      }
+      const done = meal.done[i.key];
+      const due = !done && meal.serve && i.t <= now + MIN;
+      const info = done && i.cooking ? `started ${clock(done)}, so due ${clock(done + i.mins * MIN)}` : i.info;
+      html += `<label class="tl-item ${done ? 'done' : ''} ${due ? 'due' : ''} ${i.heat ? 'heat' : ''}">
+        <input type="checkbox" data-done="${esc(i.key)}" ${done ? 'checked' : ''}>
+        <span><span class="tl-dish">${esc(i.dish)}</span><span class="tl-do">${esc(i.text)}</span>
+        ${i.steps ? `<ol>${i.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+        ${info ? `<span class="tl-info">${esc(info)}</span>` : ''}</span></label>`;
+    });
+    html += '</li>';
+
+    body = `
+    <section class="section" aria-labelledby="whenH">
+      <h2 id="whenH">When and what with</h2>
+      <div class="meal-set">
+        <label>Day<input type="date" id="serveDay" value="${dayKey(serve)}"></label>
+        <label>Serve at<input type="time" id="serveTime" value="${clock(serve)}"></label>
+        ${sel('cooks', 'Cooks', [[1, 'Just me'], [2, 'Two of us']])}
+        ${sel('ovens', 'Ovens', [[1, 'One'], [2, 'Two']])}
+        ${sel('shelves', 'Trays per oven', [[1, '1'], [2, '2'], [3, '3']])}
+        ${sel('rings', 'Hob rings', [[2, '2'], [3, '3'], [4, '4'], [5, '5']])}
+        ${sel('dial', 'Oven type', [['fan', 'Fan'], ['conv', 'Conventional'], ['gas', 'Gas']])}
+      </div>
+      <p class="meal-sum">Start at <b>${clock(serve - plan.span * MIN)}</b>, serve at <b>${clock(serve)}</b>. ${early
+        ? `Everything finishes within the last ${early} minutes.` : 'Everything finishes together.'}${meal.serve ? '' : ' That is the soonest it can be ready if you start now.'}</p>
+      ${alert}${warn}
+    </section>
+    <details class="section need" ${store.ui.need ? 'open' : ''}>
+      <summary>Everything you need <span class="hint">all ${dishes.length} dish${dishes.length === 1 ? '' : 'es'} together</span></summary>
+      <ul class="ing-list">${combinedIngredients(dishes).map((i) => `<li><label><input type="checkbox" data-need="${esc(i.key)}" ${meal.ing[i.key] ? 'checked' : ''}>
+        <span>${i.qty ? `<span class="qty">${esc(i.qty)}</span> ` : ''}${esc(i.name)} <span class="ing-note">(${esc(i.notes)})</span></span></label></li>`).join('')}</ul>
+      <p class="ing-note">Makes: ${dishes.filter((r) => r.serves).map((r) => `${esc(r.title)}, ${esc(r.serves)}`).join('; ')}.</p>
+    </details>
+    <section class="section" aria-labelledby="tlH">
+      <h2 id="tlH">Instructions <span class="hint">tick a step when you start it</span></h2>
+      <div class="recipe-actions">
+        <button class="btn" type="button" id="wakeBtn" ${'wakeLock' in navigator ? '' : 'hidden'}>☀ Keep screen on</button>
+        <button class="btn" type="button" id="mealReset">↺ Untick all</button>
+        <button class="btn" type="button" id="mealPrint">Print</button>
+      </div>
+      <ol class="tl">${html}</ol>
+      <div class="tl-serve">${clock(serve)}: everything to the table</div>
+    </section>`;
+  }
+
+  $('mealView').innerHTML = `
+    <div class="back-row"><a class="btn" href="#">← All recipes</a></div>
+    <h1>Plan a meal</h1>
+    <p class="summary">Pick your dishes and get one set of instructions, timed so it is all ready together.</p>
+    <section class="section" aria-labelledby="pickH">
+      <h2 id="pickH">Dishes <span class="hint">tap to add or remove</span></h2>
+      ${picker}
+    </section>${dishes.some((r) => r.veg) ? vegPickerHtml() : ''}${body}`;
+  syncWakeBtn();
+  $('mealView').querySelector('.need')?.addEventListener('toggle', (e) => { store.ui.need = e.target.open; saveStore(); });
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-veg]');
+  if (!b) return;
+  const id = b.dataset.veg;
+  store.veg = store.veg.includes(id) ? store.veg.filter((x) => x !== id) : [...store.veg, id];
+  saveStore();
+  if (!$('mealView').hidden) renderMeal(); else document.querySelector('[data-veg-box]').outerHTML = vegPickerHtml();
+  document.querySelector(`[data-veg="${id}"]`).focus({ preventScroll: true });
+});
+$('mealView').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.dish) {
+    toggleDish(b.dataset.dish); renderMeal();
+    $('mealView').querySelector(`[data-dish="${b.dataset.dish}"]`).focus({ preventScroll: true });
+  } else if (b.dataset.move) { meal.serve = +b.dataset.move; saveStore(); renderMeal(); }
+  else if (b.id === 'wakeBtn') setWakeLock(!wantWake);
+  else if (b.id === 'mealReset') { meal.done = {}; saveStore(); renderMeal(); }
+  else if (b.id === 'mealPrint') window.print();
+});
+$('mealView').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.need !== undefined) {
+    if (el.checked) meal.ing[el.dataset.need] = 1; else delete meal.ing[el.dataset.need];
+    saveStore(); return;
+  }
+  if (el.dataset.done) {
+    // Fix the serving time once cooking starts, or it would keep drifting later
+    if (!meal.serve) meal.serve = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
+    if (el.checked) meal.done[el.dataset.done] = Date.now(); else delete meal.done[el.dataset.done];
+  } else if (el.dataset.set) meal[el.dataset.set] = el.value;
+  else if (el.id === 'serveDay' || el.id === 'serveTime') {
+    const t = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
+    if (!t) return;
+    meal.serve = t;
+  }
+  saveStore();
+  const again = el.dataset.done ? `[data-done="${el.dataset.done}"]` : el.dataset.set ? `[data-set="${el.dataset.set}"]` : `#${el.id}`;
+  renderMeal();
+  $('mealView').querySelector(again)?.focus({ preventScroll: true });
+});
+setInterval(() => {
+  // Keep "due now" current, but never redraw under someone using a control
+  if ($('mealView').hidden || document.hidden || /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox') return;
+  renderMeal();
+}, 30000);
+
+/* ---------------------------------------------------------------------------
+ * Router: #<recipe id> opens a recipe, #meal the meal planner, anything else shows the list
  * ------------------------------------------------------------------------- */
 let listScroll = 0;
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   const r = id && RECIPES.find((x) => x.id === id);
+  if ((r || id === 'meal') && !$('listView').hidden) listScroll = window.scrollY;
+  $('mealView').hidden = id !== 'meal';
+  if (id === 'meal') {
+    $('listView').hidden = $('recipeView').hidden = true;
+    $('recipeView').innerHTML = ''; // both views have a wakeBtn
+    renderMeal();
+    document.title = 'Plan a meal · Cookbook';
+    window.scrollTo(0, 0);
+    return;
+  }
+  $('mealView').innerHTML = '';
   if (r) {
-    if (!$('listView').hidden) listScroll = window.scrollY;
     $('listView').hidden = true;
     $('recipeView').hidden = false;
     renderRecipe(r);
@@ -1290,10 +2077,11 @@ function route() {
 }
 document.addEventListener('visibilitychange', () => {
   // The browser drops the wake lock when the tab is hidden; take it again on return.
-  if (document.visibilityState === 'visible' && wantWake && !wakeLock && !$('recipeView').hidden) setWakeLock(true);
+  if (document.visibilityState === 'visible' && wantWake && !wakeLock && $('listView').hidden) setWakeLock(true);
 });
 window.addEventListener('hashchange', route);
 $('sort').value = state.sort;
+syncMealCount();
 route();
 </script>
 </body>
