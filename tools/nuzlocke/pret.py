@@ -68,3 +68,17 @@ def league_txt(path):
             k, l, m, a, i, vs = (line.split('|') + [''] * 6)[:6]
             cur.append({'k': k, 'l': int(l), 'm': m.split(','), **({'a': a} if a else {}), **({'i': i} if i else {}), **({'vs': vs} if vs else {})})
     return out
+
+
+def gb_party(repo, group, n):
+    """pokecrystal, pokegold: team number n of a group in data/trainers/parties.asm. Teams without set moves come back without 'm'."""
+    src = open(os.path.join(repo, 'data/trainers/parties.asm'), encoding='utf-8').read()
+    body = re.search(r'^' + group + r'Group:(.*?)(?=^\w+Group:|\Z)', src, re.S | re.M).group(1)
+    kind, rows = re.findall(r'TRAINERTYPE_(\w+)\n(.*?)db -1', body, re.S)[n - 1]
+    assert kind in ('NORMAL', 'MOVES'), kind
+    out = []
+    for r in re.findall(r'db +(.+)', rows):
+        l, k, *mv = [x.strip() for x in r.split(',')]
+        k = {'FARFETCH_D': 'farfetchd', 'MR__MIME': 'mr-mime'}.get(k) or sp(k)
+        out.append({'k': k, 'l': int(l), **({'m': [x.replace('PSYCHIC_M', 'PSYCHIC') for x in mv if x != 'NO_MOVE']} if mv else {})})
+    return out
