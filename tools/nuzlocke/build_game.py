@@ -39,6 +39,7 @@ def area(line, dlc):
             used.add(pl)
         gate2 = re.search(r'gate:([\w-]+)', flags)
         for meth, (m, label, gate) in cfg.METHODS.items():
+            if f'no:{meth}' in flags: continue
             g = enc.mixed(places, meth, cfg.MIX[meth]) if meth in getattr(cfg, 'MIX', {}) else enc.group(places, meth)
             if not g: continue
             if meth == 'walk' and 'cave' in flags: label = 'Walking around inside'
