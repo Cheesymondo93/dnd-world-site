@@ -729,6 +729,15 @@
         icon: 'scale',
         theme: 'indigo',
         category: 'games'
+      },
+      {
+        id: 'fear-naught',
+        title: 'Fear Naught',
+        subtitle: 'British Tanks of WW2',
+        href: './fear-naught.html',
+        icon: 'tank',
+        theme: 'olive',
+        category: 'games'
       }
     ];
 
@@ -815,6 +824,7 @@
     ];
 
     const ICONS = {
+      tank: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h14a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6Z"/><path d="M6 13V8.500a1.500 1.500 0 0 1 1.500-1.500h5a1.500 1.500 0 0 1 1.500 1.500V13"/><path d="M14 9.500h8"/><path d="M7 16h.01M12 16h.01M17 16h.01"/></svg>`,
       brain: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>`,
       pdf: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`,
       code: `<svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
@@ -842,6 +852,11 @@
 
     // High-contrast glowing glass themes for floating pills
     const THEMES = {
+      olive: {
+        accent: '163, 170, 96',
+        badge: 'bg-lime-700/25 text-lime-100 border-lime-500/40',
+        pill: 'hover:bg-stone-900/90 hover:border-lime-300 hover:shadow-[0_20px_50px_rgba(163,170,96,0.65)]'
+      },
       indigo: {
         accent: '99, 102, 241',
         badge: 'bg-indigo-500/25 text-indigo-300 border-indigo-400/40',

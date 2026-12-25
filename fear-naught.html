@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a2b">
+<title>Fear Naught: British tanks 1939 to 1945</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Hammersmith+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fear-naught/style.css">
+</head>
+<body>
+<header id="bar">
+  <a class="home" href="./index.html" aria-label="Back to the home page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>Fear Naught</h1><span class="flash" aria-hidden="true"><i></i><i></i><i></i></span>
+  <nav aria-label="Sections"><a href="#journey" data-tab="journey">Journey</a><a href="#tanks" data-tab="tanks">Tanks</a><a href="#range" data-tab="range">Range</a></nav>
+  <button id="notes" class="txt">Notes</button>
+</header>
+<main>
+  <section id="journey" class="view">
+    <div id="chapters" role="tablist" aria-label="Campaigns"></div>
+    <div id="mapbox"><canvas id="map" aria-label="Campaign map. Drag to move, scroll or pinch to zoom."></canvas>
+      <div id="odo"><b id="odoM">0</b> miles</div>
+      <div id="zoom"><button aria-label="Zoom in" data-z="1.4">+</button><button aria-label="Zoom out" data-z=".7">&minus;</button></div></div>
+    <article id="stop" aria-live="polite"></article>
+  </section>
+  <section id="tanks" class="view">
+    <div id="lineup" aria-label="Pick a tank. All drawn to the same scale."></div>
+    <div id="tank"></div>
+  </section>
+  <section id="range" class="view">
+    <div id="fights"></div>
+    <div id="field"><canvas id="rc" aria-label="Firing range. Tap the ground to drive, tap an enemy to aim, tap again to fire."></canvas>
+      <div id="rtop"><button class="txt" id="rback">All fights</button><b id="rname"></b><button class="txt" id="rmute" aria-pressed="false">Sound on</button></div>
+      <div id="rnote" role="status"></div>
+      <div id="rhud"><div id="rinfo"></div><button id="halt">Halt</button><button id="fire"><i></i><span>Fire</span></button></div>
+      <div id="rcard"></div></div>
+  </section>
+</main>
+<dialog id="about"></dialog>
+<script src="assets/fear-naught/tanks.js"></script>
+<script src="assets/fear-naught/journey.js"></script>
+<script src="assets/fear-naught/draw.js"></script>
+<script src="assets/fear-naught/range.js"></script>
+<script src="assets/fear-naught/app.js"></script>
+</body>
+</html>
