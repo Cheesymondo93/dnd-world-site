@@ -24,3 +24,28 @@ html[data-theme="distortion"] .battle.next { box-shadow: 0 0 0 1px var(--accent)
 html[data-theme="distortion"] .show-panel { background: linear-gradient(135deg, #3a3156, #6a2338); }
 html[data-theme="distortion"] .modal { background-image: linear-gradient(90deg, #c8374c, #e8c15a 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
 @media (max-width: 640px) { html[data-theme="distortion"] .page { background-position: -18px 0, 0 0; } }
+
+/* --- Sky pillar jade: Emerald. Deep green, Rayquaza's golden rings down the edge, cloud light at the top. --- */
+html[data-theme="jade"] {
+  --ink: #e9f8f0; --ink-2: #b4d8c6; --ink-3: #8fb9a6; --paper: #0d2f24; --paper-2: #164234; --rule: #24594a; --margin: transparent;
+  --accent: #ffd85e; --ok: #6fe3a4; --bad: #ff9c8c; --gold: #ffd85e; --card: #133c2f; --card-2: rgba(28,80,63,.78); --desk: #04150f; --tape: #3fbf8a;
+  --hand: "Baloo 2", "Trebuchet MS", sans-serif; --body: Nunito, system-ui, sans-serif; --ui: Nunito, system-ui, sans-serif; --hs: .76; color-scheme: dark;
+}
+html[data-theme="jade"] body { font-size: 16.5px; background-image:
+    radial-gradient(900px 300px at 50% -60px, rgba(190,255,225,.28), transparent 70%),
+    linear-gradient(#0f5a44, #07281d 46%, #04150f); }
+html[data-theme="jade"] .page { /* a long green body with golden rings, coiling down the edge */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='420'%3E%3Cpath d='M22 0c-16 35-16 70 0 105s16 70 0 105-16 70 0 105 16 70 0 105' fill='none' stroke='%231f7a5a' stroke-width='16'/%3E%3Cpath d='M22 0c-16 35-16 70 0 105s16 70 0 105-16 70 0 105 16 70 0 105' fill='none' stroke='%232f9d76' stroke-width='6' stroke-opacity='.6'/%3E%3Cg fill='none' stroke='%23ffd85e' stroke-width='2.4' stroke-opacity='.9'%3E%3Cellipse cx='11' cy='52' rx='5.5' ry='9'/%3E%3Cellipse cx='33' cy='157' rx='5.5' ry='9'/%3E%3Cellipse cx='11' cy='262' rx='5.5' ry='9'/%3E%3Cellipse cx='33' cy='367' rx='5.5' ry='9'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(190,255,225,.12), transparent 240px);
+  background-repeat: repeat-y, no-repeat; background-position: 2px 0, 0 0; }
+html[data-theme="jade"] .diary::before { content: none; }
+html[data-theme="jade"] :is(.diary, .page) { border-radius: 18px; }
+html[data-theme="jade"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 16px; }
+html[data-theme="jade"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #3d8a6d; box-shadow: 0 2px 0 #3d8a6d; }
+html[data-theme="jade"] .btn { border-radius: 999px; }
+html[data-theme="jade"] .btn.primary { background: linear-gradient(#ffe58c, #f0bb35); color: #23290a; border-color: #fff0b8; font-weight: 700; }
+html[data-theme="jade"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="jade"] h2.ch { border-left: 5px solid var(--accent); padding-left: 12px; }
+html[data-theme="jade"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(95,224,160,.4); }
+html[data-theme="jade"] .show-panel { background: linear-gradient(135deg, #0f5a44, #1c7a4d); }
+html[data-theme="jade"] .modal { background-image: linear-gradient(90deg, #ffd85e, #5fe0a0 45%, transparent); background-size: 100% 4px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="jade"] .page { background-position: -20px 0, 0 0; } }
