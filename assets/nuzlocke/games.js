@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 70, DIR = './assets/nuzlocke/';
+  const V = 71, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
@@ -36,6 +36,8 @@
     { id: 'brilliant-diamond', game: 'Pokémon Brilliant Diamond', region: 'Sinnoh', theme: 'brilliantdiamond', blurb: 'Sinnoh again, small and shining: the Grand Underground, tougher bosses, and Dialga at the top of the world.', cover: { color: '#1f7f9c', pattern: 'islands', sticker: 'brilliantgem' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond', 'brilliant-diamond'] },
     { id: 'shining-pearl', game: 'Pokémon Shining Pearl', region: 'Sinnoh', theme: 'shiningpearl', blurb: 'Sinnoh again, small and shining: the Grand Underground, tougher bosses, and Palkia at the top of the world.', cover: { color: '#c0628e', pattern: 'islands', sticker: 'shiningorb' }, starters: [387, 390, 393], files: ['shared', 'platinum', 'diamond', 'brilliant-diamond', 'shining-pearl'] },
     { id: 'shield', game: 'Pokémon Shield', region: 'Galar', theme: 'shieldguard', blurb: 'Galar’s gyms with Allister and Melony, the Wild Area and the road to Champion Leon.', cover: { color: '#a3245c', pattern: 'halves', sticker: 'guardshield' }, starters: [810, 813, 816], files: ['sword', 'shield'] },
+    { id: 'lets-go-pikachu', game: 'Pokémon Let’s Go, Pikachu!', region: 'Kanto', theme: 'cheekred', blurb: 'Kanto with a Pikachu on your shoulder: wild Pokémon you can see, Secret Techniques and a friendly rival called Trace.', cover: { color: '#e0a800', pattern: 'pixels', sticker: 'tailbolt' }, starters: [25], files: ['shared', 'kanto', 'lets-go-pikachu'] },
+    { id: 'lets-go-eevee', game: 'Pokémon Let’s Go, Eevee!', region: 'Kanto', theme: 'fluffbrown', blurb: 'Kanto with an Eevee on your head: wild Pokémon you can see, Secret Techniques and a friendly rival called Trace.', cover: { color: '#a8703a', pattern: 'pixels', sticker: 'fluffcollar' }, starters: [133], files: ['shared', 'kanto', 'lets-go-pikachu', 'lets-go-eevee'] },
     { id: 'sword', game: 'Pokémon Sword', region: 'Galar', theme: 'scrapbook', blurb: 'Galar’s gyms, the Wild Area and the road to Champion Leon.', cover: { color: '#c8506a', pattern: 'dots', sticker: 'star' }, starters: [810, 813, 816], files: ['sword'] }
   ];
   const src = (f) => `${DIR}${f}.js?v=${V}`, asked = {};
