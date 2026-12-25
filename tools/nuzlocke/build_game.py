@@ -42,6 +42,7 @@ def area(line, dlc):
             if f'no:{meth}' in flags: continue
             g = enc.mixed(places, meth, cfg.MIX[meth]) if meth in getattr(cfg, 'MIX', {}) else enc.group(places, meth)
             if not g: continue
+            if meth == 'grass-spots' and set(g['k']) <= {'drilbur', 'excadrill'}: m, label, gate, *ic = cfg.METHODS['cave-spots']  # filed under grass, but they live in dust clouds
             if meth == 'walk' and 'cave' in flags: label = 'Walking around inside'
             if meth == 'walk' and gate2: gate = gate2.group(1)
             if own and (not gate or stage_no[cfg.GATES[own]] > stage_no[cfg.GATES[gate]]): gate = own
