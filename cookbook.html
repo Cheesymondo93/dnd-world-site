@@ -258,6 +258,7 @@ button.need-chip { cursor: pointer; border-bottom: 2px dotted var(--herb); }
 .now-bar button { border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .now-bar .n-undo { min-height: 32px; padding: 0 8px; text-decoration: underline; font-size: 14px; }
 .now-next { display: flex; gap: 10px; align-items: center; }
+.now-next.also { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .25); }
 .now-bar .n-tick { flex: none; width: 44px; height: 44px; border: 2px solid var(--paper); border-radius: 12px; font-size: 22px; line-height: 1; text-align: center; color: transparent; }
 .now-bar .n-tick:active { background: var(--herb); color: #fff; }
 .now-bar .n-text { flex: 1; min-width: 0; min-height: 44px; padding: 4px 0; font-size: 14px; line-height: 1.3; }
@@ -2063,6 +2064,9 @@ function ovenSlots(s, temp, air) { return slots((s.fixed ? s.mins : s.mins * (1 
  * still cooking ({ end, temp, oven }). S is how many slots there are from now until serving, null to leave it open. */
 function tryPlan(dishes, kit, rand, live) {
   let short = 0; // slots too few for everything to fit
+  // keep, when it is given, is the plan being followed: same order, tins and temperatures, only the times move
+  const keep = live && live.keep, spot = (r, k) => keep[`${r.id}:${k}`];
+  let latest = 0; // the start of the step placed last, which the next one must not come after
   const state = (r, k) => live && live.state[`${r.id}:${k}`];
   const left = (x) => Math.max(0, Math.ceil((x.end - live.at) / (SLOT * MIN) - 1e-9));
   const hands = [], rings = [];
@@ -2080,8 +2084,9 @@ function tryPlan(dishes, kit, rand, live) {
         const f = state(r, `${j}:crisp`), fs = finishOf(s);
         if (f) running(r, `${j}:crisp`, fs, f, 0);
         if (f !== undefined && live) return;
-        const early = x === 0 || x && (live.S === null || live.S - left(x) > TOGETHER / SLOT);
-        if (early || x === undefined && rand() > 0.5) { todo.push({ r, plan, k: `${j}:crisp`, s: fs, main: j, next: 0, end }); return; }
+        const early = keep ? spot(r, `${j}:crisp`) || x !== undefined && live.S !== null && live.S - (x ? left(x) : 0) >= 5
+          : x === 0 || x && (live.S === null || live.S - left(x) > TOGETHER / SLOT) || x === undefined && rand() > 0.5;
+        if (early) { todo.push({ r, plan, k: `${j}:crisp`, s: fs, main: j, next: 0, end }); return; }
       }
       if (x === undefined || !live) todo.push({ r, plan, k: j, next, end });
       else if (x) running(r, j, s, x, next);
@@ -2129,13 +2134,15 @@ function tryPlan(dishes, kit, rand, live) {
   dishes.forEach((r) => ready(r, null, 0));
   while (todo.length) {
     // Usually place whichever dish is wanted latest; the randomness explores other orders
-    todo.sort((x, y) => x.next - y.next);
+    // A step missing from the plan being followed has just been unticked, so it goes first
+    const at = (x) => spot(x.r, x.k)?.from ?? 1e6 - (parseInt(x.k, 10) || 0);
+    todo.sort(keep ? (x, y) => at(x) - at(y) || (spot(y.r, y.k)?.i ?? 0) - (spot(x.r, x.k)?.i ?? 0) : (x, y) => x.next - y.next);
     const i = Math.min(todo.length - 1, Math.floor(rand() * rand() * todo.length));
-    const job = todo.splice(i, 1)[0], s = job.s || job.plan[job.k];
+    const job = todo.splice(keep ? 0 : i, 1)[0], s = job.s || job.plan[job.k], old = keep && spot(job.r, job.k);
     const hold = job.end ? TOGETHER / SLOT : slots0(job.hold ?? s.hold ?? 5);
     // Now and then leave a gap, or insist on one oven temperature, to reach plans that always taking the best spot would miss
     const wander = rand(), dial = rand();
-    const soon = job.hold === undefined ? 0 : Math.max(0, 4 - job.next); // no point reheating what is only just out
+    const soon = job.hold === undefined || keep ? 0 : Math.max(0, 4 - job.next); // no point reheating what is only just out
     const first = soon + (wander > 0.9 ? Math.ceil((wander - 0.9) * 40) : 0);
     const only = s.use === 'oven' && dial > 0.6 ? s.lo + 10 * Math.floor((dial - 0.6) / 0.4 * ((s.hi - s.lo) / 10 + 1)) : null;
     let best = null;
@@ -2146,21 +2153,26 @@ function tryPlan(dishes, kit, rand, live) {
       const a = job.next + gap;
       if (s.use === 'oven') {
         for (let temp = s.lo; temp <= s.hi; temp += 10) {
-          if (only !== null && temp !== only) continue;
+          if (only !== null && temp !== only || old && old.temp && temp !== old.temp) continue;
           ovens.forEach((o, oi) => {
+            if (old && old.oven !== undefined && ovens[old.oven] && oi !== old.oven) return;
             if (o.air && (!s.air || temp > 200 || scaleOf(job.r) > (job.s ? 1.3 : 1))) return; // raw food needs one layer
             const len = ovenSlots(s, temp, o.air);
+            if (keep && a + len < latest) return;
             const oc = ovenCost(o, s, a, len, temp, sizeOf(job.r, s));
             if (oc !== null && (!best || base + oc < best.c)) best = { c: base + oc, a, len, temp, oi, late };
           });
         }
       } else {
         const len = slots(s.mins);
+        if (keep && a + len < latest) continue;
         if (s.use === 'hands' && !free(hands, a, len, kit.cooks)) continue;
         if ((s.use === 'hob' || s.hob) && !free(rings, a, len, kit.rings)) continue;
         best = { c: base, a, len, late };
       }
     }
+    if (!best) return null; // the old arrangement no longer works
+    latest = best.a + best.len;
     if (s.use === 'hands') add(hands, best.a, best.len);
     if (s.use === 'hob' || s.hob) add(rings, best.a, best.len);
     if (s.use === 'oven') {
@@ -2187,6 +2199,24 @@ function tryPlan(dishes, kit, rand, live) {
     if (live.S !== null) short = Math.max(short, span / SLOT - live.S);
   }
   return { stages: out, span, short, cost: cost + span * (live ? 0.6 : 0.01) + short * 10000 };
+}
+
+/* Moves the plan being followed to suit how the cook is getting on, without changing the order of the steps. */
+function followPlan(dishes, kit, basis) {
+  const live = { at: roundUp(basis.at, SLOT), state: basis.state, hot: basis.hot, keep: basis.keep, S: null };
+  const go = () => tryPlan(dishes, kit, () => 0, live);
+  let p = go();
+  if (!p) return null;
+  const need = Math.ceil(p.span / SLOT);
+  live.S = Math.max(need, meal.pin ? Math.floor((meal.serve - live.at) / (SLOT * MIN)) : 0);
+  // A slot at a time, because what is already cooking can make a small delay look like a big one
+  for (let n = 0; n < 200; n++) {
+    p = go();
+    if (!p || !p.short) break;
+    live.S++;
+  }
+  if (!p || p.short) return null;
+  return Object.assign(p, { live, span: live.S * SLOT, soonest: live.at + need * SLOT * MIN });
 }
 
 let planCache = { key: '' };
@@ -2217,13 +2247,14 @@ function buildPlan(dishes, kit) {
   }
   return best;
   };
-  let best;
+  let best = null;
   const spread = (p) => p.stages.some((x) => x.end && x.to > TOGETHER);
   if (!basis) {
     best = search(3, 2500);
     for (let n = 0; n < 2 && spread(best); n++) { const more = search(1, 2500); if (more.cost < best.cost) best = more; } // worth a longer look
   }
-  else {
+  else if (basis.keep) best = followPlan(dishes, kit, basis);
+  if (!best) {
     // First how long the rest takes, then fit it around what is already cooking, allowing longer until it all fits
     const live = { at: roundUp(basis.at, SLOT), state: basis.state, hot: basis.hot, S: null };
     const need = Math.ceil(search(2, 1500, live).span / SLOT);
@@ -2269,6 +2300,8 @@ const MEAL_DEFAULTS = { dishes: [], serve: null, ovens: 1, large: null, small: 0
   ends: {}, // when a step really finishes, if its timer was changed
   pin: false, // true once the cook has chosen the serving time, so ticking never moves it
   moved: null,
+  next: null, // the step in the bar at the top
+  later: [], // steps put off from there
   rules: 0 }; // which version of the planner made the saved plan
 const meal = store.meal = Object.assign({}, MEAL_DEFAULTS, store.meal);
 if (meal.large === null) meal.large = +meal.shelves || 2; // it used to count trays of one size
@@ -2285,15 +2318,16 @@ function dialTemp(fan) {
   return `${fan}°C fan`;
 }
 function clearProgress() {
-  Object.assign(meal, { done: {}, ends: {}, basis: null, moved: null });
+  Object.assign(meal, { done: {}, ends: {}, basis: null, moved: null, next: null, later: [] });
   if (!meal.pin) meal.serve = null;
 }
 const mealKit = () => ({ ovens: +meal.ovens, large: +meal.large, small: +meal.small, fryer: meal.fryer, fryerN: +meal.fryerN, rings: +meal.rings, cooks: +meal.cooks,
   scale: portions() }); // bigger batches need bigger tins
 /* The key a stage is ticked by. Steaming is ticked by its first veg. */
 const stageKey = (r, s, k) => `${r.id}:${s.adds ? s.adds[0].text : k}`;
-/* Works the rest of the plan out again from what has been ticked, and moves the serving time to match. */
-function replan() {
+/* Moves the rest of the plan to match what has been ticked, and the serving time with it. The steps keep their order,
+ * because someone is part way through them, unless `fresh` asks for a new plan (say, for another dish). */
+function replan(fresh) {
   const dishes = mealDishes(), was = planCache.plan, state = {}, hot = { ...meal.basis?.hot };
   Object.entries(meal.done).filter(([key]) => key.startsWith('heat:')).sort((a, b) => a[1] - b[1]).forEach(([key]) => {
     const [, o, , temp] = key.split(':');
@@ -2327,6 +2361,10 @@ function replan() {
     state[key] = meal.done[`${key}:out`] ? 0 : f.use === 'oven' ? { end, temp: x?.temp ?? f.fan, oven: Math.min(x?.oven ?? 0, heaters(mealKit()).length - 1) } : { end };
   }));
   meal.basis = Object.keys(state).length ? { at: Date.now(), state, hot, aim: meal.serve } : null;
+  if (meal.basis && was && !fresh) {
+    const spots = new Map(lastItems.map((x, i) => [x.key, i]));
+    meal.basis.keep = Object.fromEntries(was.stages.map((x) => [`${x.dish.id}:${x.k}`, { from: x.from, temp: x.temp, oven: x.oven, i: spots.get(`${x.dish.id}:${x.k}`) }]));
+  }
   if (meal.basis && !meal.pin) {
     const p = buildPlan(dishes, mealKit()), serve = p.live.at + p.span * MIN;
     if (meal.serve && serve !== meal.serve) meal.moved = { from: meal.moved?.from || meal.serve };
@@ -2365,7 +2403,7 @@ function toggleDish(id) {
     Object.keys(meal.done).forEach((k) => { if (k.startsWith(id + ':')) { delete meal.done[k]; delete meal.ends[k]; } });
   } else meal.dishes.push(id);
   if (!meal.dishes.length) { clearProgress(); meal.serve = null; meal.pin = false; meal.ing = {}; }
-  else if (Object.keys(meal.done).length) replan();
+  else if (Object.keys(meal.done).length) replan(true);
   saveStore(); syncMealCount();
 }
 function syncMealCount() { const n = mealDishes().length; $('mealLink').textContent = n ? `Meal (${n})` : 'Plan a meal'; }
@@ -2797,7 +2835,9 @@ function timelineItems(plan, serve) {
       return true;
     });
   });
-  return list.concat(soaks).sort((a, b) => a.t - b.t || a.order - b.order);
+  // Steps that start together stay in the order they were in before
+  const place = (x) => meal.basis?.keep?.[x.key]?.i ?? 1e6;
+  return list.concat(soaks).sort((a, b) => a.t - b.t || (a.order >= 1.5 && a.order <= 2 && b.order >= 1.5 && b.order <= 2 && place(a) - place(b)) || a.order - b.order);
 }
 
 function peopleNote(dishes) {
@@ -2811,12 +2851,26 @@ function peopleNote(dishes) {
   ].filter(Boolean).join(' ');
 }
 let undo = null; // the step last ticked from the bar: { key, until }
-/* The bar that stays at the top: when dinner is, and the next step to tick. */
+/* The bar that stays at the top: when dinner is, and the next step to tick. The step stays there until it is ticked
+ * or put off, whatever happens to the plan meanwhile. Anything else that can't wait is shown below it. */
 function nowBar(items, serve) {
-  const next = items.find((i) => !i.past && !meal.done[i.key]), now = Date.now();
+  const now = Date.now(), open = items.filter((i) => !i.past && !meal.done[i.key]);
+  let next = open.find((i) => i.key === meal.next);
+  if (!next && /^heat:/.test(meal.next)) { // these are keyed by their time, which moves
+    const [, o, , temp] = meal.next.split(':');
+    next = open.find((i) => i.heat && i.key.startsWith(`heat:${o}:`) && i.key.endsWith(`:${temp}`));
+    if (next) meal.next = next.key;
+  }
+  if (!next) {
+    next = open.find((i) => !(meal.later || []).includes(i.key)) || open[0];
+    meal.next = next ? next.key : null; saveStore();
+  }
+  // Food to take out, or a step put off, shouldn't be hidden by the one being worked on
+  const due = open.find((i) => i !== next && i.t <= now + MIN && (i.key.endsWith(':out') || i.heat && meal.basis));
+  const row = (i, cls) => `<div class="now-next ${cls}"><button type="button" class="n-tick" data-next="${esc(i.key)}" aria-label="${esc(`Tick: ${i.text}`)}">✓</button>
+      <button type="button" class="n-text" data-goto="${esc(i.key)}"><b>${cls ? 'Also now' : i.t <= now + MIN ? 'Now' : clock(i.t)} · ${esc(i.dish)}</b><span>${esc(i.text)}</span></button>${cls || open.length < 2 ? '' : '<button type="button" class="n-undo" data-later>Later</button>'}</div>`;
   return `<div class="now-bar"><p>Dinner at <b>${clock(serve)}</b><span>${meal.moved ? `was ${clock(meal.moved.from)}` : ''}</span>${undo && undo.until > now && meal.done[undo.key] ? '<button type="button" class="n-undo" data-undo>Undo last tick</button>' : ''}</p>
-    ${next ? `<div class="now-next"><button type="button" class="n-tick" data-next="${esc(next.key)}" aria-label="${esc(`Tick: ${next.text}`)}">✓</button>
-      <button type="button" class="n-text" data-goto="${esc(next.key)}"><b>${next.t <= now + MIN ? 'Now' : clock(next.t)} · ${esc(next.dish)}</b><span>${esc(next.text)}</span></button></div>` : '<div class="now-next">Everything is ticked. Enjoy your dinner!</div>'}</div>`;
+    ${next ? row(next, '') : '<div class="now-next">Everything is ticked. Enjoy your dinner!</div>'}${due ? row(due, 'also') : ''}</div>`;
 }
 let lastItems = []; // what the plan on screen is showing
 function renderMeal() {
@@ -2997,6 +3051,12 @@ $('mealView').addEventListener('click', (e) => {
   else if (b.dataset.next) {
     undo = { key: b.dataset.next, until: Date.now() + 20000 };
     $('mealView').querySelector(`[data-done="${CSS.escape(b.dataset.next)}"]`).click();
+  } else if (b.dataset.later !== undefined) {
+    // Put this one off, and offer the step after it
+    const open = lastItems.filter((i) => !i.past && !meal.done[i.key]), at = open.findIndex((i) => i.key === meal.next);
+    meal.later = [...(meal.later || []).filter((k) => k !== meal.next && open.some((i) => i.key === k)), meal.next];
+    meal.next = (open.slice(at + 1).find((i) => !meal.later.includes(i.key)) || open.find((i) => i.key !== meal.next)).key;
+    saveStore(); renderMeal();
   } else if (b.dataset.undo !== undefined) $('mealView').querySelector(`[data-done="${CSS.escape(undo.key)}"]`)?.click();
   else if (b.dataset.goto) $('mealView').querySelector(`[data-done="${CSS.escape(b.dataset.goto)}"]`).scrollIntoView({ block: 'center', behavior: 'smooth' });
   else if (b.dataset.keep) { meal.pin = true; meal.serve = +b.dataset.keep; meal.moved = null; replan(); renderMeal(); }
@@ -3014,6 +3074,7 @@ $('mealView').addEventListener('change', (e) => {
     // Fix the serving time once cooking starts, or it would keep drifting later
     if (!meal.serve) meal.serve = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
     if (el.checked) meal.done[el.dataset.done] = Date.now(); else { delete meal.done[el.dataset.done]; delete meal.ends[el.dataset.done]; }
+    if (el.checked && meal.next === el.dataset.done) meal.next = null; // on to the next one
     if (offPlan(el.dataset.done, el.checked)) replanSoon();
     mealTimer(el.dataset.done, el.checked);
   } else if (el.dataset.frozen) store.ui.frozen = { ...store.ui.frozen, [el.dataset.frozen]: el.value };
@@ -3026,7 +3087,7 @@ $('mealView').addEventListener('change', (e) => {
     if (!t) return;
     meal.serve = t; meal.pin = true; meal.moved = null;
   }
-  if (!el.dataset.done && meal.basis) replan();
+  if (!el.dataset.done && meal.basis) replan(!/^serve/.test(el.id)); // a different kitchen or beef needs a new plan
   saveStore();
   const again = el.dataset.done ? `[data-done="${el.dataset.done}"]` : el.dataset.set ? `[data-set="${el.dataset.set}"]` : `#${el.id}`;
   renderMeal();
