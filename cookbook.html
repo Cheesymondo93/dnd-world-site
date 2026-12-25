@@ -391,16 +391,17 @@ const RECIPES = [
     ],
     plan: [
       { do: 'Trim the beef: netting, silver skin, thick fat and floppy ends. Pat it dry and season well.', mins: 15, use: 'hands', hold: 60 },
-      { do: 'Beef into the oven on a rack over a tray, until the centre reads 45°C. Start checking after an hour.', mins: 90, use: 'oven', fan: 110, lo: 100, hi: 120, hold: 15, out: 'Take the beef out once the centre reads 45°C.' },
+      { do: 'Beef into the oven on a rack over a tray, until the centre reads 45°C. Start checking after an hour and a half.', mins: 120, use: 'oven', fan: 100, lo: 100, hi: 110, hold: 15, out: 'Take the beef out once the centre reads 45°C.' },
       { do: 'Sear the beef hard on every side and both ends. Keep the pan for gravy.', mins: 10, use: 'hands', hob: true, hold: 0 },
       { do: 'Brush the beef with mustard, let it cool for 10 minutes, then roll it up tightly in cling film and twist the ends.', mins: 15, use: 'hands', hold: 30 },
-      { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', mins: 60, use: 'wait', hold: 240 },
+      { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', mins: 45, use: 'wait', hold: 240 },
       { do: 'Lay out cling film, then crêpes, prosciutto and cold duxelles. Unwrap the beef, put it on top and roll it all up tightly.', mins: 15, use: 'hands', hold: 15 },
-      { do: 'Chill the wrapped beef in the fridge.', mins: 20, use: 'wait', hold: 180 },
+      { do: 'Chill the wrapped beef in the fridge.', mins: 15, use: 'wait', hold: 180 },
       { do: 'Roll out the pastry, wrap the beef in it and seal, seam-side down.', mins: 10, use: 'hands', hold: 10 },
-      { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 15, use: 'wait', hold: 120 },
+      { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 10, use: 'wait', hold: 120 },
       { do: 'Brush the beef Wellington with egg yolk, chill 5 minutes, brush again, then score the top and salt it. Have a baking tray heating in the oven.', mins: 10, use: 'hands', hold: 5 },
-      { do: 'Beef Wellington into the oven on the hot tray. Check from 25 minutes: you want deep golden pastry and 52 to 55°C in the centre for medium-rare.', mins: 35, use: 'oven', fan: 200, lo: 180, hi: 210, hold: 0, out: 'Take the beef Wellington out of the oven.' },
+      { do: 'Beef Wellington into the oven on the hot tray, until the pastry is golden.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 210, hold: 0 },
+      { do: 'Cover the beef Wellington loosely with foil and leave it in. Check from 15 minutes: you want 50 to 52°C in the centre.', mins: 25, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 0, out: 'Take the beef Wellington out once the centre reads 50 to 52°C.' },
       { do: 'Rest the beef Wellington.', mins: 15, use: 'wait', hold: 10 },
       { do: 'Carve the beef Wellington across the grain with a serrated knife.', mins: 5, use: 'hands', hold: 5, last: true },
       { do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
@@ -1209,32 +1210,33 @@ const RECIPES = [
     meals: ['side'],
     tags: ['roast dinner', 'Christmas', 'batter', 'vegetarian'],
     minutes: 75,
-    serves: '12 puddings',
+    serves: '8 puddings',
     summary: 'A rested batter poured into smoking-hot oil and left alone, so they rise tall and stay crisp.',
     ingredients: [
-      { qty: '140 g', item: 'plain flour' },
-      { qty: '4', item: 'eggs' },
-      { qty: '200 ml', item: 'milk' },
-      { qty: '6 tbsp', item: 'sunflower oil or beef dripping', note: 'for the tin' },
-      { qty: '½ tsp', item: 'salt' }
+      { qty: '100 g', item: 'plain flour' },
+      { qty: '3', item: 'eggs' },
+      { qty: '150 ml', item: 'milk' },
+      { qty: '4 tbsp', item: 'beef dripping or sunflower oil', note: 'for the tin' },
+      { item: 'Pinch of salt' }
     ],
     steps: [
       'Beat the eggs into the flour and salt until smooth, then whisk in the milk. Pour into a jug and rest for at least 30 minutes.',
-      'Heat the oven to 220°C fan (240°C conventional). Put about 1½ tsp of oil in each hole of a 12-hole tin and heat it in the oven for 10 minutes until smoking hot.',
+      'Heat the oven to 210°C fan (230°C conventional). Put about 1½ tsp of dripping or oil in each of 8 holes of a muffin tin and heat it in the oven for 10 minutes until smoking hot.',
       'Working quickly, pour the batter evenly into the hot oil.',
-      'Bake for 20 minutes without opening the door, until tall, brown and crisp. Serve straight away.'
+      'Bake for 20 to 25 minutes without opening the door, until tall, brown and crisp. Serve straight away.'
     ],
     notes: [
-      'Written up by Claude from the standard method, not from a video.',
+      'Your usual mix is 100 g flour, 2 eggs and 300 ml milk. That is closer to pancake batter, so it rises less. This uses one more egg and half the milk: egg gives the lift, and less milk makes them crisper.',
+      'The dripping from your silverside fat is ideal here.',
       'Opening the oven early makes them sink.',
       'They reheat well: 5 minutes in a hot oven brings back the crunch, so you can make them earlier if the oven is full.'
     ],
     plan: [
       { do: 'Whisk the Yorkshire pudding batter: eggs into flour and salt, then the milk.', mins: 10, use: 'hands', hold: 0 },
       { do: 'Leave the Yorkshire batter to rest.', mins: 30, use: 'wait', hold: 240 },
-      { do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 220, lo: 210, hi: 230, fixed: true, hold: 0 },
+      { do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
       { do: 'Quickly pour the batter into the hot oil.', mins: 5, use: 'hands', hold: 0 },
-      { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 20, use: 'oven', fan: 220, lo: 210, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.' }
+      { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 25, use: 'oven', fan: 210, lo: 200, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.' }
     ]
   },
   {
