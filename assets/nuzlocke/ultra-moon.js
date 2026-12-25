@@ -17,21 +17,11 @@ const swap = (x) => {
 };
 const NEW = { box: ['lunala'], burst: ['stakataka'], totems: ['raticate-alola', 'araquanid', 'salazzle', 'togedemaru', 'mimikyu', 'kommo-o'] };
 const EXTRA_SPOTS = swap(H.EXTRA_SPOTS).map((x) => (NEW[x.id] ? { ...x, m: NEW[x.id] } : x));
-const COMMUNITY_PICKS = {
-  ...H.COMMUNITY_PICKS,
-  petilil: 'Lilligant: Quiver Dance and Sleep Powder (Sun Stone)',
-  'sandshrew-alola': 'Alolan Sandslash: Ice/Steel, great into Totem Ribombee (Ice Stone from Po Town)',
-  oranguru: 'Oranguru: wise, sturdy Normal/Psychic',
-  drampa: 'Drampa: gentle old dragon with a huge Special Attack',
-  vullaby: 'Mandibuzz: Dark/Flying wall, but Lv 54 to evolve',
-  baltoy: 'Claydol: Ground/Psychic wall',
-  manectric: 'Manectric: very fast Electric type'
-};
 window.NUZLOCKE_GAMES['ultra-moon'] = {
   ...swap(WORDING),
   id: 'ultra-moon', theme: 'velvetmoon',
   blurb: 'Moonlight, trials, Totem Pokémon and the fight for Alola’s light.',
   cover: { color: '#4b3b9c', pattern: 'tapa', sticker: 'crescent' },
-  data: { ...swap(H), CATCH_LIMIT: null, CHAPTERS, BATTLES, MOVES, EXTRA_SPOTS, COMMUNITY_PICKS }
+  data: { ...swap(H), CATCH_LIMIT: null, CHAPTERS, BATTLES, MOVES, EXTRA_SPOTS }
 };
 })();

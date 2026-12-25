@@ -2,11 +2,13 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 63, DIR = './assets/nuzlocke/';
+  const V = 64, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
-    { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'ultra-sun'] },
-    { id: 'ultra-moon', game: 'Pokémon Ultra Moon', region: 'Alola', theme: 'velvetmoon', blurb: 'Moonlight, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#4b3b9c', pattern: 'tapa', sticker: 'crescent' }, starters: [722, 725, 728], files: ['shared', 'ultra-sun', 'ultra-moon'] },
+    { id: 'ultra-sun', game: 'Pokémon Ultra Sun', region: 'Alola', theme: 'blazingsun', blurb: 'Sunshine, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#d9622b', pattern: 'tapa', sticker: 'sunburst' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun'] },
+    { id: 'ultra-moon', game: 'Pokémon Ultra Moon', region: 'Alola', theme: 'velvetmoon', blurb: 'Moonlight, trials, Totem Pokémon and the fight for Alola’s light.', cover: { color: '#4b3b9c', pattern: 'tapa', sticker: 'crescent' }, starters: [722, 725, 728], files: ['shared', 'alola', 'ultra-sun', 'ultra-moon'] },
+    { id: 'sun', game: 'Pokémon Sun', region: 'Alola', theme: 'sunstone', blurb: 'Where Alola began: trials, Team Skull, Lillie, Nebby and Solgaleo.', cover: { color: '#c98a12', pattern: 'rays', sticker: 'sunmane' }, starters: [722, 725, 728], files: ['shared', 'alola', 'sun'] },
+    { id: 'moon', game: 'Pokémon Moon', region: 'Alola', theme: 'moonstone', blurb: 'Where Alola began: trials, Team Skull, Lillie, Nebby and Lunala.', cover: { color: '#2b4a8c', pattern: 'rays', sticker: 'moonwing' }, starters: [722, 725, 728], files: ['shared', 'alola', 'sun', 'moon'] },
     { id: 'x', game: 'Pokémon X', region: 'Kalos', theme: 'lifetree', blurb: 'Kalos in bloom, Mega Evolution, Team Flare and Xerneas, the giver of life.', cover: { color: '#2f6fb0', pattern: 'helix', sticker: 'antlers' }, starters: [650, 653, 656], files: ['shared', 'x'] },
     { id: 'y', game: 'Pokémon Y', region: 'Kalos', theme: 'cocoon', blurb: 'Kalos in bloom, Mega Evolution, Team Flare and Yveltal, the wings of destruction.', cover: { color: '#8c1f2f', pattern: 'helix', sticker: 'darkwing' }, starters: [650, 653, 656], files: ['shared', 'x', 'y'] },
     { id: 'heartgold', game: 'Pokémon HeartGold', region: 'Johto', theme: 'rainbowwing', blurb: 'Johto’s old towers and festivals, a partner at your heels, Ho-Oh, and all of Kanto after the credits.', cover: { color: '#b8761a', pattern: 'feathers', sticker: 'rainbowfeather' }, starters: [152, 155, 158], files: ['shared', 'heartgold'] },
