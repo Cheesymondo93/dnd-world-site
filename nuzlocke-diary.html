@@ -694,7 +694,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
   html[data-theme="heraldry"] .page { background-position: 12px 14px, 6px 14px; padding-left: 24px; }
 }
 </style>
-<link rel="stylesheet" href="./assets/nuzlocke/themes.css?v=65">
+<link rel="stylesheet" href="./assets/nuzlocke/themes.css?v=66">
 <link rel="stylesheet" href="./assets/nuzlocke/amie-training.css?v=52">
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=53">
 <link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
@@ -712,8 +712,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/games.js?v=65"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=63"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/games.js?v=66"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=66"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=62"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=64"></script>
@@ -769,7 +769,7 @@ let DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_
   STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS, EVOS;
 function useGame(g) {
   if (G === g) return;
-  G = g; WEATHERS = (g.conds || WEATHER_CONDS).list; TYPE_LIST = Object.keys(TYPE_COLORS).filter((t) => t !== 'fairy' || !(g.gen < 6));
+  G = g; WEATHERS = (g.conds || WEATHER_CONDS).list; TYPE_LIST = Object.keys(TYPE_COLORS).filter((t) => !(t === 'fairy' && g.gen < 6) && !((t === 'dark' || t === 'steel') && g.gen < 2));
   ({ DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_LIMIT, RULES, PRESETS, EVO_HOW, EVO_ITEMS, EVO_NOTE, COMMUNITY_PICKS, EXTRA_SPOTS, SHINY_SPOTS, EXTRA_KINDS,
     STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS } = g.data);
   EVOS = {}; FAMILY_TOP = null;
@@ -789,6 +789,9 @@ const THEMES = {
   crystalbell: { n: 'North wind', s: 'Ice blue, clear crystals and a flowing purple mane', c: ['#1c5a73', '#f4fcff', '#0f6f94', '#173a49'], font: 'VT323' },
   phoenixgold: { n: 'Gold version', s: 'Shining gold, warm paper and pixel feathers', c: ['#6b4a08', '#fffbea', '#8a5a00', '#3a2b10'], font: 'VT323' },
   tidesilver: { n: 'Silver version', s: 'Cool silver, sea blue and pixel waves', c: ['#3a4654', '#f8fafc', '#2f5f8a', '#24303c'], font: 'VT323' },
+  brickred: { n: 'Red version', s: 'A pocket-sized green screen in a red shell', c: ['#7d1a14', '#f4f8e4', '#b3211a', '#22321a'], font: 'VT323' },
+  brickblue: { n: 'Blue version', s: 'A pocket-sized green screen in a blue shell', c: ['#1b3570', '#f2f8ea', '#23509e', '#1c3224'], font: 'VT323' },
+  sparkyellow: { n: 'Yellow version', s: 'Sunny yellow, rosy cheeks and pixel sparks', c: ['#7a5600', '#fffdea', '#8a5f00', '#3a2c08'], font: 'VT323' },
   kantored: { n: 'Kanto red', s: 'Red cartridge, cream paper and pixel flames', c: ['#7d2417', '#fff8ec', '#c8321e', '#3b2320'], font: 'VT323', fontW: 400, fontScale: 1 },
   kantogreen: { n: 'Kanto green', s: 'Green cartridge, cream paper and pixel leaves', c: ['#24552c', '#fbfcef', '#2f7a34', '#24361f'], font: 'VT323', fontW: 400, fontScale: 1 },
   sunstone: { n: 'Lion of the sun', s: 'White marble, gold and a burning mane', c: ['#7a4a08', '#fffdf5', '#9a5b00', '#3b2c14'], font: 'Philosopher', fontScale: .86 },
@@ -840,9 +843,21 @@ const ABILITY_DEF = {
   'desolate-land': { water: 0 }, 'primordial-sea': { fire: 0 },
   'thick-fat': { fire: .5, ice: .5 }, heatproof: { fire: .5 }, 'fluffy': { fire: 2 }
 };
+/* Red, Blue and Yellow: Ghost did nothing to Psychic, Bug and Poison hurt each other, and Fire didn't resist Ice. */
+const GEN1_CHART = { ghost: { psychic: 0 }, bug: { poison: 2 }, poison: { bug: 2 }, ice: { fire: 1 } };
+function typeVs(atk, t) {
+  const old = G.gen === 1 && (GEN1_CHART[atk] || {})[t];
+  if (old !== undefined && old !== false) return old;
+  if (G.gen < 6 && t === 'steel' && (atk === 'ghost' || atk === 'dark')) return .5; // Steel stopped resisting Ghost and Dark in Gen 6
+  const v = (TYPE_CHART[atk] || {})[t];
+  return v === undefined ? 1 : v;
+}
 function typeEff(atk, defTypes, ability) {
-  let x = 1; defTypes.forEach((t) => { const v = G.gen < 6 && t === 'steel' && (atk === 'ghost' || atk === 'dark') ? .5 : (TYPE_CHART[atk] || {})[t]; if (v !== undefined) x *= v; }); // Steel stopped resisting Ghost and Dark in Gen 6
-  const a = ability && !(G.gen < 5 && (ability === 'storm-drain' || ability === 'lightning-rod')) && ABILITY_DEF[ability]; // those two only drew moves in before Gen 5 if (a && a[atk] !== undefined) x *= a[atk];
+  let x = 1;
+  defTypes.forEach((t) => { x *= typeVs(atk, t); });
+  const drew = G.gen < 5 && (ability === 'storm-drain' || ability === 'lightning-rod'); // those two only drew moves in before Gen 5
+  const a = ability && !drew && ABILITY_DEF[ability];
+  if (a && a[atk] !== undefined) x *= a[atk];
   return x;
 }
 const effTxt = (x) => x === 0 ? 'no effect' : x === .25 ? '¼' : x === .5 ? '½' : x === 1 ? '×1' : '×' + (Math.round(x * 100) / 100);
@@ -914,6 +929,9 @@ STICKERS.crescent = '<svg viewBox="0 0 64 64"><path d="M40 6A27 27 0 1 0 58 44 2
 STICKERS.antlers = '<svg viewBox="0 0 64 64"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58V38C32 28 18 30 14 12M32 38c0-10 14-8 18-26M20 27C13 27 8 24 6 18M44 27c7 0 12-3 14-9M17 20c4-2 6-6 6-11M47 20c-4-2-6-6-6-11" stroke="#173a63" stroke-width="9"/><path d="M32 58V38C32 28 18 30 14 12M32 38c0-10 14-8 18-26M20 27C13 27 8 24 6 18M44 27c7 0 12-3 14-9M17 20c4-2 6-6 6-11M47 20c-4-2-6-6-6-11" stroke="#ffd24a" stroke-width="4.5"/></g><g stroke="#173a63" stroke-width="2"><circle cx="14" cy="11" r="4.5" fill="#e8504f"/><circle cx="50" cy="11" r="4.5" fill="#4fb3e8"/><circle cx="6.500" cy="18" r="4" fill="#58c07a"/><circle cx="57.500" cy="18" r="4" fill="#b277e0"/><circle cx="24" cy="8" r="4" fill="#ff9d3c"/><circle cx="40" cy="8" r="4" fill="#fff"/><circle cx="32" cy="39" r="5" fill="#4fb3e8"/></g></svg>';
 STICKERS.darkwing = '<svg viewBox="0 0 64 64"><path d="M32 60c-3-9-3-15-2-21C18 41 8 32 5 9c6 7 11 9 16 9-2-4-2-7-1-11 5 9 9 13 12 21 3-8 7-12 12-21 1 4 1 7-1 11 5 0 10-2 16-9-3 23-13 32-25 30 1 6 1 12-2 21z" fill="#c92c42" stroke="#1c0a0f" stroke-width="3" stroke-linejoin="round"/><path d="M10 19c5 10 11 15 19 15M54 19c-5 10-11 15-19 15" fill="none" stroke="#1c0a0f" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="4.500" fill="#8fd0ff" stroke="#1c0a0f" stroke-width="2.500"/></svg>';
 STICKERS.rainbowfeather = '<svg viewBox="0 0 64 64"><path d="M50 5c8 14 5 30-8 41L25 55l-9 5 4-10C16 32 28 12 50 5z" fill="#e8432e" stroke="#4a2412" stroke-width="3" stroke-linejoin="round"/><path d="M24 27c8 5 18 7 28 4-1 5-3 9-7 13-8 1-17 0-25-5 0-4 2-8 4-12z" fill="#59b86a"/><path d="M34 14c5 4 11 6 18 7l1 8c-9 3-18 1-26-4 2-4 4-8 7-11z" fill="#ffcf3f"/><path d="M20 41c7 4 14 5 22 4L25 54l-7 3 3-7z" fill="#3f8fd6"/><path d="M50 5c8 14 5 30-8 41L25 55l-9 5 4-10C16 32 28 12 50 5zM45 14C34 28 26 41 19 55" fill="none" stroke="#4a2412" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+STICKERS.pokepixel = '<svg viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="#22262b" d="M19.2 0h6.4v6.4h-6.4z"/><path fill="#22262b" d="M25.6 0h6.4v6.4h-6.4z"/><path fill="#22262b" d="M32 0h6.4v6.4h-6.4z"/><path fill="#22262b" d="M38.4 0h6.4v6.4h-6.4z"/><path fill="#22262b" d="M6.4 6.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M12.8 6.4h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M19.2 6.4h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M25.6 6.4h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M32 6.4h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M38.4 6.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M44.8 6.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M51.2 6.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M6.4 12.8h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M12.8 12.8h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M19.2 12.8h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M25.6 12.8h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M32 12.8h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M38.4 12.8h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M44.8 12.8h6.4v6.4h-6.4z"/><path fill="#22262b" d="M51.2 12.8h6.4v6.4h-6.4z"/><path fill="#22262b" d="M0 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M6.4 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M12.8 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M19.2 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M25.6 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M32 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M38.4 19.2h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M44.8 19.2h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M51.2 19.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M57.6 19.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M0 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M6.4 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M12.8 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M19.2 25.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M25.6 25.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M32 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M38.4 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M44.8 25.6h6.4v6.4h-6.4z"/><path fill="#d8392b" d="M51.2 25.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M57.6 25.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M0 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M6.4 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M12.8 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M19.2 32h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M25.6 32h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M32 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M38.4 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M44.8 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M51.2 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M57.6 32h6.4v6.4h-6.4z"/><path fill="#22262b" d="M0 38.4h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M6.4 38.4h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M12.8 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M19.2 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M25.6 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M32 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M38.4 38.4h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M44.8 38.4h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M51.2 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M57.6 38.4h6.4v6.4h-6.4z"/><path fill="#22262b" d="M6.4 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M12.8 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M19.2 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M25.6 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M32 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M38.4 44.8h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M44.8 44.8h6.4v6.4h-6.4z"/><path fill="#22262b" d="M51.2 44.8h6.4v6.4h-6.4z"/><path fill="#22262b" d="M6.4 51.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M12.8 51.2h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M19.2 51.2h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M25.6 51.2h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M32 51.2h6.4v6.4h-6.4z"/><path fill="#f3f3ee" d="M38.4 51.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M44.8 51.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M51.2 51.2h6.4v6.4h-6.4z"/><path fill="#22262b" d="M19.2 57.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M25.6 57.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M32 57.6h6.4v6.4h-6.4z"/><path fill="#22262b" d="M38.4 57.6h6.4v6.4h-6.4z"/></svg>';
+STICKERS.droppixel = '<svg viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="#1b3570" d="M25.6 0h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M32 0h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M25.6 6.4h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M32 6.4h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M19.2 12.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 12.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 12.8h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M38.4 12.8h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M19.2 19.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 19.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 19.2h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M38.4 19.2h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M12.8 25.6h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M19.2 25.6h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 25.6h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 25.6h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M38.4 25.6h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M44.8 25.6h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M6.4 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M12.8 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M19.2 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M38.4 32h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M44.8 32h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M51.2 32h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M6.4 38.4h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M12.8 38.4h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M19.2 38.4h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 38.4h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 38.4h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M38.4 38.4h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M44.8 38.4h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M51.2 38.4h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M6.4 44.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M12.8 44.8h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M19.2 44.8h6.4v6.4h-6.4z"/><path fill="#ffffff" d="M25.6 44.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 44.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M38.4 44.8h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M44.8 44.8h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M51.2 44.8h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M12.8 51.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M19.2 51.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M25.6 51.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M32 51.2h6.4v6.4h-6.4z"/><path fill="#4a8fe0" d="M38.4 51.2h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M44.8 51.2h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M19.2 57.6h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M25.6 57.6h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M32 57.6h6.4v6.4h-6.4z"/><path fill="#1b3570" d="M38.4 57.6h6.4v6.4h-6.4z"/></svg>';
+STICKERS.boltpixel = '<svg viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="#5c4300" d="M32 0h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M38.4 0h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M44.8 0h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M51.2 0h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M25.6 6.4h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 6.4h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M38.4 6.4h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M44.8 6.4h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M19.2 12.8h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M25.6 12.8h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 12.8h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M38.4 12.8h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M12.8 19.2h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M19.2 19.2h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M25.6 19.2h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M32 19.2h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M6.4 25.6h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M12.8 25.6h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M19.2 25.6h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M25.6 25.6h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 25.6h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M38.4 25.6h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M44.8 25.6h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M51.2 25.6h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M6.4 32h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M12.8 32h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M19.2 32h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M25.6 32h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 32h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M38.4 32h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M44.8 32h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M51.2 32h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M25.6 38.4h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 38.4h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M38.4 38.4h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M44.8 38.4h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M19.2 44.8h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M25.6 44.8h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M32 44.8h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M38.4 44.8h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M12.8 51.2h6.4v6.4h-6.4z"/><path fill="#ffd21f" d="M19.2 51.2h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M25.6 51.2h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M32 51.2h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M12.8 57.6h6.4v6.4h-6.4z"/><path fill="#5c4300" d="M19.2 57.6h6.4v6.4h-6.4z"/></svg>';
 STICKERS.northwind = '<svg viewBox="0 0 64 64"><g stroke="#173a49" stroke-width="2.500" stroke-linejoin="round"><path d="M8 40C4 26 14 10 30 8c12-2 24 5 27 15-8-6-17-6-22-1 9 0 16 6 17 15-7-6-14-6-19-2 6 3 8 9 6 15-4-7-10-9-16-7C17 45 12 45 8 40z" fill="#8b6fc9"/><path d="M27 28l9-20 9 20-9 16z" fill="#8fe3f7"/><path d="M27 28h18M36 8l-4 20 4 16 4-16z" fill="none"/></g></svg>';
 STICKERS.silverfeather = '<svg viewBox="0 0 64 64"><path d="M50 5c8 14 5 30-8 41L25 55l-9 5 4-10C16 32 28 12 50 5z" fill="#f4f8fc" stroke="#22384f" stroke-width="3" stroke-linejoin="round"/><path d="M24 27c8 5 18 7 28 4-1 5-3 9-7 13-8 1-17 0-25-5 0-4 2-8 4-12z" fill="#b9cee0"/><path d="M34 14c5 4 11 6 18 7l1 8c-9 3-18 1-26-4 2-4 4-8 7-11z" fill="#dbe7f1"/><path d="M20 41c7 4 14 5 22 4L25 54l-7 3 3-7z" fill="#86a7c4"/><path d="M50 5c8 14 5 30-8 41L25 55l-9 5 4-10C16 32 28 12 50 5zM45 14C34 28 26 41 19 55" fill="none" stroke="#22384f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 STICKERS.lightstone = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f7f3ec" stroke="#2a2624" stroke-width="3"/><path d="M32 6c-9 8-9 18 0 26s9 18 0 26M12 16c9 2 14 8 20 16s11 14 20 16" fill="none" stroke="#ff7a45" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="6" fill="#ff7a45" stroke="#2a2624" stroke-width="2"/><path d="M15 27a18 18 0 0 1 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
@@ -1107,8 +1125,10 @@ function playerStarterType() {
   for (const [k, t] of Object.entries(STARTER_TYPE)) if (mon(k).family === m.family) return t;
   return null;
 }
+/* Which version of the rival's team to show: by your first partner, or in Yellow by how the early battles went. */
+const rivalKey = () => (G.rivalPath ? G.rivalPath.key(D().defeated) : playerStarterType());
 function battleMons(b) {
-  const st = playerStarterType();
+  const st = rivalKey();
   return b.mons.filter((m) => !m.vs || !st || m.vs === st);
 }
 const isDlcBattle = (b) => !!(CHAPTERS.find((c) => c.id === b.ch) || {}).dlc;
@@ -1392,7 +1412,7 @@ const familyBest = (k) => battleRating(familyTop(k));
 function goalWhy(k, a) {
   const top = familyTop(k), [, at, , sa, , sp] = statsOf(top), fav = communityPick(k);
   const grows = top !== k ? `grows into ${mon(top).name}, ` : '';
-  const stats = `${at >= sa ? 'Attack ' + at : 'Sp. Atk ' + sa}, Speed ${sp}`;
+  const stats = `${at >= sa ? 'Attack ' + at : (G.gen === 1 ? 'Special ' : 'Sp. Atk ') + sa}, Speed ${sp}`;
   const first = G.spreadGoals && !fav && goalChoices(a).sort(byRank)[0];
   if (first && mon(first).family !== mon(k).family) return `${mon(first).name} is already your goal for ${goalTaken(a, first)?.n || 'another route'}, so this is the next best here: ${grows}${stats}.`;
   return fav ? `Community favourite. ${fav}.` : `The strongest fighter you can catch here: ${grows}${stats}.`;
@@ -1458,7 +1478,7 @@ function renderEncounters(page) {
     <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.include)}</label>
     <label class="toggle">Order: <select class="line" id="order" style="width:auto"><option value="story" ${d.opts.order !== 'catch' ? 'selected' : ''}>Story chapters</option><option value="catch" ${d.opts.order === 'catch' ? 'selected' : ''}>When I can first catch there</option></select></label>
     <label class="toggle">Wild tips: <select class="line" id="tips" style="width:auto"><option value="community" ${tipMode() === 'community' ? 'selected' : ''}>⭐ Community pick goal</option><option value="goal" ${tipMode() === 'goal' ? 'selected' : ''}>🎯 Random goal</option><option value="off" ${tipMode() === 'off' ? 'selected' : ''}>Off</option></select></label>
-    <button class="btn small" id="go-extras">🎁 Gifts & shinies${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>
+    <button class="btn small" id="go-extras">🎁 ${G.gen < 2 ? 'Gifts & extras' : 'Gifts & shinies'}${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>
     <div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every chapter</button><button class="btn small ghost" data-fold-all="open">▾ Open every chapter</button></div>`;
   if (d.opts.order === 'catch') html += catchOrderHtml(areas);
   else CHAPTERS.forEach((ch, ci) => {
@@ -1473,7 +1493,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 65 · New games: Pokémon Crystal, Pokémon Gold and Pokémon Silver, all the way up to Red on Mt. Silver.</p>`;
+  html += `<p class="source">Diary version 66 · New games: Pokémon Red, Pokémon Blue and Pokémon Yellow, with the first generation’s own type chart and rules. Abilities such as Levitate count in matchups again, in every game that has them.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1572,13 +1592,13 @@ function renderExtras(page) {
       <div class="field"><label for="qa-kind">Kind</label><select class="line" id="qa-kind">${EXTRA_KINDS.filter((k) => k !== 'Shiny').map((k) => `<option>${k}</option>`).join('')}</select></div>
       <p class="note" id="qa-how" style="margin:6px 0 0"></p>
       <button class="btn primary" id="qa-add">Add & choose Pokémon</button></div>
-    <div class="quick"><h3>✨ Shiny clause</h3>
+    <div class="quick" ${G.gen < 2 ? 'hidden' : ''}><h3>✨ Shiny clause</h3>
       <p class="note" style="margin:0">${rule('shiny') ? 'Shiny clause is on: a shiny can always be caught, even where you’ve used the encounter.' : 'Shiny clause is off in your Rules, but you can still keep a page for your shinies.'}</p>
       <div class="field"><label for="sh-loc">Where did it sparkle?</label><select class="line" id="sh-loc"><optgroup label="Special">${placeOptions(SHINY_SPOTS).replace('<optgroup', '</optgroup><optgroup')}</select></div>
       <div class="field" id="sh-other-f" hidden><label for="sh-other">Place</label><input class="line" id="sh-other" maxlength="40" placeholder="e.g. Trade from a friend"></div>
       <button class="btn primary" id="sh-add">✨ Add a shiny</button></div>
   </div>`;
-  if (!areas.length) html += '<p class="note" style="margin-top:18px">No bonus pages yet. Add your first gift or shiny above ♡</p>';
+  if (!areas.length) html += '<p class="note" style="margin-top:18px">No bonus pages yet. Add your first gift ' + (G.gen < 2 ? '' : 'or shiny ') + 'above ♡</p>';
   EXTRA_KINDS.forEach((kind) => {
     const list = areas.filter((a) => (a.kind || 'Other') === kind || (kind === 'Other' && !EXTRA_KINDS.includes(a.kind)));
     if (!list.length) return;
@@ -1736,7 +1756,7 @@ function openMonPage(k) {
         <div class="evo-row"><button class="btn small" id="mp-card">🃏 Make their card</button><button class="btn small ghost" id="mp-change">Change species</button>${(e.history || []).length > 1 ? '<button class="btn small ghost" id="mp-undo">Undo evolution</button>' : ''}</div>
         <div class="form-grid">
           <div class="field"><label for="mp-nick">Nickname</label><span class="nick-cell"><input class="line" id="mp-nick" value="${esc(e.nick || '')}" maxlength="24">${KEEP.nickButton(k)}</span></div>
-          <div class="field"><label for="mp-gender">Gender</label><select class="line" id="mp-gender"><option value="">–</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></div>
+          <div class="field"><label for="mp-gender">${G.gen < 2 ? 'Gender (your pick)' : 'Gender'}</label><select class="line" id="mp-gender"><option value="">–</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></div>
           <div class="field"><label for="mp-met">Level met</label><input class="line" id="mp-met" type="number" min="1" max="100" value="${esc(e.metLevel || '')}"></div>
           <div class="field"><label for="mp-lvl">Level now</label><input class="line" id="mp-lvl" type="number" min="1" max="100" value="${esc(e.level || '')}"></div>
           <div class="field"><label for="mp-nature">${G.gen < 3 ? 'Personality (your pick)' : 'Nature'}</label><select class="line" id="mp-nature"><option value="">–</option>${NATURES.map((n) => `<option ${e.nature === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -1744,7 +1764,7 @@ function openMonPage(k) {
           ${rule('wedlocke') ? `<div class="field"><label for="mp-partner">Wedlocke partner</label><select class="line" id="mp-partner"><option value="">No partner yet</option>${partners.map((p) => `<option value="${esc(p.k)}" ${e.partner === p.k ? 'selected' : ''}>${esc(displayName(p))} (${esc(mon(p.species).name)}${p.gender ? ' ' + (p.gender === 'm' ? '♂' : '♀') : ''})</option>`).join('')}</select></div>` : ''}
           <div class="field" id="death-f" ${e.state === 'dead' ? '' : 'hidden'}><label for="mp-death">What happened?</label><input class="line" id="mp-death" value="${esc(e.death || '')}" placeholder="${esc(G.deathEg)}" maxlength="80"></div>
         </div>
-        <label class="toggle" style="margin:6px 0"><input type="checkbox" id="mp-shiny" ${e.shiny ? 'checked' : ''}> ✨ Shiny</label>
+        <label class="toggle" style="margin:6px 0" ${G.gen < 2 ? 'hidden' : ''}><input type="checkbox" id="mp-shiny" ${e.shiny ? 'checked' : ''}> ✨ Shiny</label>
         ${markFieldHtml(e)}
         <div class="field"><label for="mp-notes">Diary entry</label><textarea class="line" id="mp-notes" rows="4" placeholder="Write about your adventures together…">${esc(e.notes || '')}</textarea></div>
         <p class="note">Met ${e.met ? 'on ' + fmtDate(e.met) : ''} at ${esc(areaName(k))}.</p>
@@ -1895,9 +1915,9 @@ function confirmFaint(k) {
 
 /* ---------- Challenges ---------- */
 function renderChallenges(page) {
-  const d = D(), list = visibleBattles(), cap = levelCap(), st = playerStarterType();
+  const d = D(), list = visibleBattles(), cap = levelCap(), st = rivalKey();
   const nextIdx = list.findIndex((b) => !d.defeated[b.id]);
-  let html = headHtml('Upcoming challenges', st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : 'Pick your starter on the Encounters page to hide the other rival variants.');
+  let html = headHtml('Upcoming challenges', G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : 'Pick your starter on the Encounters page to hide the other rival variants.');
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="rival-caps" ${d.opts.rivalCaps ? 'checked' : ''}> Rival battles set the level cap too</label>
     <label class="toggle"><input type="checkbox" id="dlc2" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.show)}</label>
     <label class="toggle"><input type="checkbox" id="plan" ${planOn() ? 'checked' : ''}> Plan ahead: assume I train everyone to the cap and evolve them</label>
@@ -1916,7 +1936,7 @@ function renderChallenges(page) {
           ${done ? '<button class="btn small ghost" data-peek>Team</button>' : ''}</div></div>
       <div class="mons">${mons.map((m, mi) => {
         const p = mon(m.k);
-        const ifStarter = !st && m.vs ? `<span class="if">If you picked ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === m.vs))}</span>` : '';
+        const ifStarter = !st && m.vs ? `<span class="if">${G.rivalPath ? G.rivalPath.label[m.vs] : `If you picked ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === m.vs))}`}</span>` : '';
         return `<div class="tmon" role="button" tabindex="0" data-mu="${mi}:${b.id}" aria-label="Type matchups for ${esc(p.name)}">${sprite(m.k, '', p.name)}<div class="tn">${esc(p.name)}<b>Lv ${m.l}</b></div><div>${p.types.map(tyPill).join(' ')}</div>
           <div class="ab">${m.a ? esc(titleCase(m.a)) : ''}${m.i ? ' · holds ' + esc(titleCase(m.i)) : ''}</div>
           <div class="mv">${m.m.map((mv) => { const x = MOVES[mv]; return x ? `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}" title="${esc(titleCase(x[1]))} · ${x[2] === 'p' ? 'Physical' : x[2] === 's' && x[3] ? 'Special' : x[3] ? 'Special' : 'Status'}${x[3] ? ' · ' + x[3] + ' power' : ''}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>` : ''; }).join('')}</div>
@@ -1999,11 +2019,18 @@ function planFor(e, b) {
 const learnable = (sp, lv) => (LEARN[sp] || '').split(',').filter(Boolean).map((x) => { const [k, l] = x.split(':'); return { k, l: +l, m: LMOVES[k] }; }).filter((x) => x.m && x.l <= lv);
 /* Attack types it has: its own types plus any level-up move of 60+ power it can know by its level. */
 function attackTypes(sp, lv) { const t = new Set(mon(sp).types); learnable(sp, lv || 100).forEach((x) => { if (x.m[3] >= 60) t.add(x.m[1]); }); return [...t]; }
+/* Without a Move Reminder, a Pokémon that evolved never learns the moves its new form only knows from Lv 1. */
+function lostStart(e, x, lv) {
+  const first = (e.history && e.history[0]) || (e.plan ? e.plan.sp0 : e.species);
+  if (!G.noReminder || x.l !== 1 || first === e.species) return false;
+  for (let k = DEX[e.species][4]; k; k = k === first ? '' : DEX[k][4]) if (learnable(k, lv).some((y) => y.k === x.k)) return false;
+  return true;
+}
 /* Best 4 level-up moves for this battle: damage = power × accuracy × same-type bonus × its attack stat × type effect,
  * picked one at a time so they cover each opponent (the Move Reminder can teach the older ones). */
 function bestMoves(e, foes) {
   const sp = e.species, lv = myLevel(e) || 100, st = statsOf(sp), types = mon(sp).types;
-  const list = learnable(sp, lv);
+  const list = learnable(sp, lv).filter((x) => !lostStart(e, x, lv));
   const dmg = (x, om) => x.m[3] * (x.m[4] || 100) / 100 * (types.includes(x.m[1]) ? 1.5 : 1) * (x.m[2] === 'p' ? st[1] : st[3]) / 100 * typeEff(x.m[1], mon(om.k).types, om.a || '');
   const pick = [];
   while (pick.length < 4) {
