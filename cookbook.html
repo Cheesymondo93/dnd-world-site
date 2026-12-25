@@ -321,6 +321,7 @@ table.square td.ing { cursor: pointer; }
  *                 fixed true if mins should not change with oven temperature
  *                 shut  true if the oven door should stay closed throughout
  *                 trays shelves needed (default 1); out  what to do when it ends
+ *                 crisp what to do at serving time if it was ready 20+ minutes early
  *   veg         true for the steamed veg recipe: its plan comes from the ticked VEG
  *   notes       tips, swaps, and anything the video left unclear (amounts Claude
  *               suggests are marked as suggestions, never passed off as the source's)
@@ -391,17 +392,17 @@ const RECIPES = [
     ],
     plan: [
       { do: 'Trim the beef: netting, silver skin, thick fat and floppy ends. Pat it dry and season well.', mins: 15, use: 'hands', hold: 60 },
-      { do: 'Beef into the oven on a rack over a tray, until the centre reads 45°C. Start checking after an hour and a half.', mins: 120, use: 'oven', fan: 100, lo: 100, hi: 110, hold: 15, out: 'Take the beef out once the centre reads 45°C.' },
+      { do: 'Beef into the oven on a rack over a tray, until a skewer left in the centre for 10 seconds feels barely warm on your lip (45°C if you have a thermometer). Start checking after an hour and a quarter.', mins: 120, use: 'oven', fan: 100, lo: 100, hi: 110, hold: 15, out: 'Take the beef out if the skewer feels barely warm. If it is still cold, give it longer.' },
       { do: 'Sear the beef hard on every side and both ends. Keep the pan for gravy.', mins: 10, use: 'hands', hob: true, hold: 0 },
       { do: 'Brush the beef with mustard, let it cool for 10 minutes, then roll it up tightly in cling film and twist the ends.', mins: 15, use: 'hands', hold: 30 },
-      { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', mins: 45, use: 'wait', hold: 240 },
+      { do: 'Chill the rolled beef in the fridge. If you are short of time, 20 minutes in the freezer does the same job.', mins: 45, use: 'wait', hold: 20 },
       { do: 'Lay out cling film, then crêpes, prosciutto and cold duxelles. Unwrap the beef, put it on top and roll it all up tightly.', mins: 15, use: 'hands', hold: 15 },
-      { do: 'Chill the wrapped beef in the fridge.', mins: 15, use: 'wait', hold: 180 },
+      { do: 'Chill the wrapped beef in the fridge.', mins: 15, use: 'wait', hold: 20 },
       { do: 'Roll out the pastry, wrap the beef in it and seal, seam-side down.', mins: 10, use: 'hands', hold: 10 },
-      { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 10, use: 'wait', hold: 120 },
+      { do: 'Chill the pastry-wrapped Wellington in the fridge.', mins: 10, use: 'wait', hold: 20 },
       { do: 'Brush the beef Wellington with egg yolk, chill 5 minutes, brush again, then score the top and salt it. Have a baking tray heating in the oven.', mins: 10, use: 'hands', hold: 5 },
       { do: 'Beef Wellington into the oven on the hot tray, until the pastry is golden.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 210, hold: 0 },
-      { do: 'Cover the beef Wellington loosely with foil and leave it in. Check from 15 minutes: you want 50 to 52°C in the centre.', mins: 25, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 0, out: 'Take the beef Wellington out once the centre reads 50 to 52°C.' },
+      { do: 'Cover the beef Wellington loosely with foil and leave it in. Check from 15 minutes with a skewer in the centre for 10 seconds: warm on your lip is medium-rare (50 to 52°C). If the joint was rolled, or fell open into flaps when you unwrapped it, cook it until the skewer is too hot to hold on your wrist and no pink is left.', mins: 25, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 0, out: 'Skewer-test the beef Wellington, then take it out if it is ready. A rolled joint must be cooked right through.' },
       { do: 'Rest the beef Wellington.', mins: 15, use: 'wait', hold: 10 },
       { do: 'Carve the beef Wellington across the grain with a serrated knife.', mins: 5, use: 'hands', hold: 5, last: true },
       { do: 'Make the duxelles: blitz the mushrooms, shallots and garlic, then cook with the butter and thyme until completely dry.', mins: 25, use: 'hands', hob: true, hold: 60 },
@@ -1083,7 +1084,7 @@ const RECIPES = [
       'Tip the onion and its water over the bread cubes, stir in the sage and pepper, and leave until cool enough to handle.',
       'Mix in the sausage meat with your hands until just combined.',
       'Press loosely into a greased baking dish and rough up the top.',
-      'Bake at 180°C fan (200°C conventional) for about 40 minutes, until crisp on top and at least 75°C in the middle.'
+      'Bake at 180°C fan (200°C conventional) for about 40 minutes, until crisp on top and steaming hot in the middle, with no pink meat and clear juices.'
     ],
     notes: [
       'The ingredients are yours. You didn\'t give amounts or timings, so those are my suggestion.',
@@ -1095,7 +1096,7 @@ const RECIPES = [
       { do: 'Finely chop the white onion and put it in a small pan with the water.', mins: 5, use: 'hands', hold: 60 },
       { do: 'Simmer the onion for the stuffing until soft.', mins: 10, use: 'hob', hold: 10 },
       { do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240 },
-      { do: 'Stuffing into the oven, until crisp on top and at least 75°C in the middle.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 15, out: 'Check the stuffing is at least 75°C in the middle, then take it out.' }
+      { do: 'Stuffing into the oven, until crisp on top and cooked right through.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 30, out: 'Cut into the middle of the stuffing: it should be steaming hot with no pink. Then take it out and cover it with foil.' }
     ]
   },
   {
@@ -1136,7 +1137,7 @@ const RECIPES = [
       { do: 'Carefully tip the potatoes into the hot fat, turn to coat and spread out.', mins: 5, use: 'hands', hold: 0 },
       { do: 'Potatoes into the oven.', mins: 30, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 5 },
       { do: 'Take the potatoes out, turn them and add the garlic and rosemary.', mins: 5, use: 'hands', hold: 0 },
-      { do: 'Potatoes back in until deep golden and crisp.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 10, out: 'Take the roast potatoes out and salt them. Don\'t cover them or they go soft.' }
+      { do: 'Potatoes back in until deep golden and crisp.', mins: 25, use: 'oven', fan: 200, lo: 180, hi: 220, hold: 10, out: 'Take the roast potatoes out and salt them. Don\'t cover them or they go soft.', crisp: 'While you dish up, put the roast potatoes in the hot oven for 5 minutes, as soon as a shelf is free.' }
     ]
   },
   {
@@ -1204,6 +1205,81 @@ const RECIPES = [
     ]
   },
   {
+    id: 'cauliflower-cheese',
+    title: 'Cauliflower Cheese',
+    added: '2026-12-25',
+    emoji: '🧀',
+    meals: ['side'],
+    tags: ['cauliflower', 'cheese', 'roast dinner', 'Christmas', 'vegetarian'],
+    minutes: 60,
+    serves: '6',
+    summary: 'Just-tender cauliflower in a thick mustardy cheddar sauce, baked until bubbling and golden.',
+    ingredients: [
+      { qty: '1', item: 'large cauliflower', note: 'in florets' },
+      { qty: '50 g', item: 'butter' },
+      { qty: '50 g', item: 'plain flour' },
+      { qty: '500 ml', item: 'milk' },
+      { qty: '150 g', item: 'mature cheddar', note: 'grated, a third kept back for the top' },
+      { qty: '1 tsp', item: 'English mustard' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Boil the cauliflower for 5 minutes until only just tender. Drain and leave to steam dry, because wet cauliflower thins the sauce.',
+      'Melt the butter, stir in the flour and cook for a minute. Whisk in the milk a little at a time and simmer for 3 to 4 minutes until thick.',
+      'Off the heat, stir in two thirds of the cheese, the mustard, salt and pepper.',
+      'Put the cauliflower in a baking dish, pour over the sauce and scatter on the rest of the cheese.',
+      'Bake at 180°C fan (200°C conventional) for about 25 minutes until bubbling and golden.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'It can be put together a few hours ahead and kept in the fridge. Give it 5 to 10 minutes longer if it goes in cold.',
+      'No room in the oven? Use the sauce and cauliflower while both are hot and brown the top under the grill for 5 minutes.'
+    ],
+    plan: [
+      { do: 'Cut the cauliflower into florets, grate the cheddar and put a pan of salted water on to boil.', mins: 10, use: 'hands', hob: true, hold: 5 },
+      { do: 'Boil the cauliflower until only just tender.', mins: 5, use: 'hob', hold: 0 },
+      { do: 'Drain the cauliflower and let it steam dry. Make the cheese sauce: butter, flour, milk, then cheese and mustard. Pour it over the cauliflower in a baking dish and top with cheese.', mins: 15, use: 'hands', hob: true, hold: 180 },
+      { do: 'Cauliflower cheese into the oven, until bubbling and golden.', mins: 30, use: 'oven', fan: 180, lo: 170, hi: 210, hold: 15, out: 'Take the cauliflower cheese out. It stays hot for a good 15 minutes.' }
+    ]
+  },
+  {
+    id: 'braised-red-cabbage',
+    title: 'Braised Red Cabbage',
+    added: '2026-12-25',
+    emoji: '🥬',
+    meals: ['side'],
+    tags: ['red cabbage', 'apple', 'roast dinner', 'Christmas', 'make ahead', 'vegetarian', 'gluten free'],
+    minutes: 105,
+    serves: '6',
+    summary: 'Red cabbage cooked slowly on the hob with apple, vinegar, sugar and warm spice until soft and glossy. It needs no oven space.',
+    ingredients: [
+      { qty: '1', item: 'small red cabbage', note: 'about 800 g, finely shredded' },
+      { qty: '1', item: 'red onion', note: 'finely sliced' },
+      { qty: '1', item: 'cooking apple', note: 'or 2 eating apples, peeled and chopped' },
+      { qty: '25 g', item: 'butter', note: 'or olive oil to make it vegan' },
+      { qty: '3 tbsp', item: 'red wine vinegar', note: 'or cider vinegar' },
+      { qty: '3 tbsp', item: 'brown sugar' },
+      { qty: '150 ml', item: 'water' },
+      { qty: '½ tsp', item: 'mixed spice', note: 'or a cinnamon stick' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Shred the cabbage, slice the onion and chop the apple.',
+      'Melt the butter in a large, heavy pan and soften the onion for 5 minutes.',
+      'Add everything else and stir well.',
+      'Cover and cook on a low heat for about 1¼ hours, stirring now and then, until soft. Add a splash of water if it starts to catch.',
+      'Take the lid off for the last few minutes to make it glossy. Taste, and add a little more vinegar or sugar to balance it.'
+    ],
+    notes: [
+      'Written up by Claude from the standard method, not from a video.',
+      'It keeps and reheats very well, so make it first and warm it through at the end.'
+    ],
+    plan: [
+      { do: 'Shred the red cabbage, slice the red onion and chop the apple. Soften the onion in the butter, then stir in everything else for the cabbage.', mins: 20, use: 'hands', hob: true, hold: 0 },
+      { do: 'Red cabbage on a low heat, lid on. Stir now and then, and add a splash of water if it catches.', mins: 75, use: 'hob', hold: 60, out: 'Red cabbage is done. Taste it, turn the heat off, keep the lid on and warm it through just before serving.' }
+    ]
+  },
+  {
     id: 'yorkshire-puddings',
     title: 'Yorkshire Puddings',
     added: '2026-12-25',
@@ -1236,7 +1312,7 @@ const RECIPES = [
       { do: 'Leave the Yorkshire batter to rest.', mins: 30, use: 'wait', hold: 240 },
       { do: 'Yorkshire tin into the oven with oil in each hole, until smoking hot.', mins: 10, use: 'oven', fan: 210, lo: 200, hi: 230, fixed: true, hold: 0 },
       { do: 'Quickly pour the batter into the hot oil.', mins: 5, use: 'hands', hold: 0 },
-      { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 25, use: 'oven', fan: 210, lo: 200, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.' }
+      { do: 'Yorkshires into the oven. Try not to open the door until they are done.', mins: 25, use: 'oven', fan: 210, lo: 200, hi: 230, shut: true, hold: 5, out: 'Take the Yorkshire puddings out.', crisp: 'While you dish up, put the Yorkshires in the hot oven for 5 minutes, as soon as a shelf is free.' }
     ]
   },
   {
@@ -1762,16 +1838,19 @@ function buildPlan(dishes, kit) {
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   let best = null;
-  // Each try is a list of choices. Early tries are random, later ones tweak the best so far.
+  // Each try is a list of choices. Early tries are random, later ones tweak a good one.
+  // A slightly worse tweak is sometimes kept, less and less often, to get out of dead ends.
   const size = dishes.reduce((n, r) => n + planOf(r).length, 0) * 4;
   // Three separate searches, because one can settle on a poor arrangement
   for (let go = 0; go < 3; go++) {
-    let mine = null, bestPicks = null;
+    let mine = null, now = Infinity, current = null;
     for (let n = 0; n < 2500; n++) {
-      const picks = Array.from({ length: size }, (_, i) => (!n ? 0 : n > 500 && rand() > 0.12 ? bestPicks[i] : rand()));
+      const picks = Array.from({ length: size }, (_, i) => (!n ? 0 : n > 100 && rand() > 0.04 ? current[i] : rand()));
       let at = 0;
       const p = tryPlan(dishes, kit, () => picks[at++]);
-      if (!mine || p.cost <= mine.cost) { mine = p; bestPicks = picks; }
+      const slack = n > 100 ? 15 * (1 - n / 2500) ** 2 : 0;
+      if (!mine || p.cost <= now || (slack && rand() < Math.exp((now - p.cost) / slack))) { now = p.cost; current = picks; }
+      if (!mine || p.cost < mine.cost) mine = p;
     }
     if (!best || mine.cost < best.cost) best = mine;
   }
@@ -1860,6 +1939,9 @@ function timelineItems(plan, serve) {
       if (x.temp !== s.fan) bits.push(`sharing the oven, so not its usual ${dialTemp(s.fan)}. The time allows for that, but check it`);
     }
     if (s.whole) bits.push('timed as one block, so check it doesn\'t clash with other jobs');
+    if (s.crisp && x.to >= 20) list.push({
+      key: `${x.dish.id}:${x.k}:crisp`, t: serve, order: 2, dish: x.dish.title, text: s.crisp, info: 'they were ready early, so this brings the crunch back'
+    });
     if (s.adds) {
       s.adds.forEach((v) => list.push({
         key: `${x.dish.id}:${v.text}`, t: at(x.to + v.mins), end: at(x.to), order: 1.5, dish: x.dish.title, text: v.text,
@@ -1925,7 +2007,7 @@ function renderMeal() {
     const early = Math.max(...lasts);
     const warn = sat.length ? `<div class="alert"><b>Tight spots</b><ul>${sat.sort((x, y) => y.late - x.late).slice(0, 4).map((x) => {
       const last = followOn(planOf(x.dish), x.k) === null;
-      return last ? `<li>${esc(x.dish.title)} is ready ${x.to} minutes before serving, so cover it loosely and keep it warm.</li>`
+      return last ? `<li>${esc(x.dish.title)} is ready ${x.to} minutes before serving, ${x.s.crisp ? 'so there is a step at the end to crisp it up again' : 'so cover it loosely and keep it warm'}.</li>`
         : `<li>${esc(x.dish.title)}: a ${x.late} minute wait after "${esc(x.s.do.split(/[.:,]/)[0])}".</li>`;
     }).join('')}</ul><p>If you have a second pair of hands, or room for another tray, change it above and these should shrink.</p></div>` : '';
 
