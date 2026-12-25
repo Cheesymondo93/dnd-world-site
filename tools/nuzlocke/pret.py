@@ -7,8 +7,17 @@ sp = lambda s: SPECIES_FIX.get(s, s.lower().replace('_', '-'))
 
 def ds_party(path):
     """pokeplatinum: res/trainers/data/*.json"""
+    return _ds(json.load(open(path, encoding='utf-8'))['party'])
+
+
+def hg_party(repo, i):
+    """pokeheartgold: trainer number i in files/poketool/trainer/trainers.json"""
+    return _ds(json.load(open(os.path.join(repo, 'files/poketool/trainer/trainers.json'), encoding='utf-8'))['trainers'][i]['party'])
+
+
+def _ds(party):
     out = []
-    for p in json.load(open(path, encoding='utf-8'))['party']:
+    for p in party:
         m = {'k': sp(p['species'].replace('SPECIES_', '')), 'l': p['level'], 'm': [x.replace('MOVE_', '') for x in p.get('moves') or [] if x and x != 'MOVE_NONE']}
         i = (p.get('item') or '').replace('ITEM_', '').lower().replace('_', '-')
         if i and i != 'none': m['i'] = i
