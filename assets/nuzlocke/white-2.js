@@ -30,7 +30,7 @@ window.NUZLOCKE_GAMES['white-2'] = {
   ...swap(WORDING),
   id: 'white-2', theme: 'snowlight',
   blurb: 'Unova two years on, a flying ship of ice, Hidden Grottoes and Champion Iris.',
-  cover: { color: '#7fb4d6', pattern: 'shards', sticker: 'whitekyurem' },
+  cover: { color: '#3f82ab', pattern: 'shards', sticker: 'whitekyurem' },
   data: { ...swap(H), CATCH_LIMIT: null, CHAPTERS, EXTRA_SPOTS, COMMUNITY_PICKS, EVO_ITEMS }
 };
 })();
