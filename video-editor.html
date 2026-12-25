@@ -834,7 +834,9 @@ function seekVideo(m, time) {
 function waitSeek(v, time) {
   return new Promise((res) => {
     if (Math.abs(v.currentTime - time) < 1e-4 && !v.seeking && v.readyState >= 2) return res();
-    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
+    // After 'seeked', wait for the new frame to actually be painted: phones can still be showing the old one.
+    const painted = () => (v.requestVideoFrameCallback ? new Promise((r) => { const tt = setTimeout(r, 250); v.requestVideoFrameCallback(() => { clearTimeout(tt); r(); }); }) : Promise.resolve());
+    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); painted().then(res); };
     const to = setTimeout(done, 4000);
     v.addEventListener('seeked', done);
     v.currentTime = time;
@@ -1940,7 +1942,9 @@ function grabDetail(v) {
 }
 function grabSeek(v, t) {
   return new Promise((res) => {
-    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); };
+    // After 'seeked', wait for the new frame to actually be painted: phones can still be showing the old one.
+    const painted = () => (v.requestVideoFrameCallback ? new Promise((r) => { const tt = setTimeout(r, 250); v.requestVideoFrameCallback(() => { clearTimeout(tt); r(); }); }) : Promise.resolve());
+    const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); painted().then(res); };
     const to = setTimeout(done, 4000);
     v.addEventListener('seeked', done);
     v.currentTime = Math.min(t, Math.max(0, v.duration - 0.05));
@@ -1977,7 +1981,16 @@ function grabMeasure(v) {
   return { edge, mid, sig, lum, black: edge < 6 && mid < 6, gui: edge > 8 && edge < 33 && mid > edge * 1.3 };
 }
 const grabDiff = (a, b, k = 1) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length / k; };
-async function grabAt(v, t, why) { if (Math.abs(v.currentTime - t) > 0.01) await grabSeek(v, t); await grabShot(v, t, why); }
+/* Copies the frame on screen into a full-size canvas, so a still can be saved later without seeking back.
+   (Seeking backwards on phones can show a stale frame from before the menu opened.) */
+function grabSnap(c, v) {
+  if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; }
+  c.getContext('2d').drawImage(v, 0, 0);
+}
+async function grabFromCanvas(c, t, why) {
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+  grab.shots.push({ id: uid(), t, why, blob, url: URL.createObjectURL(blob), keep: true });
+}
 async function grabScan() {
   const v = $('#grabVid');
   if (grab.scanning) { grab.stop = true; return; }
@@ -1987,16 +2000,15 @@ async function grabScan() {
   $('#grabBarBox').hidden = false;
   const mode = $('#grabMode').value, step = +$('#grabStep').value, D = v.duration, everyChange = $('#grabEvery').checked;
   let found = 0, prevLum = null;
-  let gui = null;    // the open menu: { t: its busiest moment so far, best: how busy, sig: last grabbed }
-  let still = null;  // a pause in play: { t0, t }
+  const menuC = document.createElement('canvas'), pauseC = document.createElement('canvas');
+  let gui = null;    // the open menu: { t: its busiest moment so far (copied into menuC), best, sig }
+  let still = null;  // a pause in play: { t0, t, lum } (latest still frame copied into pauseC)
   let lastPause = null;
   const STILL = 3 * Math.sqrt(step / 0.25), MIN_PAUSE = 1;
-  const endMenu = async () => { if (gui && !everyChange) { await grabAt(v, gui.t, 'menu'); found++; } gui = null; };
+  const endMenu = async () => { if (gui && !everyChange) { await grabFromCanvas(menuC, gui.t, 'menu'); found++; } gui = null; };
   const endPause = async () => {
-    if (still && still.t - still.t0 >= MIN_PAUSE - 1e-6) {
-      await grabSeek(v, still.t);
-      const m = grabMeasure(v);
-      if (!lastPause || grabDiff(m.lum, lastPause) > 6) { await grabShot(v, still.t, 'pause'); found++; lastPause = m.lum; }
+    if (still && still.t - still.t0 >= MIN_PAUSE - 1e-6 && (!lastPause || grabDiff(still.lum, lastPause) > 6)) {
+      await grabFromCanvas(pauseC, still.t, 'pause'); found++; lastPause = still.lum;
     }
     still = null;
   };
@@ -2012,17 +2024,19 @@ async function grabScan() {
     const motion = prevLum ? grabDiff(m.lum, prevLum) : 99;
     prevLum = m.lum;
     if (m.gui) {
-      if (still) { await endPause(); await grabSeek(v, t); }
+      if (still) await endPause();
       const busy = grabDetail(v);
       if (!gui) gui = { t, best: -1, sig: null };
-      if (busy >= gui.best * 0.97) { gui.t = t; gui.best = Math.max(gui.best, busy); }
+      if (busy >= gui.best * 0.97) { gui.t = t; gui.best = Math.max(gui.best, busy); grabSnap(menuC, v); }
       if (everyChange && (!gui.sig || grabDiff(m.sig, gui.sig, 4) > 5)) { await grabShot(v, t, 'menu'); found++; gui.sig = m.sig; }
       continue;
     }
-    if (gui) { await endMenu(); await grabSeek(v, t); }
+    if (gui) await endMenu();
     if (mode !== 'smart') continue;
-    if (!m.black && motion < STILL) { if (!still) still = { t0: t, t }; still.t = t; }
-    else if (still) { await endPause(); await grabSeek(v, t); }
+    if (!m.black && motion < STILL) {
+      if (!still) still = { t0: t, t, lum: null };
+      still.t = t; still.lum = m.lum; grabSnap(pauseC, v);
+    } else if (still) await endPause();
     if (found && found % 5 === 0) grabRender();
   }
   if (!grab.stop) { await endMenu(); if (mode === 'smart') await endPause(); }
