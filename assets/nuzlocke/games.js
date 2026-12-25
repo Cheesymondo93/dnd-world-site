@@ -1,0 +1,25 @@
+/* The list of games the Nuzlocke diary knows, and which files each one needs, in the order they load.
+ * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
+ * Any other game is fetched when you choose it. Bump V when any game file changes. */
+(() => {
+  const V = 56, DIR = './assets/nuzlocke/';
+  window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
+  const INDEX = window.NUZLOCKE_INDEX = [
+    { id: 'platinum', game: 'Pokémon Platinum', region: 'Sinnoh', theme: 'distortion', blurb: 'Sinnoh’s snow and legends, Team Galactic, the Distortion World and Champion Cynthia.', cover: { color: '#5b5672', pattern: 'islands', sticker: 'griseous' }, starters: [387, 390, 393], files: ['shared', 'platinum'] },
+    { id: 'omega-ruby', game: 'Pokémon Omega Ruby', region: 'Hoenn', theme: 'magma', blurb: 'Hoenn’s routes and seas, Team Magma and the road to Champion Steven.', cover: { color: '#a3192b', pattern: 'lava', sticker: 'ruby' }, starters: [252, 255, 258], files: ['omega-ruby'] },
+    { id: 'alpha-sapphire', game: 'Pokémon Alpha Sapphire', region: 'Hoenn', theme: 'abyss', blurb: 'Hoenn’s routes and seas, Team Aqua and the road to Champion Steven.', cover: { color: '#14509e', pattern: 'bubbles', sticker: 'sapphire' }, starters: [252, 255, 258], files: ['omega-ruby', 'alpha-sapphire'] },
+    { id: 'sword', game: 'Pokémon Sword', region: 'Galar', theme: 'scrapbook', blurb: 'Galar’s gyms, the Wild Area and the road to Champion Leon.', cover: { color: '#c8506a', pattern: 'dots', sticker: 'star' }, starters: [810, 813, 816], files: ['sword'] }
+  ];
+  const src = (f) => `${DIR}${f}.js?v=${V}`, asked = {};
+  const filesFor = (id) => (INDEX.find((g) => g.id === id) || { files: [] }).files;
+  let want = [];
+  try { want = Object.values(JSON.parse(localStorage.getItem('nuzlocke-sword-v1')).diaries).map((d) => d.game || 'sword'); } catch (e) { /* no diaries yet */ }
+  want.push(location.hash.slice(1));
+  [...new Set(want.flatMap(filesFor))].forEach((f) => { asked[f] = Promise.resolve(); document.write(`<script src="${src(f)}"><\/script>`); });
+  const load = (f) => asked[f] || (asked[f] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src(f); s.onload = res;
+    s.onerror = () => { delete asked[f]; s.remove(); rej(new Error('offline')); };
+    document.head.append(s);
+  }));
+  window.nuzlockeLoad = async (id) => { for (const f of filesFor(id)) await load(f); if (!(window.NUZLOCKE_GAMES || {})[id]) { filesFor(id).forEach((f) => delete asked[f]); throw new Error('missing'); } };
+})();

@@ -1,0 +1,26 @@
+/* Themes for the games added after Pokémon Sword and the Hoenn remakes, whose looks are in nuzlocke-diary.html.
+ * Each needs an entry in THEMES there; dark ones say dark: 1, which switches on the shared html[data-dark] fixes. */
+
+/* --- Distortion World: Platinum. Violet-grey half-light, floating islands, gold from Giratina's armour, a thread of red. --- */
+html[data-theme="distortion"] {
+  --ink: #efeaf6; --ink-2: #c3bad4; --ink-3: #a097b6; --paper: #231f30; --paper-2: #322c44; --rule: #453d5c; --margin: transparent;
+  --accent: #e8c15a; --ok: #7ed3a6; --bad: #ff8b86; --gold: #e8c15a; --card: #2d273d; --card-2: rgba(58,50,79,.8); --desk: #100d18; --tape: #9a86c9;
+  --hand: Philosopher, Georgia, serif; --body: "Exo 2", system-ui, sans-serif; --ui: "Exo 2", system-ui, sans-serif; --hs: .8; color-scheme: dark;
+}
+html[data-theme="distortion"] body { font-size: 16.5px; background-image:
+    radial-gradient(760px 380px at 82% 0%, rgba(150,120,210,.32), transparent 70%),
+    radial-gradient(620px 460px at 0% 100%, rgba(150,30,50,.28), transparent 70%), linear-gradient(#1a1526, #100d18); }
+html[data-theme="distortion"] .page { /* islands drifting up the edge, some of them upside down */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='440'%3E%3Cg fill='%23514570'%3E%3Cpath d='M6 40h34l-7 12-5 3-4 14-6-12-6-4z'/%3E%3Cpath d='M14 176h26l-5-11-6-2-3-11-5 9-5 3z'/%3E%3Cpath d='M4 286h24l-5 9-4 2-3 12-5-11-4-3z'/%3E%3Cpath d='M12 404h30l-6-12-5-3-5-13-4 12-6 4z'/%3E%3C/g%3E%3Cg stroke='%23e8c15a' stroke-opacity='.75' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 40h34M14 176h26M4 286h24M12 404h30'/%3E%3C/g%3E%3Cg fill='%23b9a6e6' fill-opacity='.5'%3E%3Ccircle cx='34' cy='102' r='2'/%3E%3Ccircle cx='12' cy='128' r='1.4'/%3E%3Ccircle cx='36' cy='236' r='1.6'/%3E%3Ccircle cx='14' cy='346' r='2'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(154,134,201,.14), transparent 260px);
+  background-repeat: repeat-y, no-repeat; background-position: 2px 0, 0 0; }
+html[data-theme="distortion"] .diary::before { content: none; }
+html[data-theme="distortion"] :is(.enc, .battle, .preset, .key-item, .poke-card, .quick, .jm, .evo-guide, .modal, .revisit) { border-radius: 14px 3px 14px 3px; }
+html[data-theme="distortion"] .btn { border-radius: 10px 3px 10px 3px; }
+html[data-theme="distortion"] :is(.btn, .preset, .poke-card, .key-item) { border-color: #6b5f8c; box-shadow: 0 2px 0 #6b5f8c; }
+html[data-theme="distortion"] .btn.primary { background: linear-gradient(#f0cf74, #cf9f35); color: #241a08; border-color: #f7e0a0; font-weight: 700; }
+html[data-theme="distortion"] :is(.poke-card, .show-panel, .battle .ribbon) { transform: none; }
+html[data-theme="distortion"] h2.ch { border-left: 4px solid #c8374c; padding-left: 12px; }
+html[data-theme="distortion"] .battle.next { box-shadow: 0 0 0 1px var(--accent), 0 0 24px rgba(154,134,201,.45); }
+html[data-theme="distortion"] .show-panel { background: linear-gradient(135deg, #3a3156, #6a2338); }
+html[data-theme="distortion"] .modal { background-image: linear-gradient(90deg, #c8374c, #e8c15a 45%, transparent); background-size: 100% 3px; background-repeat: no-repeat; }
+@media (max-width: 640px) { html[data-theme="distortion"] .page { background-position: -18px 0, 0 0; } }

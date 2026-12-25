@@ -432,7 +432,8 @@ const Guide = (() => {
   async function readBackup(file) {
     const data = JSON.parse(await file.text()); if (!data || data.app !== 'nuzlocke-diary') throw new Error('bad');
     const list = data.diaries || [{ diary: data.diary, files: {} }];
-    if (!Array.isArray(list) || !list.length || list.some((x) => !x || !isObj(x.diary) || !isObj(x.diary.enc) || !isObj(x.diary.cover) || !GAMES[x.diary.game || 'sword'])) throw new Error('bad');
+    if (!Array.isArray(list) || !list.length || list.some((x) => !x || !isObj(x.diary) || !isObj(x.diary.enc) || !isObj(x.diary.cover) || !GAME_INDEX.some((g) => g.id === (x.diary.game || 'sword')))) throw new Error('bad');
+    for (const x of list) await loadGame(x.diary.game || 'sword');
     return { saved: data.saved, list };
   }
   /* Always written in under a new id, and the old copy only goes once everything has arrived, so a full disk can't lose anything. */
