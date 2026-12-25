@@ -18,7 +18,7 @@ args = ap.parse_args()
 spec = importlib.util.spec_from_file_location('cfg', os.path.join(HERE, 'games', args.game.replace('-', '_') + '.py'))
 cfg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cfg)
 
-dex = Dex(args.pokeapi, cfg.VERSION, cfg.DEXMAX, getattr(cfg, 'REGION', None), getattr(cfg, 'EXTRA', ()))
+dex = Dex(args.pokeapi, cfg.VERSION, cfg.DEXMAX, getattr(cfg, 'REGION', None), getattr(cfg, 'EXTRA', ()), getattr(cfg, 'POKEDEX', None))
 enc = cfg.ENC(dex, cfg.CONDS) if hasattr(cfg, 'ENC') else Encounters(dex, cfg.CONDS)  # ENC: wild Pokémon that PokeAPI doesn't have
 for place, k in getattr(cfg, 'DROP', ()):  # one-off battles that PokeAPI files under wild Pokémon
     for meth in enc.at[place]: enc.at[place][meth] = [x for x in enc.at[place][meth] if x[0] != k]

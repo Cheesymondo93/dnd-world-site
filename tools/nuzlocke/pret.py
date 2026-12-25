@@ -80,15 +80,15 @@ def by_starter(teams):
     return out
 
 
-def league_txt(path):
-    """domtronn/nuzlocke.data: leagues/<game>.txt, blocks of 'species|level|moves|ability|item|starter type'."""
+def league_txt(path, tera=False):
+    """domtronn/nuzlocke.data: leagues/<game>.txt, blocks of 'species|level|moves|ability|item|starter type'. tera: a seventh column says what it Terastallizes into."""
     out, cur = {}, None
     for line in open(path, encoding='utf-8'):
         line = line.strip()
         if line.startswith('--'): cur = out[line[2:].split('|')[0]] = []
         elif line and not line.startswith('#') and cur is not None:
             k, l, m, a, i, vs = (line.split('|') + [''] * 6)[:6]
-            cur.append({'k': k, 'l': int(l), 'm': m.split(','), **({'a': a} if a else {}), **({'i': i} if i else {}), **({'vs': vs} if vs else {})})
+            cur.append({'k': k, 'l': int(l), 'm': m.split(','), **({'a': a} if a else {}), **({'i': i} if i else {}), **({'vs': vs} if vs else {}), **({'tera': line.split('|')[6]} if tera and line.count('|') > 5 and line.split('|')[6] else {})})
     return out
 
 
