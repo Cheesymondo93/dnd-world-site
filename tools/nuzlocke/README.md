@@ -18,5 +18,6 @@ scripts here; its words (key items, rules, gifts, Journey scenes) are written by
 Paldea's wild Pokémon (Scarlet, Violet) come from `kwsch/PKHeX` and `detrucid/sv-nuzlocke-generator`, read by `paldea.py`; set `PKHEX` and `SV_GENERATOR`.
 
 Hisui (Legends: Arceus) comes from `altissimo1/altissimo1.github.io` and `kwsch/PKHeX`, read by `hisui.py`: each spawn point goes to its nearest landmark, and small camps join the landmark next door.
+Lumiose (Legends: Z-A) comes from `kwsch/PKHeX` alone, read by `lumiose.py`: each Wild Zone is one place, and the blocks of a district are joined.
 
 Pokémon Shield is the exception: `sword.js` is older than these scripts, so `shield.py` makes Shield's tables from it (see the note at its top).
