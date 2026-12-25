@@ -329,7 +329,10 @@ table.square td.ing { cursor: pointer; }
  *                 trays shelves needed (default 1); out  what to do when it ends
  *                 time  key in the recipe's weight.times that sets mins and fan here, with
  *                       through the wording to use when it must be cooked through
+ *                 frozen  changes to make here when the meat starts frozen; frozenOnly drops
+ *                       the stage when it doesn't (keep those last in the list)
  *                 crisp what to do at serving time if it was ready 20+ minutes early
+ *   frozen      optional {label, kept, fresh}: lets the meal planner ask if it starts frozen
  *   weight      optional box that scales times by the weight of the meat: {label,
  *               min, max, step, kg (default), modes:[{id,label}], times:[{key, label,
  *               <mode>:{fan?, base, perKg}}], tips:{<mode>: text}}; read the cook's
@@ -1106,7 +1109,7 @@ const RECIPES = [
     serves: '6',
     summary: 'Sausage meat, cubed bread, sage and white onion softened in water, baked until crisp on top.',
     ingredients: [
-      { qty: '450 g', item: 'pork sausage meat', note: 'or sausages, skins off' },
+      { qty: '450 g', item: 'pork sausage meat', note: 'or sausages, skins off; fully thawed if frozen' },
       { qty: '4 slices', item: 'bread', note: 'cut into 1 cm cubes' },
       { qty: '1', item: 'large white onion', note: 'finely chopped' },
       { qty: '1 tbsp', item: 'dried sage', note: 'or 2 tbsp fresh, chopped' },
@@ -1114,6 +1117,7 @@ const RECIPES = [
       { item: 'Black pepper' }
     ],
     steps: [
+      'If the sausage meat is frozen, thaw it first. Don\'t force it apart. Seal it in a bag and sit it in a bowl of cold water for 1 to 1½ hours, changing the water every 30 minutes. Once the outside gives, cut the block into slices so the middle thaws faster. It is ready when there is no ice left in the centre.',
       'Finely chop the onion. Simmer it in the water for about 10 minutes until soft.',
       'Tip the onion and its water over the bread cubes, stir in the sage and pepper, and leave until cool enough to handle.',
       'Mix in the sausage meat with your hands until just combined.',
@@ -1124,13 +1128,17 @@ const RECIPES = [
       'The ingredients are yours. You didn\'t give amounts or timings, so those are my suggestion.',
       'Sausage meat is already salty, so taste a small fried piece before adding salt.',
       'It can be mixed a few hours ahead and kept covered in the fridge. Wash your hands after handling the raw meat.',
+      'Quicker thaw: use the microwave\'s defrost setting in 2 minute bursts, turning it and pulling off the soft bits each time, then cook it straight away.',
+      'Meat thawed in water or the microwave needs cooking soon after, so mix it and get it in the oven rather than leaving it for hours. Don\'t thaw it on the worktop or in warm water. With a day\'s notice, thaw it overnight in the fridge.',
       'Rolled into balls instead, it takes about 25 minutes.'
     ],
+    frozen: { label: 'Sausage meat', kept: 'Frozen', fresh: 'Fresh or thawed' },
     plan: [
       { do: 'Finely chop the white onion and put it in a small pan with the water.', mins: 5, use: 'hands', hold: 60 },
       { do: 'Simmer the onion for the stuffing until soft.', mins: 10, use: 'hob', hold: 10 },
-      { do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240 },
-      { do: 'Stuffing into the oven, until crisp on top and cooked right through.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 30, out: 'Cut into the middle of the stuffing: it should be steaming hot with no pink. Then take it out and cover it with foil.' }
+      { do: 'Tip the onion and its water over the bread cubes with the sage and pepper. Once it is cool enough to handle, mix in the sausage meat and press into a greased dish. Keep it in the fridge if the oven isn\'t free yet.', mins: 15, use: 'hands', hold: 240, frozen: { hold: 30 } },
+      { do: 'Stuffing into the oven, until crisp on top and cooked right through.', mins: 40, use: 'oven', fan: 180, lo: 170, hi: 200, hold: 30, out: 'Cut into the middle of the stuffing: it should be steaming hot with no pink. Then take it out and cover it with foil.', last: true },
+      { do: 'Put the frozen sausage meat in a sealed bag in a bowl of cold water. Change the water every 30 minutes, and slice the block once the outside gives. There should be no ice left in the middle.', mins: 90, use: 'wait', hold: 30, then: 2, frozenOnly: true }
     ]
   },
   {
@@ -1831,8 +1839,10 @@ function planOf(r) {
   if (!planMemo.has(r.id)) planMemo.set(r.id, readPlan(r));
   return planMemo.get(r.id);
 }
+function isFrozen(r) { return !!r.frozen && (store.ui.frozen || {})[r.id] !== 'fresh'; }
 function readPlan(r) {
   if (r.veg) return vegPlan();
+  if (r.frozen) return isFrozen(r) ? r.plan.map((s) => ({ ...s, ...s.frozen })) : r.plan.filter((s) => !s.frozenOnly);
   if (r.plan && r.weight) {
     const w = weightTimes(r);
     return r.plan.map((s) => {
@@ -2140,6 +2150,8 @@ function renderMeal() {
         ${sel('ovens', 'Ovens', [[1, 'One'], [2, 'Two']])}
         ${sel('shelves', 'Trays per oven', [[1, '1'], [2, '2'], [3, '3']])}
         ${sel('rings', 'Hob rings', [[2, '2'], [3, '3'], [4, '4'], [5, '5']])}
+        ${dishes.filter((r) => r.frozen).map((r) => `
+        <label>${esc(r.frozen.label)}<select id="frozen-${r.id}" data-frozen="${r.id}">${opt('kept', esc(r.frozen.kept), isFrozen(r) ? 'kept' : 'fresh')}${opt('fresh', esc(r.frozen.fresh), isFrozen(r) ? 'kept' : 'fresh')}</select></label>`).join('')}
         ${dishes.filter((r) => r.weight).map((r) => { const c = weightChoice(r); return `
         <label>Beef weight, kg<input type="number" inputmode="decimal" min="${r.weight.min}" max="${r.weight.max}" step="${r.weight.step}" value="${c.kg}" id="mealKg" data-weigh="${r.id}"></label>
         <label>Beef joint<select id="mealJoint" data-weigh="${r.id}">${r.weight.modes.map((m) => opt(m.id, esc(m.label), c.mode)).join('')}</select></label>`; }).join('')}
@@ -2209,7 +2221,8 @@ $('mealView').addEventListener('change', (e) => {
     // Fix the serving time once cooking starts, or it would keep drifting later
     if (!meal.serve) meal.serve = new Date(`${$('serveDay').value}T${$('serveTime').value}`).getTime();
     if (el.checked) meal.done[el.dataset.done] = Date.now(); else delete meal.done[el.dataset.done];
-  } else if (el.dataset.weigh) {
+  } else if (el.dataset.frozen) store.ui.frozen = { ...store.ui.frozen, [el.dataset.frozen]: el.value };
+  else if (el.dataset.weigh) {
     const r = RECIPES.find((x) => x.id === el.dataset.weigh);
     store.ui.weights = { ...store.ui.weights, [r.id]: { kg: parseFloat($('mealKg').value) || r.weight.kg, mode: $('mealJoint').value } };
   } else if (el.dataset.set) meal[el.dataset.set] = el.value;
