@@ -206,10 +206,10 @@ window.KEEP = (() => {
   /* 'a:<area>' or 'b:<battle>' → { n: place name, f: flower } */
   function placeInfo(v) {
     const id = String(v || '').slice(2);
-    if (String(v).startsWith('a:')) { const a = CHAPTERS.flatMap((c) => c.a).find((x) => x.k === id); return a ? { n: a.n.replace(/ \(.*\)/, ''), f: id === 'starter' ? 'daisy' : AREA_FL[id] || 'forgetmenot' } : null; }
+    if (String(v).startsWith('a:')) { const a = CHAPTERS.flatMap((c) => c.a).find((x) => x.k === id); return a ? { n: a.n.replace(/ \(.*\)/, ''), f: id === 'starter' ? 'daisy' : a.f || AREA_FL[id] || 'forgetmenot' } : null; }
     const b = BATTLES.find((x) => x.id === id); if (!b) return null;
     const at = b.at.replace(/^the /, ''), area = CHAPTERS.flatMap((c) => c.a).filter((x) => at.includes(x.n)).sort((x, y) => y.n.length - x.n.length)[0];
-    return { n: b.at.replace(/ \(.*\)/, ''), f: (b.badge && FL_TYPE[b.type]) || (area && AREA_FL[area.k]) || FL_TYPE[b.type] || pick(FL_CHAP, b.at) };
+    return { n: b.at.replace(/ \(.*\)/, ''), f: (b.badge && FL_TYPE[b.type]) || (area && (area.f || AREA_FL[area.k])) || FL_TYPE[b.type] || pick(FL_CHAP, b.at) };
   }
   /* Before you say where it happened: a battle named in "What happened?", or else the last place you'd reached. */
   function guessPlace(e) {
