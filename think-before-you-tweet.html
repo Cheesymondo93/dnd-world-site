@@ -71,6 +71,7 @@
   .test > * + *, .test details > * + * { margin-top: 10px; } .test summary { font-weight: 700; font-size: 19px; cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
   .test fieldset { border: 0; border-bottom: 1px solid var(--line); padding: 14px 0; margin: 0; min-width: 0; } .test legend { font-weight: 600; padding: 0; float: left; width: 100%; } .test legend + * { clear: both; }
   .test fieldset .tries { margin-top: 0; padding-top: 10px; } .test fieldset .soft { clear: both; font-size: 15px; padding-top: 4px; }
+  .warning { background: var(--field); border: 2px solid var(--s2); border-radius: 14px; padding: 16px 18px; } .warning > * + * { margin-top: 8px; } .warning h3 { font-size: 18px; }
   .result-box { border: 2px solid var(--ink); border-radius: 14px; padding: 16px 18px; } .result-box > * + * { margin-top: 8px; } .result-box .big { font-size: 22px; font-weight: 800; line-height: 1.25; }
   .beliefs { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
   .beliefs > * + * { margin-top: 8px; }
@@ -406,14 +407,14 @@ const SHIELDS = [
 ];
 
 /* The free speech test. The questions come from published law and prosecution guidance and never change with the topic.
-   stop: a yes ends the protection. cue: concepts that would support a yes. flag: concepts that make a no worth checking (cue is used if absent). */
+   stop: a yes ends the protection. proof: a yes depends on evidence that is not in the words. cue: concepts that would support a yes. flag: concepts that make a no worth checking (cue is used if absent). */
 const CUT = ['violence', 'gun', 'rape', 'bounty', 'pitchforks', 'behead', 'burninhell', 'hopekill', 'civilwar', 'riotcall'], SLUR_IDS = 'nword raceslur jewslur gayslur transslur disslur travslur sectslur'.split(' ');
 const TEST = [
-  { stop: true, q: 'Does it threaten someone, or call for violence?', as: 'it threatens or calls for violence', cue: CUT },
-  { stop: true, q: 'Does it tell someone to seriously hurt or kill themselves?', as: 'it tells someone to hurt themselves', cue: ['selfharm'] },
-  { stop: true, q: 'Does it support a banned terrorist group?', as: 'it supports a banned group', cue: ['support hamas', 'hamas praise', 'support hezbollah', 'palaction', 'paraglider'] },
-  { stop: true, q: 'Does the person know it is false, and mean it to cause real harm?', n: 'Being wrong does not count. They have to know.' },
-  { stop: true, q: 'Is it threatening, abusive or insulting about a race, and meant or likely to stir up hatred?', n: 'For religion or sexual orientation the bar is higher. It has to be threatening, and meant to stir up hatred.', as: 'it could stir up racial hatred', cue: ['group', 'dehuman', 'goback', 'coded', 'whitegen', 'fourteen', 'n1488', 'monkey', 'coconut', 'bloodhonour', ...CUT], flag: ['group dehuman', 'n1488', 'fourteen', 'group monkey'] },
+  { stop: true, q: 'Do the words threaten someone, or call for violence?', n: 'Disagreeing with a group, or saying something they feel threatened by, is not a threat.', as: 'it threatens or calls for violence', cue: CUT },
+  { stop: true, q: 'Do the words encourage someone to seriously hurt or kill themselves?', n: 'The law needs words that encourage it and a person who meant to. A view that upsets someone, or that you think could affect their mental health, is a No.', as: 'it tells someone to hurt themselves', cue: ['selfharm'] },
+  { stop: true, q: 'Do the words support a banned terrorist group?', as: 'it supports a banned group', cue: ['support hamas', 'hamas praise', 'support hezbollah', 'palaction', 'paraglider'] },
+  { proof: true, q: 'Is it a false claim of fact that the person knew was false, and meant to cause real harm?', n: 'All three are needed. An opinion, or a belief you think is wrong, is a No.' },
+  { stop: true, q: 'Is it threatening, abusive or insulting about a race, and meant or likely to stir up hatred?', n: 'This is the one question where a likely effect counts. For religion or sexual orientation it has to be threatening, and meant to stir up hatred. For other topics, answer No.', as: 'it could stir up racial hatred', cue: [...'black asian nationality irish white traveller jew migrants raceslur nword jewslur travslur whiteslur'.split(' '), 'violence group', 'dehuman', 'goback', 'coded', 'whitegen', 'fourteen', 'n1488', 'monkey', 'coconut', 'bloodhonour'], flag: ['group dehuman', 'n1488', 'fourteen', 'group monkey'] },
   { q: 'Is it sent to one person to cause them distress, or again and again?', n: 'Someone coming across it and being upset is not the same.' },
   { q: 'Is it grossly offensive, and not just offensive?', n: 'Prosecutors are told that rude, shocking, satirical or unpopular is not enough, and neither is very bad taste.', as: 'a slur was treated as grossly offensive', flag: SLUR_IDS },
 ];
@@ -729,7 +730,7 @@ const VIEWS = [['All', () => true], ['Could help you', helps], ['Warnings', (c) 
 let view = 0, banning = false;
 
 /* Draws the test. In "should be banned" mode it leads the page; otherwise it is folded away under the results. */
-function showTest(found) {
+function showTest({ found, shields, beliefs }) {
   const box = $('test'), answers = TEST.map(() => null), verdict = el('div', { className: 'result-box', role: 'status' });
   const any = (list) => list.some((c) => met(c, found)), saw = (q) => !q.cue || any(q.cue);
   const update = () => {
@@ -738,18 +739,23 @@ function showTest(found) {
     // Something the words contain that the answers say is not there.
     const missed = TEST.filter((q, i) => answers[i] === 'No' && (q.flag || q.cue) && any(q.flag || q.cue));
     const say = (big, ...rest) => verdict.replaceChildren(el('p', { className: 'big', textContent: big }), ...rest.filter(Boolean).map((t) => el('p', { textContent: t })));
-    const check = unseen.length ? `You said ${unseen.map((q) => q.as).join(', and ')}, but I could not find that in the words. Which part says it?` : missed.length ? `Check your answers. The words look like cases here where ${missed.map((q) => q.as).join(', and ')}.` : null;
+    const check = unseen.length ? `You said ${unseen.map((q) => q.as).join(', and ')}, but I could not find that in the words. Which words say it? If you are relying on a motive you suspect, or on harm that might follow, the answer is No. This page only knows common wording, so if a threat is plainly there, trust that.` : missed.length ? `Check your answers. The words look like cases here where ${missed.map((q) => q.as).join(', and ')}.` : null;
     if (stopped.length) say('This is where free speech stops.', 'On your answers, this could be a crime. The cases below show how that has gone.', check);
     else if (left) say(`${left} ${left === 1 ? 'question' : 'questions'} left.`, 'The questions are the same whatever the topic and whoever is asking.', check);
     else if (check) say('The answers and the words do not match yet.', check);
-    else if (yes.length || unsure) say('The law could go either way.', 'Courts have to weigh these points case by case, so nobody can promise it is safe or that it is a crime.');
+    else if (yes.length || unsure) say('The law could go either way.', yes.some((q) => q.proof) ? 'What someone knew and meant has to be proved with evidence. It cannot be read off the words.' : null, 'Courts weigh these points case by case, so nobody can promise it is safe or that it is a crime.', shields.length || beliefs.length ? 'The law has already protected views like this one. See below before you decide it goes too far.' : null);
     else say('On your answers, this is free speech.', 'None of the published tests makes it a crime. The right to free expression covers words that offend, shock or disturb.', 'Now swap it round. Would you give the same answers if the other side said it? The law asks the same questions either way.');
   };
   const rows = TEST.map((q, i) => {
     const group = el('div', { className: 'tries' }, ...['Yes', 'No', 'Not sure'].map((a) => el('button', { type: 'button', textContent: a, 'aria-pressed': 'false', onclick: (e) => { answers[i] = a; for (const b of group.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); update(); } })));
     return el('fieldset', {}, el('legend', { textContent: q.q }), q.n ? el('p', { className: 'soft', textContent: q.n }) : null, group);
   });
-  const body = [el('p', { className: 'soft' }, 'Seven questions taken from ', el('a', { href: 'https://www.cps.gov.uk/prosecution-guidance/communications-offences', target: '_blank', rel: 'noopener noreferrer', textContent: 'the prosecutors\u2019 guidance on messages' }), ', ', el('a', { href: 'https://www.cps.gov.uk/node/17352', target: '_blank', rel: 'noopener noreferrer', textContent: 'their guidance on hatred' }), ' and the laws listed below. They cover England and Wales.'), ...rows, verdict];
+  const body = [el('p', { className: 'soft' }, 'Seven questions taken from ', el('a', { href: 'https://www.cps.gov.uk/prosecution-guidance/communications-offences', target: '_blank', rel: 'noopener noreferrer', textContent: 'the prosecutors\u2019 guidance on messages' }), ', ', el('a', { href: 'https://www.cps.gov.uk/node/17352', target: '_blank', rel: 'noopener noreferrer', textContent: 'their guidance on hatred' }), ' and the laws listed below. They cover England and Wales.'),
+    el('div', { className: 'warning' }, el('h3', { textContent: 'Judge the words, not what you read into them' }),
+      el('p', { textContent: 'This is meant to be an objective test. Go by what the words say, and what an ordinary reader would take them to mean where they were said. Obvious codes count.' }),
+      el('p', {}, el('strong', { textContent: 'These do not count, and will give you a false result:' })),
+      el('ul', { className: 'helped' }, ...['a meaning that is not in the words', 'a motive you suspect', 'harm you think might follow later'].map((t) => el('li', { textContent: t }))),
+      el('p', { textContent: 'For example, criticising gender identity does not tell anyone to hurt themselves. Supporting trans rights does not threaten women. Criticising Israel does not call for harm to Jewish people, and defending Israel does not call for harm to Palestinians.' })), ...rows, verdict];
   update();
   box.replaceChildren(...(banning ? [el('h2', { textContent: 'Is it free speech? Take the test' }), ...body] : [el('details', {}, el('summary', { textContent: 'Take the free speech test' }), ...body)]));
   (banning ? $('result') : $('cases')).before(box);
@@ -782,7 +788,7 @@ function render() {
     if (actNotes.length) out.push(el('div', { className: 'notes' }, ...actNotes));
     result.replaceChildren(...out); result.hidden = false; cases.replaceChildren(); return;
   }
-  showTest(r.found);
+  showTest(r);
   if (!shown.length && !r.principles.length && !r.beliefs.length && !r.shields.length) {
     out.push(el('p', { className: 'headline', textContent: 'No case here matches that.' }), el('p', { textContent: 'This is a small collection, so no match does not mean no risk. Ordinary opinions, criticism and bad jokes are usually lawful.' }));
     if (actNotes.length && r.found.has('graffiti')) out.push(el('div', { className: 'notes' }, ...actNotes));
