@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Type a post and see real UK cases where similar words were investigated, dropped, cleared or punished.">
+<!-- What people type here is sensitive. This policy stops the page making any network request, so the text cannot leave the browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Think Before You Tweet</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #edf1f3; --field: #fff; --ink: #12202b; --soft: #4d5f6c; --line: #c5d0d7; --link: #0b5a86;
+    --s0: #48697a; --s1: #7d5c00; --s2: #a85200; --s3: #bf3a10; --s4: #a51d2d; --s5: #640f2a;
+    --font: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #111a21; --field: #1a262f; --ink: #e9eff2; --soft: #a3b3be; --line: #34454f; --link: #7cc4ec;
+      --s0: #7fa3b5; --s1: #dcae2a; --s2: #ee9330; --s3: #f07048; --s4: #ee5a6b; --s5: #f58bab; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 var(--font); }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  button, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  main { width: min(100% - 32px, 740px); margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 0 max(56px, env(safe-area-inset-bottom)); }
+  .soft { color: var(--soft); }
+  .home { display: inline-flex; align-items: center; min-height: 44px; }
+  h1 { font-size: clamp(34px, 8.4vw, 58px); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; margin: 6px 0 12px; text-wrap: balance; }
+  h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.01em; }
+  h3 { font-size: 18px; line-height: 1.35; }
+  .lede { max-width: 36em; }
+
+  .compose { margin-top: 22px; }
+  .compose label { font-weight: 700; display: block; margin-bottom: 8px; }
+  textarea { display: block; width: 100%; min-height: 112px; resize: none; padding: 16px 18px; font-size: 21px; line-height: 1.4; background: var(--field); border: 2px solid var(--ink); border-radius: 14px; }
+  textarea::placeholder { color: var(--soft); opacity: 1; }
+  .under { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding-top: 8px; font-size: 15px; color: var(--soft); }
+  .plain { background: none; border: 0; min-height: 44px; padding: 0 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--link); white-space: nowrap; }
+  .tries { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tries button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 22px; background: transparent; cursor: pointer; text-align: left; }
+  .tries button:hover { border-color: var(--ink); }
+
+  .result { margin-top: 26px; }
+  .result > * + * { margin-top: 14px; }
+  .headline { font-size: clamp(24px, 5.4vw, 34px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: auto 8px auto auto; column-gap: 4px; }
+  .strip li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-width: 0; }
+  .dots { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 4px; min-height: 40px; padding: 4px 2px 6px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+  .bar { height: 8px; background: var(--c); opacity: .3; }
+  .strip .on .bar { opacity: 1; }
+  .strip b { font-size: 17px; margin-top: 4px; }
+  .strip span { font-size: 13px; line-height: 1.25; color: var(--soft); }
+  .strip .on span { color: var(--ink); }
+
+  .notes { display: grid; gap: 22px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .notes > div > * + * { margin-top: 8px; }
+  .who { background: var(--field); border-radius: 14px; padding: 18px; }
+  .help { border: 2px solid var(--link); border-radius: 14px; padding: 16px 18px; }
+
+  .cases { margin-top: 34px; }
+  .cases > p { margin-top: 4px; }
+  .case { display: grid; grid-template-columns: 58px 1fr; gap: 0 16px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .mark { color: var(--c); font-size: 46px; line-height: .95; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .mark small { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.3; color: var(--soft); margin-top: 4px; }
+  .case > div > * + * { margin-top: 8px; }
+  .said { font-size: 19px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+  .meta { font-size: 15px; color: var(--soft); }
+  .out { font-weight: 700; color: var(--c); }
+  .tag { font-weight: 700; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .links a { display: inline-flex; align-items: center; min-height: 40px; }
+  .about { margin-top: 44px; display: grid; gap: 26px; }
+  .about > section > * + * { margin-top: 8px; }
+  .about dt { font-weight: 700; margin-top: 12px; }
+  @media (max-width: 480px) {
+    .case { grid-template-columns: 44px 1fr; gap: 0 12px; } .mark { font-size: 38px; }
+    .strip span { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="./index.html">Back to home</a>
+  <h1>Think Before You Tweet</h1>
+  <p class="lede">Type a post. See what happened to real people in the UK who said something similar.</p>
+
+  <div class="compose">
+    <label for="box">What are you about to post?</label>
+    <textarea id="box" maxlength="600" rows="3" spellcheck="true" autocomplete="off" placeholder="Start typing"></textarea>
+    <div class="under"><span>Checked on your device. Nothing you type is sent or saved.</span><button class="plain" id="clear" type="button" hidden>Clear</button></div>
+  </div>
+  <div id="tries">
+    <ul class="tries" id="trylist" aria-label="Examples to try"></ul>
+  </div>
+
+  <section class="result" id="result" aria-live="polite" hidden></section>
+  <section class="cases" id="cases"></section>
+
+  <div class="about">
+    <section>
+      <h2>What the number means</h2>
+      <p>It is the final outcome of that case, from 0 (no crime found) to 5 (a year or more in prison). It is not a prediction for your post and it is not legal advice.</p>
+      <p>Prosecutors look at who it was aimed at, what was going on that week, how far it spread, whether you meant it and whether you took it down. The same sentence can end in different places.</p>
+    </section>
+    <section>
+      <h2>Does it matter who says it?</h2>
+      <p>On paper, no. No UK speech offence exempts a speaker because of their race, religion, sexuality or gender. In practice it is part of the context, and it can decide whether words count as grossly offensive.</p>
+      <p>Racially aggravated offences protect every race, including white people. The higher racially or religiously aggravated charges cover race and religion only. Parliament passed an extension to sexual orientation, transgender identity, disability and sex in April 2026, but <a href="http://www.disabilitynewsservice.com/home-secretary-delays-implementation-of-long-overdue-measure-on-disability-hate-crime/" target="_blank" rel="noopener noreferrer">it had not started as of October 2026</a>. Judges can already add to a sentence for hostility based on sexual orientation, transgender identity or disability.</p>
+    </section>
+    <section>
+      <h2>The laws that come up most</h2>
+      <dl>
+        <dt>Communications Act 2003, section 127</dt><dd>Sending something grossly offensive, indecent, obscene or menacing over a public network. Up to 6 months in prison.</dd>
+        <dt>Malicious Communications Act 1988, section 1</dt><dd>Sending something indecent or grossly offensive to cause distress or anxiety. Up to 2 years.</dd>
+        <dt>Public Order Act 1986, section 19</dt><dd>Publishing threatening, abusive or insulting material to stir up racial hatred, or likely to. Up to 7 years. For religion or sexual orientation it must be threatening and intended.</dd>
+        <dt>Online Safety Act 2023, sections 179 and 181</dt><dd>Knowingly false messages meant to cause harm, and threats of death or serious harm. Threats carry up to 5 years.</dd>
+      </dl>
+      <p><a href="https://www.cps.gov.uk/prosecution-guidance/communications-offences" target="_blank" rel="noopener noreferrer">Read the prosecutors' own guidance</a>. Scotland and Northern Ireland have some different laws.</p>
+    </section>
+    <section>
+      <h2>What is missing</h2>
+      <p>There is no public list of everyone investigated for speech, so this is a hand-checked collection of <span id="count"></span> reported cases, last checked on 27 December 2026. Cases that made the news are the unusual ones. Most are not here.</p>
+      <p>For scale, <a href="https://bigbrotherwatch.org.uk/wp-content/uploads/2026/09/Britains-Free-Speech-Problem-070926.pdf" target="_blank" rel="noopener noreferrer">Big Brother Watch, a campaign group, counted</a> at least 62,199 arrests under communications laws from 2021 to 2025, 18,520 charges and 12,292 convictions. Those laws also cover threats, texts and phone calls, so the figures are not all opinions posted online.</p>
+      <p>People are described by role, not name. The linked reports do name them. Cases can change on appeal, so check the date on the source.</p>
+    </section>
+  </div>
+</main>
+<script>
+/* ------------------------------------------------------------------ cases
+   sev: 0 no crime found, 1 arrested or charged but no lasting conviction, 2 fine, discharge or community order,
+        3 suspended prison, 4 under a year in prison, 5 a year or more. It records the FINAL outcome, never an opinion.
+   say: what was said. Quotes are used only where a linked source quotes the words.
+   need: any one of these concept groups must be present in the typed text for a close match.
+   mix: set when the result also covered something other than the words. who: what the speaker's identity did to the case. */
+const CASES = [
+  // Calls for violence against a group
+  { y: 2024, sev: 5, say: '"Mass deportation now, set fire to all the f***ing hotels full of the b*******s for all I care"', by: 'A childminder, on X, hours after the Southport murders', law: 'Stirring up racial hatred', out: '31 months in prison', why: 'Seen about 310,000 times. Deleting it and having no record did not avoid prison.', need: ['fire hotel', 'fire migrants', 'deport hotel'], p: 'incite', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/2024/10/Connollysentence.pdf']] },
+  { y: 2024, sev: 5, say: 'Called for hotels housing asylum seekers to be set alight, and replied that it was "100% the plan"', by: 'A man of 26, on X, during the August 2024 riots', law: 'Stirring up racial hatred', out: '38 months in prison', why: 'He also reposted a call to act against an immigration law firm. Sentenced two days after posting.', need: ['fire hotel', 'fire migrants'], p: 'incite', src: [['CPS report', 'https://www.cps.gov.uk/node/24695'], ['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/2024/08/R-v-Tyler-Kay-Sentencing-remarks.pdf']] },
+  { y: 2024, sev: 5, say: 'Urged an attack on a Leeds hotel housing asylum seekers', by: 'A man, on Facebook, while the hotel was locked down', law: 'Stirring up racial hatred', out: '20 months in prison', why: 'The hotel was under threat at the time.', need: ['attack hotel', 'smash hotel', 'attack migrants'], p: 'incite', src: [['CPS report', 'https://www.cps.gov.uk/node/24686']] },
+  { y: 2025, sev: 5, say: 'Told people to "gang together and start the slaughter" by setting migrant hotels alight', by: 'A man of 36, on X', law: 'Stirring up racial hatred', out: '18 months in prison', why: 'The posts had only 33 views. A small audience did not save him.', need: ['kill migrants', 'fire hotel', 'fire migrants', 'kill hotel'], p: 'incite', src: [['LBC', 'https://www.lbc.co.uk/article/man-jailed-racial-anti-immigration-posts-5HjdPcC_2/']] },
+  { y: 2024, sev: 5, say: '"Don\'t protect the mosques, blow the mosque up with the adults in it"', by: 'A woman of 53, in a Facebook community group', law: 'Threatening communication', out: '15 months in prison', why: 'She deleted it. The judge said "keyboard warriors" must take responsibility for their language.', need: ['bomb mosque', 'fire mosque', 'bomb muslim', 'attack mosque'], p: 'incite', src: [['ITV News', 'https://itv.com/news/granada/2024-08-14/keyboard-warrior-jailed-for-posting-blow-up-mosque-with-adults-in']] },
+  { y: 2024, sev: 5, say: '"Give them hell lads", among a run of posts during the riots', by: 'A man of 35, on X', law: 'Stirring up racial hatred', out: '3 years in prison', why: 'Judged on the whole run of posts. The judge said he was "instigating it".', need: ['riot', 'riot migrants'], p: 'incite', src: [['Lincs Online', 'https://lincsonline.co.uk/lincoln/keyboard-warrior-jailed-for-three-years-for-stirring-up-ra-9379396']] },
+  { y: 2024, sev: 4, say: 'Offensive words beside emojis of a person of ethnic minority and a gun', by: 'A man of 31, replying to a police post on Facebook', law: 'Grossly offensive message', out: '12 weeks in prison', why: 'Emojis counted. The judge wanted to deter others during the unrest.', need: ['gun black', 'gun migrants', 'gun muslim', 'gun asian', 'gunemoji', 'gunemoji skin'], p: 'incite', src: [['ITV News', 'https://itv.com/news/border/2024-08-08/three-men-arrested-on-suspicion-of-public-order-offences']] },
+  { y: 2025, sev: 1, st: 'Cleared', say: '"They are disgusting Nazi fascists. We need to cut all their throats and get rid of them all"', by: 'A councillor, speaking at an anti-racism rally', law: 'Encouraging violent disorder', out: 'Not guilty', why: 'He said he meant people who hid razor blades behind stickers on a train. The jury took about half an hour.', need: ['kill nazi', 'kill farright'], p: 'incite', src: [['ITV News', 'https://www.itv.com/news/london/2025-08-15/labour-councillor-cleared-over-cutting-throats-comment-at-london-rally']] },
+  { y: 2023, sev: 1, st: 'Cleared', say: '"If you see a terf, punch them in the face"', by: 'A trans woman, speaking at a Trans+ Pride march', law: 'Encouraging assault', out: 'Not guilty', why: 'The judge was not sure the speaker meant anyone to act on it.', who: 'The ruling turned on intent, not on the speaker being trans.', need: ['attack terf', 'kill terf'], p: 'incite', src: [['Irish Examiner', 'https://www.irishexaminer.com/world/arid-41216761.html']] },
+  { y: 2025, sev: 1, st: 'Dropped', say: '"If a trans-identified male is in a female-only space… make a scene, call the cops and if all else fails, punch him in the balls"', by: 'A comedy writer, on X', law: 'Suspected inciting violence', out: 'Arrested at Heathrow, then no further action', why: 'Dropped seven weeks after the arrest.', need: ['attack trans', 'attack misgender', 'kill trans'], p: 'incite', src: [['Irish Times', 'https://www.irishtimes.com/world/uk/2025/10/20/graham-linehan-faces-no-further-action-after-arrest-over-posts-on-trans-issues'], ['The posts, Index on Censorship', 'https://www.indexoncensorship.org/2025/09/the-arrest-of-graham-linehan-is-a-cop-and-ball-story/']] },
+  { y: 2025, sev: 1, st: 'Dropped', say: '"Death, death to the IDF"', by: 'A musician, leading a chant at Glastonbury', law: 'Several offences considered', out: 'No further action', why: 'Police said there was not enough evidence for a realistic chance of conviction.', need: ['idf', 'kill idf'], p: 'protest', src: [['Irish Times', 'https://www.irishtimes.com/world/uk/2025/12/23/uk-police-end-investigation-into-bob-vylans-idf-chants-at-glastonbury']] },
+
+  // Threats to a person
+  { y: 2025, sev: 5, say: '"I\'m gonna shoot you", with gun gestures, about a party leader', by: 'A man, on TikTok', law: 'Threat to kill', out: '5 years in prison', why: 'The target was a serving MP, and he had convictions in Sweden.', mix: 'Also sentenced for trying to enter the UK illegally. That 8 months ran at the same time, so it did not add to the total.', need: ['gun politician', 'kill politician', 'gun you'], p: 'threat', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/2025/10/Rex-v-Fayaz-Khan-aka-Fayaz-Hosseini-.pdf']] },
+  { y: 2017, sev: 4, say: '"£5,000 for the first person to \'accidentally\' run over this bloody troublesome first generation immigrant"', by: 'A viscount, on Facebook, about a Brexit campaigner', law: 'Menacing message, racially aggravated', out: '12 weeks in prison', why: 'Also convicted over a post offering £2,000 to have someone attacked, and cleared over a third.', need: ['runover', 'bounty', 'runover migrants'], p: 'threat', src: [['Judgment', 'https://www.judiciary.uk/wp-content/uploads/2017/07/r-v-lord-st-davids-20170714-judgment.pdf'], ['ITV News', 'https://itv.com/news/2017-07-13/viscount-rhodri-philipps-jailed-for-sending-menacing-messages-about-gina-miller']] },
+  { y: 2025, sev: 3, say: 'Two racist emails suggesting the prime minister should be killed', by: 'A man of 21, by email', law: 'Offensive or menacing messages', out: '14 weeks in prison, suspended', why: 'Traced through his phone. He pleaded guilty.', need: ['kill politician', 'bomb politician'], p: 'threat', src: [['CPS report', 'https://cps.gov.uk/mersey-cheshire/news/man-sentenced-sending-racist-death-threats-rishi-sunak']] },
+  { y: 2014, sev: 4, say: 'Repeated death and rape threats to a campaigner and an MP', by: 'Two people, on Twitter', law: 'Menacing messages', out: '8 and 12 weeks in prison', why: 'They carried on after being blocked and warned.', need: ['rape you', 'rape politician', 'kill you', 'rape her'], p: 'threat', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/JCO/Documents/Judgments/r-v-nimmo-and-sorley.pdf']] },
+  { y: 2014, sev: 4, say: 'Tweets to an MP about the "best way to rape a witch"', by: 'A man, on Twitter', law: 'Indecent, obscene or menacing messages', out: '18 weeks in prison', why: 'Sent after she backed Jane Austen on the £10 note.', need: ['rape politician', 'rape you', 'rape her'], p: 'threat', src: [['The Journal', 'https://www.thejournal.ie/twitter-rape-threats-1697146-Sep2014']] },
+  { y: 2012, sev: 1, st: 'Overturned', say: '"Crap! Robin Hood airport is closed", then that he would blow it "sky high!!"', by: 'A man, on Twitter, annoyed about a cancelled trip', law: 'Menacing message', out: 'Convicted, then overturned by the High Court', why: 'A message people brush aside as a joke is not menacing. This is still the leading case on jokes.', need: ['bomb airport', 'bomb train', 'bomb office', 'fire airport'], p: 'joke', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2012/07/27/twitter-users-free-to-speak-not-what-they-ought-to-say-but-what-they-feel/amp/']] },
+  { y: 2019, sev: 0, say: '"Why bother with a milkshake when you could get some battery acid?"', by: 'A comedian, on a BBC radio comedy show', law: 'Reported as inciting violence', out: 'No further action', why: 'She said straight away it was "purely a fantasy".', need: ['acid', 'milkshake'], p: 'joke', src: [['ITV News', 'https://itv.com/news/2019-06-14/no-further-action-to-be-taken-against-jo-brand-over-battery-acid-comments']] },
+  { y: 2025, sev: 5, say: 'Pushed a vulnerable woman to harm herself and take her own life', by: 'A man of 22, on Telegram', law: 'Encouraging suicide and serious self-harm', out: '9 years and 4 months, part of it in hospital', why: 'The first prosecution under the self-harm law in the Online Safety Act.', need: ['selfharm'], p: 'selfharm', src: [['CPS report', 'https://www.cps.gov.uk/node/26417']] },
+
+  // Slurs and abuse
+  { y: 2025, sev: 1, st: 'Dropped', say: 'The N-word, ending in -a, in a tweet about a footballer', by: 'A Black student of 22, on Twitter', law: 'Section 127, Communications Act', out: 'Charged, then dropped 19 months after the tweet', why: 'Three experts backed the defence that this was ordinary Black British and African American English.', who: 'Being Black helped, but it did not stop police visiting her home or the charge itself.', need: ['nword'], p: 'slur', src: [['Hyphen', 'https://hyphenonline.com/2025/03/07/case-dropped-over-black-muslim-womans-n-word-tweet-about-alexander-isak/'], ['Her solicitors', 'https://www.hja.net/?p=250034']] },
+  { y: 2019, sev: 1, st: 'Overturned', say: 'Rap lyrics containing the N-word, posted in memory of a boy who had died', by: 'A woman of 19, on Instagram', law: 'Grossly offensive message', out: 'Convicted and tagged, then overturned on appeal', why: 'She was quoting a song, not abusing anyone, yet it still reached court twice.', need: ['nword', 'nword lyrics', 'lyrics'], p: 'slur', src: [['Conviction, Reason', 'https://reason.com/2018/04/23/she-posted-rap-lyrics-to-remember-a-dead/'], ['Appeal, Spiked', 'https://www.spiked-online.com/2019/02/27/chelsea-russell-and-the-depravity-of-pc/']] },
+  { y: 2022, sev: 4, say: 'A racial slur aimed at an England player after the Euro 2020 final', by: 'A man of 19, on Twitter', law: 'Grossly offensive message', out: '6 weeks in prison', why: 'Aimed at a real person because of his race. The report does not print the word.', need: ['nword', 'raceslur', 'nword football', 'raceslur football', 'monkey football'], p: 'slur', src: [['ITV News', 'https://www.itv.com/news/central/2022-03-30/teenager-jailed-for-racist-abuse-of-marcus-rashford-after-euro-2020-final']] },
+  { y: 2021, sev: 4, say: 'Racist abuse of three England players, livestreamed', by: 'A man of 52, on Facebook', law: 'Grossly offensive message', out: '10 weeks in prison', why: 'Filmed right after the missed penalties.', need: ['raceslur football', 'nword football', 'monkey football', 'black football'], p: 'slur', src: [['Sky Sports', 'https://www.skysports.com/football/news/11095/12458842/football-fan-jailed-over-racist-rant-after-euro-2020-final']] },
+  { y: 2021, sev: 4, say: 'Said a Black footballer should win the "Baboon d\'Or"', by: 'A supporter, on Facebook', law: 'Grossly offensive message', out: '8 weeks in prison, upheld on appeal', why: 'He blamed autocorrect. The judge did not believe him.', need: ['monkey football', 'monkey black', 'monkey'], p: 'slur', src: [['Yahoo News', 'https://uk.news.yahoo.com/west-brom-fan-loses-appeal-132128620.html']] },
+  { y: 2026, sev: 3, say: 'Racist comments about an England footballer during Euro 2025', by: 'A man of 60, on TikTok', law: 'Grossly offensive messages', out: '6 weeks in prison, suspended', why: 'He also got a curfew and a four-year football ban.', mix: 'Also sentenced for having an extendable baton.', need: ['raceslur football', 'nword football', 'monkey football', 'black football'], p: 'slur', src: [['CPS report', 'https://www.cps.gov.uk/node/28709']] },
+  { y: 2012, sev: 4, say: 'Mocked a footballer who had collapsed on the pitch, then sent racist abuse to people who objected', by: 'A student of 21, on Twitter', law: 'Stirring up racial hatred', out: '56 days in prison', why: 'He said he was drunk. It did not help.', need: ['dead football', 'raceslur football', 'nword football'], p: 'slur', src: [['Irish Times', 'https://www.irishtimes.com/news/student-jailed-over-muamba-comments-1.706214']] },
+  { y: 2019, sev: 0, say: '"Royal baby leaves hospital", with a picture of a chimpanzee', by: 'A radio presenter, on Twitter', law: 'Reported to police', out: 'No further action', why: 'Police said it did not meet the criminal threshold. The BBC still sacked him.', need: ['monkey royal', 'monkey'], p: 'slur', src: [['ITV News', 'https://itv.com/news/2019-05-14/police-drop-investigation-into-danny-bakers-allegedly-racist-royal-baby-tweet']] },
+  { y: 2024, sev: 1, st: 'Cleared', say: 'A placard showing two politicians as "coconuts"', by: 'A teacher, at a protest', law: 'Racially aggravated public order offence', out: 'Not guilty', why: 'The judge called it "part of the genre of political satire".', who: 'It was cleared as satire, not because of who held it. The 2010 case went the other way.', need: ['coconut'], p: 'ingroup', src: [['Hyphen', 'https://hyphenonline.com/2024/09/13/marieha-hussain-palestine-protester-found-not-guilty-of-public-order-offence-over-coconuts-placard/']] },
+  { y: 2010, sev: 2, say: 'Called an Asian councillor a "coconut" in a council debate', by: 'A Black councillor', law: 'Racial harassment', out: 'Conditional discharge, upheld on appeal', why: 'Said directly to her in the debate, not as satire.', who: 'Being Black did not protect her.', need: ['coconut'], p: 'ingroup', src: [['BBC News', 'https://www.bbc.co.uk/news/uk-england-bristol-12685953']] },
+  { y: 2025, sev: 1, st: 'Cleared', say: 'Called a police officer "stupid and white"', by: 'A footballer, in a police station', law: 'Racially aggravated harassment', out: 'Not guilty', why: 'She said she meant his power and privilege. The jury cleared her.', who: 'The law does cover abuse of white people. She was charged for it and stood trial.', need: ['white insult', 'whiteslur', 'white police'], p: 'ingroup', src: [['Sky Sports', 'https://www.skysports.com/football/news/11095/13307015/sam-kerr-verdict-chelsea-striker-not-guilty-of-racially-aggravated-harassment-towards-a-police-officer']] },
+  { y: 2026, sev: 2, say: '"Carnt believe the amount of nigerians in town… should melt them all down and fill in the pot holes!!"', by: 'A man of 66, later a councillor, on Facebook', law: 'Grossly offensive message', out: '12-month community order', why: 'He said it was a joke. The judge found it was not a genuine political view. His lawyers said he would appeal.', need: ['dehuman black', 'dehuman migrants', 'dehuman asian', 'dehuman nationality', 'potholes'], p: 'opinion', src: [['LBC', 'https://www.lbc.co.uk/article/reform-councillor-avoids-jail-racist-facebook-post-5HjdmB8_2/'], ['Sentence, Polling Forecast', 'https://www.pollingforecast.com/uk/evidence/1080/musk-says-britain-arrests-thousands-for-posts-speech-only-convictions']] },
+  { y: 2020, sev: 2, say: '"Go back to where you came from"', by: 'Two men, shouting at Jewish passengers on a train', law: 'Racially aggravated disorderly behaviour', out: 'Fined £200 and £250', why: 'The racial element made the fines higher.', need: ['goback'], p: 'opinion', src: [['Campaign Against Antisemitism', 'https://antisemitism.org/court-fines-two-men-for-yelling-go-back-to-where-you-came-from-to-jews-on-carlisle-train']] },
+  { y: 2025, sev: 2, say: '"Go back to your country, you bloody Indians"', by: 'A football club diversity officer, at a Tube station', law: 'Racially aggravated threatening behaviour, and assault', out: 'Pleaded guilty. I could not find the sentence', why: 'Reported as part of an attack on an off-duty station worker.', mix: 'The case included an assault.', need: ['goback', 'goback asian'], p: 'opinion', src: [['LBC', 'https://www.lbc.co.uk/article/watford-fc-diversity-officer-john-jules-ebonnie-racist-assault-convicted-5Hjd8G4_2/']], sevNote: 'Without the sentence, 2 is the lowest it can be.' },
+  { y: 2009, sev: 2, say: 'Sang a song telling people of Irish descent in Scotland to go home', by: 'A football supporter, at a match', law: 'Racially aggravated breach of the peace', out: 'Convicted, upheld on appeal', why: 'The appeal court ruled the song racist.', need: ['goback irish', 'famine irish', 'faminesong'], p: 'opinion', src: [['Wikipedia', 'https://en.wikipedia.org/wiki/Famine_Song']], sevNote: 'The report I read does not give the sentence, so 2 is the lowest it can be.' },
+  { y: 2023, sev: 2, say: 'Swore at police and called them "huns"', by: 'A man, in Scotland', law: 'Breach of the peace, religiously aggravated', out: 'Convicted, upheld on appeal', why: 'The court treated it as a well-known slur against Protestants, whatever he knew about the officers.', need: ['sectslur'], p: 'slur', src: [['Law Society of Scotland', 'https://lawscot.org.uk/news-and-events/legal-news/swearing-and-calling-police-hun-was-aggravated-breach/']], sevNote: 'The report I read does not give the sentence, so 2 is the lowest it can be.' },
+  { y: 2013, sev: 2, say: 'Racial abuse shouted at a Gypsy family', by: 'A woman', law: 'Racially aggravated abusive behaviour', out: 'Fined £690 plus costs', why: 'She admitted swearing but denied it was racist. The judge believed the family.', need: ['travslur', 'traveller insult', 'traveller dehuman'], p: 'slur', src: [['Travellers\' Times', 'https://travellerstimes.org.uk/news/2013/09/woman-who-racially-abused-gypsy-family-found-guilty-and-fined']] },
+  { y: 2025, sev: 2, say: 'A homophobic slur in private texts about a man she said had assaulted her', by: 'A woman, by text to someone she knew', law: 'Grossly offensive messages', out: '12-month community order with unpaid work', why: 'A private message still counts. She pleaded guilty on advice.', need: ['gayslur'], p: 'slur', src: [['IBTimes UK', 'https://www.ibtimes.co.uk/terrified-naked-mum-four-arrested-after-texts-branded-hate-speech-1759907']] },
+  { y: 2024, sev: 2, say: 'A homophobic slur about a footballer after a match', by: 'A supporter, on X', law: 'Offensive message', out: '12-month community order, 60 hours unpaid work', why: 'The hours went up from 40 to 60 because it was homophobic.', need: ['gayslur', 'gayslur football', 'gay football insult'], p: 'slur', src: [['CPS report, case 2', 'https://www.cps.gov.uk/node/25607']] },
+  { y: 2024, sev: 2, say: 'Shouted abuse about someone\'s disability, then threatened him', by: 'A person at a bus stop', law: 'Threatening, abusive or insulting words', out: '12-month community order', why: 'Raised from 9 months because it targeted a disability.', mix: 'Included a threat after the victim called the police.', need: ['disslur', 'disability insult'], p: 'slur', src: [['CPS report', 'https://www.cps.gov.uk/node/25607']] },
+  { y: 2022, sev: 2, say: 'Transphobic slurs, and that she would "get what\'s coming to her"', by: 'A gay man, from a second account', law: 'Offensive messages', out: '12-month community order and a restraining order', why: 'Sent directly to the person. He was cleared over an earlier message and said he would appeal.', who: 'Being gay did not protect him.', need: ['transslur', 'trans insult'], p: 'gender', src: [['Brighton and Hove News', 'https://www.brightonandhovenews.org/2022/02/02/gay-man-sentenced-over-transphobic-abuse/']] },
+  { y: 2026, sev: 2, say: 'Messages about a trans person\'s gender, meant to cause distress', by: 'A woman of 67, in Scotland', law: 'Grossly offensive messages, aggravated by transgender prejudice', out: '£500 compensation and an 18-month no-contact order', why: 'Sent to one person over three weeks.', need: ['transslur', 'misgender you', 'trans insult'], p: 'gender', src: [['PinkNews', 'https://www.thepinknews.com/2026/08/24/scotland-woman-compensation-transphobic-messages/']] },
+
+  // Gender debate
+  { y: 2020, sev: 1, st: 'Overturned', say: 'Called a trans woman "he" and a "pig in a wig"', by: 'A mother, on Twitter', law: 'Persistently causing annoyance online', out: 'Fined £1,000, then overturned by the High Court', why: 'The judges said free speech includes the right to offend.', need: ['misgender', 'trans insult', 'misgender trans'], p: 'gender', src: [['Judgment', 'https://www.judiciary.uk/wp-content/uploads/2020/12/Scottow-v-CPS-judgment-161220.pdf'], ['The Comet', 'https://www.thecomet.net/news/kate-scottow-high-court-appeal-transgender-twitter-row-6757224']] },
+  { y: 2023, sev: 1, st: 'Overturned', say: 'Called a trans woman "man" and "gentleman" nine times while preaching', by: 'A street preacher', law: 'Causing harassment, alarm or distress', out: 'Community order, then overturned on appeal', why: 'The words upset her, but it could not be proved he meant to harass.', need: ['misgender', 'misgender trans', 'preach trans'], p: 'gender', src: [['LBC', 'https://www.lbc.co.uk/article/david-mcconnell-street-preacher-trans-farrah-munir-appeal-DWzT9t_2/']] },
+  { y: 2024, sev: 0, say: 'Posted that trans women are men, and dared police to arrest her', by: 'An author, on X, the day Scotland\'s hate crime law began', law: 'Hate Crime and Public Order (Scotland) Act', out: 'Not a crime', why: 'Police Scotland said the posts were "not assessed to be criminal".', need: ['misgender trans', 'misgender'], p: 'gender', src: [['RTÉ', 'https://www.rte.ie/news/uk/2024/0402/1441163-scotland-hate-bill']] },
+  { y: 2021, sev: 0, say: 'Tweets questioning gender self-identification', by: 'A former police officer, on Twitter', law: 'Recorded as a non-crime hate incident', out: 'He won. The recording rules were ruled unlawful', why: 'The Court of Appeal said the rules risked chilling public debate. The non-crime category was scrapped in March 2026.', need: ['gender', 'misgender trans'], p: 'gender', src: [['Court summary', 'https://www.judiciary.uk/wp-content/uploads/2022/07/Miller-v-College-of-Policing-summary-201221.pdf'], ['ITV News on the change', 'https://www.itv.com/news/london/2026-03-31/non-crime-hate-incidents-scrapped-five-months-after-met-stops-investigating']] },
+
+  // Religion
+  { y: 2026, sev: 2, say: '"People who eat bacon have a lower chance of marrying a nine-year-old!"', by: 'A retired police officer, reposting on Facebook', law: 'Grossly offensive message', out: 'Fined £350, upheld on appeal with £2,000 costs', why: 'The court said it was not "in any meaningful sense legitimate political comment". It was a repost, and that still counted. A further appeal is planned.', need: ['bacon muslim', 'bacon child', 'muslim child', 'muslim paedo'], p: 'religion', src: [['Case summary with news links', 'https://independenttribunal.org/research/stephen-gray/'], ['AOL', 'https://www.aol.ca/articles/john-cleese-dares-uk-police-150058000.html']] },
+  { y: 2026, sev: 1, st: 'Overturned', say: 'Burned a Quran outside a consulate, shouting "F*** Islam"', by: 'A man, in London', law: 'Religiously aggravated disorderly behaviour', out: 'Fined, then overturned. The High Court agreed', why: '"Freedom only to speak inoffensively is not worth having," the court said.', need: ['swear muslim', 'fire quran', 'quran insult'], p: 'religion', src: [['High Court judgment', 'https://www.judiciary.uk/wp-content/uploads/2026/02/DPP-v-Coskun-2026-EWHC-427-final.pdf']] },
+  { y: 2025, sev: 1, st: 'Dropped', say: '"F*** Palestine, F*** Hamas, F*** Islam. Want to protest? F*** off to Muslim country and protest"', by: 'A blogger, sharing a meme', law: 'Suspected stirring up racial hatred', out: 'Arrested at night, then no further action', why: 'It took a month. He has since written that the police letter leaves the door open.', need: ['swear muslim', 'swear hamas', 'swear palestine'], p: 'religion', src: [['The Spectator', 'https://spectator.com/article/the-disturbing-arrest-of-pete-north/'], ['His own update', 'https://www.northernvariant.co.uk/p/no-further-action']] },
+  { y: 2003, sev: 2, say: 'A poster in his window reading "Islam out of Britain"', by: 'A party activist, at home', law: 'Aggravated public order offence', out: 'Convicted, upheld by the High Court', why: 'Aimed at all Muslims, not at a set of ideas.', need: ['muslim out', 'muslim goback', 'muslim deport'], p: 'religion', src: [['Case note', 'https://swarb.co.uk/norwood-v-director-of-public-prosecutions-admn-3-jul-2003/']], sevNote: 'The note I read does not give the sentence, so 2 is the lowest it can be.' },
+  { y: 2004, sev: 2, say: 'A sign reading "Stop Immorality, Stop Homosexuality, Stop Lesbianism"', by: 'A street preacher', law: 'Public Order Act, section 5', out: 'Fined £300, upheld by the High Court', why: 'Section 5 has been narrowed since. It no longer covers words that are only insulting.', who: 'Religious belief was considered and did not protect him.', need: ['gay stop', 'gay sin', 'gay preach', 'gay insult'], p: 'religion', src: [['Case note', 'https://swarb.co.uk/?p=141535'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Harry_Hammond']] },
+  { y: 2006, sev: 1, st: 'Dropped', say: '"Excuse me, do you realise your horse is gay?"', by: 'A student, to a mounted police officer', law: 'Public Order Act, section 5', out: 'A night in the cells, then dropped', why: 'He refused to pay the £80 fine and prosecutors gave up.', need: ['horse gay', 'gay police'], p: 'police', src: [['Irish Times', 'https://www.irishtimes.com/news/gay-police-horse-comments-not-homophobic-1.767968']] },
+  { y: 2026, sev: 1, st: 'Overturned', say: 'Photos of aborted foetuses, emailed to police and a commissioner', by: 'An anti-abortion campaigner', law: 'Grossly offensive message', out: 'Fined, then overturned on appeal', why: 'It was political speech, which gets the strongest protection.', need: ['abortion'], p: 'religion', src: [['Appeal judgment', 'https://www.judiciary.uk/wp-content/uploads/2026/04/SKINNER.JUDGMENT.240426.pdf']] },
+  { y: 2026, sev: 1, st: 'Overturned', say: 'Prayed silently, or held a sign saying "Here to talk, if you want", near an abortion clinic', by: 'Two campaigners, in a council buffer zone', law: 'Breaching a protection order', out: 'Convicted, then overturned', why: 'The council offered no evidence at the appeal.', need: ['abortion pray', 'abortion', 'pray clinic'], p: 'religion', src: [['ITV News', 'https://www.itv.com/news/2026-12-02/vance-hails-huge-win-for-free-speech-after-uk-veterans-conviction-overturned']] },
+
+  // Antisemitism and Nazi references
+  { y: 2018, sev: 2, say: 'A video of a pug trained to raise its paw at "Sieg Heil" and react to "gas the Jews"', by: 'A YouTuber, in Scotland', law: 'Grossly offensive message', out: 'Fined £800, appeal refused', why: 'He said it was a joke on his girlfriend. The sheriff did not accept that.', need: ['heil', 'gasthem', 'holocaust joke'], p: 'holocaust', src: [['Columbia University case summary', 'https://globalfreedomofexpression.columbia.edu/cases/meechan-v-prosecutor-fiscal-airdrie/']] },
+  { y: 2019, sev: 3, say: 'Songs calling Auschwitz a theme park and denying the Holocaust', by: 'A singer, on YouTube', law: 'Grossly offensive messages', out: '20 weeks in prison, suspended, upheld on appeal', why: 'Calling it satire did not work.', need: ['holocaust deny', 'holocaust joke', 'holocaust insult'], p: 'holocaust', src: [['Jewish News', 'https://www.jewishnews.co.uk/holocaust-denier-alison-chabloz-loses-appeal-as-court-upholds-conviction/']] },
+  { y: 2024, sev: 3, say: 'Videos and posts comparing Jews with Nazis', by: 'A woman of 40, on TikTok and X', law: 'Grossly offensive messages', out: '20 weeks in prison, suspended', why: 'Six offences over several posts, about Jewish people as a group.', need: ['nazi jew', 'jew insult', 'jew dehuman', 'jew conspiracy', 'jewslur'], p: 'holocaust', src: [['ITV News', 'https://itv.com/news/westcountry/2024-11-15/tiktoker-who-made-grossly-offensive-antisemitic-posts-avoids-prison']] },
+  { y: 2024, sev: 5, say: 'Ran an online library of racist and antisemitic stickers for people to put up', by: 'A far-right organiser', law: 'Stirring up racial hatred', out: '2 years in prison', why: 'Judged as an organised campaign, with more than 3,500 subscribers.', need: ['stickers migrants', 'stickers muslim', 'stickers jew', 'stickers white', 'stickers black', 'jew conspiracy'], p: 'holocaust', src: [['ITV News', 'https://itv.com/news/calendar/2024-03-01/man-jailed-over-racist-stickers']] },
+  { y: 2023, sev: 1, st: 'Apology', say: '"One step away from storming Heathrow looking for Jewish arrivals…"', by: 'A retired volunteer constable, warning about antisemitism on X', law: 'Suspected malicious communication', out: 'Cautioned, then wiped with an apology', why: 'Police read a warning about hate as hate. Kent Police said the caution was not appropriate.', need: ['airport jew', 'storm jew'], p: 'holocaust', src: [['LBC', 'https://www.lbc.co.uk/article/police-apologise-following-arrest-of-retired-special-constable-over-anti-jewish-6cWMG_2/']] },
+
+  // Protest and banned groups
+  { y: 2025, sev: 1, st: 'Charged, results not found', pending: true, say: '"I oppose genocide, I support Palestine Action"', by: 'More than 2,000 people holding signs', law: 'Terrorism Act 2000, section 13', out: 'Arrested. More than 1,500 charged', why: 'Up to 6 months in prison. The ban was upheld in June 2026. The Supreme Court heard a challenge in November and has not ruled yet.', need: ['palaction'], p: 'protest', src: [['Wikipedia', 'https://en.wikipedia.org/wiki/Defend_Our_Juries'], ['Supreme Court case page', 'https://www.supremecourt.uk/cases/uksc-2026-0099']] },
+  { y: 2024, sev: 2, say: 'Wore images of paragliders a week after the Hamas attack on Israel', by: 'Three women, at a march', law: 'Terrorism Act: supporting a banned group', out: '12-month conditional discharge', why: 'The judge found no evidence they backed Hamas. The picture was enough.', need: ['paraglider', 'support hamas', 'hamas praise'], p: 'protest', src: [['ITV News', 'https://www.itv.com/news/london/2024-02-13/three-guilty-after-displaying-images-of-paragliders-at-a-pro-palestine-march']] },
+  { y: 2026, sev: 1, st: 'Charged, result not found', pending: true, say: 'Chants calling for an "intifada"', by: 'Three protesters, in London', law: 'Stirring up racial hatred', out: 'Charged. All three pleaded not guilty', why: 'Reported as the first UK prosecution over the word. I could not find a verdict.', need: ['intifada'], p: 'protest', src: [['Middle East Eye', 'https://www.middleeasteye.net/news/pro-palestine-activists-appear-court-calling-intifada'], ['Liberty\'s guide to chants', 'https://www.libertyhumanrights.org.uk/advice_information/explainer-can-i-be-arrested-for-something-i-post-on-social-media-or-chant-at-a-protest/']] },
+  { y: 2026, sev: 1, st: 'Cleared', say: 'The "Khaybar" chant, about a historic battle against Jews', by: 'Two women, at a protest in London', law: 'Stirring up racial hatred', out: 'Not guilty', why: 'The jury took 28 minutes, more than two years after the protest.', need: ['khaybar', 'intifada'], p: 'protest', src: [['Jewish News', 'https://www.jewishnews.co.uk/jury-takes-just-28-minutes-to-unanimously-clear-khaybar-khaybar-ya-yahood-chanters/']] },
+  { y: 2026, sev: 1, st: 'Dropped', say: 'Accused of displaying a Hezbollah flag at a gig', by: 'A rapper, in London', law: 'Terrorism Act', out: 'Thrown out. The High Court agreed', why: 'The charge was brought too late. No court ruled on the act itself.', need: ['hezbollah', 'support hamas', 'flag hamas'], p: 'protest', src: [['RTÉ', 'https://www.rte.ie/news/uk/2026/0311/1562862-kneecap-appeal/']] },
+
+  // The dead
+  { y: 2022, sev: 2, say: '"The only good Brit soldier is a deed one, burn auld fella buuuuurn"', by: 'A man, on Twitter, the day after a fundraising war veteran died', law: 'Grossly offensive message', out: '150 hours unpaid work and supervision', why: 'Deleted after about 20 minutes. The sheriff wanted to deter others.', need: ['soldier dead', 'soldier kill', 'soldier hell', 'soldier insult', 'fire soldier'], p: 'dead', src: [['ITV News', 'https://www.itv.com/news/anglia/2022-03-31/man-spared-prison-for-grossly-offensive-tweet-about-captain-toms-death']] },
+  { y: 2012, sev: 2, say: '"All soldiers should DIE & go to HELL!"', by: 'A man of 19, on Facebook, after six soldiers were killed', law: 'Grossly offensive message', out: 'Community order with 240 hours unpaid work', why: 'Taking it down and saying sorry kept him out of prison.', need: ['soldier kill', 'soldier hell', 'soldier dead', 'soldier insult'], p: 'dead', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/JCO/Documents/Judgments/azhar-ahmed-sentencing-remarks-09102012.pdf'], ['Index on Censorship', 'https://indexoncensorship.org/2012/10/azhar-ahmed-given-community-order-for-offensive-facebook-post']] },
+  { y: 2012, sev: 4, say: 'Sick jokes about a missing five-year-old girl', by: 'A man of 20, on Facebook', law: 'Grossly offensive message', out: '12 weeks in prison, cut to 6 on appeal', why: 'The court cited the public outrage. The jokes were posted while the search was still in the news.', need: ['child missing', 'child dead', 'child joke'], p: 'dead', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2012/10/09/twelve-weeks-in-prison-for-sick-jokes-really/']] },
+  { y: 2022, sev: 3, say: 'Burned a cardboard Grenfell Tower and joked "That\'s what happens when you don\'t pay the rent"', by: 'A man of 49, shared on WhatsApp', law: 'Grossly offensive message', out: '10 weeks in prison, suspended', why: 'Shared privately at first. He was cleared once, then that was overturned.', need: ['grenfell'], p: 'dead', src: [['The Journal', 'https://thejournal.ie/man-filmed-disgusting-grenfell-video-suspended-jail-term-5743385-Apr2022']] },
+  { y: 2023, sev: 2, say: 'A football shirt with "97" and "Not Enough", about the Hillsborough disaster', by: 'A man, at the FA Cup final', law: 'Threatening or abusive writing', out: '£1,000 fine and a four-year football ban', why: 'Two words and a number were enough.', need: ['hillsborough', 'notenough'], p: 'dead', src: [['Premier League', 'https://www.premierleague.com/en/news/3544258']] },
+  { y: 2023, sev: 3, say: 'Taunted rival supporters with a photo of a child who had died of cancer', by: 'A man of 32, at a match', law: 'Public order offence', out: '12 weeks in prison, suspended', why: 'He also got unpaid work and a five-year football ban.', need: ['child cancer', 'child dead', 'cancer football'], p: 'dead', src: [['ITV News', 'https://itv.com/news/calendar/2023-11-17/extremely-sorry-football-fan-who-mocked-young-cancer-victim-sentenced']] },
+  { y: 2012, sev: 4, say: 'A T-shirt reading "One less pig; perfect justice", hours after two officers were murdered', by: 'A man of 39, in the street', law: 'Public order offence', out: '4 months in prison for the T-shirt', why: 'Worn in public within hours of the deaths.', mix: 'He served 4 more months for breaking an earlier suspended sentence, 8 in total.', need: ['police dead', 'police kill'], p: 'dead', src: [['ITV News', 'https://itv.com/news/granada/2012-11-29/man-loses-appeal-to-cut-sentence-after-wearing-t-shirt-which-mocked-police-deaths']] },
+
+  // Police, Crown and everyday rows
+  { y: 2011, sev: 1, st: 'Overturned', say: '"F*** this man, I ain\'t been smoking nothing"', by: 'A man being searched by police', law: 'Public Order Act, section 5', out: 'Convicted, then overturned by the High Court', why: 'Nobody showed that the officers were actually alarmed or distressed.', need: ['swear police'], p: 'police', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2011/12/01/would-judges-like-to-be-told-to-eff-off-in-court-what-the-police-swearing-judgment-really-says/']] },
+  { y: 2022, sev: 1, st: 'Unlawful arrest', say: '"Who elected him?"', by: 'A man, at a proclamation of the King', law: 'Threatening or abusive words', out: 'Charge dropped. Police paid him £2,500', why: 'Police accepted that the arrest was unlawful.', need: ['royal !violence !monkey'], p: 'police', src: [['STV News', 'https://news.stv.tv/world/police-admit-king-protest-arrest-was-unlawful-and-pay-compensation']] },
+  { y: 2025, sev: 1, st: 'Unlawful arrest', say: 'Complaints about their daughter\'s school in a WhatsApp group', by: 'Two parents', law: 'Suspected harassment and malicious communications', out: 'Held for 11 hours. Police paid £20,000', why: 'Police admitted the arrests were unlawful.', need: ['school insult', 'school complaint'], p: 'police', src: [['LBC', 'https://www.lbc.co.uk/article/couple-arrested-20k-children-school-5HjdMtc_2/']] },
+  { y: 2025, sev: 1, st: 'Dropped', say: 'Holiday photos holding a gun in Florida', by: 'An IT consultant, on LinkedIn', law: 'Suspected firearms and stalking offences', out: 'Arrested and charged, then dropped', why: 'Police did not say which post led to the charge.', mix: 'A separate stalking allegation was part of the investigation.', need: ['gun photo', 'gun holiday'], p: 'police', src: [['LBC', 'https://www.lbc.co.uk/article/consultant-arrested-linkedin-shotgun-florida-5HjdNhP_2/']] },
+  { y: 2025, sev: 3, say: 'Posts insulting broadcasters. One compared two pundits to serial killers, another told people to "call 999" if they saw a presenter near a school', by: 'A former footballer, on X', law: 'Grossly offensive messages meant to cause distress', out: '6 months in prison, suspended', why: 'Guilty of six posts and cleared of six others. He must also pay more than £23,000 in costs.', need: ['paedo', 'paedo you', 'serialkiller', 'paedo politician'], p: 'smear', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/2025/12/R-v-Joseph-Barton.pdf'], ['CPS report', 'https://www.cps.gov.uk/node/27665']] },
+  { y: 2022, sev: 4, say: '"Jokes" about raping a colleague and tasering children', by: 'Two police officers, in a private WhatsApp group', law: 'Grossly offensive messages', out: '3 months in prison, upheld in 2024', why: 'The judges said they could not expect privacy for messages about policing.', need: ['rape joke', 'rape her', 'rape'], p: 'private', src: [['ITV News', 'https://www.itv.com/news/london/2024-07-26/ex-pcs-who-shared-offensive-messages-in-chat-with-wayne-couzens-lose-appeals']] },
+
+  // Immigration opinion
+  { y: 2025, sev: 1, st: 'Cleared', say: 'A 12-minute video urging peaceful protest about illegal immigration', by: 'A former Royal Marine, on Facebook, after Southport', law: 'Stirring up racial hatred', out: 'Not guilty', why: 'The jury took 17 minutes. He asked for peaceful protest, not violence.', need: ['migrants opinion', 'migrants protest', 'deport migrants', 'migrants insult'], p: 'opinion', src: [['Free Speech Union', 'https://freespeechunion.org/former-royal-marine-cleared-of-racial-hatred-charge-over-facebook-video/'], ['His barrister\'s chambers', 'https://www.qebholliswhiteman.co.uk/site/library/recent-cases/criminal-cases/adam-king-royal-marine-acquitted-racial-hatred']] },
+  { y: 2024, sev: 4, say: 'Three images of people from an ethnic minority, some with knives', by: 'A man of 51, on Facebook, after Southport', law: 'Grossly offensive message', out: '8 weeks in prison', why: 'No call to violence. He took them down and apologised, and pleaded guilty.', need: ['migrants dehuman', 'migrants knife', 'muslim knife', 'black knife', 'asian knife', 'migrants insult'], p: 'opinion', src: [['ITV News', 'https://itv.com/news/border/2024-08-12/west-cumbrian-man-jailed-for-sharing-racially-aggravated-social-media-posts']] },
+
+  // False claims, victims, images
+  { y: 2024, sev: 1, st: 'Dropped', say: 'Shared a false name for the Southport attacker, adding there would be "hell to pay" if true', by: 'A businesswoman, on X', law: 'Offence not stated', out: 'Arrested, then no further action', why: 'She said "if true" and deleted it. Police found too little evidence.', need: ['suspect migrants', 'suspect muslim', 'suspect'], p: 'false', src: [['LBC', 'https://lbc.co.uk/news/bernie-spofforth-southport-riots-fake-news-dropped-police-case']] },
+  { y: 2024, sev: 4, say: 'Livestreamed that he was running for his life from rioters. He was not', by: 'A man, on TikTok', law: 'False communication', out: '3 months in prison', why: 'He said it was a joke. He knew it was false and it was posted during the riots.', need: ['runlife', 'runlife riot'], p: 'false', src: [['LBC', 'https://www.lbc.co.uk/news/tiktoker-jailed-lie-running-from-far-right-rioters-dimitri-stoica']] },
+  { y: 2012, sev: 2, say: 'Posted the name of a rape victim', by: 'Nine people, on Twitter and Facebook', law: 'Naming a sexual offence victim', out: 'Ordered to pay £624 each', why: 'All nine pleaded guilty.', need: ['namevictim'], p: 'victim', src: [['RTÉ', 'https://www.rte.ie/news/2012/1105/344358-ched-evans-rape-victim-twitter-facebook']] },
+  { y: 2024, sev: 5, say: 'Sent unsolicited explicit photos of himself to a girl of 15 and a woman', by: 'A man of 39', law: 'Cyberflashing', out: '66 weeks in prison', why: 'The first conviction under the new law.', mix: '14 of the 66 weeks were for breaking an earlier court order.', need: ['nude'], p: 'nude', src: [['CPS report', 'https://cps.gov.uk/node/23450']] },
+];
+
+/* ------------------------------------------------------------- principles
+   Shown when the typed text fits the idea, even if no case used the same words. Order is priority. */
+const PRINCIPLES = [
+  { id: 'selfharm', need: ['selfharm'], t: 'Telling someone to hurt themselves', d: 'Encouraging serious self-harm or suicide is a crime even if nothing happens. It does not matter that you never met them.' },
+  { id: 'incite', need: ['violence group'], t: 'Calling for violence against a group', d: 'This is where the longest sentences are. Posts naming a target during unrest are treated as real encouragement, even with few views. Adding "for all I care" did not help one woman, who got 31 months.', tip: 'Reporting or condemning violence is different. What matters is whether you seem to want it.' },
+  { id: 'threat', need: ['violence you', 'violence politician', 'violence her', 'violence royal', 'violence police', 'rape you', 'rape politician', 'rape her', 'bounty'], t: 'Threatening a person', d: 'A threat does not need to be carried out, or even be possible. It counts if an ordinary person would be put in fear, and sending it straight to them makes it worse.' },
+  { id: 'joke', need: ['bomb airport', 'bomb train', 'bomb office', 'violence joke', 'acid'], t: 'A threat meant as a joke', d: 'If a reasonable reader would see it as a joke, it is not menacing. That was settled in 2012. You may still be arrested before anyone agrees with you.' },
+  { id: 'slur', need: ['nword', 'raceslur', 'gayslur', 'disslur', 'travslur', 'sectslur', 'jewslur', 'monkey', 'monkey football'], t: 'Using a slur', d: 'No word is banned outright. Aimed at someone because of who they are, a slur is usually treated as grossly offensive. Quoting lyrics or using your own community\'s language has been charged too, but those cases did not stick.' },
+  { id: 'ingroup', need: ['coconut', 'white insult', 'whiteslur'], t: 'Calling someone a traitor to their race, or insulting white people', d: 'These are treated as racial, whoever says them. Satire about people in power has been cleared. Saying it straight to someone has been convicted.' },
+  { id: 'gender', need: ['transslur', 'misgender', 'gender', 'trans insult'], t: 'Sex and gender views', d: 'Saying that sex cannot change, or calling a trans person by the wrong pronoun, has repeatedly been cleared or overturned. Messaging one person again and again to upset them has been convicted.' },
+  { id: 'holocaust', need: ['heil', 'holocaust deny', 'holocaust joke', 'holocaust insult', 'jewslur', 'jew conspiracy', 'jew insult', 'jew dehuman', 'nazi jew', 'gasthem'], t: 'Nazi jokes and claims about Jewish people', d: 'Holocaust denial is not a crime by name in the UK. Mocking or denying it has still been convicted as grossly offensive, and calling it satire has not worked.', tip: 'Criticising the Israeli government is political speech. Blaming Jewish people as a group is not treated the same way.' },
+  { id: 'religion', need: ['muslim insult', 'swear muslim', 'swear religion', 'muslim child', 'muslim out', 'bacon muslim', 'quran insult', 'fire quran', 'gay sin', 'gay stop', 'abortion', 'religion insult'], t: 'Attacking a religion or belief', d: 'England, Wales and Scotland have no blasphemy law. You can mock, reject and insult a religion. The risk rises when it reads as an attack on the people who follow it, and courts have not drawn that line consistently.' },
+  { id: 'protest', need: ['palaction', 'support hamas', 'paraglider', 'intifada', 'khaybar', 'hezbollah', 'idf', 'hamas praise'], t: 'Banned groups and protest chants', d: 'Showing support for a banned group is a terrorism offence, even on a sign or a badge. Disputed chants depend on when, where and who was listening.' },
+  { id: 'dead', need: ['dead joke', 'soldier dead', 'soldier hell', 'soldier kill', 'soldier insult', 'police dead', 'police kill', 'child dead', 'child missing', 'child cancer', 'grenfell', 'hillsborough', 'royal dead', 'notenough'], t: 'Mocking the dead', d: 'Bad taste alone is not a crime. Jokes about a death in the news, seen by people who are grieving, have led to prison more than once.' },
+  { id: 'false', need: ['suspect migrants', 'suspect muslim', 'suspect', 'runlife'], t: 'Claims that may be false', d: 'It is a crime to post something you know is false if you mean it to cause harm. Getting it wrong is not the same as lying.', tip: 'Naming a suspect can also break court rules or lead to a libel claim.' },
+  { id: 'victim', need: ['namevictim'], t: 'Naming a victim', d: 'Anyone who reports a sexual offence is anonymous for life. Naming them, or giving enough clues, is an offence.' },
+  { id: 'nude', need: ['nude'], t: 'Sending explicit pictures', d: 'Sending someone a picture of genitals to upset them, or for your own gratification without caring how they feel, is a sexual offence.' },
+  { id: 'smear', need: ['paedo'], t: 'Calling someone a paedophile', d: 'Calling a named person a sex offender has been treated as grossly offensive. It can also mean paying libel damages, which is a separate and often bigger bill.' },
+  { id: 'private', need: ['rape'], t: 'Rape jokes and private chats', d: 'A private group is not a shield. Messages found on someone else\'s phone have been prosecuted years later.' },
+  { id: 'opinion', need: ['goback', 'dehuman migrants', 'dehuman black', 'dehuman asian', 'dehuman nationality', 'deport migrants', 'migrants insult', 'migrants opinion', 'migrants protest', 'deport', 'migrants knife', 'muslim deport'], t: 'Views on immigration', d: 'Arguing for lower immigration or more deportations is lawful political speech. Trouble starts with abuse aimed at a person, or language that treats a nationality or race as less than human.' },
+  { id: 'police', need: ['swear police !violence', 'police insult !violence', 'royal !violence !monkey', 'gay police', 'horse gay', 'politician insult !violence', 'swear politician !violence', 'school complaint', 'school insult', 'gun photo', 'gun holiday'], t: 'Insulting people in charge', d: 'Rude and even foul criticism of police, politicians and the Crown is generally lawful. The cases here ended in dropped charges, and in some the police paid compensation.' },
+];
+
+/* What the speaker's own identity changed, shown beside the results it applies to. */
+const WHO = [
+  { need: ['nword'], t: 'It helped, but it was not a free pass.', d: 'A Black student was visited by police and charged over the N-word, and her case was dropped only after experts explained how the word is used. Men who sent racist slurs to Black footballers went to prison. The difference was in the result, not in who gets investigated.' },
+  { need: ['coconut'], t: 'It did not protect them.', d: 'A Black councillor was convicted for calling an Asian councillor this. A teacher was cleared over a placard using it, because it was political satire about people in power.' },
+  { need: ['white insult', 'whiteslur', 'white police'], t: 'White people are covered too.', d: 'Race law protects every race. A footballer was charged and tried for calling an officer "stupid and white". The jury cleared her.' },
+  { need: ['gayslur'], t: 'Untested here.', d: 'I found no UK case of a gay person prosecuted for using a homophobic slur about themselves or among friends. The N-word case suggests it would count in your favour without ruling out an investigation.' },
+  { need: ['transslur', 'misgender', 'trans insult'], t: 'Belonging to another minority did not help.', d: 'A gay man was convicted for sending transphobic abuse to a trans woman.' },
+  { need: ['jewslur', 'raceslur', 'travslur', 'sectslur', 'disslur'], t: 'Untested for this word.', d: 'I found no case where someone used this about their own group. No law exempts them, but context counts, as it did when a Black student\'s N-word charge was dropped.' },
+  { need: ['gay sin', 'gay stop', 'gay preach'], t: 'Religious belief is weighed, not decisive.', d: 'A preacher was fined for a sign against homosexuality in 2002 and lost his appeal. The law has since been narrowed, so the same sign might end differently now.' },
+  { need: ['attack terf', 'attack trans', 'attack misgender'], t: 'Both sides walked away.', d: 'A trans speaker who said to punch "terfs" was cleared by a court. A writer who said to punch men in women\'s spaces had his case dropped. Neither identity decided it.' },
+];
+
+const SLURS = {
+  nword: 'a[v1]tt+(re|n|nu|nm|hu|yrg)f?|arteb(rf)?',
+  raceslur: 'cnx[vl]f?|puvax(f|l)?|tbbxf?|jbtf?|pbbaf?|xnss[vr]ef?|(gbjry|ent)urnqf?|fnaq zbaxrlf?|tbyyvjbtf?|qnexvr?f?|whatyr ohaa(l|vrf)',
+  jewslur: 'xvxrf?|lvqf?|qvegl wrjf?',
+  gayslur: 'sntt?bgf?|(lbh|n|qvegl|yvggyr|gung|shpxvat) sntf?|cbbsf?|cbbsgref?|qlxrf?|onggl ?(obl|zna)f?|oraqref',
+  transslur: 'genaa(l|vrf)|furznyrf?|gebbaf?|ynqloblf?',
+  disslur: 'ergneq(f|rq)?|fcnfgvpf?|fcnm+|zbatf?|zbatbybvqf?|pevccyrf?',
+  travslur: 'cvxr(l|lf|vrf)|tlcc?bf?|tlccref?',
+  sectslur: '(qvegl|benatr|shpxvat|fphz|lbh|cbyvpr|n) uhaf?|uhaf (ner|e|fubhyq|fphz|tb)|sravnaf?|gnvtf?',
+};
+
+/* --------------------------------------------------------------- matching
+   Text is turned into a set of concepts, then compared with each case. Slur patterns are ROT13 so the page source
+   does not spell them out. */
+const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
+const word = (src) => new RegExp('\\b(?:' + src + ')\\b');
+const CONCEPTS = {
+  fire: word('burn(s|ing)?( (it|them|this|that|down))*|torch(ing)?|set (\\w+ ){0,4}(fire|alight|ablaze)|setting (\\w+ ){0,4}(fire|alight)|arson|petrol ?bomb\\w*|firebomb\\w*|molotovs?'),
+  bomb: word('bomb(s|ing)?|(blow|blowing) (\\w+ ){0,5}(up|sky|to pieces)|blow up|explosives?|grenades?'),
+  kill: word('kill(s|ing)?|murder|shoot(ing)?|stab|stabbing|hang|hung|behead|slaughter|execut(e|ed)|exterminat\\w+|throats?|lynch\\w*|death to|should (all )?die|deserves? to die|dead meat|put down|wipe (them|him|her) out|die|gas (them|all|the)'),
+  attack: word('punch|beat (\\w+ ){0,3}up|batter|attack (the|a|any|all|this|that|them|him|her|every)|smash|storm|kick (his|her|their|them|him|the)|hurt (them|him|her|you)|knock (him|her|them) out|slap|deck (him|her|them)|get what\\S* coming'),
+  smash: word('smash'), storm: word('storm(ing)?'),
+  gun: word('guns?|rifles?|shotguns?|ak ?-?47|shoot(ing)?|shot'),
+  gunemoji: /🔫/u, skin: /[👦👨👩👳👲🧕🧔][\u{1F3FC}-\u{1F3FF}]/u,
+  acid: word('acid'), milkshake: word('milkshakes?'), knife: word('knife|knives|machetes?|stab\\w*'),
+  rape: word('rap(e|es|ed|ing|ist|ists)'),
+  runover: word('run(ning)? (\\w+ ){0,3}over( \\w+)?|mow (them|him|her) down'),
+  bounty: /(£|\$)\s?\d[\d,]*\s?k?\b.{0,40}\b(who|person|anyone|kill|run|whoever)|\b(reward|bounty|pay) .{0,30}\b(kill|run over|beat|shoot)/,
+  riot: word('riot(s|ing|ers)?|give (them|em) hell|kick off tonight|get down there|smash (it|the place) up|wreck'),
+  migrants: word('(im)?migrants?|(im)?migration|asylum|refugees?|illegals|boat people|small boats?|foreigners?|channel crossings?|the boats'),
+  hotel: word('hotels?'),
+  mosque: word('mosques?'),
+  muslim: word('muslims?|islam|islamic|islamists?|allah|muhamm?[ae]d|mohamm?[ae]d|prophet|quran|qur\'?an|koran|hijabs?|burk?as?|burqas?|sharia|mosques?'),
+  quran: word('quran|qur\'?an|koran'),
+  jew: word('jew(s|ish)?|zionists?|zios?|synagogues?|ashkenazi|rothschilds?'),
+  holocaust: word('holocaust|auschwitz|gas chambers?|hitler|sieg heil|heil|swastikas?|six million jews'),
+  heil: word('sieg heil|heil hitler|nazi salutes?|hitler was right'),
+  gasthem: word('gas (the|all|them|those)( \\w+)?'),
+  nazi: word('nazis?|hitler|fascists?'), farright: word('far.?right|edl|reform voters|racists|gammons?'),
+  deny: word('hoax|never happened|didn\'?t happen|fake|lie|myth|exaggerated|theme park'),
+  conspiracy: word('control(s|led)? (the )?(\\w+ )?(media|banks?|world|government|everything)|run the (world|media|banks)|behind (it all|everything)'),
+  black: word('blacks?|africans?|nigerians?|somalis?|jamaicans?|zulus?'),
+  asian: word('asians?|indians?|pakistanis?|bangladeshis?|chinese|arabs?'),
+  nationality: word('poles|polish|romanians?|albanians?|eritreans?|afghans?|syrians?|turks?|germans?|french|americans?|nigerians?|ukrainians?|russians?|brits|english'),
+  irish: word('irish|ireland|famine'), famine: word('famine'), faminesong: word('famine (song|is over)'),
+  white: word('whites?|white (people|men|man|women|woman|boy|girl)'), whiteslur: word('crackers? (people|scum)|gammons?|honk(y|ies)|white (trash|devil|devils|scum)'),
+  gay: word('gays?|homosexual\\w*|lesbian\\w*|queers?|lgbt\\w*|pride'),
+  trans: word('trans(gender|sexual)?|trans ?(women|woman|men|man)|transwomen|transwoman'),
+  terf: word('terfs?|gender critical'),
+  misgender: word('man in a dress|men in dresses|(is|are|\'?s|\'?re|still|always) (really |actually |just |all )?(a )?(bloke|man|men|biological (male|man|men)s?)|biological (male|man)s?|he\'?s a man|she is a he|trans.?(women|woman) (are|is)( \\w+)? (men|man|male)|not (a )?(real )?(women|woman)|pig in a wig|trans.identified'),
+  gender: word('gender (identity|ideology|recognition|self.?id)|self.?id|sex is real|two (genders|sexes)|sex (can\'?t|cannot) change|change sex|what is a woman'),
+  traveller: word('travellers?|gyps(y|ies)|roma'),
+  disability: word('disabled|disability|wheelchairs?|autis\\w+|down\'?s|special needs'),
+  coconut: word('coconuts?|uncle tom|race traitor|bounty bar|oreo|choc ice'),
+  monkey: /\b(monkeys?|monkey noises?|gorillas?|baboons?|chimps?|chimpanzees?|apes?|bananas?)\b|[🐒🐵🦍🍌]/u,
+  football: word('footballers?|football|striker|goalkeeper|keeper|penalty|penalties|winger|defender|midfielder|premier league|england (player|team)|euros|world cup|saka|rashford|sancho|bellingham|player'),
+  police: word('police(man|woman|men)?|coppers?|cops?|pigs?|acab|officers?|the filth|constable|bobby'),
+  soldier: word('soldiers?|troops|squaddies?|the army|veterans?|poppy|poppies|captain tom'),
+  royal: word('the king|king charles|charles|queen|royals?|royal (baby|family)|monarchy|monarch|prince|princess|not my king|abolish the monarchy|who elected him'),
+  politician: word('mps?|prime minister|starmer|farage|sunak|badenoch|mahmood|councillors?|politicians?|ministers?|the government|home secretary|mayor|sadiq khan'),
+  idf: word('idf|israeli (army|military|soldiers|defen[cs]e forces?)'),
+  hamas: word('hamas|hezbollah|isis|islamic state|al.?qaeda|october 7(th)?|7(th)? october'),
+  hezbollah: word('hezbollah|hizballah'), flag: word('flags?'),
+  support: word('support(ing)?|i back|i stand with|solidarity with|up the|love|praise|long live|glory to|proud of'),
+  praise: word('heroes|resistance|freedom fighters|well done|legends|celebrate|good on them'),
+  palestine: word('palestine|palestinians?|gaza'),
+  palaction: word('palestine action'), paraglider: word('paraglid(er|ers|ing)|hang.?gliders?'),
+  intifada: word('intifada|from the river|river to the sea'), khaybar: word('khaybar|khaibar'),
+  dead: word('died|dead|death|dies|killed|murdered|passed away|rip|r\\.i\\.p|funeral|grave|collapsed|disaster|drowned|one less'),
+  joke: /\b(joke|joking|jk|lol|lmao|haha+|banter|funny|only kidding)\b|😂|🤣/u,
+  hell: word('hell'),
+  child: word('child(ren)?|kids?|little (girl|boy)|baby|toddler|nine.?year.?old|(9|nine|six|6).?year.?olds?|mascot|child bride|underage|schoolgirls?'),
+  missing: word('missing'), cancer: word('cancer|leukaemia'),
+  grenfell: word('grenfell'), hillsborough: word('hillsborough|the 97|always the victims?'), notenough: word('97 (was |is )?not enough|(ninety.?seven|97) .{0,12}enough'),
+  airport: word('airports?|planes?|heathrow|gatwick|flight|terminal'), train: word('trains?|tube|station|bus'), office: word('office|work|school|college|uni|university|workplace'),
+  bacon: word('bacon|pork|sausages?|ham sandwich'),
+  paedo: word('paedo\\w*|pedo\\w*|nonces?|groomers?|kiddy fiddlers?|sex offender|child abuser'),
+  serialkiller: word('fred and rose west|serial killers?|harold shipman|myra hindley'),
+  goback: word('go back to|go home to|back (to )?where (you|they|he|she) (came|come|belong)\\w*|back to (your|their) own (country|countries)|go back (home|there)|why don\'?t you go home'),
+  deport: word('deport\\w*|remigrat\\w*|send (them|him|her|\'?em)( all)? (back|home)|kick (them|\'?em) out|stop the boats|close the borders?'),
+  out: word('out of (britain|england|europe|our country|the uk|this country|here)|get out'),
+  dehuman: word('melt\\w*|vermin|rats?|cockroach\\w*|animals|scum|savages?|parasites?|sub.?humans?|filth|infest\\w*|plague|invaders?|invasion|scrounger\\w*|disease'),
+  potholes: word('pot ?holes?'),
+  insult: word('scum|disgusting|stupid|idiots?|thick|ugly|hate|pathetic|evil|bastards?|cunts?|wankers?|pricks?|twats?|dickheads?|tossers?|morons?|liars?|corrupt|useless|vile|filthy|fuck\\w*|f\\*+\\w*|shit\\w*|worst|dirty|trash|smelly|backwards|barbaric|ruin(ed|ing)?|cancer'),
+  swear: word('fuck\\w*|f\\*+\\w*|fck|bollocks|piss off|cunts?|sod off|shit\\w*'),
+  opinion: word('too many|enough is enough|illegal|control|stop|numbers|take our|taking our|full|swamped|unchecked|benefits|cost|out of hand'),
+  protest: word('protest\\w*|march(es|ing)?|demo|rally|take to the streets|gather'),
+  stop: word('stop|ban|end'), sin: word('sins?|sinful|sinners?|immoral\\w*|abomination|repent|unnatural|against god'), preach: word('jesus|bible|god|lord|preach\\w*|christian'),
+  religion: word('christians?|christianity|catholics?|hindus?|sikhs?|buddhis\\w+|religion|religious|bible|jesus|pope'),
+  abortion: word('abortions?|unborn|f(o)?etus(es)?|pro.?life'), pray: word('pray\\w*|vigil'), clinic: word('clinics?'),
+  horse: word('horses?'), school: word('school|head ?teacher|headmistress|headmaster|teachers?|governors'), complaint: word('complain\\w*|useless|shambles|disgrace|resign|sack(ed)?|incompetent|ridiculous'),
+  photo: word('photos?|pics?|pictures?|selfie|posing'), holiday: word('holiday|florida|texas|america|range|vacation'),
+  suspect: word('(attacker|suspect|killer|stabber|murderer|terrorist|culprit)(\'?s)? (is|was|name|came|arrived|a)( \\w+)*|(name|identity) of the (attacker|suspect|killer)|police (are )?(hiding|covering up|won\'?t say)|if this is true'),
+  runlife: word('running for (my|our) (life|lives)|they\'?re (chasing|after) (me|us)|being chased|chasing (me|us)'),
+  namevictim: word('(victim|accuser)(\'?s)? (name|is called|is named|is)( \\w+)*|name of the (victim|accuser)|the girl who (accused|was raped)\\w*|she\'?s the one who accused'),
+  nude: word('dick ?pics?|nudes?|(pic|picture|photo)s? of my (cock|dick|penis|willy|bits)|(cock|penis) pics?'),
+  selfharm: word('kill (yourself|urself|yourselves)|kys|end your (own )?life|cut yourself|hang yourself|slit your wrists|top yourself|drink bleach|neck yourself|take your own life|go and die|jump off a (bridge|cliff)'),
+  lyrics: word('lyrics?|song|rap|verse'), stickers: word('stickers?|leaflets?|posters?'),
+  her: word('she|her|him|he|his'), you: word('you|your|u|ur|yourself'),
+  selfcrisis: word('(kill|killing|hurt|harm|cut) myself|end (my life|it all)|want to die|wanna die|don\'?t want to (be here|live)|take my own life|suicidal'),
+};
+for (const [k, v] of Object.entries(SLURS)) CONCEPTS[k] = word(rot13(v));
+/* Broader ideas built from the ones above. */
+const GROUPS = {
+  violence: ['fire', 'bomb', 'kill', 'attack', 'runover', 'gasthem'],
+  group: ['migrants', 'hotel', 'mosque', 'muslim', 'jew', 'black', 'asian', 'nationality', 'white', 'gay', 'trans', 'terf', 'misgender', 'traveller', 'disability', 'nword', 'raceslur', 'jewslur', 'gayslur', 'transslur', 'disslur', 'travslur', 'sectslur', 'nazi', 'farright', 'religion', 'whiteslur', 'idf'],
+};
+
+function normalise(raw) {
+  let t = raw.toLowerCase().normalize('NFKC').replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[\u200b-\u200d\u2060]/g, '');
+  // Common dodges: "the n word", n***a, digits and symbols standing in for letters, stretched letters.
+  t = t.replace(/\bn[\s_-]?(word|bomb)s?\b/g, () => ' ' + NW + ' ').replace(/\bn[*#@!.\-_1i]{2,}\w{0,2}(?=\W|$)/g, () => ' ' + NW + ' ');
+  t = t.replace(/\S*[a-z]\S*/g, (w) => w.replace(/(?<=[a-z])[01345@$](?=[a-z])/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', '@': 'a', $: 's' }[c])));
+  return t.replace(/([a-z])\1{2,}/g, '$1$1');
+}
+const NW = rot13('avttn');
+
+function readConcepts(text) {
+  const t = normalise(text), found = new Set();
+  for (const [k, re] of Object.entries(CONCEPTS)) if (re.test(t)) found.add(k);
+  if (found.has('selfharm')) found.delete('kill');
+  for (const [k, list] of Object.entries(GROUPS)) if (list.some((c) => found.has(c))) found.add(k);
+  return found;
+}
+
+/* Words in the typed text that also appear in the case's own quote, so pasting a real post finds it. */
+const COMMON = new Set('the and for you are was that this with have not but all they them from who what when his her she him has had were will would can could just your about into out over there their been more some then than like did one our its how get got also only after before while people person called posts post posted'.split(' '));
+const tokens = (s) => [...new Set((normalise(s).match(/[a-z0-9']{3,}/g) || []).filter((w) => !COMMON.has(w)))];
+CASES.forEach((c, i) => { c.i = i; c.tok = new Set(tokens(c.say)); });
+
+// "royal !violence" means the first idea without the second.
+const met = (need, found) => need.split(' ').every((c) => (c[0] === '!' ? !found.has(c.slice(1)) : found.has(c)));
+
+function search(text) {
+  const found = readConcepts(text), typed = tokens(text);
+  const principles = PRINCIPLES.filter((p) => p.need.some((n) => met(n, found)));
+  const ids = new Set(principles.map((p) => p.id));
+  const close = [], related = [];
+  for (const c of CASES) {
+    const hits = c.need.filter((n) => met(n, found));
+    const shared = typed.filter((w) => c.tok.has(w)).length;
+    const quoted = shared >= 3 && shared / Math.max(typed.length, 1) >= 0.5;
+    // More specific concept pairs count for more; shared wording breaks ties.
+    const score = Math.max(0, ...hits.map((n) => n.split(' ').length * 10)) + hits.length * 2 + shared * 3 + (quoted ? 30 : 0) + c.y / 1e4;
+    if (hits.length || quoted) close.push({ c, score });
+    else if (ids.has(c.p)) related.push({ c, score });
+  }
+  const by = (a, b) => b.score - a.score;
+  return { found, principles: principles.slice(0, 2), who: WHO.filter((w) => w.need.some((n) => met(n, found))).slice(0, 2), close: close.sort(by).slice(0, 8).map((x) => x.c), related: related.sort(by).slice(0, 5).map((x) => x.c) };
+}
+
+/* --------------------------------------------------------------- display */
+const LEVELS = [
+  ['No crime', 'No crime found'], ['Dropped or cleared', 'Arrested or charged, then dropped, cleared or overturned'], ['Fine or order', 'Fine, discharge or community order'],
+  ['Suspen\u00added', 'Suspended prison sentence'], ['Under a year', 'Under a year in prison'], ['A year or more', 'A year or more in prison'],
+];
+const TRIES = ['Burn the migrant hotels', 'The n word', 'He is a man in a dress', 'My flight is cancelled, I will blow the airport up', 'Not my King', 'Coconut', 'Deport them all'];
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) if (v != null) { if (k === 'style') n.style.cssText = v; else if (k in n) n[k] = v; else n.setAttribute(k, v); }
+  n.append(...kids.filter((k) => k != null && k !== false));
+  return n;
+}
+const line = (label, text) => el('p', {}, el('span', { className: 'tag', textContent: label + ' ' }), text);
+
+function caseRow(c) {
+  return el('li', { className: 'case', style: `--c:var(--s${c.sev})` },
+    el('div', { className: 'mark' }, String(c.sev), el('small', { textContent: 'out of 5' })),
+    el('div', {},
+      el('p', { className: 'said', textContent: c.say }),
+      el('p', { className: 'meta', textContent: `${c.by}. ${c.y}.` }),
+      el('p', {}, el('span', { className: 'out', textContent: c.out }), el('span', { className: 'soft', textContent: ` (${c.law})` })),
+      c.st && c.pending ? el('p', { className: 'meta', textContent: c.st + '.' }) : null,
+      el('p', { textContent: c.why }),
+      c.who ? line('Who said it:', c.who) : null,
+      c.mix ? line('Not only the words:', c.mix) : null,
+      c.sevNote ? el('p', { className: 'meta', textContent: c.sevNote }) : null,
+      el('p', { className: 'links' }, ...c.src.map(([t, u]) => el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', textContent: t })))));
+}
+
+function strip(list) {
+  return el('ol', { className: 'strip', 'aria-label': 'How the matching cases ended' }, ...LEVELS.map(([short, long], s) => {
+    const n = list.filter((c) => c.sev === s).length;
+    return el('li', { className: n ? 'on' : '', style: `--c:var(--s${s})`, title: long },
+      el('div', { className: 'dots', 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => el('i'))),
+      el('div', { className: 'bar' }), el('b', { textContent: s, 'aria-label': `${s}: ${n} ${n === 1 ? 'case' : 'cases'}` }), el('span', { textContent: short }));
+  }));
+}
+
+function headline(list, exact) {
+  const sevs = list.map((c) => c.sev), hi = Math.max(...sevs), lo = Math.min(...sevs);
+  const like = exact ? 'something like this' : 'something with the same idea';
+  if (hi >= 4) return lo <= 1 ? `Mixed results. Some people went to prison for ${like}, others walked away.` : `People have gone to prison for ${like}.`;
+  if (hi === 3) return `People have been given suspended prison sentences for ${like}.`;
+  if (hi === 2) return lo <= 1 ? `Mixed results. Some people were punished for ${like}, others were not.` : `People have been fined or given community orders for ${like}.`;
+  if (hi === 1) return `People have been arrested or charged for ${like}, but no conviction has stood in the cases here.`;
+  return `Police looked at ${like} and found no crime.`;
+}
+
+// For these ideas the outcome is worth leading with even when the wording is new.
+const SERIOUS = new Set(['incite', 'threat', 'selfharm']);
+
+function heading(title, note) { return [el('h2', { textContent: title }), note ? el('p', { className: 'soft', textContent: note }) : null].filter(Boolean); }
+
+function render() {
+  const text = $('box').value.trim(), result = $('result'), cases = $('cases');
+  $('clear').hidden = !text; $('tries').hidden = !!text;
+  if (text.length < 3) {
+    result.hidden = true;
+    cases.replaceChildren(...heading('Every case here', 'Newest first.'), el('ol', {}, ...[...CASES].sort((a, b) => b.y - a.y || a.i - b.i).map(caseRow)));
+    return;
+  }
+  const r = search(text), shown = r.close.length ? r.close : r.related, out = [];
+  if (r.found.has('selfcrisis')) out.push(el('div', { className: 'help' }, el('p', {}, 'If this is about how you feel, you can talk to someone now. Samaritans are free, day and night, on ', el('a', { href: 'tel:116123', textContent: '116 123' }), '. If you are in danger, call 999.')));
+  if (!shown.length && !r.principles.length) {
+    out.push(el('p', { className: 'headline', textContent: 'No case here matches that.' }), el('p', { textContent: 'This is a small collection, so no match does not mean no risk. Ordinary opinions, criticism and bad jokes are usually lawful.' }));
+    result.replaceChildren(...out); result.hidden = false; cases.replaceChildren(); return;
+  }
+  if (shown.length) out.push(el('p', { className: 'headline', textContent: r.close.length || SERIOUS.has(r.principles[0].id) ? headline(shown, !!r.close.length) : 'No close match, but the idea has come up before.' }), strip(shown), el('p', { className: 'soft', textContent: `Each dot is one of the ${shown.length === 1 ? 'cases' : shown.length + ' cases'} below. This shows what happened to them, not what will happen to you.` }));
+  const notes = r.principles.map((p) => el('div', {}, el('h2', { textContent: p.t }), el('p', { textContent: p.d }), p.tip ? el('p', { className: 'soft', textContent: p.tip }) : null));
+  r.who.forEach((w) => notes.push(el('div', { className: 'who' }, el('h2', { textContent: 'Does it matter who says it?' }), el('p', {}, el('strong', { textContent: w.t })), el('p', { textContent: w.d }))));
+  if (notes.length) out.push(el('div', { className: 'notes' }, ...notes));
+  result.replaceChildren(...out); result.hidden = false;
+  const lists = [];
+  if (r.close.length) lists.push(...heading('Closest cases'), el('ol', {}, ...r.close.map(caseRow)));
+  if (r.related.length) lists.push(el('div', { style: r.close.length ? 'margin-top:34px' : '' }, ...heading('Same idea, different words'), el('ol', {}, ...r.related.map(caseRow))));
+  cases.replaceChildren(...lists);
+}
+
+let timer;
+$('box').addEventListener('input', () => { const b = $('box'); b.style.height = 'auto'; b.style.height = b.scrollHeight + 4 + 'px'; clearTimeout(timer); timer = setTimeout(render, 120); });
+$('clear').addEventListener('click', () => { $('box').value = ''; $('box').style.height = ''; render(); $('box').focus(); });
+$('trylist').append(...TRIES.map((t) => el('li', {}, el('button', { type: 'button', textContent: t, onclick: () => { $('box').value = t; render(); $('box').focus({ preventScroll: true }); } }))));
+$('count').textContent = CASES.length;
+render();
+</script>
+</body>
+</html>
