@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="55 (how to win at Super Training)">
+<meta name="diary-version" content="75 (encounter order)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -712,8 +712,9 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/games.js?v=74"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=66"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/catch-order.js?v=75"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
+<script src="./assets/nuzlocke/games.js?v=75"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=75"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
@@ -754,6 +755,7 @@ const adventureOf = (d) => { const r = gameOf(d).region; return d.trainer ? `${d
 const FREE_CHOICE = { id: 'freeChoice', g: 'core', name: 'Your choice in each area', desc: 'Catch one Pokémon from each area, and you choose which. Look for as long as you like, by any method you can use. Replaces “First encounter only”.' };
 const FIRST_ONLY = ['firstEncounter', 'firstSighting', 'retry', 'horde', 'dexnav', 'overlevel']; // rules about the first encounter: they make no sense with your choice
 function prepGame(g) {
+  window.nuzlockeCatchOrder(g); // catch-order.js. Before the line below: a second version copies its sister's `ready`, but has areas of its own
   if (g.ready) return; g.ready = true;
   const { RULES: rs, PRESETS: ps } = g.data;
   rs.splice(rs.findIndex((r) => r.id === 'firstEncounter') + 1, 0, FREE_CHOICE);
@@ -1521,7 +1523,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 74 · New game: Pokémon Legends: Z-A, with all twenty Wild Zones, the city’s districts, every promotion match and the rogue Mega Pokémon. That’s every main-series game.</p>`;
+  html += `<p class="source">Diary version 75 · “When I can first catch there” now follows when you get each rod, Surf and other key items, checked for every game.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1547,7 +1549,7 @@ function catchOrderHtml(areas) {
   let html = '';
   STAGES.forEach((st) => {
     if (st.id === 'dlc' && !D().opts.dlc) return;
-    const list = areas.filter((a) => a.ch !== 'extra' && a.o === st.id);
+    const list = areas.filter((a) => a.ch !== 'extra' && a.o === st.id).sort((a, b) => a.c - b.c);
     // spots inside areas you could already visit, that only open at this stage (surfing, post-game)
     const revisits = [];
     areas.forEach((a) => { if (a.slot !== 2 && a.g && a.o !== st.id) { const gs = a.g.filter((g) => g.gate && !GATE[g.gate].quiet && GATE[g.gate].stage === st.id && stageAt(a.o) < stageAt(st.id));

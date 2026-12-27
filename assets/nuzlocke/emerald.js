@@ -28,7 +28,7 @@ const STAGES = [
   { id: '6', t: 'After the Feather Badge', s: 'Winona beaten. On to Mt. Pyre, Lilycove and the Safari Zone.' },
   { id: 'max2', t: 'After the Magma Hideout', s: 'Groudon wakes, and Team Aqua race for a submarine in Slateport.' },
   { id: 'matt', t: 'After the Aqua Hideout', s: 'The way east from Lilycove is clear: open sea, Mossdeep City and the Super Rod.' },
-  { id: '7', t: 'After the Mind Badge', s: 'Tate and Liza beaten. The southern seas and the Space Center are next.' },
+  { id: '7', t: 'After the Mind Badge', s: 'Tate and Liza beaten. The Seafloor Cavern and the Space Center are next.' },
   { id: 'max3', t: 'After the Space Center', s: 'Steven gives you Dive, so the seaweed on the sea floor opens up.' },
   { id: 'archie', t: 'After Seafloor Cavern', s: 'Groudon and Kyogre are fighting over Sootopolis, and only Sky Pillar holds the answer.' },
   { id: '8', t: 'After the Rain Badge', s: 'Juan beaten. Waterfall opens the last caves and the road to Ever Grande City.' },

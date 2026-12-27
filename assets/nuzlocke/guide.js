@@ -136,9 +136,8 @@ const Guide = (() => {
     if (indexGame === G) return index;
     index = {}; indexGame = G;
     const gyms = BATTLES.filter((b) => b.badge), add = (k, s) => (index[k] = index[k] || []).push(s);
-    let n = 0;
     CHAPTERS.forEach((ch) => ch.a.forEach((a) => {
-      const from = ch.dlc ? 'dlc' : a.o || ''; n++;
+      const from = ch.dlc ? 'dlc' : a.o || '', n = a.c;
       if (!a.g) { (a.m || []).forEach((k) => add(k, { a, ch, n, when: from })); return; }
       a.g.forEach((g) => g.k.forEach((x) => {
         const [k, own] = Array.isArray(x) ? x : [x, 0], lv = own || lvMin(g.lv);
@@ -243,7 +242,7 @@ const Guide = (() => {
     const cur = currentStage().id;
     const list = allAreas().filter((a) => !a.custom && a.k !== 'starter' && !(encOf(a.k) || {}).status && stageReached(a.o) && (!a.g || openGroups(a).length));
     const weight = (a) => (a.o === 'dlc' ? 2 : a.o === cur ? 0 : 1);
-    return list.map((a, i) => [a, i]).sort((x, y) => weight(x[0]) - weight(y[0]) || x[1] - y[1]).map((x) => x[0]);
+    return list.map((a, i) => [a, i]).sort((x, y) => weight(x[0]) - weight(y[0]) || x[0].c - y[0].c || x[1] - y[1]).map((x) => x[0]);
   }
   const livesHere = (a) => [...new Set(a.g ? openGroups(a).flatMap((g) => g.k).map((k) => (Array.isArray(k) ? k[0] : k)) : a.m || [])];
   const sprites = (ks, max = 14) => `<div class="mini-sprites">${ks.slice(0, max).map((k) => sprite(k, '', mon(k).name).replace('<img', `<img title="${esc(mon(k).name)}"`)).join('')}${ks.length > max ? `<span class="note">+${ks.length - max} more</span>` : ''}</div>`;
@@ -292,7 +291,7 @@ const Guide = (() => {
   }
   function afterCard() {
     const cur = STAGES.indexOf(currentStage()), nx = STAGES[cur + 1]; if (!nx || nx.id === 'dlc') return '';
-    const as = allAreas().filter((a) => a.o === nx.id && a.slot !== 2 && !a.custom), items = KEY_ITEMS.filter((it) => it.when === nx.id);
+    const as = allAreas().filter((a) => a.o === nx.id && a.slot !== 2 && !a.custom).sort((a, b) => a.c - b.c), items = KEY_ITEMS.filter((it) => it.when === nx.id);
     return `<section class="nx soft"><span class="nx-k">Coming up</span><h2>${esc(nx.t)}</h2><p>${esc(nx.s)}</p>
       ${as.length ? `<p><b>New areas:</b> ${as.slice(0, 8).map((a) => esc(a.n)).join(', ')}${as.length > 8 ? ` and ${as.length - 8} more` : ''}</p>` : ''}${items.length ? `<p><b>New items:</b> ${items.map((it) => `${it.icon} ${esc(it.name)}`).join(', ')}</p>` : ''}</section>`;
   }
