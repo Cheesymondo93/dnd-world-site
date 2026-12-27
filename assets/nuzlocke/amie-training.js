@@ -2,7 +2,7 @@
  *
  * Only games with `amie: true` in their game file show it (Omega Ruby and Alpha Sapphire). It uses the diary's own helpers
  * (G, D, mon, STATS, foldSec…) from nuzlocke-diary.html, and only when it's called, so it can load before them.
- * What you tick is saved on each Pokémon: enc.care = { h: hearts 0-5, t: { atk: 1, spe: 1, last: 1 } }.
+ * What you tick is saved on each Pokémon: enc.care = { h: hearts 0-5, t: { atk: 1, spe: 1, last: 1 }, to: the evolution you're planning for }.
  *
  * Numbers: Bulbapedia (Pokémon-Amie, Affection, Super Training, Effort values, Berry Picker talk page for the Poké Puff table)
  * and Serebii (star scores). How to win at Super Training: ORAS Wiki, NamuWiki, Gamer Guides and Bulbapedia. The training plans are worked out here from base stats, level-up moves and nature. */
@@ -45,12 +45,29 @@ function natureMult(nature, stat) {
   if (i < 0 || s < 0 || Math.floor(i / 5) === i % 5) return 1;
   return Math.floor(i / 5) === s ? 1.1 : i % 5 === s ? .9 : 1;
 }
-/* The strongest Pokémon this one can still evolve into (itself, if it's fully grown). */
-function finalForm(k) {
-  const next = (EVOS[k] || []).filter(mon).map(finalForm);
-  return next.length ? next.reduce((a, b) => (battleRating(b) > battleRating(a) ? b : a)) : k;
+/* Every fully grown Pokémon this one can still become (itself, if it's fully grown). `gender` leaves out the ones it can't be. */
+function finalForms(k, gender) {
+  const barred = { m: /\(female only\)/, f: /\(male only\)/ }[gender], how = (v) => EVO_HOW[v] || { h: '' };
+  const next = (EVOS[k] || []).filter((v) => mon(v) && !how(v).x);
+  if (!next.length) return [k];
+  const can = next.filter((v) => !(barred && barred.test(how(v).h)));
+  return can.length ? [...new Set(can.flatMap((v) => finalForms(v, gender)))] : [k]; // a male Combee, say, never evolves
 }
-const canBranch = (k) => { const n = (EVOS[k] || []).filter(mon); return n.length > 1 || n.some(canBranch); };
+/* What to know before training a Pokémon that can evolve more than one way. `fixed`: the player doesn't get to choose. */
+const RALTS_FORK = { note: 'Gallade needs a male and a Dawn Stone. Kirlia becomes Gardevoir at Lv 30, so press B to stop it if you’re waiting for the stone. Gallade also learns False Swipe by levelling, which always leaves a wild Pokémon with at least 1 HP.' };
+const CARE_FORKS = {
+  ralts: RALTS_FORK, kirlia: RALTS_FORK,
+  tyrogue: { note: 'Careful: its training decides how it evolves. At Lv 20, higher Attack gives Hitmonlee, higher Defence gives Hitmonchan and a tie gives Hitmontop. For Hitmonchan or Hitmontop, leave Attack until after it evolves.', wait: ['atk'] },
+  wurmple: { note: 'You can’t choose this one, so wait until it evolves at Lv 7 before you train it. Silcoon becomes Beautifly and Cascoon becomes Dustox.', fixed: true },
+  nincada: { note: 'You can have both: with a free party slot and a spare Poké Ball, Shedinja appears when Nincada becomes Ninjask, with the same training.' },
+  burmy: { note: 'Its gender decides: females become Wormadam and males become Mothim. Fill in its gender on its own page and only the right plan stays.', fixed: true },
+  snorunt: { note: 'Froslass needs a female and a Dawn Stone, used before Snorunt becomes Glalie at Lv 42. Press B to stop it if you’re waiting for the stone.' }
+};
+/* Which evolutions to plan for, and the one picked (null while there's still a choice to make). */
+function careGoal(e) {
+  const options = finalForms(e.species, e.gender), fork = CARE_FORKS[e.species] || {}, to = (e.care || {}).to;
+  return { options, fork, to: options.length === 1 ? options[0] : !fork.fixed && options.includes(to) ? to : null };
+}
 /* Which `n` of HP, Defence and Sp. Def make it hardest to knock out: compares the total damage it could take at Lv 50. */
 function bestBulk(base, n) {
   const tough = (pick) => {
@@ -60,13 +77,16 @@ function bestBulk(base, n) {
   const picks = n === 1 ? [['hp'], ['def'], ['spd']] : [['hp', 'def'], ['hp', 'spd'], ['def', 'spd']];
   return picks.reduce((a, b) => (tough(b) > tough(a) ? b : a));
 }
-/* The two stats to max, the one for the leftover points, and why. */
-function trainPlan(e) {
-  const sp = finalForm(e.species), name = mon(sp).name, base = {};
+/* The two stats to max as the fully grown `sp`, the one for the leftover points, and why. */
+function trainPlan(e, sp) {
+  const name = mon(sp).name, base = {};
   Object.keys(CARE_STATS).forEach((s) => { base[s] = statsOf(sp)[CARE_STATS[s].i] * natureMult(e.nature, s); });
   const done = (main, last, why) => ({ sp, main, last, why });
   if (sp === 'shedinja') return done(['atk', 'spe'], 'def', 'Shedinja always has exactly 1 HP, so never train its HP.');
   if (sp === 'ditto') return done(['hp', 'spe'], 'def', 'Ditto copies every stat except HP. Speed helps it transform first.');
+  // Numbers in the reasons are base stats, with the nature counted in.
+  const num = (s) => `${CARE_STATS[s].n} (${Math.round(base[s])})`;
+  const natured = (...list) => (list.some((s) => natureMult(e.nature, s) !== 1) ? `Counting its ${e.nature} nature, ` : '');
   const wall = (why) => { const b = bestBulk(base, 2); return done(b, ['hp', 'def', 'spd'].find((s) => !b.includes(s)), why); };
   if (sp === 'wobbuffet') return wall('Wobbuffet only throws damage back, so everything goes into surviving.');
   if (sp === 'medicham') return done(['atk', 'spe'], 'hp', 'Medicham’s Ability, Pure Power, doubles its Attack, so it hits far harder than its stats suggest.');
@@ -80,12 +100,14 @@ function trainPlan(e) {
   const gap = base.atk - base.spa, close = Math.abs(gap) <= 15;
   const off = close ? (base.atk * power('p') >= base.spa * power('s') ? 'atk' : 'spa') : gap > 0 ? 'atk' : 'spa';
   const offWord = off === 'atk' ? 'physical' : 'special', bulk = (base.def + base.spd) / 2;
-  if (base[off] <= 75 && Math.max(bulk, (base.hp + base.def + base.spd) / 3) > base[off] + 10) return wall(`${name} is a wall, not a hitter, so train it to take hits.`);
-  let why = close ? `${name}’s Attack and Sp. Atk are close, and its own ${offWord} moves are the better ones. If you teach it mostly ${off === 'atk' ? 'special' : 'physical'} moves, train ${off === 'atk' ? 'Sp. Atk' : 'Attack'} instead.`
-    : `${name} hits hardest with ${offWord} moves.`;
-  if (base.spe >= 65) return done([off, 'spe'], 'hp', why + ' It’s quick enough that Speed lets it strike first, and a knocked-out foe can’t hit back.');
+  if (base[off] <= 75 && Math.max(bulk, (base.hp + base.def + base.spd) / 3) > base[off] + 10) return wall(`${name} is a wall, not a hitter: its best attacking stat is only ${Math.round(base[off])}, so train it to take hits.`);
+  const weak = off === 'atk' ? 'spa' : 'atk';
+  const why = natured('atk', 'spa') + (close ? `${name}’s ${num('atk')} and ${num('spa')} are close, and its own ${offWord} moves are the better ones. If you teach it mostly ${off === 'atk' ? 'special' : 'physical'} moves, train ${CARE_STATS[weak].n} instead.`
+    : `${name}’s ${num(off)} is well above its ${num(weak)}, so it hits hardest with ${offWord} moves.`);
+  const speed = natured('spe') ? `With its ${e.nature} nature, its ${num('spe')}` : `Its ${num('spe')}`;
+  if (base.spe >= 65) return done([off, 'spe'], 'hp', `${why} ${speed} is quick enough to build on, and a foe knocked out first can’t hit back.`);
   const [b] = bestBulk(base, 1);
-  return done([off, b], b === 'hp' ? 'def' : 'hp', why + ` It’s too slow to win on Speed, so ${CARE_STATS[b].n} keeps it standing instead.`);
+  return done([off, b], b === 'hp' ? 'def' : 'hp', `${why} ${speed} is too slow to build on, so ${CARE_STATS[b].n} keeps it standing instead.`);
 }
 /* Extra stat points at a level from this much training (4 points of training = 1 stat point at Lv 100). */
 const trainedGain = (points, lv) => Math.floor(Math.floor(points / 4) * lv / 100);
@@ -104,26 +126,55 @@ function carePanelHtml(e) {
 function wireCarePanel(box, k) {
   const wire = () => { const el = box.querySelector('.care-panel'); if (el) wireCare(el, k, carePanelHtml); };
   wire();
-  ['#mp-nature', '#mp-lvl', '#mp-state'].forEach((id) => box.querySelector(id)?.addEventListener('change', () => { // these change the plan or the numbers
+  ['#mp-nature', '#mp-gender', '#mp-lvl', '#mp-state'].forEach((id) => box.querySelector(id)?.addEventListener('change', () => { // these change the plan or the numbers
     const el = box.querySelector('.care-panel'); if (el) { el.outerHTML = carePanelHtml({ ...encOf(k), k }); wire(); }
   }));
 }
 
 /* ---------- The page ---------- */
+const statNames = (list) => list.map((s) => CARE_STATS[s].n).join(' and ');
+/* How the nature treats a plan's two stats, to help choose between evolutions. */
+function natureFit(e, p) {
+  const up = p.main.find((s) => natureMult(e.nature, s) > 1), down = p.main.find((s) => natureMult(e.nature, s) < 1);
+  return (up ? ` 👍 Its ${e.nature} nature raises ${CARE_STATS[up].n}.` : '') + (down ? ` 👎 Its ${e.nature} nature lowers ${CARE_STATS[down].n}.` : '');
+}
+/* Every evolution side by side: what to train, why, and a button to plan for it. */
+function careForkHtml(e, goal) {
+  const { options, fork, to } = goal, name = mon(e.species).name;
+  const rows = options.map((sp) => {
+    const p = trainPlan(e, sp), on = sp === to;
+    return `<li class="${on ? 'on' : ''}">${sprite(sp, '', '')}<div><b>${esc(mon(sp).name)}: ${statNames(p.main)}</b>
+      <small>${esc(p.why + natureFit(e, p))}</small>${EVO_HOW[sp] && !fork.fixed ? `<small>How: ${esc(EVO_HOW[sp].h)}</small>` : ''}
+      ${fork.fixed ? '' : `<button class="btn small${on ? '' : ' ghost'}" data-to="${sp}" aria-pressed="${on}">${on ? '✓ Planning for' : 'Plan for'} ${esc(mon(sp).name)}</button>`}</div></li>`;
+  }).join('');
+  return `<details class="care-fork" ${to ? '' : 'open'}><summary>${to ? `Planned as ${esc(mon(to).name)}. Compare or change` : `${esc(name)} can evolve ${options.length} ways`}</summary>
+    <ul>${rows}</ul>
+    <p class="care-why">These come from each one’s own stats, moves and nature. They aren’t a community vote.</p></details>`;
+}
 function careBodyHtml(e) {
-  const ball = ballOf(e.species);
-  const p = trainPlan(e), c = e.care || {}, t = c.t || {}, h = c.h || 0, lv = myLevel(e) || 5, noAmie = rule('noAmie');
-  const step = (id, s, title, sub) => `<li><label><input type="checkbox" data-train="${id}" ${t[id] ? 'checked' : ''}><span><b>${CARE_STATS[s].ic} ${title}</b><small>${sub}</small></span></label></li>`;
-  const max = (s) => step(s, s, `Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bots[0]} 3 times, ${CARE_STATS[s].bots[1]} 12, then ${CARE_STATS[s].bots[2]} 12. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
-  return `<ul class="care-steps">${max(p.main[0])}${max(p.main[1])}${step('last', p.last, `Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.')}</ul>
-    <p class="care-why">${esc(p.why)}${canBranch(e.species) ? ' It can evolve more than one way, so check this again before you train it.' : ''}</p>
+  const ball = ballOf(e.species), goal = careGoal(e), { options, fork, to } = goal;
+  const c = e.care || {}, t = c.t || {}, h = c.h || 0, lv = myLevel(e) || 5, noAmie = rule('noAmie');
+  const step = (id, title, sub) => `<li><label><input type="checkbox" data-train="${id}" ${t[id] ? 'checked' : ''}><span><b>${title}</b><small>${sub}</small></span></label></li>`;
+  const max = (s) => step(s, `${CARE_STATS[s].ic} Max ${CARE_STATS[s].n}`, `${CARE_STATS[s].bots[0]} 3 times, ${CARE_STATS[s].bots[1]} 12, then ${CARE_STATS[s].bots[2]} 12. Worth about +${trainedGain(252, lv)} at Lv ${lv} and +63 at Lv 100.`);
+  const p = to && trainPlan(e, to);
+  // Until an evolution is picked, only offer the stats that every one of them wants.
+  const plans = options.map((sp) => trainPlan(e, sp).main), safe = p ? p.main : plans[0].filter((s) => plans.every((m) => m.includes(s)) && !(fork.wait || []).includes(s));
+  const stray = Object.keys(CARE_STATS).filter((s) => t[s] && !safe.includes(s));
+  const steps = safe.map(max).join('') + (p ? step('last', `${CARE_STATS[p.last].ic} Finish with a little ${CARE_STATS[p.last].n}`, 'One Level 1 session uses up the last points.') : '')
+    + stray.map((s) => step(s, `${CARE_STATS[s].ic} ${CARE_STATS[s].n}, already ticked`, p ? `Not part of ${esc(mon(to).name)}’s plan. If you did train it, a Reset Bag wipes all its training so you can start again.` : 'Not every evolution wants this, so check the plans above.')).join('');
+  const only = options.length === 1 && finalForms(e.species).length > 1;
+  return `${options.length > 1 ? careForkHtml(e, goal) + (fork.note ? `<p class="care-why">${esc(fork.note)}</p>` : '') : ''}
+    ${p ? '' : `<p class="care-why">${safe.length ? `<b>Safe to train now: ${statNames(safe)}.</b> Every evolution wants ${safe.length > 1 ? 'these' : 'it'}.${fork.fixed ? '' : ' Pick an evolution above for its full plan.'}`
+    : `<b>${fork.fixed ? 'Wait before you train it.' : 'Pick an evolution before you train it.'}</b> No one stat suits them all.`}</p>`}
+    ${steps ? `<ul class="care-steps">${steps}</ul>` : ''}
+    ${p ? `<p class="care-why">${esc(p.why)}${only ? ` As a ${e.gender === 'm' ? 'male' : 'female'}, it can only become ${esc(mon(to).name)}.` : ''}</p>` : ''}
     ${ball ? `<p class="care-why"><b>${ball.ic} Shoots ${ball.n.toLowerCase()} balls.</b> ${ball.use}</p>` : ''}
     <div class="care-hearts" role="group" aria-label="${esc(displayName(e))}’s Pokémon-Amie hearts">${[1, 2, 3, 4, 5].map((n) => `<button data-heart="${n}" class="${n <= h ? 'on' : ''}" aria-pressed="${n <= h}" aria-label="${n} heart${n > 1 ? 's' : ''}">${n <= h ? '♥' : '♡'}</button>`).join('')}<small>${noAmie && h >= 2 ? 'Your rules say to stay below two hearts. Hearts never go down, so be careful with this one.' : CARE_HEARTS[h]}</small></div>`;
 }
 function careMonHtml(e) {
-  const m = mon(e.species), sp = finalForm(e.species);
+  const m = mon(e.species), { to } = careGoal(e);
   return `<div class="care-mon" data-k="${esc(e.k)}">
-    <div class="care-top">${sprite(e.species, '', m.name, e.shiny)}<div><b>${esc(displayName(e))}</b><small>${esc(m.name)}${sp !== e.species ? ` · planned as ${esc(mon(sp).name)}` : ''}${e.nature ? ` · ${esc(e.nature)}` : ''}</small></div></div>
+    <div class="care-top">${sprite(e.species, '', m.name, e.shiny)}<div><b>${esc(displayName(e))}</b><small>${esc(m.name)}${!to ? ' · evolution not picked yet' : to !== e.species ? ` · planned as ${esc(mon(to).name)}` : ''}${e.nature ? ` · ${esc(e.nature)}` : ''}</small></div></div>
     ${careBodyHtml(e)}
   </div>`;
 }
@@ -222,6 +273,7 @@ function renderCare(page) {
   html += `<dl class="care-qa">
     <div><dt>Can I train everything the same?</dt><dd>No. There are only enough points to max two stats, so pick two for each Pokémon.</dd></div>
     <div><dt>Which two?</dt><dd>Usually its best attack, then Speed if it’s quick or something sturdy if it’s slow. Your own team’s plans are below.</dd></div>
+    <div><dt>What if it can evolve two ways?</dt><dd>You pick. Each evolution shows its own plan and the reasons, worked out from its stats, moves and nature. It isn’t a community vote.</dd></div>
     <div><dt>Winning Super Training?</dt><dd>Score in every white goal before any vanish. A big red goal appears, and you can hit it over and over. Work up through the levels.</dd></div>
     <div><dt>Five hearts, fast?</dt><dd>${rule('noAmie') ? 'Not with your rules on. Everyone stays below two hearts.' : 'Play, stroke, feed, repeat, with three Pokémon at once.' + (careContests() ? ' Contests give the biggest single boost.' : '')}</dd></div>
     <div><dt>Best treats, fast?</dt><dd>Get one minigame to Unlimited and aim for three stars each time.</dd></div>
@@ -248,6 +300,9 @@ function wireCare(card, k, html) {
     const fresh = box.firstElementChild; card.replaceWith(fresh); wireCare(fresh, k, html); fresh.querySelector(focus)?.focus();
   };
   card.querySelectorAll('[data-train]').forEach((c) => c.addEventListener('change', () => put({ t: { ...((encOf(k).care || {}).t || {}), [c.dataset.train]: c.checked ? 1 : 0 } }, `[data-train="${c.dataset.train}"]`)));
+  card.querySelectorAll('[data-to]').forEach((b) => b.addEventListener('click', () => { // tap the picked one again to undo it
+    const now = (encOf(k).care || {}).to; put({ to: now === b.dataset.to ? '' : b.dataset.to }, '.care-fork summary');
+  }));
   card.querySelectorAll('[data-heart]').forEach((b) => b.addEventListener('click', () => {
     const n = +b.dataset.heart, now = (encOf(k).care || {}).h || 0;
     put({ h: n === now ? n - 1 : n }, `[data-heart="${n}"]`); // tap the last heart again to take it off
