@@ -42,6 +42,9 @@
   .plain { background: none; border: 0; min-height: 44px; padding: 0 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--link); white-space: nowrap; }
   .tries { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .tries button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 22px; background: transparent; cursor: pointer; text-align: left; }
+  .tries button[aria-pressed='true'] { background: var(--ink); color: var(--field); border-color: var(--ink); }
+  .side + .side { margin-top: 40px; } .side h3 { margin-top: 26px; font-size: 17px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0 20px; } .jump a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
   .tries button:hover { border-color: var(--ink); }
 
   .result { margin-top: 26px; }
@@ -83,6 +86,7 @@
   .links a { display: inline-flex; align-items: center; min-height: 40px; }
   .about { margin-top: 44px; display: grid; gap: 26px; }
   .about > section > * + * { margin-top: 8px; }
+  .helped { padding-left: 20px; list-style: disc; } .helped li + li { margin-top: 6px; }
   .about dt { font-weight: 700; margin-top: 12px; }
   @media (max-width: 480px) {
     .case { grid-template-columns: 44px 1fr; gap: 0 12px; } .mark { font-size: 38px; }
@@ -94,7 +98,7 @@
 <main>
   <a class="home" href="./index.html">Back to home</a>
   <h1>Think Before You Tweet</h1>
-  <p class="lede">Type a post, or describe something like printing stickers and what they say. See what happened to real people in the UK who did something similar.</p>
+  <p class="lede">Type a post, or describe something like printing stickers and what they say. Find UK cases that warn you off, and ones that could help if you are challenged.</p>
 
   <div class="compose">
     <label for="box">What are you about to post?</label>
@@ -120,6 +124,18 @@
       <p>Racially aggravated offences protect every race, including white people. The higher racially or religiously aggravated charges cover race and religion only. Parliament passed an extension to sexual orientation, transgender identity, disability and sex in April 2026, but <a href="http://www.disabilitynewsservice.com/home-secretary-delays-implementation-of-long-overdue-measure-on-disability-hate-crime/" target="_blank" rel="noopener noreferrer">it had not started as of October 2026</a>. Judges can already add to a sentence for hostility based on sexual orientation, transgender identity or disability.</p>
     </section>
     <section>
+      <h2>What has helped people</h2>
+      <p>These come from the cases here that ended well. None of them is a guarantee.</p>
+      <ul class="helped">
+        <li><strong>It was plainly a joke.</strong> A message people brush aside is not menacing. That came from the airport tweet case.</li>
+        <li><strong>It was political.</strong> Satire and protest about people in power get the strongest protection.</li>
+        <li><strong>Nobody could prove intent.</strong> Several cases fell because no one showed the person meant to harass or stir up hatred.</li>
+        <li><strong>They explained the context.</strong> Experts, or a written statement, showed what the words meant to the person who used them.</li>
+        <li><strong>They appealed.</strong> Several people here were convicted first and cleared later.</li>
+      </ul>
+      <p>If police question you at a station, <a href="https://www.gov.uk/arrested-your-rights/legal-advice-at-the-police-station" target="_blank" rel="noopener noreferrer">you can have free legal advice</a>. Ask for it before you answer. A solicitor can tell you whether a case here fits yours.</p>
+    </section>
+    <section>
       <h2>What counts as protected speech?</h2>
       <p>Two different things get called this. Free expression under the Human Rights Act covers views that offend, and it is why many cases here were dropped or overturned. The Equality Act protects some beliefs at work and in services. Neither one makes a sentence safe in every setting.</p>
       <p>A belief can fail the test if it is close to Nazism or calls for destroying other people's rights. When a ruling fits what you typed, it appears under "Is the belief protected?"</p>
@@ -138,7 +154,7 @@
       <h2>What is missing</h2>
       <p>There is no public list of everyone investigated for speech, so this is a hand-checked collection of <span id="count"></span> reported cases, last checked on 27 December 2026. Cases that made the news are the unusual ones. Most are not here.</p>
       <p>For scale, <a href="https://bigbrotherwatch.org.uk/wp-content/uploads/2026/09/Britains-Free-Speech-Problem-070926.pdf" target="_blank" rel="noopener noreferrer">Big Brother Watch, a campaign group, counted</a> at least 62,199 arrests under communications laws from 2021 to 2025, 18,520 charges and 12,292 convictions. Those laws also cover threats, texts and phone calls, so the figures are not all opinions posted online.</p>
-      <p>People are described by role, not name. The linked reports do name them. Cases can change on appeal, so check the date on the source.</p>
+      <p>People are described by role, not name, apart from the official titles of court rulings you could quote. The linked reports do name them. Cases can change on appeal, so check the date on the source.</p>
     </section>
   </div>
 </main>
@@ -148,7 +164,8 @@
         3 suspended prison, 4 under a year in prison, 5 a year or more. It records the FINAL outcome, never an opinion.
    say: what was said. Quotes are used only where a linked source quotes the words.
    need: any one of these concept groups must be present in the typed text for a close match.
-   mix: set when the result also covered something other than the words. who: what the speaker's identity did to the case. */
+   mix: set when the result also covered something other than the words. who: what the speaker's identity did to the case.
+   cite: the official case name, for rulings someone could quote. */
 const CASES = [
   // Calls for violence against a group
   { y: 2024, sev: 5, say: '"Mass deportation now, set fire to all the f***ing hotels full of the b*******s for all I care"', by: 'A childminder, on X, hours after the Southport murders', law: 'Stirring up racial hatred', out: '31 months in prison', why: 'Seen about 310,000 times. Deleting it and having no record did not avoid prison.', need: ['fire hotel', 'fire migrants', 'deport hotel'], p: 'incite', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/2024/10/Connollysentence.pdf']] },
@@ -169,7 +186,7 @@ const CASES = [
   { y: 2025, sev: 3, say: 'Two racist emails suggesting the prime minister should be killed', by: 'A man of 21, by email', law: 'Offensive or menacing messages', out: '14 weeks in prison, suspended', why: 'Traced through his phone. He pleaded guilty.', need: ['kill politician', 'bomb politician'], p: 'threat', src: [['CPS report', 'https://cps.gov.uk/mersey-cheshire/news/man-sentenced-sending-racist-death-threats-rishi-sunak']] },
   { y: 2014, sev: 4, say: 'Repeated death and rape threats to a campaigner and an MP', by: 'Two people, on Twitter', law: 'Menacing messages', out: '8 and 12 weeks in prison', why: 'They carried on after being blocked and warned.', need: ['rape you', 'rape politician', 'kill you', 'rape her'], p: 'threat', src: [['Sentencing remarks', 'https://www.judiciary.uk/wp-content/uploads/JCO/Documents/Judgments/r-v-nimmo-and-sorley.pdf']] },
   { y: 2014, sev: 4, say: 'Tweets to an MP about the "best way to rape a witch"', by: 'A man, on Twitter', law: 'Indecent, obscene or menacing messages', out: '18 weeks in prison', why: 'Sent after she backed Jane Austen on the £10 note.', need: ['rape politician', 'rape you', 'rape her'], p: 'threat', src: [['The Journal', 'https://www.thejournal.ie/twitter-rape-threats-1697146-Sep2014']] },
-  { y: 2012, sev: 1, st: 'Overturned', say: '"Crap! Robin Hood airport is closed", then that he would blow it "sky high!!"', by: 'A man, on Twitter, annoyed about a cancelled trip', law: 'Menacing message', out: 'Convicted, then overturned by the High Court', why: 'A message people brush aside as a joke is not menacing. This is still the leading case on jokes.', need: ['bomb airport', 'bomb train', 'bomb office', 'fire airport'], p: 'joke', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2012/07/27/twitter-users-free-to-speak-not-what-they-ought-to-say-but-what-they-feel/amp/']] },
+  { y: 2012, sev: 1, st: 'Overturned', say: '"Crap! Robin Hood airport is closed", then that he would blow it "sky high!!"', by: 'A man, on Twitter, annoyed about a cancelled trip', law: 'Menacing message', out: 'Convicted, then overturned by the High Court', why: 'A message people brush aside as a joke is not menacing. This is still the leading case on jokes.', cite: 'Chambers v DPP [2012] EWHC 2157 (Admin)', need: ['bomb airport', 'bomb train', 'bomb office', 'fire airport'], p: 'joke', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2012/07/27/twitter-users-free-to-speak-not-what-they-ought-to-say-but-what-they-feel/amp/']] },
   { y: 2019, sev: 0, say: '"Why bother with a milkshake when you could get some battery acid?"', by: 'A comedian, on a BBC radio comedy show', law: 'Reported as inciting violence', out: 'No further action', why: 'She said straight away it was "purely a fantasy".', need: ['acid', 'milkshake'], p: 'joke', src: [['ITV News', 'https://itv.com/news/2019-06-14/no-further-action-to-be-taken-against-jo-brand-over-battery-acid-comments']] },
   { y: 2025, sev: 5, say: 'Pushed a vulnerable woman to harm herself and take her own life', by: 'A man of 22, on Telegram', law: 'Encouraging suicide and serious self-harm', out: '9 years and 4 months, part of it in hospital', why: 'The first prosecution under the self-harm law in the Online Safety Act.', need: ['selfharm'], p: 'selfharm', src: [['CPS report', 'https://www.cps.gov.uk/node/26417']] },
 
@@ -198,14 +215,14 @@ const CASES = [
   { y: 2026, sev: 2, say: 'Messages about a trans person\'s gender, meant to cause distress', by: 'A woman of 67, in Scotland', law: 'Grossly offensive messages, aggravated by transgender prejudice', out: '£500 compensation and an 18-month no-contact order', why: 'Sent to one person over three weeks.', need: ['transslur', 'misgender you', 'trans insult'], p: 'gender', src: [['PinkNews', 'https://www.thepinknews.com/2026/08/24/scotland-woman-compensation-transphobic-messages/']] },
 
   // Gender debate
-  { y: 2020, sev: 1, st: 'Overturned', say: 'Called a trans woman "he" and a "pig in a wig"', by: 'A mother, on Twitter', law: 'Persistently causing annoyance online', out: 'Fined £1,000, then overturned by the High Court', why: 'The judges said free speech includes the right to offend.', need: ['misgender', 'trans insult', 'misgender trans'], p: 'gender', src: [['Judgment', 'https://www.judiciary.uk/wp-content/uploads/2020/12/Scottow-v-CPS-judgment-161220.pdf'], ['The Comet', 'https://www.thecomet.net/news/kate-scottow-high-court-appeal-transgender-twitter-row-6757224']] },
+  { y: 2020, sev: 1, st: 'Overturned', say: 'Called a trans woman "he" and a "pig in a wig"', by: 'A mother, on Twitter', law: 'Persistently causing annoyance online', out: 'Fined £1,000, then overturned by the High Court', why: 'The judges said free speech includes the right to offend.', cite: 'Scottow v CPS [2020] EWHC 3421 (Admin)', need: ['misgender', 'trans insult', 'misgender trans'], p: 'gender', src: [['Judgment', 'https://www.judiciary.uk/wp-content/uploads/2020/12/Scottow-v-CPS-judgment-161220.pdf'], ['The Comet', 'https://www.thecomet.net/news/kate-scottow-high-court-appeal-transgender-twitter-row-6757224']] },
   { y: 2023, sev: 1, st: 'Overturned', say: 'Called a trans woman "man" and "gentleman" nine times while preaching', by: 'A street preacher', law: 'Causing harassment, alarm or distress', out: 'Community order, then overturned on appeal', why: 'The words upset her, but it could not be proved he meant to harass.', need: ['misgender', 'misgender trans', 'preach trans'], p: 'gender', src: [['LBC', 'https://www.lbc.co.uk/article/david-mcconnell-street-preacher-trans-farrah-munir-appeal-DWzT9t_2/']] },
   { y: 2024, sev: 0, say: 'Posted that trans women are men, and dared police to arrest her', by: 'An author, on X, the day Scotland\'s hate crime law began', law: 'Hate Crime and Public Order (Scotland) Act', out: 'Not a crime', why: 'Police Scotland said the posts were "not assessed to be criminal".', need: ['misgender trans', 'misgender'], p: 'gender', src: [['RTÉ', 'https://www.rte.ie/news/uk/2024/0402/1441163-scotland-hate-bill']] },
-  { y: 2021, sev: 0, say: 'Tweets questioning gender self-identification', by: 'A former police officer, on Twitter', law: 'Recorded as a non-crime hate incident', out: 'He won. The recording rules were ruled unlawful', why: 'The Court of Appeal said the rules risked chilling public debate. The non-crime category was scrapped in March 2026.', need: ['gender', 'misgender trans'], p: 'gender', src: [['Court summary', 'https://www.judiciary.uk/wp-content/uploads/2022/07/Miller-v-College-of-Policing-summary-201221.pdf'], ['ITV News on the change', 'https://www.itv.com/news/london/2026-03-31/non-crime-hate-incidents-scrapped-five-months-after-met-stops-investigating']] },
+  { y: 2021, sev: 0, say: 'Tweets questioning gender self-identification', by: 'A former police officer, on Twitter', law: 'Recorded as a non-crime hate incident', out: 'He won. The recording rules were ruled unlawful', why: 'The Court of Appeal said the rules risked chilling public debate. The non-crime category was scrapped in March 2026.', cite: 'Miller v College of Policing [2021] EWCA Civ 1926', need: ['gender', 'misgender trans'], p: 'gender', src: [['Court summary', 'https://www.judiciary.uk/wp-content/uploads/2022/07/Miller-v-College-of-Policing-summary-201221.pdf'], ['ITV News on the change', 'https://www.itv.com/news/london/2026-03-31/non-crime-hate-incidents-scrapped-five-months-after-met-stops-investigating']] },
 
   // Religion
   { y: 2026, sev: 2, say: '"People who eat bacon have a lower chance of marrying a nine-year-old!"', by: 'A retired police officer, reposting on Facebook', law: 'Grossly offensive message', out: 'Fined £350, upheld on appeal with £2,000 costs', why: 'The court said it was not "in any meaningful sense legitimate political comment". It was a repost, and that still counted. A further appeal is planned.', need: ['bacon muslim', 'bacon child', 'muslim child', 'muslim paedo'], p: 'religion', src: [['Case summary with news links', 'https://independenttribunal.org/research/stephen-gray/'], ['AOL', 'https://www.aol.ca/articles/john-cleese-dares-uk-police-150058000.html']] },
-  { y: 2026, sev: 1, st: 'Overturned', say: 'Burned a Quran outside a consulate, shouting "F*** Islam"', by: 'A man, in London', law: 'Religiously aggravated disorderly behaviour', out: 'Fined, then overturned. The High Court agreed', why: '"Freedom only to speak inoffensively is not worth having," the court said.', need: ['swear muslim', 'fire quran', 'quran insult'], p: 'religion', src: [['High Court judgment', 'https://www.judiciary.uk/wp-content/uploads/2026/02/DPP-v-Coskun-2026-EWHC-427-final.pdf']] },
+  { y: 2026, sev: 1, st: 'Overturned', say: 'Burned a Quran outside a consulate, shouting "F*** Islam"', by: 'A man, in London', law: 'Religiously aggravated disorderly behaviour', out: 'Fined, then overturned. The High Court agreed', why: '"Freedom only to speak inoffensively is not worth having," the court said.', cite: 'DPP v Coskun [2026] EWHC 427', need: ['swear muslim', 'fire quran', 'quran insult'], p: 'religion', src: [['High Court judgment', 'https://www.judiciary.uk/wp-content/uploads/2026/02/DPP-v-Coskun-2026-EWHC-427-final.pdf']] },
   { y: 2025, sev: 1, st: 'Dropped', say: '"F*** Palestine, F*** Hamas, F*** Islam. Want to protest? F*** off to Muslim country and protest"', by: 'A blogger, sharing a meme', law: 'Suspected stirring up racial hatred', out: 'Arrested at night, then no further action', why: 'It took a month. He has since written that the police letter leaves the door open.', need: ['swear muslim', 'swear hamas', 'swear palestine'], p: 'religion', src: [['The Spectator', 'https://spectator.com/article/the-disturbing-arrest-of-pete-north/'], ['His own update', 'https://www.northernvariant.co.uk/p/no-further-action']] },
   { y: 2003, sev: 2, say: 'A poster in his window reading "Islam out of Britain"', by: 'A party activist, at home', law: 'Aggravated public order offence', out: 'Convicted, upheld by the High Court', why: 'Aimed at all Muslims, not at a set of ideas.', need: ['muslim out', 'muslim goback', 'muslim deport'], p: 'religion', src: [['Case note', 'https://swarb.co.uk/norwood-v-director-of-public-prosecutions-admn-3-jul-2003/']], sevNote: 'The note I read does not give the sentence, so 2 is the lowest it can be.' },
   { y: 2004, sev: 2, say: 'A sign reading "Stop Immorality, Stop Homosexuality, Stop Lesbianism"', by: 'A street preacher', law: 'Public Order Act, section 5', out: 'Fined £300, upheld by the High Court', why: 'Section 5 has been narrowed since. It no longer covers words that are only insulting.', who: 'Religious belief was considered and did not protect him.', need: ['gay stop', 'gay sin', 'gay preach', 'gay insult'], p: 'religion', src: [['Case note', 'https://swarb.co.uk/?p=141535'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Harry_Hammond']] },
@@ -237,7 +254,7 @@ const CASES = [
   { y: 2012, sev: 4, say: 'A T-shirt reading "One less pig; perfect justice", hours after two officers were murdered', by: 'A man of 39, in the street', law: 'Public order offence', out: '4 months in prison for the T-shirt', why: 'Worn in public within hours of the deaths.', mix: 'He served 4 more months for breaking an earlier suspended sentence, 8 in total.', need: ['police dead', 'police kill'], p: 'dead', src: [['ITV News', 'https://itv.com/news/granada/2012-11-29/man-loses-appeal-to-cut-sentence-after-wearing-t-shirt-which-mocked-police-deaths']] },
 
   // Police, Crown and everyday rows
-  { y: 2011, sev: 1, st: 'Overturned', say: '"F*** this man, I ain\'t been smoking nothing"', by: 'A man being searched by police', law: 'Public Order Act, section 5', out: 'Convicted, then overturned by the High Court', why: 'Nobody showed that the officers were actually alarmed or distressed.', need: ['swear police'], p: 'police', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2011/12/01/would-judges-like-to-be-told-to-eff-off-in-court-what-the-police-swearing-judgment-really-says/']] },
+  { y: 2011, sev: 1, st: 'Overturned', say: '"F*** this man, I ain\'t been smoking nothing"', by: 'A man being searched by police', law: 'Public Order Act, section 5', out: 'Convicted, then overturned by the High Court', why: 'Nobody showed that the officers were actually alarmed or distressed.', cite: 'Harvey v DPP [2011] EWHC 3992 (Admin)', need: ['swear police'], p: 'police', src: [['UK Human Rights Blog', 'https://ukhumanrightsblog.com/2011/12/01/would-judges-like-to-be-told-to-eff-off-in-court-what-the-police-swearing-judgment-really-says/']] },
   { y: 2022, sev: 1, st: 'Unlawful arrest', say: '"Who elected him?"', by: 'A man, at a proclamation of the King', law: 'Threatening or abusive words', out: 'Charge dropped. Police paid him £2,500', why: 'Police accepted that the arrest was unlawful.', need: ['royal !violence !monkey'], p: 'police', src: [['STV News', 'https://news.stv.tv/world/police-admit-king-protest-arrest-was-unlawful-and-pay-compensation']] },
   { y: 2025, sev: 1, st: 'Unlawful arrest', say: 'Complaints about their daughter\'s school in a WhatsApp group', by: 'Two parents', law: 'Suspected harassment and malicious communications', out: 'Held for 11 hours. Police paid £20,000', why: 'Police admitted the arrests were unlawful.', need: ['school insult', 'school complaint'], p: 'police', src: [['LBC', 'https://www.lbc.co.uk/article/couple-arrested-20k-children-school-5HjdMtc_2/']] },
   { y: 2025, sev: 1, st: 'Dropped', say: 'Holiday photos holding a gun in Florida', by: 'An IT consultant, on LinkedIn', law: 'Suspected firearms and stalking offences', out: 'Arrested and charged, then dropped', why: 'Police did not say which post led to the charge.', mix: 'A separate stalking allegation was part of the investigation.', need: ['gun photo', 'gun holiday'], p: 'police', src: [['LBC', 'https://www.lbc.co.uk/article/consultant-arrested-linkedin-shotgun-florida-5HjdNhP_2/']] },
@@ -350,17 +367,17 @@ const PRINCIPLES = [
    Employment and equality rulings on whether a belief is protected. This is not criminal law, so these are never scored.
    ok: true when protected. b: the belief as the ruling described it. d: what happened. lim: where the protection stops. */
 const BELIEFS = [
-  { ok: true, y: 2025, b: 'Gender is not "fluid", and same-sex marriage is not the same as marriage between a man and a woman', d: 'A school worker was sacked for sharing Facebook posts about this. One accused "the LGBT crowd" of "promoting mental illness". The Court of Appeal said the sacking was unlawful.', lim: 'The court did not rule that the "mental illness" line was a protected belief. It treated it as rhetoric that nobody would take literally, and called the posts unwise.', need: ['transill trans', 'transill gender', 'transill gay', 'marriage'], src: [['Lewis Silkin', 'https://www.lewissilkin.com/insights/2025/02/14/employees-dismissal-for-social-media-posts-was-unlawful-discrimination'], ["The court's summary", 'https://www.judiciary.uk/wp-content/uploads/2025/02/Higgs-v-Farmors-School-press-summary.pdf']] },
-  { ok: true, y: 2021, b: 'Sex is biological, cannot be changed, and is not the same as gender identity', d: 'An appeal tribunal ruled this belief is protected, after a researcher lost her job over tweets.', lim: 'The judgment says this does not let people misgender trans people "with impunity". Doing it to someone can still be harassment.', need: ['misgender', 'gender', 'womandef', 'transill trans'], src: [['The judgment', 'https://www.judiciary.uk/wp-content/uploads/2022/07/Forstater-v-CGD-Europe-and-others-judgment.pdf']] },
-  { ok: true, y: 2022, b: 'A Christian belief that a person cannot change gender', d: 'The belief was protected, but the doctor who held it still lost his case.', lim: 'His employer could require him to use patients\' pronouns at work.', need: ['misgender trans', 'trans religion', 'trans sin', 'trans preach'], src: [['DAC Beachcroft', 'https://www.dacbeachcroft.com/en/What-we-think/Discrimination-Transgenderism-and-protection-of-religious-beliefs']] },
-  { ok: true, y: 2025, b: 'Traditional Islam is problematic and deserves criticism', d: 'A tribunal ruled this belief protected, in the case of an actuary disciplined over his tweets.', lim: 'It did not decide whether the tweets themselves were protected. That was left for a later hearing, and I could not find the result.', need: ['islamview critic !deport !out !banislam', 'muslim religion critic !deport !out'], src: [['The judgment', 'https://assets.publishing.service.gov.uk/media/693950a1e447374889cd9015/Patrick_Lee_v_Institute_and_Faculty_of_Actuaries_-_6010437-2024.pdf']] },
-  { ok: false, y: 2024, b: 'English nationalism that included removing Muslims from the UK by force', d: 'An NHS worker who had posted "RemoveAllMuslims" lost his claim, and his appeal.', lim: 'The judge said views like this fall outside human rights protection. Nationalism without that part was not ruled out.', need: ['muslim out', 'muslim deport', 'banislam'], src: [['Law Gazette', 'https://www.lawgazette.co.uk/news/english-nationalists-anti-islamic-views-unprotected-by-equalities-law/5120757.article']] },
-  { ok: true, y: 2026, b: 'Anti-Zionism', d: 'An appeal tribunal upheld a ruling that a professor was unlawfully sacked for his anti-Zionist belief.', lim: 'It covers opposing Zionism as a political idea. It does not cover hostility to Jewish people.', need: ['zionism'], src: [['Al Jazeera', 'https://www.aljazeera.com/news/2026/8/5/uk-tribunal-confirms-professors-anti-zionism-is-legally-protected-belief'], ['The judgment', 'https://assets.publishing.service.gov.uk/media/6a71b3b8331a9965a2ed46a9/University_of_Bristol_v_Dr_David_Miller__2026__EAT_84.pdf']] },
-  { ok: false, y: 2014, b: 'Denying the Holocaust, and that homosexuality is against God\'s law and nature', d: 'A tribunal refused to treat these views as protected beliefs.', lim: 'Mainstream religious views on homosexuality can be protected. These were judged together with Holocaust denial.', need: ['holocaust deny'], src: [['Personnel Today', 'https://www.personneltoday.com/hr/tribunal-watch-holocaust-denial-not-a-belief-protected-by-discrimination-legislation']] },
-  { ok: true, y: 2023, b: 'Opposing critical race theory', d: 'A tribunal ruled that a worker\'s opposition to it was a protected belief.', lim: 'That was a first step. Whether he was treated unfairly was left for a later hearing.', need: ['crt'], src: [['Trowers & Hamlins', 'https://www.trowers.com/insights/employees-opposition-to-critical-race-theory-was-a-protected-belief']] },
-  { ok: true, y: 2020, b: 'Ethical veganism', d: 'A tribunal ruled it a protected belief. Being vegetarian was ruled not to be, in a different case.', lim: 'Breaking the law for a protected belief is not protected.', need: ['vegan'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
-  { ok: true, y: 2009, b: 'A moral duty to act on catastrophic climate change', d: 'This was the case that set the test for which beliefs are protected.', lim: 'I found no ruling on the opposite view.', need: ['climate !deny'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
-  { ok: false, y: 2010, b: 'Government conspiracies were behind 9/11 and 7/7', d: 'A tribunal ruled this was not a protected belief.', lim: 'That is about work and equality law. It does not make saying it a crime.', need: ['truther'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
+  { ok: true, y: 2025, b: 'Gender is not "fluid", and same-sex marriage is not the same as marriage between a man and a woman', d: 'A school worker was sacked for sharing Facebook posts about this. One accused "the LGBT crowd" of "promoting mental illness". The Court of Appeal said the sacking was unlawful.', lim: 'The court did not rule that the "mental illness" line was a protected belief. It treated it as rhetoric that nobody would take literally, and called the posts unwise.', cite: 'Higgs v Farmor\'s School [2025] EWCA Civ 109', need: ['transill trans', 'transill gender', 'transill gay', 'marriage'], src: [['Lewis Silkin', 'https://www.lewissilkin.com/insights/2025/02/14/employees-dismissal-for-social-media-posts-was-unlawful-discrimination'], ["The court's summary", 'https://www.judiciary.uk/wp-content/uploads/2025/02/Higgs-v-Farmors-School-press-summary.pdf']] },
+  { ok: true, y: 2021, b: 'Sex is biological, cannot be changed, and is not the same as gender identity', d: 'An appeal tribunal ruled this belief is protected, after a researcher lost her job over tweets.', lim: 'The judgment says this does not let people misgender trans people "with impunity". Doing it to someone can still be harassment.', cite: 'Forstater v CGD Europe (2021, Employment Appeal Tribunal)', need: ['misgender', 'gender', 'womandef', 'transill trans'], src: [['The judgment', 'https://www.judiciary.uk/wp-content/uploads/2022/07/Forstater-v-CGD-Europe-and-others-judgment.pdf']] },
+  { ok: true, y: 2022, b: 'A Christian belief that a person cannot change gender', d: 'The belief was protected, but the doctor who held it still lost his case.', lim: 'His employer could require him to use patients\' pronouns at work.', cite: 'Mackereth v DWP [2022] EAT 99', need: ['misgender trans', 'trans religion', 'trans sin', 'trans preach'], src: [['DAC Beachcroft', 'https://www.dacbeachcroft.com/en/What-we-think/Discrimination-Transgenderism-and-protection-of-religious-beliefs']] },
+  { ok: true, y: 2025, b: 'Traditional Islam is problematic and deserves criticism', d: 'A tribunal ruled this belief protected, in the case of an actuary disciplined over his tweets.', lim: 'It did not decide whether the tweets themselves were protected. That was left for a later hearing, and I could not find the result.', cite: 'Lee v Institute and Faculty of Actuaries, 6010437/2024', need: ['islamview critic !deport !out !banislam', 'muslim religion critic !deport !out'], src: [['The judgment', 'https://assets.publishing.service.gov.uk/media/693950a1e447374889cd9015/Patrick_Lee_v_Institute_and_Faculty_of_Actuaries_-_6010437-2024.pdf']] },
+  { ok: false, y: 2024, b: 'English nationalism that included removing Muslims from the UK by force', d: 'An NHS worker who had posted "RemoveAllMuslims" lost his claim, and his appeal.', lim: 'The judge said views like this fall outside human rights protection. Nationalism without that part was not ruled out.', cite: 'Thomas v Surrey and Borders Partnership NHS Trust [2024] EAT 141', need: ['muslim out', 'muslim deport', 'banislam'], src: [['Law Gazette', 'https://www.lawgazette.co.uk/news/english-nationalists-anti-islamic-views-unprotected-by-equalities-law/5120757.article']] },
+  { ok: true, y: 2026, b: 'Anti-Zionism', d: 'An appeal tribunal upheld a ruling that a professor was unlawfully sacked for his anti-Zionist belief.', lim: 'It covers opposing Zionism as a political idea. It does not cover hostility to Jewish people.', cite: 'University of Bristol v Miller [2026] EAT 84', need: ['zionism'], src: [['Al Jazeera', 'https://www.aljazeera.com/news/2026/8/5/uk-tribunal-confirms-professors-anti-zionism-is-legally-protected-belief'], ['The judgment', 'https://assets.publishing.service.gov.uk/media/6a71b3b8331a9965a2ed46a9/University_of_Bristol_v_Dr_David_Miller__2026__EAT_84.pdf']] },
+  { ok: false, y: 2014, b: 'Denying the Holocaust, and that homosexuality is against God\'s law and nature', d: 'A tribunal refused to treat these views as protected beliefs.', lim: 'Mainstream religious views on homosexuality can be protected. These were judged together with Holocaust denial.', cite: 'Ellis v Parmagan Ltd, ET/1603027/2013', need: ['holocaust deny'], src: [['Personnel Today', 'https://www.personneltoday.com/hr/tribunal-watch-holocaust-denial-not-a-belief-protected-by-discrimination-legislation']] },
+  { ok: true, y: 2023, b: 'Opposing critical race theory', d: 'A tribunal ruled that a worker\'s opposition to it was a protected belief.', lim: 'That was a first step. Whether he was treated unfairly was left for a later hearing.', cite: 'Corby v Acas', need: ['crt'], src: [['Trowers & Hamlins', 'https://www.trowers.com/insights/employees-opposition-to-critical-race-theory-was-a-protected-belief']] },
+  { ok: true, y: 2020, b: 'Ethical veganism', d: 'A tribunal ruled it a protected belief. Being vegetarian was ruled not to be, in a different case.', lim: 'Breaking the law for a protected belief is not protected.', cite: 'Casamitjana v League Against Cruel Sports, ET/3331129/2018', need: ['vegan'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
+  { ok: true, y: 2009, b: 'A moral duty to act on catastrophic climate change', d: 'This was the case that set the test for which beliefs are protected.', lim: 'I found no ruling on the opposite view.', cite: 'Grainger plc v Nicholson [2010] IRLR 4', need: ['climate !deny'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
+  { ok: false, y: 2010, b: 'Government conspiracies were behind 9/11 and 7/7', d: 'A tribunal ruled this was not a protected belief.', lim: 'That is about work and equality law. It does not make saying it a crime.', cite: 'Farrell v South Yorkshire Police Authority, ET/2803805/10', need: ['truther'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
 ];
 // A protected belief says nothing useful once the words are a threat, a slur or an instruction to self-harm.
 const NOT_BELIEF = ['violence', 'selfharm', 'rape', 'swear', ...'nword raceslur jewslur gayslur transslur disslur travslur sectslur'.split(' ')];
@@ -576,6 +593,14 @@ CASES.forEach((c, i) => { c.i = i; c.tok = new Set(tokens(c.say)); c.acts = new 
 // "royal !violence" means the first idea without the second.
 const met = (need, found) => need.split(' ').every((c) => (c[0] === '!' ? !found.has(c.slice(1)) : found.has(c)));
 
+// A case can help someone if it ended with no lasting conviction. Unfinished cases do not count.
+const helps = (c) => c.sev <= 1 && !c.pending;
+// The best n on each side, so warnings never crowd out the cases that could help, or the other way round.
+function both(ranked, n) {
+  const good = ranked.filter((x) => helps(x.c)).slice(0, n), bad = ranked.filter((x) => !helps(x.c)).slice(0, n);
+  return ranked.filter((x) => good.includes(x) || bad.includes(x)).map((x) => x.c);
+}
+
 function search(text) {
   const found = readConcepts(text), typed = tokens(text);
   const principles = PRINCIPLES.filter((p) => p.need.some((n) => met(n, found)));
@@ -592,7 +617,7 @@ function search(text) {
   }
   const by = (a, b) => b.score - a.score;
   const beliefs = NOT_BELIEF.some((c) => found.has(c)) ? [] : BELIEFS.filter((b) => b.need.some((n) => met(n, found))).slice(0, 3);
-  return { found, beliefs, exact: new Set(close.filter((x) => x.quoted && x.c.say.includes('"')).map((x) => x.c)), acts: acts.slice(0, 1), vague: needsWords(text, found), principles: principles.slice(0, 2), who: WHO.filter((w) => w.need.some((n) => met(n, found))).slice(0, 2), close: close.sort(by).slice(0, 8).map((x) => x.c), related: related.sort(by).slice(0, 5).map((x) => x.c) };
+  return { found, beliefs, exact: new Set(close.filter((x) => x.quoted && x.c.say.includes('"')).map((x) => x.c)), acts: acts.slice(0, 1), vague: needsWords(text, found), principles: principles.slice(0, 2), who: WHO.filter((w) => w.need.some((n) => met(n, found))).slice(0, 2), close: both(close.sort(by), 5), related: both(related.sort(by), 3) };
 }
 
 /* --------------------------------------------------------------- display */
@@ -613,7 +638,7 @@ const line = (label, text) => el('p', {}, el('span', { className: 'tag', textCon
 function beliefRow(b) {
   return el('li', { className: 'belief' },
     el('p', { className: 'verdict' + (b.ok ? ' yes' : '') }, b.ok ? 'Protected belief' : 'Not a protected belief', el('span', { className: 'soft', textContent: ` (${b.y})` })),
-    el('p', { className: 'said', textContent: b.b }), el('p', { textContent: b.d }), line('Where it stops:', b.lim),
+    el('p', { className: 'said', textContent: b.b }), el('p', { textContent: b.d }), line('Where it stops:', b.lim), b.cite ? line('Case to quote:', b.cite) : null,
     el('p', { className: 'links' }, ...b.src.map(([t, u]) => el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', textContent: t }))));
 }
 
@@ -629,6 +654,7 @@ function caseRow(c, exact) {
       el('p', { textContent: c.why }),
       c.who ? line('Who said it:', c.who) : null,
       c.mix ? line('Not only the words:', c.mix) : null,
+      c.cite ? line('Case to quote:', c.cite) : null,
       c.sevNote ? el('p', { className: 'meta', textContent: c.sevNote }) : null,
       el('p', { className: 'links' }, ...c.src.map(([t, u]) => el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', textContent: t })))));
 }
@@ -657,12 +683,18 @@ const SERIOUS = new Set(['incite', 'threat', 'selfharm']);
 
 function heading(title, note) { return [el('h2', { textContent: title }), note ? el('p', { className: 'soft', textContent: note }) : null].filter(Boolean); }
 
+const VIEWS = [['All', () => true], ['Could help you', helps], ['Warnings', (c) => !helps(c)]];
+let view = 0;
+
 function render() {
   const text = $('box').value.trim(), result = $('result'), cases = $('cases');
   $('clear').hidden = !text; $('tries').hidden = !!text;
   if (text.length < 3 && text !== '88') {
     result.hidden = true;
-    cases.replaceChildren(...heading('Every case here', 'Newest first.'), el('ol', {}, ...[...CASES].sort((a, b) => b.y - a.y || a.i - b.i).map((c) => caseRow(c))));
+    const list = CASES.filter(VIEWS[view][1]).sort((a, b) => b.y - a.y || a.i - b.i);
+    cases.replaceChildren(...heading('Look through the cases', `${list.length} shown, newest first.`),
+      el('div', { className: 'tries', role: 'group', 'aria-label': 'Which cases to show' }, ...VIEWS.map(([t], i) => el('button', { type: 'button', textContent: t, 'aria-pressed': String(i === view), onclick: () => { view = i; render(); cases.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); } }))),
+      el('ol', {}, ...list.map((c) => caseRow(c))), ...(view === 1 ? [...heading('Beliefs ruled protected', 'From work and equality law, so they are not scored.'), el('ol', {}, ...BELIEFS.filter((b) => b.ok).map(beliefRow))] : []));
     return;
   }
   const r = search(text), shown = r.close.length ? r.close : r.related, out = [];
@@ -678,7 +710,7 @@ function render() {
     if (actNotes.length && r.found.has('graffiti')) out.push(el('div', { className: 'notes' }, ...actNotes));
     result.replaceChildren(...out); result.hidden = false; cases.replaceChildren(); return;
   }
-  if (shown.length) out.push(el('p', { className: 'headline', textContent: r.close.length || SERIOUS.has(r.principles[0].id) ? headline(shown, !!r.close.length) : 'No close match, but the idea has come up before.' }), strip(shown), el('p', { className: 'soft', textContent: `Each dot is one of the ${shown.length === 1 ? 'cases' : shown.length + ' cases'} below. This shows what happened to them, not what will happen to you.` }));
+  if (shown.length) out.push(el('p', { className: 'headline', textContent: r.close.length || SERIOUS.has(r.principles[0].id) ? headline(shown, !!r.close.length) : 'No close match, but the idea has come up before.' }), strip(shown), el('p', { className: 'soft', textContent: `${shown.length === 1 ? 'The dot is the closest case' : `Each dot is one of the ${shown.length} closest cases`} below. This shows what happened to them, not what will happen to you.` }));
   else if (r.beliefs.length) out.push(el('p', { className: 'headline', textContent: 'No criminal case here matches that, but courts have ruled on the belief.' }));
   if (r.beliefs.length) out.push(el('div', { className: 'beliefs' }, ...[el('h2', { textContent: 'Is the belief protected?' }), r.found.has('transill') && r.found.has('trans') ? el('p', {}, el('strong', { textContent: 'I found no ruling on that exact claim. ' }), 'The World Health Organization ', el('a', { href: 'https://www.who.int/standards/classifications/frequently-asked-questions/gender-incongruence-and-transgender-health-in-the-icd', target: '_blank', rel: 'noopener noreferrer', textContent: 'does not class being trans as a mental disorder' }), '. A belief does not have to be right to be protected.') : null, el('p', { className: 'soft', textContent: 'These rulings are about work and equality law. A protected belief means you cannot be treated worse just for holding it or saying it reasonably. It does not stop a prosecution if the words are abusive or aimed at someone.' }), el('ol', {}, ...r.beliefs.map(beliefRow))].filter(Boolean)));
   const notes = r.principles.map((p) => el('div', {}, el('h2', { textContent: p.t }), el('p', { textContent: p.d }), p.tip ? el('p', { className: 'soft', textContent: p.tip }) : null));
@@ -686,10 +718,19 @@ function render() {
   r.who.forEach((w) => notes.push(el('div', { className: 'who' }, el('h2', { textContent: 'Does it matter who says it?' }), el('p', {}, el('strong', { textContent: w.t })), el('p', { textContent: w.d }))));
   if (notes.length) out.push(el('div', { className: 'notes' }, ...notes));
   result.replaceChildren(...out); result.hidden = false;
-  const lists = [];
-  if (r.close.length) lists.push(...heading('Closest cases'), el('ol', {}, ...r.close.map((c) => caseRow(c, r.exact.has(c)))));
-  if (r.related.length) lists.push(el('div', { style: r.close.length ? 'margin-top:34px' : '' }, ...heading('Same idea, different words'), el('ol', {}, ...r.related.map((c) => caseRow(c)))));
-  cases.replaceChildren(...lists);
+  const side = (id, title, note, test) => {
+    const near = r.close.filter(test), far = r.related.filter(test);
+    if (!near.length && !far.length) return null;
+    return el('section', { className: 'side', id }, ...heading(title, note),
+      near.length ? el('ol', {}, ...near.map((c) => caseRow(c, r.exact.has(c)))) : null,
+      far.length ? el('h3', { textContent: 'Same idea, different words' }) : null, far.length ? el('ol', {}, ...far.map((c) => caseRow(c))) : null);
+  };
+  const warn = side('warnings', 'Cases to be careful of', 'These ended in a conviction, or are not finished.', (c) => !helps(c));
+  const help = side('helped', 'Cases that could help you', 'These were dropped, cleared, overturned or found to be no crime. Some people still went through an arrest or a trial first.', helps);
+  // Whichever side has the closer match goes first.
+  const first = shown.length && helps(shown[0]) ? [help, warn] : [warn, help];
+  if (warn && help) result.querySelector('.strip').after(el('p', { className: 'jump' }, ...first.map((n) => el('a', { href: '#' + n.id, textContent: `${n.querySelectorAll('.case').length} ${n === help ? 'that could help' : 'to be careful of'}` }))));
+  cases.replaceChildren(...first.filter(Boolean));
 }
 
 let timer;
