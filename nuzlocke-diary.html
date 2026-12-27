@@ -1475,7 +1475,7 @@ function tipHtml(a) {
 function encRow(a) {
   const e = encOf(a.k) || {};
   const m = e.species ? mon(e.species) : null;
-  const dupe = m && rule('dupes') && e.status === 'caught' && familiesCaught(a.k).has(m.family) ? '<span class="tag warn">dupe</span>' : '';
+  const dupe = m && e.status === 'caught' && familiesCaught(a.k).has(m.family) ? '<span class="tag warn">dupe</span>' : '';
   const off = m && rule('mono') && !m.types.includes(D().monoType) ? `<span class="tag warn">not ${esc(D().monoType)}</span>` : '';
   const state = e.status === 'caught' ? (e.state === 'dead' ? '<span class="tag bad">lost</span>' : e.state === 'team' ? '<span class="tag good">in party</span>' : '<span class="tag">boxed</span>') : '';
   let sub = a.custom ? esc(a.kind || 'Extra page') : a.slot === 2 ? 'Second encounter' : a.w ? G.zoneName : '';
@@ -1523,7 +1523,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 75 · “When I can first catch there” now follows when you get each rod, Surf and other key items, checked for every game.</p>`;
+  html += `<p class="source">Diary version 76 · Dupes are now marked under every ruleset, including Favourites.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1685,7 +1685,7 @@ function openPicker(area) {
   const d = D(), cur = (encOf(area.k) || {}).species;
   const routeMons = area.m || [];
   let showAll = !routeMons.length;
-  const fams = familiesCaught(area.k);
+  const fams = familiesCaught(area.k); // dupes are always marked; only the dupes clause fades them
   const hasWx = !!(area.g && area.g.some((g) => g.wx));
   let wsel = hasWx && d.wx && d.wx[area.k] || 'all';
   const goalOn = tipMode() !== 'off' && !area.custom;
@@ -1697,7 +1697,7 @@ function openPicker(area) {
       ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
     </div>
     ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="${conds().label}"><button data-wx="all">${conds().any}</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
-    <p class="note" style="margin:4px 0 0">${hasWx ? conds().intro : ''}${area.g && CATCH_LIMIT ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g && G.obey && G.obey[badges()] ? `${G.obeyWhen ? G.obeyWhen(badges()) : `With ${badges()} badge${badges() === 1 ? '' : 's'}`}, anyone you catch above Lv ${G.obey[badges()]} won’t always listen. ` : ''}${area.g && area.g.some((g) => g.r || g.wr || g.wx) ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
+    <p class="note" style="margin:4px 0 0">${hasWx ? conds().intro : ''}${area.g && CATCH_LIMIT ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g && G.obey && G.obey[badges()] ? `${G.obeyWhen ? G.obeyWhen(badges()) : `With ${badges()} badge${badges() === 1 ? '' : 's'}`}, anyone you catch above Lv ${G.obey[badges()]} won’t always listen. ` : ''}${area.g && area.g.some((g) => g.r || g.wr || g.wx) ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : fams.size ? '“Dupe” means you already have someone from that family. Your rules still let you choose them.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
@@ -1706,10 +1706,10 @@ function openPicker(area) {
       const match = (k) => !term || DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term;
       const limit = catchLimit();
       const card = (k, lv, locked, wxs, rate) => {
-        const m = mon(k), dupe = rule('dupes') && fams.has(m.family), off = rule('mono') && !m.types.includes(d.monoType);
+        const m = mon(k), dupe = fams.has(m.family), barred = dupe && rule('dupes'), off = rule('mono') && !m.types.includes(d.monoType);
         const tooHigh = lv && lv > limit;
-        const fav = tipMode() === 'community' && !dupe && communityPick(k), isGoal = goal === k;
-        return `<button class="pk ${dupe || off || locked ? 'dim' : ''} ${fav ? 'fav' : ''} ${isGoal ? 'goal' : ''}" data-k="${k}" aria-current="${k === cur}" ${fav ? `title="${esc(fav)}"` : ''}>
+        const fav = tipMode() === 'community' && !barred && communityPick(k), isGoal = goal === k;
+        return `<button class="pk ${barred || off || locked ? 'dim' : ''} ${fav ? 'fav' : ''} ${isGoal ? 'goal' : ''}" data-k="${k}" aria-current="${k === cur}" ${fav ? `title="${esc(fav)}"` : ''}>
           ${dupe ? '<span class="tag warn flag">dupe</span>' : off ? '<span class="tag warn flag">type</span>' : ''}${isGoal ? `<span class="pk-badge">${tipMode() === 'community' ? '⭐' : '🎯'} Goal</span>` : fav ? '<span class="pk-badge">⭐</span>' : ''}
           ${sprite(k, '', '')}<span class="pkn">${esc(m.name)}</span>${lv ? `<span class="pklv ${tooHigh ? 'bad' : ''}">Lv ${lv}${tooHigh ? ` · ${badgesFor(lv)} badges` : ''}</span>` : ''}<span class="tys">${m.types.map(tyPill).join('')}</span>${rate ? `<span class="pkr" title="Encounter rate">${rate}</span>` : ''}${wxs && wxs.length < WEATHERS.length ? `<span class="wxs" title="${wxs.map((w) => w[2]).join(', ')}">${wxs.map((w) => w[1]).join('')}</span>` : ''}</button>`;
       };
