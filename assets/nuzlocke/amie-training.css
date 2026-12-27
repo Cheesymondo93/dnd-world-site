@@ -37,3 +37,11 @@
 .care-h { font-family: var(--hand); font-weight: 400; font-size: calc(1.5rem * var(--hs)); margin: 16px 0 0; line-height: 1.2; }
 .care-panel { margin: 10px 0; }
 .care-panel .care-h { margin: 0; }
+.care-fork { margin: 8px 0 0; padding: 6px 10px; border-radius: 12px; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+.care-fork summary { padding: 4px 0; font-weight: 700; cursor: pointer; }
+.care-fork ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.care-fork li { display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 8px 4px; border-top: 1px dashed var(--rule); }
+.care-fork li.on { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; }
+.care-fork img { width: 48px; height: 48px; image-rendering: pixelated; }
+.care-fork small { display: block; color: var(--ink-2); font-size: .92rem; line-height: 1.35; margin-top: 2px; }
+.care-fork .btn { margin-top: 6px; }
