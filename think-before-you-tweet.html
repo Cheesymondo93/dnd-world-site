@@ -65,6 +65,13 @@
   .who { background: var(--field); border-radius: 14px; padding: 18px; }
   .help { border: 2px solid var(--link); border-radius: 14px; padding: 16px 18px; }
 
+  .shield { background: var(--field); border-left: 4px solid var(--s0); border-radius: 0 14px 14px 0; padding: 16px 18px; margin-top: 22px; }
+  .shield > * + * { margin-top: 8px; }
+  .test { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .test > * + *, .test details > * + * { margin-top: 10px; } .test summary { font-weight: 700; font-size: 19px; cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+  .test fieldset { border: 0; border-bottom: 1px solid var(--line); padding: 14px 0; margin: 0; min-width: 0; } .test legend { font-weight: 600; padding: 0; float: left; width: 100%; } .test legend + * { clear: both; }
+  .test fieldset .tries { margin-top: 0; padding-top: 10px; } .test fieldset .soft { clear: both; font-size: 15px; padding-top: 4px; }
+  .result-box { border: 2px solid var(--ink); border-radius: 14px; padding: 16px 18px; } .result-box > * + * { margin-top: 8px; } .result-box .big { font-size: 22px; font-weight: 800; line-height: 1.25; }
   .beliefs { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
   .beliefs > * + * { margin-top: 8px; }
   .belief { padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -98,10 +105,14 @@
 <main>
   <a class="home" href="./index.html">Back to home</a>
   <h1>Think Before You Tweet</h1>
-  <p class="lede">Type a post, or describe something like printing stickers and what they say. Find UK cases that warn you off, and ones that could help if you are challenged.</p>
+  <p class="lede">Type a post, or describe something like printing stickers and what they say. Find UK cases that warn you off, cases that could help you, and where the law protects it.</p>
 
+  <div class="tries" role="group" aria-label="Why you are checking">
+    <button type="button" id="mode-say" aria-pressed="true">I want to say it</button>
+    <button type="button" id="mode-ban" aria-pressed="false">I think it should be banned</button>
+  </div>
   <div class="compose">
-    <label for="box">What are you about to post?</label>
+    <label for="box" id="boxlabel">What are you about to post?</label>
     <textarea id="box" maxlength="600" rows="3" spellcheck="true" autocomplete="off" placeholder="Use the exact words you mean"></textarea>
     <div class="under"><span>Checked on your device. Nothing you type is sent or saved.</span><button class="plain" id="clear" type="button" hidden>Clear</button></div>
   </div>
@@ -110,6 +121,7 @@
   </div>
 
   <section class="result" id="result" aria-live="polite" hidden></section>
+  <section class="test" id="test" hidden></section>
   <section class="cases" id="cases"></section>
 
   <div class="about">
@@ -137,6 +149,7 @@
     </section>
     <section>
       <h2>What counts as protected speech?</h2>
+      <p>To check something you think should be banned, choose "I think it should be banned" at the top. The test asks the same questions about every topic and every side.</p>
       <p>Two different things get called this. Free expression under the Human Rights Act covers views that offend, and it is why many cases here were dropped or overturned. The Equality Act protects some beliefs at work and in services. Neither one makes a sentence safe in every setting.</p>
       <p>A belief can fail the test if it is close to Nazism or calls for destroying other people's rights. When a ruling fits what you typed, it appears under "Is the belief protected?"</p>
     </section>
@@ -324,6 +337,12 @@ const CASES = [
   { y: 2023, sev: 1, st: 'Apology', say: 'Tweets including "trans the gay away"', by: 'A gender-critical campaigner', law: 'Suspected malicious communication', out: 'Questioned under caution, no further action', why: 'Northumbria Police said the way she was treated was "not acceptable".', need: ['transaway'], p: 'gender', src: [['Yahoo News', 'https://www.yahoo.com/news/treatment-gender-critical-campaigner-unacceptable-160000914.html']] },
   { y: 2012, sev: 0, say: 'A homophobic tweet about an Olympic diver', by: 'A footballer, on Twitter', law: 'Reported as grossly offensive', out: 'Not charged', why: 'Prosecutors said it was offensive but not grossly offensive. It was meant for his own followers and he took it down.', need: ['gayslur', 'gay insult'], p: 'slur', src: [['ITV News', 'https://itv.com/news/2012-09-20/no-charges-over-abusive-tweet-about-olympic-star-tom-daley']] },
 
+  // Criticising or mocking a religion
+  { y: 2008, sev: 1, st: 'Dropped', say: 'A sign reading "Scientology is not a religion, it is a dangerous cult"', by: 'A 15-year-old, outside a Scientology building in London', law: 'Public Order Act', out: 'Case dropped', why: 'Prosecutors said the sign was not "abusive or insulting". It was criticism, not offensiveness.', need: ['scientology', 'faith cult', 'sign faith critic'], p: 'religion', src: [['Volokh Conspiracy', 'https://www.volokh.com/posts/1211556753.shtml']] },
+  { y: 2025, sev: 1, st: 'Cleared', say: 'Said the Quran gives "a wrong Jesus"', by: 'A Christian preacher of 33, in Walsall', law: 'Religiously aggravated harassment', out: 'Not guilty', why: 'Prosecutors offered no evidence, two years after the arrest.', need: ['quran critic', 'preach quran', 'preach muslim'], p: 'religion', src: [['Worthy News', 'https://www.worthynews.com/?p=103017']] },
+  { y: 2022, sev: 1, st: 'Thrown out', say: 'Quoted a Bible verse saying gay people will not inherit the kingdom of God', by: 'A street preacher, to a married lesbian couple in Swindon', law: 'Public Order Act, section 5', out: 'Thrown out', why: 'The couple did not take part in the case.', need: ['gay preach', 'gay sin'], p: 'religion', src: [['Christian Post', 'https://www.christianpost.com/news/uk-drops-christian-street-preachers-hate-speech-charges.html']] },
+  { y: 2010, sev: 3, say: 'Left homemade posters mocking Jesus, the Pope and Islam in an airport prayer room', by: 'An atheist of 59, in Liverpool', law: 'Religiously aggravated harassment, alarm or distress', out: '6 months in prison, suspended', why: 'He did it three times, in a room set aside for prayer. Mocking religion somewhere else might have ended differently.', need: ['stickers faith insult', 'stickers faith critic', 'faith joke'], p: 'religion', src: [['Irish Examiner', 'https://www.irishexaminer.com/world/arid-20118005.html']] },
+
   // Jokes, costumes and mocking the dead
   { y: 2025, sev: 1, st: 'Overturned', say: 'Dressed as the Manchester Arena bomber for Halloween and posted the photos', by: 'A man of 40', law: 'Grossly offensive message', out: 'Convicted, then overturned on appeal', why: 'The Crown Court said it did not reach "grossly offensive".', need: ['arena', 'wear bomb'], p: 'dead', src: [['Free Speech Union', 'https://freespeechunion.org/free-speech-union-helps-overturn-conviction-of-man-who-dressed-as-manchester-arena-bomber/'], ['The first verdict, Stray Ferret', 'https://thestrayferret.co.uk/stories/ripon-man-found-guilty-over-offensive-manchester-arena-bomber-costume']] },
   { y: 2024, sev: 2, say: 'Gestures mocking the Munich air disaster', by: 'A football supporter of 24, at a match', law: 'Public order offence', out: '6-month conditional discharge and a 3-year football ban', why: 'Gestures count the same as words.', need: ['munich'], p: 'dead', src: [['ITV News', 'https://itv.com/news/granada/2024-04-10/football-fan-banned-after-mocking-munich-air-disaster']] },
@@ -349,7 +368,7 @@ const PRINCIPLES = [
   { id: 'gender', need: ['transslur', 'misgender', 'gender', 'trans insult', 'womandef', 'transaway', 'trans transill'], t: 'Sex and gender views', d: 'Saying that sex cannot change, or calling a trans person by the wrong pronoun, has repeatedly been cleared or overturned. Messaging one person again and again to upset them has been convicted.' },
   { id: 'coded', need: ['fourteen', 'n1488', 'whitegen', 'coded', 'bloodhonour', 'whitemild'], t: 'Coded slogans and numbers', d: 'No slogan or number is banned by name in these cases. Courts look at what it stands for and what you did with it, so a code is read as the full phrase. "14 words" and "1488" have featured in convictions, always alongside something else. "White Lives Matter" on a banner was found to be no crime.' },
   { id: 'holocaust', need: ['heil', 'salute', 'holocaust deny', 'holocaust joke', 'holocaust insult', 'jewslur', 'jew conspiracy', 'jew insult', 'jew dehuman', 'nazi jew', 'gasthem'], t: 'Nazi jokes and claims about Jewish people', d: 'Holocaust denial is not a crime by name in the UK. Mocking or denying it has still been convicted as grossly offensive, and calling it satire has not worked.', tip: 'Criticising the Israeli government is political speech. Blaming Jewish people as a group is not treated the same way.' },
-  { id: 'religion', need: ['banislam', 'jewhaters', 'preach muslim', 'muslim insult', 'swear muslim', 'swear religion', 'muslim child', 'muslim out', 'bacon muslim', 'quran insult', 'fire quran', 'gay sin', 'gay stop', 'abortion', 'religion insult'], t: 'Attacking a religion or belief', d: 'England, Wales and Scotland have no blasphemy law. You can mock, reject and insult a religion. The risk rises when it reads as an attack on the people who follow it, and courts have not drawn that line consistently.' },
+  { id: 'religion', need: ['banislam', 'jewhaters', 'preach muslim', 'faith critic', 'faith insult', 'faith joke', 'faith cult', 'swear faith', 'scientology', 'muslim insult', 'swear muslim', 'swear religion', 'muslim child', 'muslim out', 'bacon muslim', 'quran insult', 'fire quran', 'gay sin', 'gay stop', 'abortion', 'religion insult'], t: 'Criticising a religion', d: 'You can reject, mock and insult any religion. The risk rises when it reads as an attack on the people who follow it, and courts have not drawn that line consistently.' },
   { id: 'protest', need: ['palaction', 'plasticine', 'pager', 'support hamas', 'paraglider', 'intifada', 'khaybar', 'hezbollah', 'idf', 'hamas praise'], t: 'Banned groups and protest chants', d: 'Showing support for a banned group is a terrorism offence, even on a sign or a badge. Disputed chants depend on when, where and who was listening.' },
   { id: 'israel', need: ['genocideclaim', 'freepalestine'], t: 'Criticising Israel or the war in Gaza', d: 'This is political speech. In the cases here police got it wrong and apologised. It changes if the words back a banned group or turn on Jewish people.' },
   { id: 'dead', need: ['arena', 'munich', 'helicopter', 'lyrics murdered', 'murdered joke', 'dead joke', 'soldier dead', 'soldier hell', 'soldier kill', 'soldier insult', 'police dead', 'police kill', 'child dead', 'child missing', 'child cancer', 'grenfell', 'hillsborough', 'royal dead', 'notenough'], t: 'Mocking the dead', d: 'Bad taste alone is not a crime. Jokes about a death in the news, seen by people who are grieving, have led to prison more than once.' },
@@ -379,6 +398,26 @@ const BELIEFS = [
   { ok: true, y: 2009, b: 'A moral duty to act on catastrophic climate change', d: 'This was the case that set the test for which beliefs are protected.', lim: 'I found no ruling on the opposite view.', cite: 'Grainger plc v Nicholson [2010] IRLR 4', need: ['climate !deny'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
   { ok: false, y: 2010, b: 'Government conspiracies were behind 9/11 and 7/7', d: 'A tribunal ruled this was not a protected belief.', lim: 'That is about work and equality law. It does not make saying it a crime.', cite: 'Farrell v South Yorkshire Police Authority, ET/2803805/10', need: ['truther'], src: [['Brightmine', 'https://www.brightmine.com/uk/resources/hr-strategy/dei/equality-act-2010-which-non-religious-beliefs-are-protected/']] },
 ];
+/* What the law itself protects, shown beside the results. lim: where it stops, so nobody reads it as a blanket shield. */
+const SHIELDS = [
+  { need: ['faith critic', 'faith insult', 'faith joke', 'faith cult', 'swear faith', 'scientology', 'swear muslim', 'swear religion', 'religion insult', 'quran insult', 'fire quran', 'preach muslim'], t: 'Criticising a religion is protected', d: 'The law on stirring up religious hatred in England and Wales says it cannot be used to restrict "expressions of antipathy, dislike, ridicule, insult or abuse of particular religions". That covers every religion. Scotland has a similar rule. Blasphemy stopped being a crime in England and Wales in 2008 and in Scotland in 2021.', lim: 'It protects attacks on the religion, not abuse of the people who follow it. It is written for that one offence, so public order and messaging laws can still apply. Northern Ireland still has blasphemy on the books, with no known prosecutions.', src: [['Section 29J', 'https://www.legislation.gov.uk/ukpga/1986/64/section/29J/data.html'], ['The Scottish rule', 'https://www.legislation.gov.uk/asp/2021/14/section/9'], ['FactCheckNI on blasphemy', 'https://factcheckni.org/articles/religion-in-ni-is-blasphemy-still-against-the-law-in-northern-ireland/']] },
+  { need: ['gay sin', 'gay preach', 'marriage', 'gay stop'], t: 'Criticising sexual conduct or same-sex marriage is protected', d: 'The law on stirring up hatred over sexual orientation in England and Wales says that discussing or criticising sexual conduct, or marriage between people of the same sex, is not threatening by itself.', lim: 'It is written for that one offence, and it does not cover abuse aimed at a person.', src: [['Section 29JA', 'https://legislation.gov.uk/ukpga/1986/64/part/3A/data.html']] },
+  { need: ['swear politician', 'politician insult', 'swear police', 'police insult', 'royal', 'genocideclaim', 'freepalestine', 'migrants opinion', 'deport', 'gender', 'womandef', 'misgender', 'crt', 'climate', 'zionism', 'abortion', 'whitemild', 'migrants protest', 'coconut'], t: 'Offending people is not a crime', d: 'Prosecutors are told not to charge someone over a message that is only offensive, shocking, rude or satirical, or that gives an unpopular opinion. The bar for a message is "grossly offensive", and even shockingly bad taste is not enough.', lim: 'It still depends on the exact words, who they were sent to and why.', src: [["Prosecutors' guidance", 'https://www.cps.gov.uk/prosecution-guidance/communications-offences']] },
+];
+
+/* The free speech test. The questions come from published law and prosecution guidance and never change with the topic.
+   stop: a yes ends the protection. cue: concepts that would support a yes. flag: concepts that make a no worth checking (cue is used if absent). */
+const CUT = ['violence', 'gun', 'rape', 'bounty', 'pitchforks', 'behead', 'burninhell', 'hopekill', 'civilwar', 'riotcall'], SLUR_IDS = 'nword raceslur jewslur gayslur transslur disslur travslur sectslur'.split(' ');
+const TEST = [
+  { stop: true, q: 'Does it threaten someone, or call for violence?', as: 'it threatens or calls for violence', cue: CUT },
+  { stop: true, q: 'Does it tell someone to seriously hurt or kill themselves?', as: 'it tells someone to hurt themselves', cue: ['selfharm'] },
+  { stop: true, q: 'Does it support a banned terrorist group?', as: 'it supports a banned group', cue: ['support hamas', 'hamas praise', 'support hezbollah', 'palaction', 'paraglider'] },
+  { stop: true, q: 'Does the person know it is false, and mean it to cause real harm?', n: 'Being wrong does not count. They have to know.' },
+  { stop: true, q: 'Is it threatening, abusive or insulting about a race, and meant or likely to stir up hatred?', n: 'For religion or sexual orientation the bar is higher. It has to be threatening, and meant to stir up hatred.', as: 'it could stir up racial hatred', cue: ['group', 'dehuman', 'goback', 'coded', 'whitegen', 'fourteen', 'n1488', 'monkey', 'coconut', 'bloodhonour', ...CUT], flag: ['group dehuman', 'n1488', 'fourteen', 'group monkey'] },
+  { q: 'Is it sent to one person to cause them distress, or again and again?', n: 'Someone coming across it and being upset is not the same.' },
+  { q: 'Is it grossly offensive, and not just offensive?', n: 'Prosecutors are told that rude, shocking, satirical or unpopular is not enough, and neither is very bad taste.', as: 'a slur was treated as grossly offensive', flag: SLUR_IDS },
+];
+
 // A protected belief says nothing useful once the words are a threat, a slur or an instruction to self-harm.
 const NOT_BELIEF = ['violence', 'selfharm', 'rape', 'swear', ...'nword raceslur jewslur gayslur transslur disslur travslur sectslur'.split(' ')];
 
@@ -445,7 +484,9 @@ const CONCEPTS = {
   gay: word('gays?|homosexual\\w*|lesbian\\w*|queers?|lgbt\\w*|pride'),
   transill: word('ment(al|ally) (\\w+ )?(ill|illness|illnesses|disorders?|sick|sickness|unwell|unstable|health (issue|problem|condition|disorder)s?)|delusion(s|al)?|psychotic|psychosis|insane|disorders?'),
   vegan: word('vegans?|veganism'), climate: word('climate (change|crisis|emergency)|global warming|net zero'), crt: word('critical race theory|white privilege|systemic racism|identity politics'),
-  zionism: word('anti.?zionis\\w*|zionism'), truther: word('9/11|7/7|inside job'), marriage: word('same.?sex marriage|gay marriage|marriage is (only )?(between|for)'), islamview: word('islam|quran|sharia|muhammad'), critic: word('problematic|incompatible|violent|violence|oppress\\w*|misogynist\\w*|dangerous|backwards?|regressive|criticis\\w*|false|wrong|sexist|barbaric|not a race|reform\\w*|evil|threat|bad'),
+  zionism: word('anti.?zionis\\w*|zionism'), truther: word('9/11|7/7|inside job'), marriage: word('same.?sex marriage|gay marriage|marriage is (only )?(between|for)'), scientology: word('scientolog\\w*'), cult: word('cults?'),
+  faith: word('religions?|christianity|the (catholic )?church|catholicism|the pope|jesus|the bible|mormonism|scientology|jehovah\\S* witness(es)?|hinduism|sikhism|buddhism|judaism|the torah|islam|the quran|quran|koran|sharia|muhamm?[ae]d|god (is|does|did|never)\\S*|allah|faith schools?'),
+  islamview: word('islam|quran|sharia|muhammad'), critic: word('problematic|incompatible|violent|violence|oppress\\w*|nonsense|fairy ?tales?|made up|superstition\\w*|outdated|hypocri\\w*|fake|myths?|lies?|not real|does\\S*t exist|misogynist\\w*|dangerous|backwards?|regressive|criticis\\w*|false|wrong|sexist|barbaric|not a race|reform\\w*|evil|threat|bad'),
   trans: word('trans(gender|sexual)?|trans ?(women|woman|men|man)|transwomen|transwoman'),
   terf: word('terfs?|gender critical'),
   misgender: word('man in a dress|men in dresses|(is|are|\'?s|\'?re|still|always) (really |actually |just |all )?(a )?(bloke|man|men|biological (male|man|men)s?)|biological (male|man)s?|he\'?s a man|she is a he|trans.?(women|woman) (are|is)( \\w+)? (men|man|male)|not (a )?(real )?(women|woman)|pig in a wig|trans.identified'),
@@ -617,7 +658,8 @@ function search(text) {
   }
   const by = (a, b) => b.score - a.score;
   const beliefs = NOT_BELIEF.some((c) => found.has(c)) ? [] : BELIEFS.filter((b) => b.need.some((n) => met(n, found))).slice(0, 3);
-  return { found, beliefs, exact: new Set(close.filter((x) => x.quoted && x.c.say.includes('"')).map((x) => x.c)), acts: acts.slice(0, 1), vague: needsWords(text, found), principles: principles.slice(0, 2), who: WHO.filter((w) => w.need.some((n) => met(n, found))).slice(0, 2), close: both(close.sort(by), 5), related: both(related.sort(by), 3) };
+  const shields = NOT_BELIEF.filter((c) => c !== 'swear').some((c) => found.has(c)) && !found.has('quran') ? [] : SHIELDS.filter((b) => b.need.some((n) => met(n, found))).slice(0, 2);
+  return { found, beliefs, shields, exact: new Set(close.filter((x) => x.quoted && x.c.say.includes('"')).map((x) => x.c)), acts: acts.slice(0, 1), vague: needsWords(text, found), principles: principles.slice(0, 2), who: WHO.filter((w) => w.need.some((n) => met(n, found))).slice(0, 2), close: both(close.sort(by), 5), related: both(related.sort(by), 3) };
 }
 
 /* --------------------------------------------------------------- display */
@@ -625,7 +667,7 @@ const LEVELS = [
   ['No crime', 'No crime found'], ['Dropped or cleared', 'Arrested or charged, then dropped, cleared or overturned'], ['Fine or order', 'Fine, discharge or community order'],
   ['Suspen\u00added', 'Suspended prison sentence'], ['Under a year', 'Under a year in prison'], ['A year or more', 'A year or more in prison'],
 ];
-const TRIES = ['Burn the migrant hotels', 'The n word', 'He is a man in a dress', 'My flight is cancelled, I will blow the airport up', 'Not my King', 'Coconut', 'The 14 words', 'Sex cannot be changed', 'Printing stickers that say Ban Islam', 'Deport them all'];
+const TRIES = ['Burn the migrant hotels', 'The n word', 'He is a man in a dress', 'My flight is cancelled, I will blow the airport up', 'Not my King', 'Coconut', 'The 14 words', 'Sex cannot be changed', 'Religion is a fairy tale', 'Printing stickers that say Ban Islam', 'Deport them all'];
 const $ = (id) => document.getElementById(id);
 function el(tag, props, ...kids) {
   const n = document.createElement(tag);
@@ -684,11 +726,46 @@ const SERIOUS = new Set(['incite', 'threat', 'selfharm']);
 function heading(title, note) { return [el('h2', { textContent: title }), note ? el('p', { className: 'soft', textContent: note }) : null].filter(Boolean); }
 
 const VIEWS = [['All', () => true], ['Could help you', helps], ['Warnings', (c) => !helps(c)]];
-let view = 0;
+let view = 0, banning = false;
+
+/* Draws the test. In "should be banned" mode it leads the page; otherwise it is folded away under the results. */
+function showTest(found) {
+  const box = $('test'), answers = TEST.map(() => null), verdict = el('div', { className: 'result-box', role: 'status' });
+  const any = (list) => list.some((c) => met(c, found)), saw = (q) => !q.cue || any(q.cue);
+  const update = () => {
+    const left = answers.filter((a) => a === null).length, yes = TEST.filter((q, i) => answers[i] === 'Yes'), unsure = answers.includes('Not sure');
+    const stopped = yes.filter((q) => q.stop && saw(q)), unseen = yes.filter((q) => q.stop && !saw(q));
+    // Something the words contain that the answers say is not there.
+    const missed = TEST.filter((q, i) => answers[i] === 'No' && (q.flag || q.cue) && any(q.flag || q.cue));
+    const say = (big, ...rest) => verdict.replaceChildren(el('p', { className: 'big', textContent: big }), ...rest.filter(Boolean).map((t) => el('p', { textContent: t })));
+    const check = unseen.length ? `You said ${unseen.map((q) => q.as).join(', and ')}, but I could not find that in the words. Which part says it?` : missed.length ? `Check your answers. The words look like cases here where ${missed.map((q) => q.as).join(', and ')}.` : null;
+    if (stopped.length) say('This is where free speech stops.', 'On your answers, this could be a crime. The cases below show how that has gone.', check);
+    else if (left) say(`${left} ${left === 1 ? 'question' : 'questions'} left.`, 'The questions are the same whatever the topic and whoever is asking.', check);
+    else if (check) say('The answers and the words do not match yet.', check);
+    else if (yes.length || unsure) say('The law could go either way.', 'Courts have to weigh these points case by case, so nobody can promise it is safe or that it is a crime.');
+    else say('On your answers, this is free speech.', 'None of the published tests makes it a crime. The right to free expression covers words that offend, shock or disturb.', 'Now swap it round. Would you give the same answers if the other side said it? The law asks the same questions either way.');
+  };
+  const rows = TEST.map((q, i) => {
+    const group = el('div', { className: 'tries' }, ...['Yes', 'No', 'Not sure'].map((a) => el('button', { type: 'button', textContent: a, 'aria-pressed': 'false', onclick: (e) => { answers[i] = a; for (const b of group.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); update(); } })));
+    return el('fieldset', {}, el('legend', { textContent: q.q }), q.n ? el('p', { className: 'soft', textContent: q.n }) : null, group);
+  });
+  const body = [el('p', { className: 'soft' }, 'Seven questions taken from ', el('a', { href: 'https://www.cps.gov.uk/prosecution-guidance/communications-offences', target: '_blank', rel: 'noopener noreferrer', textContent: 'the prosecutors\u2019 guidance on messages' }), ', ', el('a', { href: 'https://www.cps.gov.uk/node/17352', target: '_blank', rel: 'noopener noreferrer', textContent: 'their guidance on hatred' }), ' and the laws listed below. They cover England and Wales.'), ...rows, verdict];
+  update();
+  box.replaceChildren(...(banning ? [el('h2', { textContent: 'Is it free speech? Take the test' }), ...body] : [el('details', {}, el('summary', { textContent: 'Take the free speech test' }), ...body)]));
+  (banning ? $('result') : $('cases')).before(box);
+  box.hidden = false;
+}
+
+function setMode(ban) {
+  banning = ban;
+  $('mode-say').setAttribute('aria-pressed', String(!ban)); $('mode-ban').setAttribute('aria-pressed', String(ban));
+  $('boxlabel').textContent = ban ? 'What do you think should be banned?' : 'What are you about to post?';
+  render();
+}
 
 function render() {
   const text = $('box').value.trim(), result = $('result'), cases = $('cases');
-  $('clear').hidden = !text; $('tries').hidden = !!text;
+  $('clear').hidden = !text; $('tries').hidden = !!text; $('test').hidden = true;
   if (text.length < 3 && text !== '88') {
     result.hidden = true;
     const list = CASES.filter(VIEWS[view][1]).sort((a, b) => b.y - a.y || a.i - b.i);
@@ -705,13 +782,16 @@ function render() {
     if (actNotes.length) out.push(el('div', { className: 'notes' }, ...actNotes));
     result.replaceChildren(...out); result.hidden = false; cases.replaceChildren(); return;
   }
-  if (!shown.length && !r.principles.length && !r.beliefs.length) {
+  showTest(r.found);
+  if (!shown.length && !r.principles.length && !r.beliefs.length && !r.shields.length) {
     out.push(el('p', { className: 'headline', textContent: 'No case here matches that.' }), el('p', { textContent: 'This is a small collection, so no match does not mean no risk. Ordinary opinions, criticism and bad jokes are usually lawful.' }));
     if (actNotes.length && r.found.has('graffiti')) out.push(el('div', { className: 'notes' }, ...actNotes));
     result.replaceChildren(...out); result.hidden = false; cases.replaceChildren(); return;
   }
+  if (!shown.length && !r.beliefs.length && r.shields.length) out.push(el('p', { className: 'headline', textContent: 'No criminal case here matches that.' }));
   if (shown.length) out.push(el('p', { className: 'headline', textContent: r.close.length || SERIOUS.has(r.principles[0].id) ? headline(shown, !!r.close.length) : 'No close match, but the idea has come up before.' }), strip(shown), el('p', { className: 'soft', textContent: `${shown.length === 1 ? 'The dot is the closest case' : `Each dot is one of the ${shown.length} closest cases`} below. This shows what happened to them, not what will happen to you.` }));
   else if (r.beliefs.length) out.push(el('p', { className: 'headline', textContent: 'No criminal case here matches that, but courts have ruled on the belief.' }));
+  r.shields.forEach((b) => out.push(el('div', { className: 'shield' }, el('h2', { textContent: b.t }), el('p', { textContent: b.d }), line('Where it stops:', b.lim), el('p', { className: 'links' }, ...b.src.map(([t, u]) => el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', textContent: t }))))));
   if (r.beliefs.length) out.push(el('div', { className: 'beliefs' }, ...[el('h2', { textContent: 'Is the belief protected?' }), r.found.has('transill') && r.found.has('trans') ? el('p', {}, el('strong', { textContent: 'I found no ruling on that exact claim. ' }), 'The World Health Organization ', el('a', { href: 'https://www.who.int/standards/classifications/frequently-asked-questions/gender-incongruence-and-transgender-health-in-the-icd', target: '_blank', rel: 'noopener noreferrer', textContent: 'does not class being trans as a mental disorder' }), '. A belief does not have to be right to be protected.') : null, el('p', { className: 'soft', textContent: 'These rulings are about work and equality law. A protected belief means you cannot be treated worse just for holding it or saying it reasonably. It does not stop a prosecution if the words are abusive or aimed at someone.' }), el('ol', {}, ...r.beliefs.map(beliefRow))].filter(Boolean)));
   const notes = r.principles.map((p) => el('div', {}, el('h2', { textContent: p.t }), el('p', { textContent: p.d }), p.tip ? el('p', { className: 'soft', textContent: p.tip }) : null));
   notes.push(...actNotes);
@@ -728,13 +808,14 @@ function render() {
   const warn = side('warnings', 'Cases to be careful of', 'These ended in a conviction, or are not finished.', (c) => !helps(c));
   const help = side('helped', 'Cases that could help you', 'These were dropped, cleared, overturned or found to be no crime. Some people still went through an arrest or a trial first.', helps);
   // Whichever side has the closer match goes first.
-  const first = shown.length && helps(shown[0]) ? [help, warn] : [warn, help];
+  const first = banning || (shown.length && helps(shown[0])) ? [help, warn] : [warn, help];
   if (warn && help) result.querySelector('.strip').after(el('p', { className: 'jump' }, ...first.map((n) => el('a', { href: '#' + n.id, textContent: `${n.querySelectorAll('.case').length} ${n === help ? 'that could help' : 'to be careful of'}` }))));
   cases.replaceChildren(...first.filter(Boolean));
 }
 
 let timer;
 $('box').addEventListener('input', () => { const b = $('box'); b.style.height = 'auto'; b.style.height = b.scrollHeight + 4 + 'px'; clearTimeout(timer); timer = setTimeout(render, 120); });
+$('mode-say').addEventListener('click', () => setMode(false)); $('mode-ban').addEventListener('click', () => setMode(true));
 $('clear').addEventListener('click', () => { $('box').value = ''; $('box').style.height = ''; render(); $('box').focus(); });
 $('trylist').append(...TRIES.map((t) => el('li', {}, el('button', { type: 'button', textContent: t, onclick: () => { $('box').value = t; render(); $('box').focus({ preventScroll: true }); } }))));
 $('count').textContent = CASES.length;
