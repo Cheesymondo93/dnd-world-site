@@ -351,6 +351,9 @@ body.has-timers { padding-bottom: var(--timers-h, 120px); }
  * One entry per recipe. Newest go at the TOP of the list.
  *   id          url-safe slug, also the picture file name
  *   emoji       optional; shown when there is no picture (defaults to the meal type's)
+ *   whole       true if it uses only meat, fish, eggs, fruit and veg (plus herbs, spices,
+ *               salt and water) with no oil, butter, dairy, grains, pulses or sugar;
+ *               shown under the "Whole food" chip
  *   added       date added (YYYY-MM-DD), used for "Newest first"
  *   meals       one or more MEAL_TYPES ids
  *   minutes     rough total time, used for "Quickest first" (null if unknown)
@@ -403,6 +406,1192 @@ body.has-timers { padding-bottom: var(--timers-h, 120px); }
  * ============================================================================
  */
 const RECIPES = [
+  {
+    id: 'veg-packed-omelette',
+    title: 'Veg-Packed Omelette (No Oil)',
+    short: 'Omelette',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍳',
+    meals: ['breakfast', 'lunch'],
+    tags: ['whole food', 'no oil', 'eggs', 'spinach', 'mushrooms', 'quick', 'high protein', 'gluten free', 'dairy free'],
+    minutes: 12,
+    serves: '1',
+    feeds: 1,
+    summary: 'Three eggs folded around mushrooms, spinach and tomato, all cooked in a dry non-stick pan with a splash of water instead of oil.',
+    ingredients: [
+      { qty: '3', item: 'eggs' },
+      { qty: '4', item: 'mushrooms', note: 'sliced' },
+      { qty: '1 handful', item: 'spinach' },
+      { qty: '4', item: 'cherry tomatoes', note: 'quartered' },
+      { qty: '2', item: 'spring onions', note: 'sliced' },
+      { item: 'Fresh chives or parsley', note: 'chopped' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat a non-stick frying pan over a medium heat. Add the mushrooms and 2 tbsp of water and cook for 3 to 4 minutes, until the water has gone and the mushrooms are browning.',
+      'Add the spring onions, tomatoes and spinach and stir for 1 minute, until the spinach wilts. Tip everything onto a plate.',
+      'Beat the eggs with the herbs, a pinch of salt and plenty of pepper.',
+      'Turn the heat to medium-low and pour the eggs into the pan. As the edges set, push them to the middle with a spatula and tilt the pan so raw egg runs underneath.',
+      'When the top is nearly set but still a little glossy, spoon the veg over one half.',
+      'Fold the omelette over, cook for 30 seconds more and slide it onto the plate.'
+    ],
+    notes: [
+      'A good non-stick pan is what makes this work without oil. If it starts to stick, add a teaspoon of water around the edge rather than oil.',
+      'Any soft veg works: peppers, courgette, kale or leftover roast veg.'
+    ]
+  },
+  {
+    id: 'shakshuka-no-oil',
+    title: 'Shakshuka (Eggs in Spiced Tomato and Pepper Sauce)',
+    short: 'Shakshuka',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍅',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    tags: ['whole food', 'no oil', 'eggs', 'tomato', 'peppers', 'one pan', 'gluten free', 'dairy free'],
+    minutes: 30,
+    serves: '2',
+    feeds: 2,
+    summary: 'Eggs poached in a smoky tomato and red pepper sauce. The onion and peppers soften in water rather than oil.',
+    ingredients: [
+      { qty: '1', item: 'onion', note: 'sliced' },
+      { qty: '2', item: 'red peppers', note: 'sliced' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '1 tsp', item: 'ground cumin' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '½ tsp', item: 'chilli flakes', note: 'optional' },
+      { qty: '1 tin (400 g)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { qty: '4', item: 'eggs' },
+      { item: 'Fresh coriander or parsley', note: 'to serve' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Put the onion, peppers and 4 tbsp of water in a wide frying pan with a lid. Cover and cook over a medium heat for 8 minutes, stirring now and then. Add another splash of water if it dries out.',
+      'Take the lid off, add the garlic, cumin, paprika and chilli, and stir for 1 minute.',
+      'Add the tomatoes and a pinch of salt. Simmer for 10 minutes until thick.',
+      'Make 4 dips in the sauce and crack an egg into each. Cover and cook gently for 5 to 7 minutes, until the whites are set and the yolks still soft.',
+      'Scatter with herbs and pepper and serve from the pan.'
+    ],
+    notes: [
+      'For firm yolks, cook for 8 to 10 minutes with the lid on.',
+      'Spinach or kale stirred into the sauce before the eggs makes it go further.'
+    ]
+  },
+  {
+    id: 'sweet-potato-hash-eggs',
+    title: 'Sweet Potato Hash with Eggs',
+    short: 'Sweet potato hash',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍠',
+    meals: ['breakfast', 'lunch'],
+    tags: ['whole food', 'no oil', 'eggs', 'sweet potato', 'peppers', 'air fryer', 'gluten free', 'dairy free'],
+    minutes: 30,
+    serves: '2',
+    feeds: 2,
+    summary: 'Diced sweet potato, pepper and red onion crisped in the oven or air fryer without oil, topped with eggs.',
+    ingredients: [
+      { qty: '2 medium', item: 'sweet potatoes', note: 'in 1.5 cm cubes, skin on' },
+      { qty: '1', item: 'red pepper', note: 'diced' },
+      { qty: '1', item: 'red onion', note: 'diced' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '½ tsp', item: 'garlic powder' },
+      { qty: '4', item: 'eggs' },
+      { item: 'Spring onions or chives', note: 'to serve' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan, or the air fryer to 200°C.',
+      'Toss the sweet potato, pepper and onion with the paprika, garlic powder, salt, pepper and 1 tbsp of water so the spices stick.',
+      'Spread in one layer on a tray lined with baking paper, or in the air fryer basket. Roast for 20 to 25 minutes (air fryer 15 to 18), shaking halfway, until soft and browned at the edges.',
+      'Meanwhile, poach or fry the eggs (a dry non-stick pan with a lid and a splash of water steams them nicely).',
+      'Pile the hash onto plates, top with the eggs and scatter with spring onions.'
+    ],
+    notes: [
+      'Without oil the cubes brown but won\'t go glassy-crisp. One layer with space between the pieces is what helps most.',
+      'For the oven, you can make 4 dips in the hash after 20 minutes, crack in the eggs and bake for 6 to 8 more minutes.'
+    ]
+  },
+  {
+    id: 'banana-egg-pancakes',
+    title: 'Two-Ingredient Banana Pancakes',
+    short: 'Banana pancakes',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥞',
+    meals: ['breakfast', 'dessert'],
+    tags: ['whole food', 'no oil', 'eggs', 'banana', 'berries', 'quick', 'no added sugar', 'gluten free', 'dairy free'],
+    minutes: 15,
+    serves: '1 (about 6 small pancakes)',
+    feeds: 1,
+    summary: 'A ripe banana mashed with two eggs makes soft, sweet little pancakes with no flour, sugar or oil.',
+    ingredients: [
+      { qty: '1 large', item: 'very ripe banana', note: 'with brown spots' },
+      { qty: '2', item: 'eggs' },
+      { qty: '¼ tsp', item: 'ground cinnamon', note: 'optional' },
+      { qty: '1 handful', item: 'berries', note: 'to serve' }
+    ],
+    steps: [
+      'Mash the banana until almost smooth, then beat in the eggs and cinnamon. A stick blender makes it smoothest.',
+      'Heat a non-stick frying pan over a medium-low heat. These burn easily, so keep it gentle.',
+      'Spoon in 2 tbsp of batter per pancake, keeping them small (about 8 cm) so they are easy to flip.',
+      'Cook for about 1½ minutes, until the edges look set and bubbles appear, then flip carefully and cook for 1 minute more.',
+      'Serve with the berries.'
+    ],
+    notes: [
+      'They are softer and more delicate than flour pancakes, so small ones flip best.',
+      'Warm a handful of frozen berries in a pan for 3 minutes to make a quick sauce.'
+    ]
+  },
+  {
+    id: 'smoked-salmon-scrambled-eggs',
+    title: 'Smoked Salmon Scrambled Eggs',
+    short: 'Salmon eggs',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🐟',
+    meals: ['breakfast'],
+    tags: ['whole food', 'no oil', 'eggs', 'salmon', 'fish', 'quick', 'high protein', 'gluten free', 'dairy free'],
+    minutes: 8,
+    serves: '1',
+    feeds: 1,
+    summary: 'Soft, slow scrambled eggs made without butter or milk, folded with smoked salmon, chives and lemon.',
+    ingredients: [
+      { qty: '3', item: 'eggs' },
+      { qty: '50 g', item: 'smoked salmon', note: 'torn into strips' },
+      { qty: '1 tbsp', item: 'chives', note: 'snipped' },
+      { qty: '¼', item: 'lemon', note: 'zest and a squeeze' },
+      { item: 'Black pepper' },
+      { item: 'Spinach or cherry tomatoes', note: 'to serve, optional' }
+    ],
+    steps: [
+      'Beat the eggs with 1 tbsp of water and plenty of pepper. Skip the salt: the salmon is salty.',
+      'Pour into a cold non-stick pan and set it over a low heat.',
+      'Stir slowly with a spatula, scraping the bottom, for 3 to 4 minutes. Take the pan off the heat for a few seconds whenever it starts to set too fast.',
+      'When the eggs are softly set but still a little wet, take them off the heat and fold in the salmon, chives and lemon zest. They keep cooking in the pan.',
+      'Serve with a squeeze of lemon, and spinach wilted in the hot pan if you like.'
+    ],
+    notes: [
+      'Starting from a cold pan and low heat gives creamy eggs without any butter or milk.'
+    ]
+  },
+  {
+    id: 'chicken-vegetable-soup',
+    title: 'Chicken and Vegetable Soup',
+    short: 'Chicken soup',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍲',
+    meals: ['lunch', 'dinner'],
+    tags: ['whole food', 'no oil', 'chicken', 'soup', 'carrot', 'leek', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 60,
+    serves: '4 big bowls',
+    feeds: 4,
+    summary: 'Chicken thighs simmered in water with carrots, celery, leek and herbs make their own broth. Nothing is fried first.',
+    ingredients: [
+      { qty: '6', item: 'boneless, skinless chicken thighs', note: 'about 600 g' },
+      { qty: '1', item: 'onion', note: 'diced' },
+      { qty: '3', item: 'carrots', note: 'diced' },
+      { qty: '3 sticks', item: 'celery', note: 'sliced' },
+      { qty: '1', item: 'leek', note: 'sliced and washed' },
+      { qty: '3 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '2', item: 'bay leaves' },
+      { qty: '4 sprigs', item: 'thyme', note: 'or 1 tsp dried' },
+      { qty: '1.5 litres', item: 'water' },
+      { qty: '2 handfuls', item: 'kale or spinach' },
+      { item: 'Fresh parsley', note: 'chopped, to serve' },
+      { qty: '½', item: 'lemon' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Put everything except the kale, parsley and lemon in a large pot with 1 tsp of salt. Bring to the boil.',
+      'Turn down, cover and simmer gently for 30 minutes.',
+      'Lift out the chicken and shred it with two forks. Cut one open to check: it should be white all the way through with no pink.',
+      'Fish out the bay leaves and thyme stalks. Put the chicken back with the kale and simmer for 5 minutes.',
+      'Season well with salt, pepper and a squeeze of lemon, and scatter with parsley.'
+    ],
+    notes: [
+      'With no fat or stock cube, salt and the lemon do a lot of the work, so taste and season properly at the end.',
+      'Diced potato or swede added with the carrots makes it heartier.',
+      'Keeps 3 days in the fridge or 3 months in the freezer.'
+    ]
+  },
+  {
+    id: 'tuna-apple-lettuce-cups',
+    title: 'Crunchy Tuna and Apple Lettuce Cups',
+    short: 'Tuna cups',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥬',
+    meals: ['lunch', 'snack'],
+    tags: ['whole food', 'no oil', 'tuna', 'fish', 'apple', 'no cook', 'quick', 'high protein', 'gluten free', 'dairy free'],
+    minutes: 10,
+    serves: '2',
+    feeds: 2,
+    summary: 'Tuna with apple, celery, cucumber and red onion, dressed with lemon and mashed avocado instead of mayonnaise, in crisp lettuce leaves.',
+    ingredients: [
+      { qty: '2 tins (145 g each)', item: 'tuna in spring water', note: 'drained' },
+      { qty: '1', item: 'apple', note: 'finely diced' },
+      { qty: '2 sticks', item: 'celery', note: 'finely diced' },
+      { qty: '¼', item: 'cucumber', note: 'finely diced' },
+      { qty: '¼', item: 'red onion', note: 'very finely chopped' },
+      { qty: '½', item: 'ripe avocado' },
+      { qty: '½', item: 'lemon', note: 'juice' },
+      { item: 'Fresh dill or parsley', note: 'chopped' },
+      { qty: '1', item: 'little gem or romaine lettuce', note: 'leaves separated' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Mash the avocado with the lemon juice, a pinch of salt and plenty of pepper.',
+      'Flake in the tuna and stir in the apple, celery, cucumber, onion and herbs.',
+      'Spoon into the lettuce leaves and eat with your hands.'
+    ],
+    notes: [
+      'Buy tuna in spring water or brine, not in oil.',
+      'Keeps in the fridge for a day; add the apple just before eating so it stays crisp.'
+    ]
+  },
+  {
+    id: 'roasted-tomato-pepper-soup',
+    title: 'Roasted Tomato and Red Pepper Soup',
+    short: 'Tomato soup',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🫑',
+    meals: ['lunch', 'side'],
+    tags: ['whole food', 'no oil', 'soup', 'tomato', 'peppers', 'vegan', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 45,
+    serves: '4',
+    feeds: 4,
+    summary: 'Tomatoes, red peppers, onion and garlic roasted on baking paper until sweet and charred, then blended with water and basil.',
+    ingredients: [
+      { qty: '1 kg', item: 'ripe tomatoes', note: 'halved' },
+      { qty: '3', item: 'red peppers', note: 'in large pieces' },
+      { qty: '1', item: 'red onion', note: 'quartered' },
+      { qty: '1 bulb', item: 'garlic', note: 'cloves left whole in their skins' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '500 ml', item: 'water', note: 'hot' },
+      { item: 'Fresh basil', note: 'a handful' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan and line a large tray with baking paper.',
+      'Spread the tomatoes (cut side up), peppers, onion and garlic on the tray. Sprinkle with paprika, salt and pepper.',
+      'Roast for 35 minutes, until soft and charred at the edges.',
+      'Squeeze the garlic out of its skins into a blender or pan. Add everything from the tray, including the juices, the hot water and the basil.',
+      'Blend until smooth. Add more water if you want it thinner, season and serve.'
+    ],
+    notes: [
+      'A pinch of chilli or a squeeze of lemon lifts it if the tomatoes are not very sweet.'
+    ]
+  },
+  {
+    id: 'prawn-mango-lettuce-cups',
+    title: 'Prawn, Mango and Lime Lettuce Cups',
+    short: 'Prawn cups',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🦐',
+    meals: ['lunch', 'snack'],
+    tags: ['whole food', 'no oil', 'prawns', 'fish', 'mango', 'no cook', 'quick', 'gluten free', 'dairy free'],
+    minutes: 10,
+    serves: '2',
+    feeds: 2,
+    summary: 'Cooked prawns tossed with mango, cucumber, chilli, lime and coriander, served in lettuce leaves.',
+    ingredients: [
+      { qty: '250 g', item: 'cooked king prawns' },
+      { qty: '1', item: 'ripe mango', note: 'diced' },
+      { qty: '½', item: 'cucumber', note: 'diced' },
+      { qty: '1', item: 'red chilli', note: 'finely chopped' },
+      { qty: '2', item: 'spring onions', note: 'sliced' },
+      { qty: '2', item: 'limes', note: 'juice' },
+      { item: 'Fresh coriander and mint', note: 'a handful, chopped' },
+      { qty: '1', item: 'little gem lettuce', note: 'leaves separated' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Mix the prawns, mango, cucumber, chilli, spring onions and herbs.',
+      'Squeeze over the lime juice, add a pinch of salt and toss.',
+      'Spoon into lettuce leaves and serve straight away.'
+    ],
+    notes: [
+      'Half a diced avocado makes it more filling.'
+    ]
+  },
+  {
+    id: 'lemon-herb-chicken-traybake',
+    title: 'Lemon and Herb Chicken Traybake',
+    short: 'Chicken traybake',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍗',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'chicken', 'potatoes', 'peppers', 'one tray', 'gluten free', 'dairy free'],
+    minutes: 55,
+    serves: '4',
+    feeds: 4,
+    summary: 'Chicken thighs roasted on top of potatoes, peppers and red onion. The fat from the chicken skin bastes the veg, so no oil is needed.',
+    ingredients: [
+      { qty: '8', item: 'bone-in, skin-on chicken thighs' },
+      { qty: '750 g', item: 'baby potatoes', note: 'halved' },
+      { qty: '2', item: 'red peppers', note: 'in chunks' },
+      { qty: '2', item: 'red onions', note: 'in wedges' },
+      { qty: '1 bulb', item: 'garlic', note: 'cloves left whole in their skins' },
+      { qty: '2', item: 'lemons', note: '1 zested and juiced, 1 in wedges' },
+      { qty: '3 sprigs', item: 'rosemary' },
+      { qty: '1 tsp', item: 'dried oregano' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan.',
+      'Spread the potatoes, peppers, onions, garlic and lemon wedges in a large roasting tin. Season with salt and pepper.',
+      'Rub the chicken with the lemon zest, oregano, salt and pepper. Sit it skin side up on top of the veg, tuck in the rosemary and pour the lemon juice over.',
+      'Roast for 45 to 50 minutes, until the skin is golden and crisp and the potatoes are tender.',
+      'Check the chicken: cut into the thickest one by the bone. The juices should run clear with no pink.',
+      'Squeeze the roasted garlic out of its skins over everything and serve with the tin juices.'
+    ],
+    notes: [
+      'For leaner, take the skin off and add 4 tbsp of water to the tin instead, then cover with foil for the first 25 minutes.'
+    ]
+  },
+  {
+    id: 'salmon-asparagus-parcels',
+    title: 'Salmon and Asparagus Parcels',
+    short: 'Salmon parcels',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🐟',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'salmon', 'fish', 'asparagus', 'quick', 'high protein', 'gluten free', 'dairy free'],
+    minutes: 25,
+    serves: '2',
+    feeds: 2,
+    summary: 'Salmon steamed in a baking paper parcel on asparagus and cherry tomatoes with lemon, garlic and dill. Its own juices make the sauce.',
+    ingredients: [
+      { qty: '2', item: 'salmon fillets' },
+      { qty: '1 bunch', item: 'asparagus', note: 'woody ends snapped off' },
+      { qty: '10', item: 'cherry tomatoes', note: 'halved' },
+      { qty: '1', item: 'lemon', note: 'sliced' },
+      { qty: '1 clove', item: 'garlic', note: 'thinly sliced' },
+      { item: 'Fresh dill or parsley' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan. Cut two large squares of baking paper.',
+      'Lay the asparagus and tomatoes in the middle of each square and season.',
+      'Put a salmon fillet on top with the garlic, lemon slices and herbs. Season.',
+      'Fold the paper over and crimp the edges tightly so no steam escapes. Put the parcels on a tray.',
+      'Bake for 15 minutes. The salmon is done when it flakes easily and is opaque in the middle.',
+      'Open the parcels at the table and spoon the juices over.'
+    ],
+    notes: [
+      'Green beans, courgette ribbons or tenderstem broccoli all work in place of asparagus.',
+      'Thick fillets may need 18 minutes.'
+    ]
+  },
+  {
+    id: 'beef-chilli-sweet-potato',
+    title: 'Beef and Pepper Chilli in Jacket Sweet Potatoes',
+    short: 'Beef chilli',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🌶️',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'beef', 'mince', 'sweet potato', 'peppers', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 60,
+    serves: '4',
+    feeds: 4,
+    summary: 'Lean beef mince browned in its own fat, then simmered with peppers, tomatoes and spices. Extra veg replaces the beans, and it is served in baked sweet potatoes.',
+    ingredients: [
+      { group: 'Chilli' },
+      { qty: '500 g', item: 'lean beef mince', note: '5% fat' },
+      { qty: '1', item: 'onion', note: 'diced' },
+      { qty: '2', item: 'peppers', note: 'any colour, diced' },
+      { qty: '1', item: 'courgette', note: 'diced' },
+      { qty: '1', item: 'carrot', note: 'grated' },
+      { qty: '3 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '2 tsp', item: 'ground cumin' },
+      { qty: '2 tsp', item: 'smoked paprika' },
+      { qty: '1 tsp', item: 'dried oregano' },
+      { qty: '½–1 tsp', item: 'chilli powder or flakes' },
+      { qty: '2 tins (400 g each)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { group: 'To serve' },
+      { qty: '4', item: 'sweet potatoes' },
+      { item: 'Fresh coriander, lime wedges, sliced spring onion and diced avocado' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan. Prick the sweet potatoes, put them on a tray and bake for 45 to 55 minutes, until soft right through.',
+      'Meanwhile, put the mince in a large dry pan over a medium-high heat. Break it up and leave it to brown for 6 to 8 minutes. The meat gives off enough fat to fry itself.',
+      'Add the onion, peppers, courgette, carrot and garlic with a splash of water. Cook for 5 minutes, stirring.',
+      'Stir in the spices for 1 minute, then add the tomatoes, half a tin of water and 1 tsp of salt.',
+      'Simmer, half covered, for 30 minutes until thick. Season to taste.',
+      'Split the sweet potatoes, spoon in the chilli and top with coriander, spring onion, avocado and a squeeze of lime.'
+    ],
+    notes: [
+      'Speed up the potatoes: microwave for 8 to 10 minutes, then roast for 15 to crisp the skins.',
+      'Freezes for 3 months without the potatoes.'
+    ]
+  },
+  {
+    id: 'cod-tomato-pepper-stew',
+    title: 'Cod in Tomato and Pepper Sauce',
+    short: 'Cod stew',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🐠',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'cod', 'fish', 'tomato', 'peppers', 'one pan', 'quick', 'gluten free', 'dairy free'],
+    minutes: 30,
+    serves: '2',
+    feeds: 2,
+    summary: 'Chunky white fish poached in a garlicky tomato, pepper and courgette sauce with lemon and parsley.',
+    ingredients: [
+      { qty: '2', item: 'cod or other white fish fillets', note: 'about 300 g' },
+      { qty: '1', item: 'onion', note: 'sliced' },
+      { qty: '1', item: 'red pepper', note: 'sliced' },
+      { qty: '1', item: 'courgette', note: 'in half-moons' },
+      { qty: '2 cloves', item: 'garlic', note: 'sliced' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '1 tin (400 g)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { qty: '½', item: 'lemon' },
+      { item: 'Fresh parsley', note: 'chopped' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Put the onion, pepper and 4 tbsp of water in a wide pan with a lid. Cover and soften over a medium heat for 6 minutes.',
+      'Add the garlic, paprika and courgette and stir for 2 minutes.',
+      'Add the tomatoes and a pinch of salt and simmer for 10 minutes.',
+      'Season the fish and sit it in the sauce. Cover and cook gently for 6 to 8 minutes, until the fish is white all the way through and flakes easily.',
+      'Squeeze over the lemon and scatter with parsley.'
+    ],
+    notes: [
+      'Frozen fish works: add 4 to 5 minutes and check it is hot and flaky in the middle.',
+      'Serve with steamed potatoes or green veg.'
+    ]
+  },
+  {
+    id: 'turkey-courgette-meatballs',
+    title: 'Turkey and Courgette Meatballs in Tomato Sauce',
+    short: 'Turkey meatballs',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍝',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'turkey', 'mince', 'courgette', 'tomato', 'high protein', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 45,
+    serves: '4 (about 20 meatballs)',
+    feeds: 4,
+    summary: 'Juicy turkey meatballs held together with egg and grated courgette instead of breadcrumbs, baked on paper and finished in a basil tomato sauce.',
+    ingredients: [
+      { group: 'Meatballs' },
+      { qty: '500 g', item: 'turkey mince' },
+      { qty: '1', item: 'courgette', note: 'grated and squeezed dry' },
+      { qty: '1', item: 'egg' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '1 tsp', item: 'dried oregano' },
+      { item: 'Fresh parsley', note: 'a handful, chopped' },
+      { item: 'Salt and pepper' },
+      { group: 'Sauce' },
+      { qty: '1', item: 'onion', note: 'finely chopped' },
+      { qty: '2 tins (400 g each)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { item: 'Fresh basil', note: 'a handful' },
+      { group: 'To serve' },
+      { qty: '3', item: 'courgettes', note: 'spiralised or cut into ribbons with a peeler' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan and line a tray with baking paper.',
+      'Mix the turkey, squeezed courgette, egg, garlic, oregano, parsley, 1 tsp of salt and plenty of pepper. Wet your hands and roll into about 20 balls.',
+      'Bake for 15 minutes until lightly browned.',
+      'Meanwhile, soften the onion in a wide pan with 4 tbsp of water for 6 minutes. Add the tomatoes and a pinch of salt and simmer for 10 minutes.',
+      'Add the meatballs to the sauce and simmer for 10 minutes more. Cut one open to check: no pink in the middle.',
+      'Tear in the basil. Pour boiling water over the courgette ribbons for 1 minute, drain, and serve the meatballs on top.'
+    ],
+    notes: [
+      'Squeezing the grated courgette in a clean tea towel stops the meatballs going soggy.',
+      'Chicken or lean pork mince works the same way.'
+    ]
+  },
+  {
+    id: 'steak-mushrooms-wedges',
+    title: 'Steak with Mushrooms, Onions and Sweet Potato Wedges',
+    short: 'Steak night',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥩',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'beef', 'steak', 'mushrooms', 'sweet potato', 'air fryer', 'gluten free', 'dairy free'],
+    minutes: 40,
+    serves: '2',
+    feeds: 2,
+    summary: 'Steak seared in a hot dry pan, with garlic mushrooms and onions cooked in its juices and oil-free sweet potato wedges.',
+    ingredients: [
+      { qty: '2', item: 'sirloin or rump steaks', note: 'about 2.5 cm thick, out of the fridge 30 min' },
+      { qty: '2', item: 'sweet potatoes', note: 'in wedges, skin on' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '250 g', item: 'mushrooms', note: 'thickly sliced' },
+      { qty: '1', item: 'onion', note: 'sliced' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '2 sprigs', item: 'thyme' },
+      { item: 'Watercress or rocket', note: 'to serve' },
+      { item: 'Salt and plenty of black pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan (or air fryer to 200°C). Toss the wedges with paprika, salt and 1 tbsp of water, spread on baking paper and roast for 25 to 30 minutes (air fryer 18 to 20), turning once.',
+      'Pat the steaks dry and season heavily with salt and pepper. Trim off a little of the fat edge.',
+      'Heat a heavy frying pan until very hot. Hold the steaks fat edge down for 1 minute to melt some fat, then lay them flat.',
+      'Cook 2 to 3 minutes a side for medium-rare (press: it should feel springy, like the base of your thumb), longer for well done. Rest on a plate for 5 minutes.',
+      'Turn the heat to medium. Add the onion, mushrooms and thyme to the steak pan with a splash of water and scrape up the brown bits. Cook for 6 to 8 minutes until golden, adding the garlic for the last minute.',
+      'Slice the steak, pour the resting juices over the mushrooms and serve with the wedges and watercress.'
+    ],
+    notes: [
+      'A cast iron or stainless steel pan gives the best crust. Make sure it is properly hot before the steak goes in.'
+    ]
+  },
+  {
+    id: 'pork-apple-traybake',
+    title: 'Pork Chops with Roasted Apples, Onion and Sage',
+    short: 'Pork and apples',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍎',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'pork', 'apple', 'one tray', 'gluten free', 'dairy free'],
+    minutes: 40,
+    serves: '4',
+    feeds: 4,
+    summary: 'Pork loin chops roasted with apple wedges, red onion, carrots and sage. The apples go soft and sticky, which makes the sauce.',
+    ingredients: [
+      { qty: '4', item: 'pork loin chops', note: 'with their fat edge' },
+      { qty: '3', item: 'eating apples', note: 'cored, in wedges' },
+      { qty: '2', item: 'red onions', note: 'in wedges' },
+      { qty: '4', item: 'carrots', note: 'halved lengthways' },
+      { qty: '8', item: 'sage leaves', note: 'or 1 tsp dried sage' },
+      { qty: '100 ml', item: 'water' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan.',
+      'Put the carrots and onions in a roasting tin with the water, season and roast for 15 minutes.',
+      'Snip the fat on the chops every 2 cm so they stay flat, and season. Sear the fat edge in a dry hot pan for 2 minutes to render it, then brown each side for 1 minute.',
+      'Add the apples and sage to the tin, sit the chops on top and pour over any fat from the pan.',
+      'Roast for 15 to 18 minutes. Cut into the thickest chop: the juices should run clear and the meat should be only slightly blush in the middle, not raw.',
+      'Rest for 5 minutes and serve with the apples squashed into the tin juices.'
+    ],
+    notes: [
+      'Pork is safe slightly pink once it reaches 63°C and rests, but with no thermometer, cook until the juices run clear.'
+    ]
+  },
+  {
+    id: 'lamb-kofta-salad',
+    title: 'Lamb Koftas with Cucumber, Tomato and Mint Salad',
+    short: 'Lamb koftas',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍢',
+    meals: ['dinner', 'lunch'],
+    tags: ['whole food', 'no oil', 'lamb', 'mince', 'salad', 'grill', 'air fryer', 'gluten free', 'dairy free'],
+    minutes: 30,
+    serves: '4 (8 koftas)',
+    feeds: 4,
+    summary: 'Spiced lamb mince shaped around skewers and grilled, with a sharp salad of cucumber, tomato, red onion, mint and lemon.',
+    ingredients: [
+      { group: 'Koftas' },
+      { qty: '500 g', item: 'lamb mince' },
+      { qty: '1', item: 'small onion', note: 'grated and squeezed' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '2 tsp', item: 'ground cumin' },
+      { qty: '1 tsp', item: 'ground coriander' },
+      { qty: '½ tsp', item: 'ground cinnamon' },
+      { item: 'Fresh mint and parsley', note: 'a handful, chopped' },
+      { item: 'Salt and pepper' },
+      { group: 'Salad' },
+      { qty: '1', item: 'cucumber', note: 'diced' },
+      { qty: '4', item: 'tomatoes', note: 'diced' },
+      { qty: '½', item: 'red onion', note: 'thinly sliced' },
+      { item: 'Fresh mint', note: 'a handful' },
+      { qty: '1', item: 'lemon', note: 'juice' },
+      { qty: '1', item: 'pomegranate', note: 'seeds, optional' }
+    ],
+    steps: [
+      'If using wooden skewers, soak 8 in water for 20 minutes.',
+      'Mix the lamb, onion, garlic, spices, herbs, 1 tsp of salt and pepper with your hands for 1 minute until sticky.',
+      'Divide into 8 and squeeze each around a skewer into a sausage shape.',
+      'Grill on high, or air fry at 200°C, for 10 to 12 minutes, turning, until browned and cooked through with no pink inside. A rack lets the fat drip away.',
+      'Meanwhile, toss the salad ingredients with the lemon juice and a pinch of salt.',
+      'Serve the koftas on the salad.'
+    ],
+    notes: [
+      'No skewers? Shape them into patties and cook in a dry non-stick pan.'
+    ]
+  },
+  {
+    id: 'ginger-prawn-veg-stir-fry',
+    title: 'Ginger, Garlic and Lime Prawn Stir-Fry',
+    short: 'Prawn stir-fry',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥢',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'prawns', 'fish', 'broccoli', 'peppers', 'quick', 'gluten free', 'dairy free'],
+    minutes: 20,
+    serves: '2',
+    feeds: 2,
+    summary: 'A water stir-fry: crunchy veg and prawns tossed in a hot pan with splashes of water, ginger, garlic, chilli and lime instead of oil and soy sauce.',
+    ingredients: [
+      { qty: '300 g', item: 'raw king prawns' },
+      { qty: '1 head', item: 'broccoli', note: 'small florets' },
+      { qty: '1', item: 'red pepper', note: 'sliced' },
+      { qty: '100 g', item: 'mangetout or sugar snap peas' },
+      { qty: '4', item: 'spring onions', note: 'sliced' },
+      { qty: '3 cm', item: 'fresh ginger', note: 'grated' },
+      { qty: '3 cloves', item: 'garlic', note: 'sliced' },
+      { qty: '1', item: 'red chilli', note: 'sliced' },
+      { qty: '2', item: 'limes', note: 'zest and juice' },
+      { item: 'Fresh coriander' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Get everything chopped first: it cooks fast.',
+      'Heat a wok or large frying pan until very hot. Add the broccoli and 4 tbsp of water and toss for 2 minutes as it steams.',
+      'Add the pepper and mangetout with another splash of water and toss for 2 minutes.',
+      'Push the veg aside, add the ginger, garlic and chilli and stir for 30 seconds.',
+      'Add the prawns and toss for 2 to 3 minutes until they are pink all over and curled.',
+      'Take off the heat, add the lime zest and juice, a good pinch of salt, spring onions and coriander.'
+    ],
+    notes: [
+      'Add water a tablespoon at a time. You want steam and sizzle, not a puddle.',
+      'Serve with cauliflower rice, also in this cookbook.'
+    ]
+  },
+  {
+    id: 'chicken-cauliflower-curry',
+    title: 'Chicken, Cauliflower and Spinach Curry',
+    short: 'Chicken curry',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍛',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'chicken', 'curry', 'cauliflower', 'spinach', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 50,
+    serves: '4',
+    feeds: 4,
+    summary: 'A tomato-based curry where the onions cook down in water, with chicken thighs, cauliflower and spinach. Blended onion and tomato make it thick without cream.',
+    ingredients: [
+      { qty: '600 g', item: 'boneless, skinless chicken thighs', note: 'in chunks' },
+      { qty: '2', item: 'onions', note: 'roughly chopped' },
+      { qty: '4 cloves', item: 'garlic' },
+      { qty: '4 cm', item: 'fresh ginger' },
+      { qty: '1–2', item: 'green chillies' },
+      { qty: '2 tsp', item: 'ground cumin' },
+      { qty: '2 tsp', item: 'ground coriander' },
+      { qty: '1 tsp', item: 'ground turmeric' },
+      { qty: '2 tsp', item: 'garam masala' },
+      { qty: '1 tin (400 g)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { qty: '1 small head', item: 'cauliflower', note: 'small florets' },
+      { qty: '200 g', item: 'spinach' },
+      { qty: '300 ml', item: 'water' },
+      { item: 'Fresh coriander and lemon', note: 'to serve' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Blend the onions, garlic, ginger and chillies with 4 tbsp of water to a paste.',
+      'Cook the paste in a large pan over a medium heat for 10 minutes, stirring often, until the raw smell goes and it turns golden. Add a splash of water whenever it catches.',
+      'Stir in the cumin, coriander and turmeric for 1 minute.',
+      'Add the tomatoes, water and 1 tsp of salt, then the chicken and cauliflower. Cover and simmer for 20 minutes.',
+      'Cut a piece of chicken open: white all the way through, no pink. Stir in the spinach and garam masala until the spinach wilts.',
+      'Finish with lemon juice and coriander.'
+    ],
+    notes: [
+      'Serve with cauliflower rice or steamed greens.',
+      'Freezes for 3 months; the spinach darkens but tastes fine.'
+    ]
+  },
+  {
+    id: 'sweet-potato-cottage-pie',
+    title: 'Cottage Pie with Sweet Potato Mash',
+    short: 'Cottage pie',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥧',
+    meals: ['dinner'],
+    tags: ['whole food', 'no oil', 'beef', 'mince', 'sweet potato', 'mushrooms', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 70,
+    serves: '4',
+    feeds: 4,
+    summary: 'Lean beef mince with lots of veg and mushrooms in a rich tomato gravy, under a sweet potato mash made smooth with its own cooking water.',
+    ingredients: [
+      { group: 'Filling' },
+      { qty: '500 g', item: 'lean beef mince', note: '5% fat' },
+      { qty: '1', item: 'onion', note: 'diced' },
+      { qty: '2', item: 'carrots', note: 'diced' },
+      { qty: '2 sticks', item: 'celery', note: 'diced' },
+      { qty: '200 g', item: 'mushrooms', note: 'chopped' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '1 tin (400 g)', item: 'chopped tomatoes', note: 'check the tin lists only tomatoes' },
+      { qty: '200 ml', item: 'water' },
+      { qty: '2 tsp', item: 'dried thyme', note: 'or a few fresh sprigs' },
+      { qty: '2', item: 'bay leaves' },
+      { item: 'Salt and pepper' },
+      { group: 'Topping' },
+      { qty: '1 kg', item: 'sweet potatoes', note: 'peeled, in chunks' },
+      { qty: '½ tsp', item: 'nutmeg', note: 'optional' }
+    ],
+    steps: [
+      'Brown the mince in a large dry pan over a medium-high heat for 6 to 8 minutes, breaking it up.',
+      'Add the onion, carrots, celery, mushrooms and a splash of water. Cook for 8 minutes until soft and the mushroom water has gone.',
+      'Add the garlic, tomatoes, water, thyme, bay and 1 tsp of salt. Simmer for 25 minutes until thick, then remove the bay.',
+      'Meanwhile, boil the sweet potatoes in salted water for 12 to 15 minutes until soft. Keep a mugful of the water, drain, and mash with a splash of it, the nutmeg, salt and pepper.',
+      'Heat the oven to 200°C fan. Spread the filling in a baking dish and spread the mash on top. Rough it up with a fork.',
+      'Bake for 25 minutes until bubbling and browned at the edges.'
+    ],
+    notes: [
+      'Half sweet potato and half swede or celeriac makes a less sweet topping.',
+      'Assemble ahead and bake from the fridge for 35 to 40 minutes, until hot in the middle.'
+    ]
+  },
+  {
+    id: 'mackerel-beetroot-orange-salad',
+    title: 'Grilled Mackerel with Beetroot, Orange and Watercress',
+    short: 'Mackerel salad',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🐟',
+    meals: ['dinner', 'lunch'],
+    tags: ['whole food', 'no oil', 'mackerel', 'fish', 'beetroot', 'salad', 'omega 3', 'quick', 'gluten free', 'dairy free'],
+    minutes: 15,
+    serves: '2',
+    feeds: 2,
+    summary: 'Crisp-skinned mackerel fillets, which are oily enough to cook in their own fat, on beetroot, orange and peppery watercress.',
+    ingredients: [
+      { qty: '4', item: 'fresh mackerel fillets' },
+      { qty: '250 g', item: 'cooked beetroot', note: 'plain, not in vinegar; in wedges' },
+      { qty: '2', item: 'oranges', note: 'peeled and sliced, juice saved' },
+      { qty: '1 bag', item: 'watercress' },
+      { qty: '½', item: 'red onion', note: 'thinly sliced' },
+      { qty: '½', item: 'lemon' },
+      { item: 'Fresh dill', note: 'optional' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Slash the mackerel skin 3 times and season both sides with salt.',
+      'Heat a dry non-stick pan until hot and lay the fillets in skin side down. Press for 10 seconds so they don\'t curl, then cook for 3 minutes until the skin is crisp.',
+      'Flip and cook for 1 minute more, until the flesh is opaque.',
+      'Arrange the watercress, beetroot, orange and onion on plates. Spoon over the saved orange juice and a squeeze of lemon.',
+      'Lay the mackerel on top with dill and black pepper.'
+    ],
+    notes: [
+      'Smoked mackerel works too, for a no-cook version.'
+    ]
+  },
+  {
+    id: 'bone-broth',
+    title: 'Slow Bone Broth',
+    short: 'Bone broth',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🦴',
+    meals: ['drink', 'sauce'],
+    tags: ['whole food', 'no oil', 'chicken', 'beef', 'stock', 'broth', 'batch cook', 'freezes well', 'gluten free', 'dairy free'],
+    minutes: 360,
+    serves: 'about 2 litres',
+    summary: 'Roasted bones simmered for hours with veg and herbs. Use it as a stock cube replacement in every recipe here, or drink it in a mug.',
+    ingredients: [
+      { qty: '1.5 kg', item: 'chicken carcasses or beef bones', note: 'a leftover roast chicken works' },
+      { qty: '2', item: 'onions', note: 'halved, skins on' },
+      { qty: '2', item: 'carrots', note: 'in chunks' },
+      { qty: '2 sticks', item: 'celery', note: 'in chunks' },
+      { qty: '1 bulb', item: 'garlic', note: 'halved across' },
+      { qty: '2', item: 'bay leaves' },
+      { qty: '1 tsp', item: 'black peppercorns' },
+      { item: 'Parsley stalks and thyme', note: 'a handful' },
+      { qty: '3 litres', item: 'cold water' },
+      { qty: '½', item: 'lemon', note: 'juice; helps draw out the gelatine' }
+    ],
+    steps: [
+      'For a deeper flavour, roast raw bones on a tray at 200°C fan for 30 minutes until browned. Leftover roast bones can skip this.',
+      'Put everything in a large pot and cover with the cold water.',
+      'Bring slowly to the boil and skim off any grey foam.',
+      'Turn down to the lowest simmer, with just a bubble or two, and cook with the lid ajar for 4 to 6 hours for chicken or up to 10 hours for beef. Top up with water to keep the bones covered.',
+      'Strain through a sieve and cool. Once cold, lift off the fat from the top.',
+      'Keep 4 days in the fridge or freeze in portions. It sets to a jelly when cold, which is a sign of a good broth.'
+    ],
+    notes: [
+      'Salt it when you use it, not while it simmers, so it does not end up too salty when reduced.',
+      'A slow cooker on low for 10 to 12 hours works well.'
+    ]
+  },
+  {
+    id: 'cauliflower-rice',
+    title: 'Cauliflower Rice',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍚',
+    meals: ['side'],
+    tags: ['whole food', 'no oil', 'cauliflower', 'rice swap', 'quick', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 10,
+    serves: '4 as a side',
+    feeds: 4,
+    summary: 'Cauliflower blitzed to rice-sized bits and steamed dry in a hot pan. A light swap for rice under curries and stir-fries.',
+    ingredients: [
+      { qty: '1 large head', item: 'cauliflower', note: 'florets and tender stalk' },
+      { item: 'Fresh coriander or parsley', note: 'optional' },
+      { qty: '½', item: 'lemon or lime', note: 'optional' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Pulse the cauliflower in a food processor in batches until it looks like rice, or grate it on the large holes of a box grater.',
+      'Heat a large non-stick pan over a medium-high heat. Add the cauliflower and 3 tbsp of water.',
+      'Stir-fry for 4 to 5 minutes until tender but still with a little bite, and the water has gone.',
+      'Season with salt and stir through herbs and a squeeze of citrus.'
+    ],
+    notes: [
+      'Don\'t overcook it or it turns mushy. It should still look white and separate.',
+      'Freezes raw in bags; cook from frozen for 6 to 7 minutes.'
+    ]
+  },
+  {
+    id: 'oil-free-roast-vegetables',
+    title: 'Oil-Free Roast Root Vegetables',
+    short: 'Roast veg',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥕',
+    meals: ['side'],
+    tags: ['whole food', 'no oil', 'carrot', 'parsnip', 'beetroot', 'roast dinner', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 45,
+    serves: '4 as a side',
+    feeds: 4,
+    summary: 'Root veg roasted on baking paper with herbs and a splash of water so they caramelise without any oil.',
+    ingredients: [
+      { qty: '3', item: 'carrots', note: 'in batons' },
+      { qty: '2', item: 'parsnips', note: 'in batons, woody core cut out' },
+      { qty: '2', item: 'raw beetroot', note: 'peeled, in wedges' },
+      { qty: '1', item: 'red onion', note: 'in wedges' },
+      { qty: '½', item: 'butternut squash', note: 'peeled, in chunks' },
+      { qty: '2 sprigs', item: 'rosemary', note: 'or thyme' },
+      { qty: '½ tsp', item: 'garlic powder' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat the oven to 200°C fan and line 2 trays with baking paper.',
+      'Toss the veg with the herbs, garlic powder, salt, pepper and 2 tbsp of water.',
+      'Spread out in one layer with space between the pieces. Crowded veg steams instead of browning.',
+      'Roast for 35 to 40 minutes, turning once, until tender and caramelised at the edges.'
+    ],
+    notes: [
+      'For a glaze without honey, squeeze an orange over for the last 10 minutes.',
+      'Beetroot bleeds pink, so keep it at one end of the tray if you want the colours separate.'
+    ]
+  },
+  {
+    id: 'air-fryer-sweet-potato-wedges',
+    title: 'No-Oil Air Fryer Sweet Potato Wedges',
+    short: 'Wedges',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍟',
+    meals: ['side', 'snack'],
+    tags: ['whole food', 'no oil', 'sweet potato', 'air fryer', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 25,
+    serves: '2',
+    feeds: 2,
+    summary: 'Sweet potato wedges with smoked paprika, cooked in the air fryer with no oil until browned and soft inside.',
+    ingredients: [
+      { qty: '2 medium', item: 'sweet potatoes', note: 'scrubbed, skin on' },
+      { qty: '1 tsp', item: 'smoked paprika' },
+      { qty: '½ tsp', item: 'garlic powder' },
+      { qty: '½ tsp', item: 'dried rosemary or thyme' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Cut each sweet potato in half lengthways, then each half into 4 wedges.',
+      'Rinse the wedges and shake off most of the water. The damp surface helps the spices stick.',
+      'Toss with the spices and a good pinch of salt.',
+      'Air fry at 200°C for 15 to 18 minutes in one layer, shaking halfway, until browned and a knife slides in easily. In the oven: 200°C fan on baking paper for 25 to 30 minutes.'
+    ],
+    notes: [
+      'Ordinary potatoes work too: give them 20 to 22 minutes in the air fryer.'
+    ]
+  },
+  {
+    id: 'garlic-mushrooms-spinach',
+    title: 'Garlic Mushrooms and Spinach',
+    short: 'Garlic mushrooms',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍄',
+    meals: ['side', 'breakfast'],
+    tags: ['whole food', 'no oil', 'mushrooms', 'spinach', 'quick', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 12,
+    serves: '2 as a side',
+    feeds: 2,
+    summary: 'Mushrooms browned in a dry pan, then tossed with garlic, thyme and spinach. Good with eggs or steak.',
+    ingredients: [
+      { qty: '300 g', item: 'chestnut mushrooms', note: 'sliced' },
+      { qty: '2 cloves', item: 'garlic', note: 'crushed' },
+      { qty: '2 sprigs', item: 'thyme', note: 'leaves picked' },
+      { qty: '150 g', item: 'spinach' },
+      { qty: '¼', item: 'lemon' },
+      { item: 'Salt and pepper' }
+    ],
+    steps: [
+      'Heat a large non-stick pan over a medium-high heat. Add the mushrooms with no oil or water and leave them for 3 minutes.',
+      'Stir. They release water, then start to brown as it boils off. Cook for 4 to 5 minutes more.',
+      'Add the garlic and thyme and stir for 1 minute. Add 1 tbsp of water if the garlic catches.',
+      'Add the spinach and toss until wilted. Season with salt, pepper and a squeeze of lemon.'
+    ],
+    notes: [
+      'Salt the mushrooms only at the end, or they go soggy before they brown.'
+    ]
+  },
+  {
+    id: 'guacamole',
+    title: 'Chunky Guacamole',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥑',
+    meals: ['sauce', 'snack'],
+    tags: ['whole food', 'no oil', 'avocado', 'dip', 'no cook', 'quick', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 10,
+    serves: '4 as a dip',
+    feeds: 4,
+    summary: 'Ripe avocado mashed with lime, tomato, red onion, chilli and coriander. Serve with crunchy veg sticks.',
+    ingredients: [
+      { qty: '2 ripe', item: 'avocados' },
+      { qty: '1', item: 'lime', note: 'juice' },
+      { qty: '1', item: 'tomato', note: 'seeds removed, diced' },
+      { qty: '¼', item: 'red onion', note: 'very finely chopped' },
+      { qty: '1', item: 'green chilli', note: 'finely chopped' },
+      { item: 'Fresh coriander', note: 'a handful, chopped' },
+      { item: 'Salt' },
+      { item: 'Carrot, cucumber, pepper and celery sticks', note: 'to dip' }
+    ],
+    steps: [
+      'Mash the avocado with a fork, leaving it a little chunky.',
+      'Stir in the lime juice, tomato, onion, chilli, coriander and a good pinch of salt.',
+      'Taste and add more lime or salt. Serve with the veg sticks.'
+    ],
+    notes: [
+      'Press cling film onto the surface to stop it browning. It keeps for a day.'
+    ]
+  },
+  {
+    id: 'fresh-tomato-salsa',
+    title: 'Fresh Tomato Salsa',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍅',
+    meals: ['sauce'],
+    tags: ['whole food', 'no oil', 'tomato', 'no cook', 'quick', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 10,
+    serves: '4',
+    feeds: 4,
+    summary: 'Chopped tomatoes, red onion, chilli, lime and coriander. Spoon it over fish, chicken, eggs or steak.',
+    ingredients: [
+      { qty: '4 ripe', item: 'tomatoes', note: 'finely diced' },
+      { qty: '½', item: 'red onion', note: 'finely chopped' },
+      { qty: '1', item: 'red or green chilli', note: 'finely chopped' },
+      { qty: '1 clove', item: 'garlic', note: 'crushed, optional' },
+      { qty: '1', item: 'lime', note: 'juice' },
+      { item: 'Fresh coriander', note: 'a handful, chopped' },
+      { item: 'Salt' }
+    ],
+    steps: [
+      'Mix everything together with ½ tsp of salt.',
+      'Leave for 10 minutes so the salt draws out the tomato juices, then taste and adjust.'
+    ],
+    notes: [
+      'Swap half the tomatoes for diced mango or pineapple for a fruity salsa with fish.'
+    ]
+  },
+  {
+    id: 'jammy-boiled-eggs',
+    title: 'Boiled Eggs, Runny to Hard (Timings)',
+    short: 'Boiled eggs',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥚',
+    meals: ['snack', 'breakfast'],
+    tags: ['whole food', 'no oil', 'eggs', 'technique', 'basics', 'quick', 'high protein', 'gluten free', 'dairy free'],
+    minutes: 15,
+    serves: 'as many as you like',
+    summary: 'Eggs lowered into boiling water and timed exactly, then cooled in cold water so they peel cleanly.',
+    ingredients: [
+      { item: 'Eggs', note: 'large, straight from the fridge' },
+      { item: 'Water' },
+      { item: 'Salt and pepper, or a pinch of chilli', note: 'to serve' }
+    ],
+    steps: [
+      'Bring a pan of water to a rolling boil. Use enough to cover the eggs by 2 cm.',
+      'Lower the eggs in gently on a spoon and turn the heat down to a steady simmer.',
+      'Time them: 6 minutes for a runny yolk, 7 for jammy, 8 for just set, 10 for hard-boiled.',
+      'Lift them straight into a bowl of cold water (with ice if you have it) for at least 3 minutes.',
+      'Tap all over, peel under the water and season.'
+    ],
+    notes: [
+      'Older eggs (a week or more) peel more easily than very fresh ones.',
+      'Hard-boiled eggs keep 5 days in the fridge in their shells: a quick protein snack.'
+    ]
+  },
+  {
+    id: 'baked-cinnamon-apples',
+    title: 'Baked Cinnamon Apples',
+    short: 'Baked apples',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍏',
+    meals: ['dessert'],
+    tags: ['whole food', 'no oil', 'apple', 'fruit', 'no added sugar', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 40,
+    serves: '4',
+    feeds: 4,
+    summary: 'Whole apples filled with spiced diced apple and orange zest, baked in orange juice until soft and syrupy. No sugar needed.',
+    ingredients: [
+      { qty: '4', item: 'cooking or eating apples', note: 'Bramley go fluffy, eating apples hold their shape' },
+      { qty: '1', item: 'extra eating apple', note: 'finely diced, for the filling' },
+      { qty: '1 tsp', item: 'ground cinnamon' },
+      { qty: '¼ tsp', item: 'ground nutmeg or mixed spice' },
+      { qty: '1', item: 'orange', note: 'zest and juice' },
+      { qty: '100 ml', item: 'water' }
+    ],
+    steps: [
+      'Heat the oven to 180°C fan.',
+      'Core the 4 apples, making the hole about 2 cm wide. Score a line around the middle of each so the skin doesn\'t burst.',
+      'Mix the diced apple with the cinnamon, nutmeg and orange zest and pack it into the holes.',
+      'Stand the apples in a small baking dish. Pour the orange juice and water around them.',
+      'Bake for 30 to 35 minutes, spooning the juices over halfway, until soft when poked with a knife.',
+      'Serve warm with the juices from the dish.'
+    ],
+    notes: [
+      'Pears work the same way; they take about 25 minutes.'
+    ]
+  },
+  {
+    id: 'banana-berry-nice-cream',
+    title: 'Banana and Berry "Nice Cream"',
+    short: 'Nice cream',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍨',
+    meals: ['dessert', 'snack'],
+    tags: ['whole food', 'no oil', 'banana', 'berries', 'fruit', 'frozen', 'no added sugar', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 5,
+    serves: '2',
+    feeds: 2,
+    summary: 'Frozen banana and berries blitzed into a soft-serve ice cream. Nothing else is needed.',
+    ingredients: [
+      { qty: '3 ripe', item: 'bananas', note: 'sliced and frozen for at least 4 hours' },
+      { qty: '150 g', item: 'frozen berries' },
+      { qty: '1–2 tbsp', item: 'water', note: 'only if the blender needs it' }
+    ],
+    steps: [
+      'Let the frozen fruit sit for 5 minutes so it is easier to blend.',
+      'Blitz in a food processor or strong blender, scraping down the sides often. It goes crumbly, then suddenly smooth and creamy.',
+      'Add water a teaspoon at a time only if it won\'t come together.',
+      'Eat straight away as soft-serve, or freeze for 1 hour to scoop.'
+    ],
+    notes: [
+      'Freeze spotty bananas so they don\'t go to waste: they make the sweetest nice cream.',
+      'Mango and pineapple make a tropical version.'
+    ]
+  },
+  {
+    id: 'spiced-poached-pears',
+    title: 'Spiced Poached Pears',
+    short: 'Poached pears',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🍐',
+    meals: ['dessert'],
+    tags: ['whole food', 'no oil', 'pear', 'fruit', 'orange', 'no added sugar', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 40,
+    serves: '4',
+    feeds: 4,
+    summary: 'Whole pears simmered in orange juice and water with cinnamon, star anise and ginger, then the liquid is boiled down to a syrup.',
+    ingredients: [
+      { qty: '4', item: 'firm pears', note: 'peeled, stalks left on' },
+      { qty: '2', item: 'oranges', note: 'juice and strips of peel' },
+      { qty: '500 ml', item: 'water' },
+      { qty: '1', item: 'cinnamon stick' },
+      { qty: '2', item: 'star anise' },
+      { qty: '3 slices', item: 'fresh ginger' },
+      { qty: '4', item: 'cloves', note: 'optional' }
+    ],
+    steps: [
+      'Put everything except the pears in a pan just big enough to hold them and bring to the boil.',
+      'Lay the pears in, turn down to a gentle simmer and cover with a circle of baking paper so the tops stay wet.',
+      'Simmer for 20 to 30 minutes, turning once, until a knife slides in easily.',
+      'Lift the pears out. Boil the liquid hard for about 10 minutes until it is reduced to a thin syrup.',
+      'Serve the pears with the syrup poured over, warm or cold.'
+    ],
+    notes: [
+      'They keep 4 days in the fridge in their syrup and taste better the next day.',
+      'For red pears, use half water and half unsweetened red grape juice or blackcurrants.'
+    ]
+  },
+  {
+    id: 'mixed-berry-compote',
+    title: 'Mixed Berry Compote',
+    short: 'Berry compote',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🫐',
+    meals: ['dessert', 'sauce', 'breakfast'],
+    tags: ['whole food', 'no oil', 'berries', 'fruit', 'apple', 'quick', 'no added sugar', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 15,
+    serves: '4',
+    feeds: 4,
+    summary: 'Frozen berries cooked down with a grated apple for natural sweetness and body. Spoon it over pancakes, baked apples or nice cream.',
+    ingredients: [
+      { qty: '400 g', item: 'frozen mixed berries' },
+      { qty: '1', item: 'sweet eating apple', note: 'grated' },
+      { qty: '½', item: 'lemon', note: 'juice' },
+      { qty: '½ tsp', item: 'ground cinnamon', note: 'optional' },
+      { qty: '2 tbsp', item: 'water' }
+    ],
+    steps: [
+      'Put everything in a small pan over a medium heat.',
+      'Simmer for 10 minutes, stirring and squashing some of the berries, until thick and jammy.',
+      'Serve warm, or cool and keep in the fridge for up to 5 days.'
+    ],
+    notes: [
+      'The apple has natural pectin, so the compote thickens without sugar.'
+    ]
+  },
+  {
+    id: 'green-smoothie',
+    title: 'Green Smoothie (Spinach, Apple, Banana, Ginger)',
+    short: 'Green smoothie',
+    added: '2026-12-28',
+    whole: true,
+    emoji: '🥤',
+    meals: ['drink', 'breakfast'],
+    tags: ['whole food', 'no oil', 'spinach', 'banana', 'apple', 'fruit', 'quick', 'no added sugar', 'vegan', 'gluten free', 'dairy free'],
+    minutes: 5,
+    serves: '2 glasses',
+    feeds: 2,
+    summary: 'Spinach, banana, apple, cucumber, ginger and lemon blended with water and ice. Bright, sweet and not grassy.',
+    ingredients: [
+      { qty: '2 handfuls', item: 'spinach' },
+      { qty: '1', item: 'banana', note: 'frozen is best' },
+      { qty: '1', item: 'apple', note: 'cored, in chunks' },
+      { qty: '¼', item: 'cucumber' },
+      { qty: '2 cm', item: 'fresh ginger' },
+      { qty: '½', item: 'lemon', note: 'juice' },
+      { qty: '300 ml', item: 'cold water' },
+      { item: 'Ice', note: 'a handful' }
+    ],
+    steps: [
+      'Put the water and spinach in the blender first and blend until smooth. This stops leafy bits.',
+      'Add everything else and blend for 1 minute until completely smooth.',
+      'Add more water if it is too thick, and drink straight away.'
+    ],
+    notes: [
+      'Swap the apple for pineapple or mango for a sweeter version.'
+    ]
+  },
   {
     id: 'silverside-beef-wellington',
     title: 'Beef Wellington',
@@ -751,64 +1940,6 @@ const RECIPES = [
     source: {
       url: 'https://www.youtube.com/shorts/F0CsTZ5qZYI',
       title: 'Double Chocolate Blended Oats',
-      channel: 'Broccoli Mum',
-      platform: 'YouTube Shorts',
-      from: 'the video description'
-    }
-  },
-  {
-    id: 'healthy-twix-bars',
-    title: 'Healthy Twix-Style Bars',
-    added: '2026-12-16',
-    meals: ['dessert', 'snack'],
-    tags: ['chocolate', 'caramel', 'no-bake', 'freezer', 'vegan'],
-    minutes: 150,
-    serves: 'about 10 bars',
-    image: './assets/recipes/healthy-twix-bars.webp',
-    imageAlt: 'Sliced bars with a biscuit-like base, a caramel layer and a dark chocolate top',
-    summary: 'A chickpea and rice cake "biscuit" base, a date and white bean caramel, and a salted dark chocolate top. Frozen, then sliced.',
-    ingredients: [
-      { group: 'Base' },
-      { item: 'Chickpeas', note: 'drained' },
-      { item: 'Rice cakes' },
-      { item: 'Dates', note: 'pitted' },
-      { qty: '1', item: 'banana' },
-      { item: 'Vanilla extract' },
-      { item: 'Salt', note: 'a pinch' },
-      { item: 'PB&J powder', note: 'optional' },
-      { group: 'Caramel' },
-      { item: 'Cannellini beans', note: 'drained' },
-      { item: 'Dates', note: 'pitted' },
-      { item: 'Salt', note: 'a pinch' },
-      { group: 'Topping' },
-      { item: 'Vegan dark chocolate' },
-      { item: 'Salt', note: 'a pinch, for the top' }
-    ],
-    steps: [
-      'Blend all the base ingredients into a sticky dough.',
-      'Press the dough firmly into a lined tray or tin.',
-      'Blend the cannellini beans, dates and salt until smooth.',
-      'Spread the caramel evenly over the base.',
-      'Melt the dark chocolate and pour it over the caramel.',
-      'Sprinkle with a pinch of salt.',
-      'Freeze for a couple of hours until firm, then slice into bars.'
-    ],
-    notes: [
-      'The video gives no amounts. A starting point for a small loaf tin (my suggestion, not the creator\'s): base of 1 can chickpeas, 4 rice cakes, 6 dates, 1 banana and 1 tsp vanilla; caramel of 1 can cannellini beans and 8–10 dates; 150 g dark chocolate on top.',
-      'Soak hard dates in hot water for 10 minutes first so they blend smoothly.',
-      'Keep them in the freezer and let them sit for 5 minutes before eating.'
-    ],
-    square: {
-      cols: [
-        [{ rows: [0, 6], text: 'blend into a sticky dough' }, { rows: [7, 9], text: 'blend until smooth' }, { rows: [10, 10], text: 'melt' }],
-        [{ rows: [0, 9], text: 'press base into a lined tray, spread caramel on top' }],
-        [{ rows: [0, 11], text: 'pour chocolate over, sprinkle salt' }],
-        [{ rows: [0, 11], text: 'freeze ~2 hours, slice into bars' }]
-      ]
-    },
-    source: {
-      url: 'https://www.youtube.com/shorts/MBDZPTTGLm8',
-      title: 'Healthy Twix Bars',
       channel: 'Broccoli Mum',
       platform: 'YouTube Shorts',
       from: 'the video description'
@@ -1662,6 +2793,7 @@ function renderChips() {
   const favCount = RECIPES.filter((r) => store.favs[r.id]).length;
   const chips = [{ id: 'all', label: 'All', emoji: '📖', n: RECIPES.length }]
     .concat(favCount ? [{ id: 'favs', label: 'Favourites', emoji: '♥', n: favCount }] : [])
+    .concat([{ id: 'whole', label: 'Whole food', emoji: '🥩', n: RECIPES.filter((r) => r.whole).length }])
     .concat(MEAL_TYPES.map((m) => ({ ...m, n: counts[m.id] || 0 })));
   if (state.meal === 'favs' && !favCount) state.meal = 'all';
   $('mealChips').innerHTML = chips.map((c) => `
@@ -1674,7 +2806,8 @@ function filtered() {
   const words = norm(state.q).split(/\s+/).filter(Boolean);
   let list = RECIPES.filter((r) => {
     if (state.meal === 'favs' && !store.favs[r.id]) return false;
-    if (state.meal !== 'all' && state.meal !== 'favs' && !(r.meals || []).includes(state.meal)) return false;
+    if (state.meal === 'whole' && !r.whole) return false;
+    if (state.meal !== 'all' && state.meal !== 'favs' && state.meal !== 'whole' && !(r.meals || []).includes(state.meal)) return false;
     return words.every((w) => r._hay.includes(w));
   });
   if (state.sort === 'az') list = list.slice().sort((a, b) => a.title.localeCompare(b.title));
