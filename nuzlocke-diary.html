@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="77 (goals you can catch now)">
+<meta name="diary-version" content="78 (Sweet Scent helpers)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -712,9 +712,9 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/catch-order.js?v=77"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
-<script src="./assets/nuzlocke/games.js?v=77"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=77"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
+<script src="./assets/nuzlocke/games.js?v=78"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=78"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
@@ -1436,6 +1436,7 @@ function waitingAreas() {
   const out = new Map(), taken = {};
   allAreas().filter((a) => areaOpen(a) && !(encOf(a.k) || {}).status).sort((a, b) => a.c - b.c).forEach((a) => {
     const fams = familiesCaught(a.k), fresh = (ks) => [...new Set(ks)].filter((k) => isNew(k, fams));
+    const kept = savedFor(a); if (kept) return out.set(a.k, { k: [kept.k], how: GATE[lockOf(kept.g)].text });
     if (fresh(a.g.filter(canUse).flatMap(groupMons)).length) return;
     const soon = (g) => (LUCKY.includes(g.m) || g.gate === 'dexnav' ? 1e3 : 0) + [g.gate, g.also].reduce((m, x) => (x && !gateOpen(x) ? Math.max(m, 1 + stageAt(GATE[x].stage)) : m), 0);
     const later = a.g.map((g) => [g, fresh(g.k.map((k) => (Array.isArray(k) ? k[0] : k)))]).filter((x) => x[1].length).sort((x, y) => soon(x[0]) - soon(y[0]));
@@ -1479,6 +1480,7 @@ function areaGoal(a, reroll) {
   const d = D(); d.goals = d.goals || {};
   const best = tipMode() === 'community', e = encOf(a.k) || {}, g0 = d.goals[a.k];
   if (e.status) return g0 || null;
+  const kept = savedFor(a); if (kept) { if (g0 !== kept.k) { d.goals[a.k] = kept.k; save(); } return kept.k; }
   const choices = goalChoices(a);
   let pick = null;
   if (best) { choices.sort(byRank); pick = (G.spreadGoals && choices.find((k) => !goalTaken(a, k))) || choices[0] || null; }
@@ -1487,17 +1489,47 @@ function areaGoal(a, reroll) {
   if (pick !== g0) { if (pick) d.goals[a.k] = pick; else delete d.goals[a.k]; save(); }
   return pick;
 }
+/* Saving a place: d.saved[areaKey] = who you're keeping its encounter for. It waits like a place with only dupes until that encounter opens. */
+const listOf = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' : '') + xs[xs.length - 1];
+function savedFor(a) {
+  const k = (D().saved || {})[a.k], g = k && a.g && a.g.find((x) => x.also && groupMons(x).includes(k));
+  return g && lockOf(g) && isNew(k, familiesCaught(a.k)) && !a.g.some((x) => canUse(x) && groupMons(x).includes(k)) ? { k, g } : null;
+}
+/* For encounters that need a move from your own party (hordes): who here is worth saving the place for, and who could bring the move. */
+function helperTips(a, goal) {
+  const id = a.g && Object.keys(GATE).find((x) => GATE[x].knows); if (!id || hasItem(GATE[id].item)) return '';
+  const { move, knows } = GATE[id], fams = familiesCaught(a.k), out = [];
+  const now = a.g.filter((g) => !g.also && inReach(g) && (!g.gate || gateOpen(g.gate) || stageAt(GATE[g.gate].stage) <= stageAt(a.o)));
+  const best = a.g.filter((g) => g.also === id).flatMap(groupMons).filter((k) => isNew(k, fams) && !now.some((g) => groupMons(g).includes(k))).sort(byRank)[0];
+  if (best && areaOpen(a) && communityPick(best) && goalRank(best) > goalRank(goal)) out.push(`⏳ <b>${esc(mon(best).name)}</b> only comes in hordes here. <button class="link-btn" data-save-for="${esc(best)}" data-area="${esc(a.k)}">Save this place for ${esc(mon(best).name)}</button>`);
+  const has = [], soon = [];
+  now.forEach((g) => groupMons(g).forEach((k) => {
+    const r = knows[k], [lo, hi = lo] = String(g.lv).split('-').map(Number); if (!r || !isNew(k, fams) || (g.r && g.r[k] < 4) || has.includes(k) || soon.includes(k)) return;
+    if (lo >= r[0] && lo <= r[1]) has.push(k); else if (hi < r[0]) soon.push(k);
+  }));
+  const names = (ks) => listOf(ks.map((k) => `<b>${esc(mon(k).name)}</b>`));
+  if (has.length) out.push(`🍯 ${names(has)} here can already know ${move}, for calling hordes.`);
+  if (soon.length) out.push(`🍯 ${listOf(soon.map((k) => `<b>${esc(mon(k).name)}</b> learns ${move} at Lv ${knows[k][0]}`))}.`);
+  return out.map((t) => `<span class="goal-why">${t}</span>`).join('');
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-save-for]'); if (!b) return;
+  const d = D(); d.saved = d.saved || {}; if (b.dataset.saveFor) d.saved[b.dataset.area] = b.dataset.saveFor; else delete d.saved[b.dataset.area];
+  save(); renderPage();
+});
 function tipHtml(a) {
   if (a.custom) return '';
   const tips = tipMode(), e = encOf(a.k) || {};
   if (tips === 'off') return '';
+  const s = !e.status && savedFor(a);
+  if (s) return `<div class="tip goal">⏳ <b>Saved for ${esc(mon(s.k).name)}</b><span class="goal-why">${esc(GATE[lockOf(s.g)].text)}.</span><span class="goal-why"><button class="link-btn" data-save-for="" data-area="${esc(a.k)}">Stop saving it</button></span></div>`;
   const g = areaGoal(a);
   if (!g) {
     const w = !e.status && waitingAreas().get(a.k); if (!w) return '';
     return `<div class="tip goal">⏳ ${w.k.length ? `<b>Come back for ${esc(waitNames(w))}</b><span class="goal-why">${w.at ? `If you haven’t met one at ${esc(w.at.n)} by then. ` : ''}${esc(w.how)}. Everyone you can catch here now is a dupe.</span>` : '<b>Nobody new here</b><span class="goal-why">You already have every family that lives here.</span>'}</div>`;
   }
   const met = e.species && mon(e.species) && mon(e.species).family === mon(g).family, comm = tips === 'community';
-    return `<div class="tip goal ${met ? 'met' : ''}">${comm ? '⭐' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : e.status ? `The goal was ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || comm ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}${comm && !met && !e.status ? `<span class="goal-why">Why: ${esc(goalWhy(g, a))}</span>` : ''}</div>`;
+    return `<div class="tip goal ${met ? 'met' : ''}">${comm ? '⭐' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : e.status ? `The goal was ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || comm ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}${comm && !met && !e.status ? `<span class="goal-why">Why: ${esc(goalWhy(g, a))}</span>` : ''}${e.status ? '' : helperTips(a, g)}</div>`;
   return '';
 }
 function encRow(a) {
@@ -1551,7 +1583,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 77 · Goals and the Next tab now only suggest Pokémon you can catch with what you have. Hordes in Omega Ruby and Alpha Sapphire wait for Honey or Sweet Scent, and places with only dupes wait until something new opens.</p>`;
+  html += `<p class="source">Diary version 78 · Omega Ruby and Alpha Sapphire now show who can bring Sweet Scent, and you can save a place for a Pokémon that only comes in hordes.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });

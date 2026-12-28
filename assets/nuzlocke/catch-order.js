@@ -58,7 +58,8 @@
   const unova2 = { 'aspertia-city': { after: 'route-6' }, 'virbank-city': { after: 'aspertia-city' } }; // Cheren gives you Surf on Route 6
   /* In Omega Ruby and Alpha Sapphire a horde only comes to Honey or Sweet Scent, except in long grass (Bulbapedia, "Horde Encounter").
    * In X and Y about 1 battle in 20 is a horde anyway, so those stay open. own: true = never taken for granted, only once it's ticked in the Bag. */
-  const hordeGate = { 'sweet-scent': { stage: '2', item: 'sweet-scent', text: 'Hordes need Honey or a Pokémon with Sweet Scent (Oddish, Route 110 or 117)', quiet: true, own: true } };
+  const hordeGate = { 'sweet-scent': { stage: '2', item: 'sweet-scent', text: 'Hordes need Honey (free every day in Fallarbor Town’s Pokémon Center) or a Pokémon with Sweet Scent', quiet: true, own: true,
+    move: 'Sweet Scent', knows: {oddish: [5, 14], gloom: [1, 14], roselia: [31, 42], illumise: [5, 18], surskit: [9, 24], masquerain: [1, 21], mawile: [13, 28], tropius: [6, 25]} } }; // knows: the levels at which a wild one has the move (PokeAPI, last four level-up moves)
   const ORAS = { areas: newHoenn, gates: hordeGate, horde: { gate: 'sweet-scent', except: ['route-119', 'route-120'] } };
 
   const kalos = { 'parfum-palace': { after: 'ambrette-town' } }; // the Old Rod is in Ambrette
