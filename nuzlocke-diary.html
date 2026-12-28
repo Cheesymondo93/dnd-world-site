@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="75 (encounter order)">
+<meta name="diary-version" content="77 (goals you can catch now)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -712,9 +712,9 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 </nav>
 <main id="root"></main>
 
-<script src="./assets/nuzlocke/catch-order.js?v=75"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
-<script src="./assets/nuzlocke/games.js?v=75"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=75"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/catch-order.js?v=77"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
+<script src="./assets/nuzlocke/games.js?v=77"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=77"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
@@ -1168,7 +1168,12 @@ const badgeWord = (n) => (G.badgeWord || 'badge') + (n === 1 ? '' : 's');
 function badges() { return BATTLES.filter((b) => b.badge && D().defeated[b.id]).length; }
 const stageReached = (id) => id === '' || id === 'dlc' || !!D().defeated[id];
 const hasItem = (id) => !!(D().bag || {})[id];
-const gateOpen = (gate) => stageReached(GATE[gate].stage) || (GATE[gate].item && hasItem(GATE[gate].item));
+/* A gate opens with the story, but its item can still be an errand away (the Good Rod is across Route 118). An item that isn't ticked in the
+ * Bag counts as missing for anyone who uses the Bag; for everyone else only the errand items do (quiet gates), until the story moves on.
+ * Gates with own: true always wait for the tick. */
+const itemMissing = (gate) => { const { item, stage, quiet, own } = GATE[gate]; return !!item && !hasItem(item) && (own || Object.keys(D().bag || {}).length > 0 || (!!quiet && currentStage().id === stage)); };
+const gateOpen = (gate) => (GATE[gate].item && hasItem(GATE[gate].item)) || (stageReached(GATE[gate].stage) && !itemMissing(gate));
+const lockOf = (g) => [g.gate, g.also].find((x) => x && !gateOpen(x)); // the first thing still in the way of an encounter group, if any
 const stageName = (id) => (STAGES.find((s) => s.id === id) || STAGES[0]).t;
 const catchLimit = () => (CATCH_LIMIT ? CATCH_LIMIT[Math.min(8, badges())] : 100); // Omega Ruby has no catch limit
 const badgesFor = (lv) => CATCH_LIMIT.findIndex((x) => lv <= x);
@@ -1408,21 +1413,40 @@ function communityPick(k) {
   const hit = Object.keys(COMMUNITY_PICKS).find((b) => mon(b) && mon(b).family === m.family);
   return hit ? COMMUNITY_PICKS[hit] : '';
 }
-/* Who you can meet here right now: not a dupe, not in a locked spot, not over the catch limit. Rarity and weather don't matter. */
-function goalChoices(a, withDupes) {
-  const fams = familiesCaught(a.k), limit = catchLimit(), out = new Set();
-  const ok = (k) => mon(k) && (withDupes || !((rule('dupes') || rule('freeChoice')) && fams.has(mon(k).family)));
+const isNew = (k, fams) => mon(k) && !((rule('dupes') || rule('freeChoice')) && fams.has(mon(k).family));
+const inReach = (g) => g.m === 'gift' || lvMin(g.lv) <= catchLimit();
+const groupMons = (g) => g.k.filter((k) => !Array.isArray(k) || g.m === 'gift' || k[1] <= catchLimit()).map((k) => (Array.isArray(k) ? k[0] : k));
+const canUse = (g) => !lockOf(g) && inReach(g);
+const areaOpen = (a) => !!a.g && stageReached(a.o || '');
+/* Who you can meet here right now: not a dupe, not in a locked spot, not over the catch limit. Rarity and weather don't matter.
+ * Places you can't use yet show who they'll have. */
+function goalChoices(a) {
+  const fams = familiesCaught(a.k), out = new Set();
   if (a.g) {
-    a.g.forEach((g) => {
-      if (LUCKY.includes(g.m) || (g.gate && !gateOpen(g.gate)) || (lvMin(g.lv) > limit && g.m !== 'gift')) return;
-      g.k.filter((k) => !(Array.isArray(k) && k[1] > limit && g.m !== 'gift')).forEach((k) => { k = Array.isArray(k) ? k[0] : k; if (ok(k)) out.add(k); });
-    });
-    if (out.size) return [...out];
+    a.g.filter((g) => !LUCKY.includes(g.m) && canUse(g)).flatMap(groupMons).forEach((k) => { if (isNew(k, fams)) out.add(k); });
+    if (out.size || areaOpen(a)) return [...out];
   }
   const later = new Set((a.g || []).filter((g) => g.gate === 'dexnav' || LUCKY.includes(g.m)).flatMap((g) => g.k)), sooner = new Set((a.g || []).filter((g) => g.gate !== 'dexnav' && !LUCKY.includes(g.m)).flatMap((g) => g.k.map((k) => (Array.isArray(k) ? k[0] : k))));
-  (a.m || []).forEach((k) => { if (ok(k) && (!later.has(k) || sooner.has(k))) out.add(k); });
+  (a.m || []).forEach((k) => { if (isNew(k, fams) && (!later.has(k) || sooner.has(k))) out.add(k); });
   return [...out];
 }
+/* Open areas where everyone you can reach is a dupe: Map of area key → who to come back for (k) and what it takes (how).
+ * k is empty when nobody new will ever turn up. Two places don't wait for the same family unless there's nobody else; then `at` is the other place. */
+function waitingAreas() {
+  const out = new Map(), taken = {};
+  allAreas().filter((a) => areaOpen(a) && !(encOf(a.k) || {}).status).sort((a, b) => a.c - b.c).forEach((a) => {
+    const fams = familiesCaught(a.k), fresh = (ks) => [...new Set(ks)].filter((k) => isNew(k, fams));
+    if (fresh(a.g.filter(canUse).flatMap(groupMons)).length) return;
+    const soon = (g) => (LUCKY.includes(g.m) || g.gate === 'dexnav' ? 1e3 : 0) + [g.gate, g.also].reduce((m, x) => (x && !gateOpen(x) ? Math.max(m, 1 + stageAt(GATE[x].stage)) : m), 0);
+    const later = a.g.map((g) => [g, fresh(g.k.map((k) => (Array.isArray(k) ? k[0] : k)))]).filter((x) => x[1].length).sort((x, y) => soon(x[0]) - soon(y[0]));
+    if (!later.length) return out.set(a.k, { k: [], how: '' });
+    const free = later.map(([g, ks]) => [g, ks.filter((k) => !taken[mon(k).family])]).find((x) => x[1].length && soon(x[0]) < 1e3), [g, k] = free || later[0], lock = lockOf(g);
+    out.set(a.k, { k, at: free ? null : taken[mon(k[0]).family] || null, how: lock ? GATE[lock].text + (stageReached(GATE[lock].stage) ? '. Got it already? Tick it in your Bag' : '') : 'Needs more badges: too high a level to catch yet' });
+    if (free) k.forEach((x) => { taken[mon(x).family] = a; });
+  });
+  return out;
+}
+const waitNames = (w) => w.k.slice(0, 3).map((k) => mon(k).name).join(', ') + (w.k.length > 3 ? ` and ${w.k.length - 3} more` : '');
 /* Hoenn has dozens of water routes that all share the same few fish, so with G.spreadGoals a family that's already the goal
  * of an earlier open area is only suggested again when there's nothing else here. Returns that earlier area. */
 function goalTaken(a, k) {
@@ -1467,7 +1491,11 @@ function tipHtml(a) {
   if (a.custom) return '';
   const tips = tipMode(), e = encOf(a.k) || {};
   if (tips === 'off') return '';
-  const g = areaGoal(a); if (!g) return '';
+  const g = areaGoal(a);
+  if (!g) {
+    const w = !e.status && waitingAreas().get(a.k); if (!w) return '';
+    return `<div class="tip goal">⏳ ${w.k.length ? `<b>Come back for ${esc(waitNames(w))}</b><span class="goal-why">${w.at ? `If you haven’t met one at ${esc(w.at.n)} by then. ` : ''}${esc(w.how)}. Everyone you can catch here now is a dupe.</span>` : '<b>Nobody new here</b><span class="goal-why">You already have every family that lives here.</span>'}</div>`;
+  }
   const met = e.species && mon(e.species) && mon(e.species).family === mon(g).family, comm = tips === 'community';
     return `<div class="tip goal ${met ? 'met' : ''}">${comm ? '⭐' : '🎯'} ${met ? `<b>Goal met!</b> You wanted ${esc(mon(g).name)}` : e.status ? `The goal was ${esc(mon(g).name)}` : `Goal: <b>${esc(mon(g).name)}</b>`}${e.status || comm ? '' : ` <button class="link-btn" data-goal-roll="${esc(a.k)}" title="Pick a different goal">🎲 another</button>`}${comm && !met && !e.status ? `<span class="goal-why">Why: ${esc(goalWhy(g, a))}</span>` : ''}</div>`;
   return '';
@@ -1482,8 +1510,8 @@ function encRow(a) {
   if (a.g) {
     const seen = new Set();
     const chips = a.g.filter((g) => { const id = G.mergeChips ? g.m : g.m + (g.gate || ''); if (seen.has(id)) return false; seen.add(id); return true; })
-      .map((g) => { const same = G.mergeChips ? a.g.filter((x) => x.m === g.m) : [g], locked = same.every((x) => x.gate && !gateOpen(x.gate)); const item = KEY_ITEMS.find((it) => it.method === g.m || (g.gate && it.id === GATE[g.gate].item));
-        return `<span class="mchip ${locked ? 'locked' : ''} ${item ? 'link' : ''}" ${item ? `data-item="${item.id}" role="button" tabindex="0"` : ''} title="${esc(g.l)}${g.gate ? ' · ' + esc(GATE[g.gate].text) : ''}">${METHODS[g.m][0]} ${METHODS[g.m][1]}${g.gate ? (locked ? ' 🔒' : ' ✓') : ''}</span>`; }).join('');
+      .map((g) => { const same = G.mergeChips ? a.g.filter((x) => x.m === g.m) : [g], locked = same.every(lockOf); const item = KEY_ITEMS.find((it) => it.method === g.m || (g.gate && it.id === GATE[g.gate].item));
+        return `<span class="mchip ${locked ? 'locked' : ''} ${item ? 'link' : ''}" ${item ? `data-item="${item.id}" role="button" tabindex="0"` : ''} title="${esc(g.l)}${[g.gate, g.also].filter(Boolean).map((x) => ' · ' + esc(GATE[x].text)).join('')}">${METHODS[g.m][0]} ${METHODS[g.m][1]}${g.gate || g.also ? (locked ? ' 🔒' : ' ✓') : ''}</span>`; }).join('');
     sub = (sub ? sub + ' · ' : '') + `<span class="mchips">${chips}</span>`;
   }
   if (a.o && a.o !== 'dlc' && !stageReached(a.o)) sub += ` <span class="tag warn">${a.o === 'ca' ? 'after Champion' : 'later'}</span>`;
@@ -1523,7 +1551,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 76 · Dupes are now marked under every ruleset, including Favourites.</p>`;
+  html += `<p class="source">Diary version 77 · Goals and the Next tab now only suggest Pokémon you can catch with what you have. Hordes in Omega Ruby and Alpha Sapphire wait for Honey or Sweet Scent, and places with only dupes wait until something new opens.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1722,10 +1750,10 @@ function openPicker(area) {
           const list = src.map((k) => (Array.isArray(k) ? k : [k, 0])).filter(([k]) => match(k));
           if (!list.length) return '';
           any = true;
-          const locked = g.gate && !gateOpen(g.gate);
+          const lock = lockOf(g), locked = !!lock, gate = lock || g.gate || g.also;
           const min = lvMin(g.lv), tooHigh = min && min > limit;
-          const gItem = g.gate ? GATE[g.gate].item : g.m === 'fish' ? 'fishing-rod' : '';
-          const notes = [g.gate ? `<span class="tag ${locked ? 'warn' : 'good'}">${locked ? '🔒 ' : '✓ '}${esc(GATE[g.gate].text)}</span>` : '',
+          const gItem = gate ? GATE[gate].item : g.m === 'fish' ? 'fishing-rod' : '';
+          const notes = [gate ? `<span class="tag ${locked ? 'warn' : 'good'}">${locked ? '🔒 ' : '✓ '}${esc(GATE[gate].text)}</span>` : '',
             gItem ? `<button class="link-btn" data-item="${gItem}">Where do I get the ${esc(KEY_ITEMS.find((x) => x.id === gItem).name)}?</button>` : '',
             tooHigh && g.m !== 'gift' ? `<span class="tag bad">Too strong to catch until ${badgesFor(min)} badges</span>` : '',
             g.wx ? `<span class="wx-note">${wsel === 'all' ? conds().need : `Who you can find here ${WEATHERS.filter((w) => w[0] === wsel).map((w) => w[3] || `in ${w[2].toLowerCase()} weather`)[0]}.`}</span>` : ''].join(' ');

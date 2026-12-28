@@ -141,7 +141,7 @@ const Guide = (() => {
       if (!a.g) { (a.m || []).forEach((k) => add(k, { a, ch, n, when: from })); return; }
       a.g.forEach((g) => g.k.forEach((x) => {
         const [k, own] = Array.isArray(x) ? x : [x, 0], lv = own || lvMin(g.lv);
-        let when = g.gate ? later(from, GATE[g.gate].stage) : from;
+        let when = [g.gate, g.also].reduce((w, x) => (x ? later(w, GATE[x].stage) : w), from);
         const strong = CATCH_LIMIT && g.m !== 'gift' && lv ? badgesFor(lv) : 0;
         if (strong > 0) when = later(when, gyms[Math.min(strong, gyms.length) - 1].id);
         add(k, { a, ch, n, g, own, when, strong });
@@ -156,7 +156,7 @@ const Guide = (() => {
     const seen = new Set();
     return (spotIndex()[k] || []).filter((s) => (D().opts.dlc || s.when !== 'dlc') && !seen.has(s.a || s.x) && seen.add(s.a || s.x));
   }
-  const isOpen = (s) => (s.x ? stageReached(s.when) : (s.ch.dlc || stageReached(s.a.o || '')) && (!s.g || ((!s.g.gate || gateOpen(s.g.gate)) && (!s.strong || badges() >= s.strong))));
+  const isOpen = (s) => (s.x ? stageReached(s.when) : (s.ch.dlc || stageReached(s.a.o || '')) && (!s.g || (!lockOf(s.g) && (!s.strong || badges() >= s.strong))));
   const slots = (s) => (s.x ? [] : allAreas().filter((a) => a.k === s.a.k || a.base === s.a.k));
   const isFree = (s) => !!s.x || slots(s).some((a) => !(encOf(a.k) || {}).status);
   /* The Pokémon itself, then whatever evolves into it in this game. */
@@ -186,7 +186,7 @@ const Guide = (() => {
     const wx = s.g && s.g.wx ? weathersFor(s.g, k) : [], rate = s.g ? rateText(s.g, k, 'all') : '', lv = s.own || (s.g && s.g.lv);
     const used = s.a && !isFree(s) ? slots(s).map((a) => encOf(a.k)).find((e) => e && e.status) : null;
     const how = s.x ? esc(s.x.how) : s.g ? `${s.g.ic || METHODS[s.g.m][0]} ${esc(s.g.l)}${lv ? ` · Lv ${esc(lv)}` : ''}${rate ? ` · ${rate}` : ''}${wx.length && wx.length < WEATHERS.length ? ` · only in ${wx.map((w) => `${w[1]} ${esc(w[2].toLowerCase())}`).join(', ')}` : ''}` : '';
-    const needs = s.g && s.g.gate && !gateOpen(s.g.gate) ? `${esc(GATE[s.g.gate].text)}. ` : '';
+    const needs = s.g && lockOf(s.g) ? `${esc(GATE[lockOf(s.g)].text)}. ` : '';
     return `<div class="spot"><div><b>${esc(spotName(s))}</b> ${whenTag(s)}${used ? ` <span class="tag">Encounter used${used.status === 'caught' && used.species ? `: ${esc(displayName(used))}` : ''}</span>` : ''}
       <span class="note">${needs}${how}</span></div>${s.a ? `<button class="btn small" data-guide="area" data-v="${esc(s.a.k)}">Show</button>` : ''}</div>`;
   }
@@ -236,27 +236,27 @@ const Guide = (() => {
     const list = [...story, ...extra], last = list.reduce((m, b, i) => (d.defeated[b.id] ? i : m), -1);
     return { next: list[last + 1] || null, missed: list.slice(0, last + 1).filter((b) => !d.defeated[b.id]) };
   }
-  const openGroups = (a) => (a.g || []).filter((g) => (!g.gate || gateOpen(g.gate)) && (g.m === 'gift' || lvMin(g.lv) <= catchLimit()));
   /* Areas you can use right now, newest part of the story first. */
   function freeAreas() {
     const cur = currentStage().id;
-    const list = allAreas().filter((a) => !a.custom && a.k !== 'starter' && !(encOf(a.k) || {}).status && stageReached(a.o) && (!a.g || openGroups(a).length));
+    const list = allAreas().filter((a) => !a.custom && a.k !== 'starter' && !(encOf(a.k) || {}).status && stageReached(a.o));
     const weight = (a) => (a.o === 'dlc' ? 2 : a.o === cur ? 0 : 1);
     return list.map((a, i) => [a, i]).sort((x, y) => weight(x[0]) - weight(y[0]) || x[0].c - y[0].c || x[1] - y[1]).map((x) => x[0]);
   }
-  const livesHere = (a) => [...new Set(a.g ? openGroups(a).flatMap((g) => g.k).map((k) => (Array.isArray(k) ? k[0] : k)) : a.m || [])];
+  const livesHere = (a) => [...new Set(a.g ? a.g.filter(canUse).flatMap(groupMons) : a.m || [])];
   const sprites = (ks, max = 14) => `<div class="mini-sprites">${ks.slice(0, max).map((k) => sprite(k, '', mon(k).name).replace('<img', `<img title="${esc(mon(k).name)}"`)).join('')}${ks.length > max ? `<span class="note">+${ks.length - max} more</span>` : ''}</div>`;
   function catchCard() {
     if (!(encOf('starter') || {}).species) return `<section class="nx main"><span class="nx-k">Start here</span><h2>Choose your first partner</h2><p>${esc(G.data.STAGES[0].s)}</p>
       ${sprites(Object.keys(STARTER_TYPE))}<div class="toolbar"><button class="btn primary" data-guide="pick" data-v="starter">Choose my partner</button></div></section>`;
     if (tipMode() !== 'off') allAreas().forEach((x) => { if (!x.custom) areaGoal(x); }); // goals depend on earlier areas' goals
-    const free = freeAreas(), a = free[0];
-    if (!a) return '<section class="nx main"><span class="nx-k">Next catch</span><h2>Every open area is written up ✿</h2><p>Win your next battle to open more of the map.</p></section>';
+    const all = freeAreas(), W = waitingAreas(), free = all.filter((x) => !W.has(x.k)), a = free[0], wait = all.map((x) => [x, W.get(x.k)]).filter((x) => x[1] && x[1].k.length && !x[1].at);
+    const later = wait.length ? `<p class="note" style="margin-top:12px">Come back later, only dupes there for now:</p><ul class="nx-list">${wait.slice(0, 4).map(([x, w]) => `<li><div><b>${esc(x.n)}${x.slot === 2 ? ' (2nd)' : ''}</b><span class="note">${esc(waitNames(w))} · ${esc(w.how)}</span></div><button class="btn small" data-guide="area" data-v="${esc(x.k)}">See it</button></li>`).join('')}</ul>${wait.length > 4 ? `<p class="note">and ${wait.length - 4} more</p>` : ''}` : '';
+    if (!a) return `<section class="nx main"><span class="nx-k">Next catch</span><h2>${all.length ? 'Nobody new to catch right now' : 'Every open area is written up ✿'}</h2><p>Win your next battle to open more of the map.</p>${later}</section>`;
     const ks = livesHere(a), more = free.slice(1), tip = tipHtml(a);
     return `<section class="nx main"><span class="nx-k">Next catch</span><h2>${esc(a.n)}${a.slot === 2 ? ' (second encounter)' : ''}</h2>
       ${ks.length ? `<p class="note">Living here right now:</p>${sprites(ks)}` : ''}${tip || wishTip(a)}
       <div class="toolbar"><button class="btn primary" data-guide="pick" data-v="${esc(a.k)}">Write up this encounter</button><button class="btn" data-guide="area" data-v="${esc(a.k)}">See it on Encounters</button></div>
-      ${more.length ? `<p class="note" style="margin-top:12px">${more.length} more open area${more.length === 1 ? '' : 's'}:</p><div class="nx-chips">${more.slice(0, 8).map((x) => `<button data-guide="area" data-v="${esc(x.k)}">${esc(x.n)}${x.slot === 2 ? ' (2nd)' : ''}</button>`).join('')}${more.length > 8 ? `<button data-guide="tab" data-v="encounters">+${more.length - 8} more</button>` : ''}</div>` : ''}</section>`;
+      ${more.length ? `<p class="note" style="margin-top:12px">${more.length} more open area${more.length === 1 ? '' : 's'}:</p><div class="nx-chips">${more.slice(0, 8).map((x) => `<button data-guide="area" data-v="${esc(x.k)}">${esc(x.n)}${x.slot === 2 ? ' (2nd)' : ''}</button>`).join('')}${more.length > 8 ? `<button data-guide="tab" data-v="encounters">+${more.length - 8} more</button>` : ''}</div>` : ''}${later}</section>`;
   }
   function battleCard(b) {
     const cap = levelCap(), big = cap && cap.battle.id !== b.id ? cap.battle : null, ms = battleMons(b);

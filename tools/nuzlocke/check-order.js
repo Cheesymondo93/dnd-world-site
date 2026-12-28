@@ -20,8 +20,8 @@ for (const { id, files } of window.NUZLOCKE_INDEX) {
   areas.forEach((a) => {
     if (at(a.o) < 0) return oops(id, a.k, 'has an unknown stage', a.o);
     if (!a.g) return;
-    a.g.forEach((x) => { if (x.gate && !GATE[x.gate]) oops(id, a.k, 'has an unknown gate', x.gate); });
-    const first = Math.min(...a.g.map((x) => Math.max(at(a.o), x.gate && GATE[x.gate] ? at(GATE[x.gate].stage) : 0)));
+    a.g.forEach((x) => [x.gate, x.also].forEach((y) => { if (y && !GATE[y]) oops(id, a.k, 'has an unknown gate', y); }));
+    const first = Math.min(...a.g.map((x) => Math.max(at(a.o), ...[x.gate, x.also].map((y) => (y && GATE[y] ? at(GATE[y].stage) : 0)))));
     if (first !== at(a.o)) oops(id, a.k, `opens at "${a.o}" but nothing can be caught before "${STAGES[first].id}"`);
   });
   if (process.argv[2] && process.argv[2] !== id) continue;
