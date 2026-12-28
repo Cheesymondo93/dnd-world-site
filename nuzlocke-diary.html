@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="78 (Sweet Scent helpers)">
+<meta name="diary-version" content="79 (Sweet Scent helpers)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1495,13 +1495,20 @@ function savedFor(a) {
   const k = (D().saved || {})[a.k], g = k && a.g && a.g.find((x) => x.also && groupMons(x).includes(k));
   return g && lockOf(g) && isNew(k, familiesCaught(a.k)) && !a.g.some((x) => canUse(x) && groupMons(x).includes(k)) ? { k, g } : null;
 }
+/* The first other place where you can meet it without a helper move, for deciding whether a place is worth saving. */
+function laterTip(k, here) {
+  const id = here.base || here.k, at = (a) => Math.min(...a.g.filter((g) => !g.also && !LUCKY.includes(g.m) && g.gate !== 'dexnav' && groupMons({ ...g, m: 'gift' }).includes(k)).map((g) => Math.max(stageAt(a.o), g.gate ? stageAt(GATE[g.gate].stage) : 0)));
+  const hit = allAreas().filter((a) => a.g && a.o !== 'dlc' && a.slot !== 2 && a.k !== id && !(encOf(a.k) || {}).status).map((a) => [a, at(a)]).filter((x) => x[1] < Infinity).sort((x, y) => x[1] - y[1] || x[0].c - y[0].c)[0];
+  if (!hit) return 'There’s nowhere else to meet one without a horde.';
+  const t = STAGES[hit[1]].t; return `You can also meet one without a horde at ${esc(hit[0].n)}${stageReached(STAGES[hit[1]].id) ? '' : ', ' + esc(t[0].toLowerCase() + t.slice(1))}.`;
+}
 /* For encounters that need a move from your own party (hordes): who here is worth saving the place for, and who could bring the move. */
 function helperTips(a, goal) {
   const id = a.g && Object.keys(GATE).find((x) => GATE[x].knows); if (!id || hasItem(GATE[id].item)) return '';
   const { move, knows } = GATE[id], fams = familiesCaught(a.k), out = [];
   const now = a.g.filter((g) => !g.also && inReach(g) && (!g.gate || gateOpen(g.gate) || stageAt(GATE[g.gate].stage) <= stageAt(a.o)));
   const best = a.g.filter((g) => g.also === id).flatMap(groupMons).filter((k) => isNew(k, fams) && !now.some((g) => groupMons(g).includes(k))).sort(byRank)[0];
-  if (best && areaOpen(a) && communityPick(best) && goalRank(best) > goalRank(goal)) out.push(`⏳ <b>${esc(mon(best).name)}</b> only comes in hordes here. <button class="link-btn" data-save-for="${esc(best)}" data-area="${esc(a.k)}">Save this place for ${esc(mon(best).name)}</button>`);
+  if (best && areaOpen(a) && communityPick(best) && goalRank(best) > goalRank(goal)) out.push(`⏳ <b>${esc(mon(best).name)}</b> only comes in hordes here. ${laterTip(best, a)} <button class="link-btn" data-save-for="${esc(best)}" data-area="${esc(a.k)}">Save this place for ${esc(mon(best).name)}</button>`);
   const has = [], soon = [];
   now.forEach((g) => groupMons(g).forEach((k) => {
     const r = knows[k], [lo, hi = lo] = String(g.lv).split('-').map(Number); if (!r || !isNew(k, fams) || (g.r && g.r[k] < 4) || has.includes(k) || soon.includes(k)) return;
@@ -1522,7 +1529,7 @@ function tipHtml(a) {
   const tips = tipMode(), e = encOf(a.k) || {};
   if (tips === 'off') return '';
   const s = !e.status && savedFor(a);
-  if (s) return `<div class="tip goal">⏳ <b>Saved for ${esc(mon(s.k).name)}</b><span class="goal-why">${esc(GATE[lockOf(s.g)].text)}.</span><span class="goal-why"><button class="link-btn" data-save-for="" data-area="${esc(a.k)}">Stop saving it</button></span></div>`;
+  if (s) return `<div class="tip goal">⏳ <b>Saved for ${esc(mon(s.k).name)}</b><span class="goal-why">${esc(GATE[lockOf(s.g)].text)}. ${laterTip(s.k, a)}</span><span class="goal-why"><button class="link-btn" data-save-for="" data-area="${esc(a.k)}">Stop saving it</button></span></div>`;
   const g = areaGoal(a);
   if (!g) {
     const w = !e.status && waitingAreas().get(a.k); if (!w) return '';
@@ -1583,7 +1590,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 78 · Omega Ruby and Alpha Sapphire now show who can bring Sweet Scent, and you can save a place for a Pokémon that only comes in hordes.</p>`;
+  html += `<p class="source">Diary version 79 · Omega Ruby and Alpha Sapphire now show who can bring Sweet Scent, and you can save a place for a Pokémon that only comes in hordes, or see where to meet it later.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
