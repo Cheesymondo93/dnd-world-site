@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 75, DIR = './assets/nuzlocke/';
+  const V = 77, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'legends-za', game: 'Pokémon Legends: Z-A', region: 'Lumiose City', theme: 'neonlumiose', blurb: 'One city, twenty Wild Zones and a climb from Rank Z to Rank A, with rogue Mega Pokémon on the way.', cover: { color: '#1f7a6d', pattern: 'shards', sticker: 'prismtower' }, starters: [152, 498, 158], files: ['shared', 'legends-za'] },

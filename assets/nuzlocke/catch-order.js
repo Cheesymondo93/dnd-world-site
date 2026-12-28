@@ -3,7 +3,8 @@
  *   o      stage it opens (the battle you have just won)
  *   after  in "When I can first catch there", list it after this area: usually the place that gives you the rod or the ride
  *   gate   { old: new } moves encounter groups from one gate to another; '' is a group with no gate
- *   GATES  gates only this file uses
+ *   gates  gates only this file uses
+ *   horde  a second gate for every horde (group.also), with `except` for places where hordes also turn up by themselves
  * What can be reached on foot, by rod or by Surf was traced on the games' own maps (the pret decompilations) for Red, Blue, Yellow,
  * FireRed, LeafGreen, Crystal, HeartGold, SoulSilver, Ruby, Sapphire, Emerald and Platinum. Gold and Silver share Crystal's map, and
  * Diamond, Pearl and their remakes share Platinum's. Other games were checked against Bulbapedia, Serebii and Gamer Guides. */
@@ -55,6 +56,11 @@
 
   const unova = { 'route-8': { o: '6', after: 'icirrus-city' }, 'moor-of-icirrus': { o: '6', after: 'route-8' } };
   const unova2 = { 'aspertia-city': { after: 'route-6' }, 'virbank-city': { after: 'aspertia-city' } }; // Cheren gives you Surf on Route 6
+  /* In Omega Ruby and Alpha Sapphire a horde only comes to Honey or Sweet Scent, except in long grass (Bulbapedia, "Horde Encounter").
+   * In X and Y about 1 battle in 20 is a horde anyway, so those stay open. own: true = never taken for granted, only once it's ticked in the Bag. */
+  const hordeGate = { 'sweet-scent': { stage: '2', item: 'sweet-scent', text: 'Hordes need Honey or a Pokémon with Sweet Scent (Oddish, Route 110 or 117)', quiet: true, own: true } };
+  const ORAS = { areas: newHoenn, gates: hordeGate, horde: { gate: 'sweet-scent', except: ['route-119', 'route-120'] } };
+
   const kalos = { 'parfum-palace': { after: 'ambrette-town' } }; // the Old Rod is in Ambrette
   const alola = { 'kalae-bay': { after: 'brooklet-hill' }, 'melemele-sea': { after: 'kalae-bay' } }; // Lapras is at Brooklet Hill
   const ultra = { ...alola, 'sandy-cave': { after: 'melemele-sea' } };
@@ -64,7 +70,7 @@
     red: K, blue: K, yellow: K, firered: K, leafgreen: K,
     gold: GS, silver: GS, crystal: GS, heartgold: HS, soulsilver: HS,
     ruby: { areas: oldHoenn('hide') }, sapphire: { areas: oldHoenn('hide') }, emerald: { areas: oldHoenn('matt') },
-    'omega-ruby': { areas: newHoenn }, 'alpha-sapphire': { areas: newHoenn },
+    'omega-ruby': ORAS, 'alpha-sapphire': ORAS,
     diamond: DP, pearl: DP, 'brilliant-diamond': DP, 'shining-pearl': DP, platinum: { areas: sinnoh, gates: sinnohGates },
     black: { areas: unova }, white: { areas: unova }, 'black-2': { areas: unova2 }, 'white-2': { areas: unova2 },
     x: { areas: kalos }, y: { areas: kalos },
@@ -83,6 +89,7 @@
       if (f.gate) a.g.forEach((x) => { const to = f.gate[x.gate || '']; if (to) x.gate = to; });
       if (f.after) { order.splice(order.indexOf(k), 1); order.splice(order.indexOf(f.after) + 1, 0, k); }
     });
+    if (fix.horde) areas.forEach((a) => { if (!fix.horde.except.includes(a.k)) (a.g || []).forEach((x) => { if (x.m === 'horde') x.also = fix.horde.gate; }); });
     areas.forEach((a) => { a.c = order.indexOf(a.k); });
   };
 })();
