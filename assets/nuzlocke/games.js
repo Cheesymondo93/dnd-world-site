@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 78, DIR = './assets/nuzlocke/';
+  const V = 80, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'legends-za', game: 'Pokémon Legends: Z-A', region: 'Lumiose City', theme: 'neonlumiose', blurb: 'One city, twenty Wild Zones and a climb from Rank Z to Rank A, with rogue Mega Pokémon on the way.', cover: { color: '#1f7a6d', pattern: 'shards', sticker: 'prismtower' }, starters: [152, 498, 158], files: ['shared', 'legends-za'] },
@@ -43,6 +43,18 @@
     { id: 'lets-go-pikachu', game: 'Pokémon Let’s Go, Pikachu!', region: 'Kanto', theme: 'cheekred', blurb: 'Kanto with a Pikachu on your shoulder: wild Pokémon you can see, Secret Techniques and a friendly rival called Trace.', cover: { color: '#e0a800', pattern: 'pixels', sticker: 'tailbolt' }, starters: [25], files: ['shared', 'kanto', 'lets-go-pikachu'] },
     { id: 'lets-go-eevee', game: 'Pokémon Let’s Go, Eevee!', region: 'Kanto', theme: 'fluffbrown', blurb: 'Kanto with an Eevee on your head: wild Pokémon you can see, Secret Techniques and a friendly rival called Trace.', cover: { color: '#a8703a', pattern: 'pixels', sticker: 'fluffcollar' }, starters: [133], files: ['shared', 'kanto', 'lets-go-pikachu', 'lets-go-eevee'] },
     { id: 'sword', game: 'Pokémon Sword', region: 'Galar', theme: 'scrapbook', blurb: 'Galar’s gyms, the Wild Area and the road to Champion Leon.', cover: { color: '#c8506a', pattern: 'dots', sticker: 'star' }, starters: [810, 813, 816], files: ['sword'] }
+  ];
+  /* The games page: one line per release, in the order they came out in the UK. Two ids share a line, split down the middle. */
+  window.NUZLOCKE_RELEASES = [
+    { gen: 1, year: 1999, ids: ['red', 'blue'] }, { gen: 1, year: 2000, ids: ['yellow'] },
+    { gen: 2, year: 2001, ids: ['gold', 'silver'] }, { gen: 2, year: 2001, ids: ['crystal'] },
+    { gen: 3, year: 2003, ids: ['ruby', 'sapphire'] }, { gen: 3, year: 2004, ids: ['firered', 'leafgreen'] }, { gen: 3, year: 2005, ids: ['emerald'] },
+    { gen: 4, year: 2007, ids: ['diamond', 'pearl'] }, { gen: 4, year: 2009, ids: ['platinum'] }, { gen: 4, year: 2010, ids: ['heartgold', 'soulsilver'] },
+    { gen: 5, year: 2011, ids: ['black', 'white'] }, { gen: 5, year: 2012, ids: ['black-2', 'white-2'] },
+    { gen: 6, year: 2013, ids: ['x', 'y'] }, { gen: 6, year: 2014, ids: ['omega-ruby', 'alpha-sapphire'] },
+    { gen: 7, year: 2016, ids: ['sun', 'moon'] }, { gen: 7, year: 2017, ids: ['ultra-sun', 'ultra-moon'] }, { gen: 7, year: 2018, ids: ['lets-go-pikachu', 'lets-go-eevee'] },
+    { gen: 8, year: 2019, ids: ['sword', 'shield'] }, { gen: 8, year: 2021, ids: ['brilliant-diamond', 'shining-pearl'] }, { gen: 8, year: 2022, ids: ['legends-arceus'] },
+    { gen: 9, year: 2022, ids: ['scarlet', 'violet'] }, { gen: 9, year: 2025, ids: ['legends-za'] }
   ];
   const src = (f) => `${DIR}${f}.js?v=${V}`, asked = {};
   const filesFor = (id) => (INDEX.find((g) => g.id === id) || { files: [] }).files;

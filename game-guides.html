@@ -384,6 +384,18 @@ GUIDES.forEach((guide) => guide.items.forEach((item) => {
   if (item.category === 'weapon') item.goesOn = ANY_WEAPON;
 }));
 
+// The Nuzlocke card: your own diaries first, then the games you can start, in release order.
+const NUZLOCKE_GAMES = [['red', 'Red'], ['blue', 'Blue'], ['yellow', 'Yellow'], ['gold', 'Gold'], ['silver', 'Silver'], ['crystal', 'Crystal'], ['ruby', 'Ruby'], ['sapphire', 'Sapphire'], ['firered', 'FireRed'], ['leafgreen', 'LeafGreen'], ['emerald', 'Emerald'],
+  ['diamond', 'Diamond'], ['pearl', 'Pearl'], ['platinum', 'Platinum'], ['heartgold', 'HeartGold'], ['soulsilver', 'SoulSilver'], ['black', 'Black'], ['white', 'White'], ['black-2', 'Black 2'], ['white-2', 'White 2'], ['x', 'X'], ['y', 'Y'],
+  ['omega-ruby', 'Omega Ruby'], ['alpha-sapphire', 'Alpha Sapphire'], ['sun', 'Sun'], ['moon', 'Moon'], ['ultra-sun', 'Ultra Sun'], ['ultra-moon', 'Ultra Moon'], ['lets-go-pikachu', 'Let’s Go Pikachu'], ['lets-go-eevee', 'Let’s Go Eevee'],
+  ['sword', 'Sword'], ['shield', 'Shield'], ['brilliant-diamond', 'Brilliant Diamond'], ['shining-pearl', 'Shining Pearl'], ['legends-arceus', 'Legends: Arceus'], ['scarlet', 'Scarlet'], ['violet', 'Violet'], ['legends-za', 'Legends: Z-A']];
+function nuzlockeBlurb() {
+  let mine = [];
+  try { const ds = Object.values(JSON.parse(localStorage.getItem('nuzlocke-sword-v1')).diaries).map((d) => d.game || 'sword'); mine = NUZLOCKE_GAMES.filter(([id]) => ds.includes(id)).map(([, n]) => n); } catch (e) { /* no diaries yet */ }
+  const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ` : '') + xs[xs.length - 1];
+  return `A cosy diary for Nuzlocke runs: encounters, team, gym battles, rules and photos. ${mine.length ? `Carry on with ${list(mine)}, or start a new one` : 'Start one'} for any main game, in release order: ${list(NUZLOCKE_GAMES.map(([, n]) => n))}.`;
+}
+
 // Guides that live in their own page (too big or too different for GUIDES).
 const LINKED_GUIDES = [
   {
@@ -391,7 +403,7 @@ const LINKED_GUIDES = [
     game: 'Pokémon',
     title: 'Nuzlocke Diary',
     accent: '224, 96, 126',
-    blurb: 'A cosy diary for Nuzlocke runs. Choose your game (Legends: Z-A, Legends: Arceus, Scarlet, Violet, Ultra Sun, Ultra Moon, Sun, Moon, X, Y, HeartGold, SoulSilver, Crystal, Gold, Silver, FireRed, LeafGreen, Red, Blue, Yellow, Black, White, Black 2, White 2, Platinum, Brilliant Diamond, Shining Pearl, Shield, Let’s Go Pikachu, Let’s Go Eevee, Emerald, Diamond, Pearl, Ruby, Sapphire, Omega Ruby, Alpha Sapphire or Sword), then fill in your encounters, team, gym battles, rules and photos as you go.'
+    get blurb() { return nuzlockeBlurb(); }
   }
 ];
 
