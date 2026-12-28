@@ -13,7 +13,7 @@ scripts here; its words (key items, rules, gifts, Journey scenes) are written by
 3. `POKEAPI=/path/to/pokeapi ./run.sh <game> /path/to/pret-repo`. It stops on any unknown place, move or Pokémon, and lists places you left out.
 4. `node show.js <game> [area]` prints the result, to check against a walkthrough. `node show.js <game> battles` prints the teams.
 5. Write the hand half (see `platinum.js`; shared wording is in `shared.js`), add the game to `games.js` (bump `V`), give it a theme in
-   `THEMES` (`nuzlocke-diary.html`) and `themes.css`, add it to `NUZLOCKE_RELEASES` in `games.js` (its line on the games page), and to `NUZLOCKE_GAMES` in `game-guides.html`.
+   `THEMES` (`nuzlocke-diary.html`) and `themes.css`, give it a picture (`lowpoly.py`, plus its face in `NUZLOCKE_FACES`), add it to `NUZLOCKE_RELEASES` in `games.js` (its line on the games page), and to `NUZLOCKE_GAMES` in `game-guides.html`.
 6. The scripts list areas in walkthrough order. Where a rod, Surf or a blocked road makes the first possible catch earlier or later than that,
    add the area to `assets/nuzlocke/catch-order.js`, then run `node check-order.js <game>` to read the result and catch mistakes.
 

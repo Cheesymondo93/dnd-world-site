@@ -2,7 +2,7 @@
  * The game files are big, so the page only loads the ones you have diaries for (plus one named in the link, like #platinum).
  * Any other game is fetched when you choose it. Bump V when any game file changes. */
 (() => {
-  const V = 80, DIR = './assets/nuzlocke/';
+  const V = 81, DIR = './assets/nuzlocke/';
   window.NUZLOCKE_GAMES = window.NUZLOCKE_GAMES || {}; // each game file adds itself here
   const INDEX = window.NUZLOCKE_INDEX = [
     { id: 'legends-za', game: 'Pokémon Legends: Z-A', region: 'Lumiose City', theme: 'neonlumiose', blurb: 'One city, twenty Wild Zones and a climb from Rank Z to Rank A, with rogue Mega Pokémon on the way.', cover: { color: '#1f7a6d', pattern: 'shards', sticker: 'prismtower' }, starters: [152, 498, 158], files: ['shared', 'legends-za'] },
@@ -56,6 +56,16 @@
     { gen: 8, year: 2019, ids: ['sword', 'shield'] }, { gen: 8, year: 2021, ids: ['brilliant-diamond', 'shining-pearl'] }, { gen: 8, year: 2022, ids: ['legends-arceus'] },
     { gen: 9, year: 2022, ids: ['scarlet', 'violet'] }, { gen: 9, year: 2025, ids: ['legends-za'] }
   ];
+  /* Where the face is in each game's picture (art/<id>.webp, made by tools/nuzlocke/lowpoly.py), so cards can keep it in view. */
+  window.NUZLOCKE_FACES = {
+    'red': [0.48, 0.27], 'blue': [0.52, 0.17], 'yellow': [0.27, 0.53], 'gold': [0.63, 0.5], 'silver': [0.3, 0.42], 'crystal': [0.14, 0.66],
+    'ruby': [0.78, 0.35], 'sapphire': [0.3, 0.55], 'firered': [0.54, 0.36], 'leafgreen': [0.49, 0.7], 'emerald': [0.25, 0.5], 'diamond': [0.75, 0.43],
+    'pearl': [0.15, 0.2], 'platinum': [0.12, 0.5], 'heartgold': [0.6, 0.5], 'soulsilver': [0.33, 0.4], 'black': [0.75, 0.33], 'white': [0.32, 0.4],
+    'black-2': [0.77, 0.55], 'white-2': [0.18, 0.4], 'x': [0.55, 0.55], 'y': [0.52, 0.45], 'omega-ruby': [0.85, 0.22], 'alpha-sapphire': [0.28, 0.7],
+    'sun': [0.53, 0.45], 'moon': [0.6, 0.5], 'ultra-sun': [0.9, 0.5], 'ultra-moon': [0.4, 0.45], 'lets-go-pikachu': [0.68, 0.55], 'lets-go-eevee': [0.47, 0.73],
+    'sword': [0.68, 0.6], 'shield': [0.25, 0.5], 'brilliant-diamond': [0.7, 0.5], 'shining-pearl': [0.2, 0.35], 'legends-arceus': [0.4, 0.45], 'scarlet': [0.67, 0.45],
+    'violet': [0.68, 0.35], 'legends-za': [0.17, 0.7]
+  };
   const src = (f) => `${DIR}${f}.js?v=${V}`, asked = {};
   const filesFor = (id) => (INDEX.find((g) => g.id === id) || { files: [] }).files;
   let want = [];
