@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="80 (games page)">
+<meta name="diary-version" content="81 (low-poly box art)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -576,29 +576,28 @@ select.line { cursor: pointer; }
 .jump button[data-jump-to="mine"] { flex-grow: 1.9; font-size: .9rem; }
 .jump button[aria-current="true"] { background: #fff6e6; color: #2b2027; }
 .modal .games { --jump-top: -16px; } .modal .games h2 { margin-right: 0; scroll-margin-top: 76px; } /* the modal scrolls inside its own padding */
-.gline { position: relative; height: 132px; margin-bottom: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 18px rgba(0,0,0,.3); background: #fff6e6; }
-.gbtn { position: absolute; inset: 0; width: 100%; border: 0; padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: #fff; text-align: left; background: var(--gc); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
-.gbtn::before { content: ""; position: absolute; inset: 0; background-image: var(--pattern); background-size: 28px 28px; opacity: .13; }
-.gbtn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.06), rgba(0,0,0,.34)); }
-.gbtn > * { position: relative; z-index: 1; }
-.gbtn .st { position: absolute; z-index: 1; right: 18px; top: 50%; width: 76px; height: 76px; transform: translateY(-50%); }
-.gbtn .st svg { width: 100%; height: 100%; }
-.gline.two .gbtn { padding-inline: 14px; }
+.gline { --h: 136px; --w: max(64cqw, 290px); position: relative; height: var(--h); margin-bottom: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 18px rgba(0,0,0,.3); background: #fff6e6; }
+.games { container-type: inline-size; }
+.gbtn { position: absolute; inset: 0; width: 100%; border: 0; padding: 10px 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; color: #fff; text-align: left; background: url("./assets/nuzlocke/art/facets.svg") 0 0 / 100% 100% var(--gc); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); }
+.gbtn .art { position: absolute; width: var(--w); height: calc(var(--w) * 2 / 3); max-width: none; right: 0; top: clamp(var(--h) - var(--w) * 2 / 3, var(--h) * .4 - var(--w) * 2 / 3 * var(--fy), 0px); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+.gbtn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62), transparent 66%); }
+.gbtn > :not(.art) { position: relative; z-index: 1; }
+/* a pair: each half keeps its face in view beside the split */
+.gline.two .gbtn::after { background: linear-gradient(transparent 42%, rgba(0,0,0,.72)); }
+.gline.two .art { right: auto; mask-image: none; }
 .gline.two .gbtn:first-child { padding-right: 56%; clip-path: polygon(0 0, calc(58% - 2px) 0, calc(42% - 2px) 100%, 0 100%); }
+.gline.two .gbtn:first-child .art { left: min(33cqw - var(--w) * var(--fx), 0px); }
 .gline.two .gbtn:last-child { padding-left: 56%; align-items: flex-end; text-align: right; clip-path: polygon(calc(58% + 2px) 0, 100% 0, 100% 100%, calc(42% + 2px) 100%); }
-.gline.two .st { top: 9px; width: 44px; height: 44px; transform: none; }
+.gline.two .gbtn:last-child .art { left: max(68cqw - var(--w) * var(--fx), 100cqw - var(--w)); }
+.gbtn b { font-weight: 800; font-size: 1.25rem; line-height: 1.1; }
 .gline.two b { font-size: 1.12rem; }
-.gline.two .gbtn:first-child .st { left: 14px; right: auto; }
-.gline.two .gbtn:last-child .st { right: 14px; }
-.gline.two .gbtn { justify-content: flex-end; }
-.gbtn b { font-weight: 800; font-size: 1.22rem; line-height: 1.12; }
-.gbtn small { font-weight: 600; font-size: .85rem; line-height: 1.3; }
-.gline:not(.two) .gbtn > :not(.st) { max-width: calc(100% - 92px); }
-.gbtn .bar { width: min(220px, 60%); height: 7px; margin-top: 5px; border-radius: 9px; background: rgba(0,0,0,.4); overflow: hidden; }
+.gbtn small { font-weight: 700; font-size: .85rem; line-height: 1.3; }
+.gline:not(.two) .gbtn > :not(.art) { max-width: 62%; }
+.gbtn .bar { width: min(220px, 50%); height: 7px; margin: 5px 0 3px; border-radius: 9px; background: rgba(0,0,0,.5); overflow: hidden; }
 .gbtn .bar i { display: block; height: 100%; background: #ffe08a; }
-.gbtn:hover, .gbtn:focus-visible { filter: brightness(1.14); }
+.gbtn:hover, .gbtn:focus-visible { filter: brightness(1.12); }
 .gbtn:focus-visible { outline: none; } .gbtn:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 700px) { .gline { height: 136px; } .gbtn b, .gline.two b { font-size: 1.5rem; } .gline.two .st { width: 62px; height: 62px; } .gline.two .gbtn { padding-inline: 22px; } .gline.two .gbtn:first-child .st { left: 22px; } .gline.two .gbtn:last-child .st { right: 22px; } }
+@media (min-width: 700px) { .gline { --h: 170px; } .gbtn { padding: 14px 22px; } .gbtn b, .gline.two b { font-size: 1.55rem; } }
 .first-h { font-family: var(--hand); font-size: calc(2.8rem * var(--hs)); color: #fff6e6; margin: 0; text-align: center; }
 
 /* ---------- Theme picker ---------- */
@@ -734,7 +733,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <main id="root"></main>
 
 <script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
-<script src="./assets/nuzlocke/games.js?v=80"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/games.js?v=81"></script><!-- the list of games; loads the files of the games you have diaries for -->
 <script src="./assets/nuzlocke/guide.js?v=78"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
@@ -1312,15 +1311,15 @@ const shortGame = (g) => g.game.replace('Pokémon ', '');
 const releaseOrder = (id) => RELEASES.flatMap((r) => r.ids).indexOf(id);
 /* Your diaries first, then every game in release order with paired versions sharing a line, and a bar to jump between them. */
 function gamesHtml(mine = true) {
-  const btn = (attr, cover, inner) => `<button class="gbtn" ${attr} style="${esc(`--gc:${cover.color};--pattern:${PATTERNS[cover.pattern] || 'none'}`)}"><span class="st" aria-hidden="true">${STICKERS[cover.sticker] || ''}</span>${inner}</button>`;
+  const btn = (attr, id, color, inner) => { const [x, y] = window.NUZLOCKE_FACES[id]; return `<button class="gbtn" ${attr} style="${esc(`--gc:${color};--fx:${x};--fy:${y}`)}"><img class="art" src="./assets/nuzlocke/art/${id}.webp?v=1" alt="" loading="lazy" onerror="this.remove()">${inner}</button>`; };
   const all = Object.values(store.diaries), diaries = mine ? [...all].sort((a, b) => releaseOrder(gameOf(a).id) - releaseOrder(gameOf(b).id) || a.created - b.created) : [];
   const badgesOf = (d) => gameOf(d).data.BATTLES.filter((b) => b.badge && (d.defeated || {})[b.id]).length;
   const mineHtml = diaries.length ? `<h2 data-sec="mine">Your diaries</h2>${diaries.map((d) => { const g = gameOf(d), st = runStatus(d), n = badgesOf(d);
-    return `<div class="gline">${btn(`data-open-diary="${esc(d.id)}"`, d.cover, `<b>${esc(d.title)}</b><small>${esc(g.game)}</small><small>${st === 'going' ? `${n} ${(g.badgeWord || 'badge') + (n === 1 ? '' : 's')} so far` : esc(RUN_WORD[st])}</small><span class="bar"><i style="width:${Math.round(runProgress(d) * 100)}%"></i></span>`)}</div>`; }).join('')}` : '';
+    return `<div class="gline">${btn(`data-open-diary="${esc(d.id)}"`, g.id, d.cover.color, `<b>${esc(d.title)}</b><small>${esc(g.game)}</small><small>${st === 'going' ? `${n} ${(g.badgeWord || 'badge') + (n === 1 ? '' : 's')} so far` : esc(RUN_WORD[st])}</small><span class="bar"><i style="width:${Math.round(runProgress(d) * 100)}%"></i></span>`)}</div>`; }).join('')}` : '';
   const gens = [...new Set(RELEASES.map((r) => r.gen))];
   const newHtml = gens.map((n) => { const rs = RELEASES.filter((r) => r.gen === n), ys = [rs[0].year, rs[rs.length - 1].year];
     return `<h2 data-sec="${n}">Generation ${n} <small>${ys[0] === ys[1] ? ys[0] : ys.join(' to ')}</small></h2>${rs.map((r) => `<div class="gline ${r.ids.length > 1 ? 'two' : ''}">${r.ids.map((id) => { const g = gameInfo(id), has = all.some((d) => gameOf(d).id === id);
-      return btn(`data-game="${id}" aria-label="${esc(`Start ${has ? 'another' : 'a new'} ${g.game} diary`)}"`, g.cover, `<b>${esc(shortGame(g))}</b><small>${r.ids.length > 1 ? '' : `${esc(g.region)}, `}${has ? 'Start another' : r.year}</small>`); }).join('')}</div>`).join('')}`; }).join('');
+      return btn(`data-game="${id}" aria-label="${esc(`Start ${has ? 'another' : 'a new'} ${g.game} diary`)}"`, id, g.cover.color, `<b>${esc(shortGame(g))}</b><small>${r.ids.length > 1 ? '' : `${esc(g.region)}${has ? ' · ' : ', '}`}${has ? 'Start another' : r.year}</small>`); }).join('')}</div>`).join('')}`; }).join('');
   return `<div class="games"><nav class="jump" aria-label="Jump to a generation">${diaries.length ? '<button data-jump-to="mine">Mine</button>' : ''}${gens.map((n) => `<button data-jump-to="${n}" aria-label="Generation ${n}">${n}</button>`).join('')}</nav>
     ${mineHtml}${newHtml}</div>`;
 }
@@ -1636,7 +1635,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 80 · The games page now lists your diaries first, then every game in release order, with a bar to jump between generations.</p>`;
+  html += `<p class="source">Diary version 81 · The games page has low-poly box art on every card.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
