@@ -207,7 +207,7 @@ window.NUZLOCKE_GAMES.emerald = {
   dlc: { tag: 'After the story', chapter: 'Extra', include: 'Include places after the credits', show: 'Show the battle after the League', when: 'After you become Champion.', bagNote: 'Turn on “Include places after the credits” on the Encounters page to see the Safari Zone extension and other new corners of Hoenn.' },
   zoneName: '', mergeChips: true, spreadGoals: true, amie: false,
   friendTip: 'Friendship grows by walking with it in your party, levelling up and never letting it faint. A Soothe Bell from the Pokémon Fan Club in Slateport City or a Luxury Ball speeds it up.',
-  remindTip: 'The Move Maniac in Fallarbor Town re-teaches missed level-up moves for a Heart Scale each.', reminderAt: 'the Move Maniac in Fallarbor Town, one Heart Scale each',
+  remindTip: 'The Move Maniac in Fallarbor Town re-teaches missed level-up moves for a Heart Scale each.', reminderFrom: '3', reminderAt: 'the Move Maniac in Fallarbor Town, one Heart Scale each',
   encSource: 'Encounter lists are Pokémon Emerald’s own, split by how you meet them: 🌿 grass and caves, 🎣 each fishing rod, 🌊 surfing, 🪨 smashed rocks and 🤿 underwater. Shoal Cave changes with the tide: low from 3 to 9 and high from 9 to 3, morning and evening, by your game’s clock. The order follows Bulbapedia’s Emerald walkthrough. Rates and sprites come from PokeAPI.',
   battleSource: 'Teams, levels and moves are read from Pokémon Emerald’s own data (the pret decompilation project). Your rival’s team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Wallace',

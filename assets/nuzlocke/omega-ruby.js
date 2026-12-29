@@ -244,7 +244,7 @@ window.NUZLOCKE_GAMES['omega-ruby'] = {
   dlc: { tag: 'After the story', chapter: 'Extra', include: 'Include Mirage Spots & the Delta Episode', show: 'Show the Delta Episode battles', when: 'Soaring or after the main story.', bagNote: 'Turn on “Include Mirage Spots & the Delta Episode” on the Encounters page to see the places you reach by soaring and after the credits.' },
   zoneName: '', mergeChips: true, spreadGoals: true, amie: true,
   friendTip: 'Friendship grows fastest by keeping it in your party while you walk about, winning battles and never letting it faint. A Soothe Bell or a Luxury Ball speeds it up.',
-  remindTip: 'The Move Maniac in Fallarbor Town re-teaches missed level-up moves for a Heart Scale each.', reminderAt: 'the Move Maniac in Fallarbor Town, one Heart Scale each',
+  remindTip: 'The Move Maniac in Fallarbor Town re-teaches missed level-up moves for a Heart Scale each.', reminderFrom: '3', reminderAt: 'the Move Maniac in Fallarbor Town, one Heart Scale each',
   encSource: 'Encounter lists are Pokémon Omega Ruby’s, split by how you meet them: 🌿 grass and caves, 🌾 very tall grass, 🐾 hordes of five, 🎣 each fishing rod, 🌊 surfing, 🤿 underwater, 🪨 smashed rocks and 📡 Pokémon that only hide on the DexNav after Primal Groudon. Percentages are each spot’s encounter rates from the game’s own encounter tables. Sprites load from the PokeAPI sprite collection.',
   battleSource: 'Teams, levels and moves are from Pokémon Omega Ruby (Alpha Sapphire has Team Aqua instead). Your rival’s team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Steven',

@@ -199,7 +199,7 @@ window.NUZLOCKE_GAMES.firered = {
   dlc: { tag: 'After the story', chapter: 'Extra', include: 'Include the far Sevii Islands', show: 'Show the battles after the League', when: 'After you become Champion, once you have the National Pokédex.', bagNote: 'Turn on “Include the far Sevii Islands” on the Encounters page to see the places you reach after the credits.' },
   zoneName: '', mergeChips: true, spreadGoals: true, amie: false,
   friendTip: 'Friendship grows by walking with it in your party, levelling up and never letting it faint. A Soothe Bell, hidden where Mr. Fuji was held in Pokémon Tower, or a Luxury Ball speeds it up.',
-  remindTip: 'The Move Maniac on Two Island re-teaches missed level-up moves for one Big Mushroom or two Tiny Mushrooms. You reach him after Blaine.', reminderAt: 'the Move Maniac on Two Island, for mushrooms',
+  remindTip: 'The Move Maniac on Two Island re-teaches missed level-up moves for one Big Mushroom or two Tiny Mushrooms. You reach him after Blaine.', reminderFrom: '7', reminderAt: 'the Move Maniac on Two Island, for mushrooms',
   encSource: 'Encounter lists are Pokémon FireRed’s own, split by how you meet them: 🌿 grass and caves, 🎣 each fishing rod, 🌊 surfing and 🪨 smashed rocks. The order follows Bulbapedia’s FireRed and LeafGreen walkthrough, though Kanto lets you wander. Rates and sprites come from PokeAPI.',
   battleSource: 'Teams, levels and moves are read from Pokémon FireRed and LeafGreen’s own data (the pret decompilation project). Your rival is called Blue here, whatever you named him, and his team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Blue',
