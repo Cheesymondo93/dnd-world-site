@@ -291,7 +291,7 @@ window.NUZLOCKE_GAMES.x = {
   zoneName: '', mergeChips: true, spreadGoals: true, amie: true,
   care: { contests: false, open: 'Super Training and Pokémon-Amie are both on the touch screen early in your adventure. Use the arrows at the top of it to swap between them and the Player Search System.' },
   friendTip: 'Friendship grows by walking with it in your party, levelling up and never letting it faint. A Soothe Bell or a Luxury Ball speeds it up. Hearts in Pokémon-Amie are something else, and only Sylveon needs those.',
-  remindTip: 'The Move Reminder in Dendemille Town re-teaches missed level-up moves for a Heart Scale each.', reminderAt: 'the Move Reminder in Dendemille Town, one Heart Scale each',
+  remindTip: 'The Move Reminder in Dendemille Town re-teaches missed level-up moves for a Heart Scale each.', reminderFrom: '6', reminderAt: 'the Move Reminder in Dendemille Town, one Heart Scale each',
   encSource: 'Encounter lists are Pokémon X’s own, split by how you meet them: 🌿 grass, flowers, rough ground and caves, 🍃 ambushes, 🐾 hordes of five, 🎣 each fishing rod, 🌊 surfing and 🪨 smashed rocks. The order follows Bulbapedia’s X and Y walkthrough. Rates and sprites come from PokeAPI.',
   battleSource: 'Teams, levels and moves come from the nuzlocke.data project on GitHub. Your neighbour is Serena if you play as the boy and Calem if you play as the girl, and their team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Diantha',

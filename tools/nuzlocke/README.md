@@ -23,3 +23,5 @@ Hisui (Legends: Arceus) comes from `altissimo1/altissimo1.github.io` and `kwsch/
 Lumiose (Legends: Z-A) comes from `kwsch/PKHeX` alone, read by `lumiose.py`: each Wild Zone is one place, and the blocks of a district are joined.
 
 Pokémon Shield is the exception: `sword.js` is older than these scripts, so `shield.py` makes Shield's tables from it (see the note at its top).
+
+Battle advice (`knownMoves` in the page) only counts level-up moves. Set `reminderFrom` in a game's config to the stage that opens its Move Reminder (leave it out if it's there from the start). `var_moves.py` makes `assets/nuzlocke/var-moves.js`: moves with no fixed power, like Magnitude, which PokeAPI lists without one.

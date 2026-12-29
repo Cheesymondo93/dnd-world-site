@@ -106,7 +106,7 @@ const TOWNS = H.TOWNS.map((t) => (PRE[t.id] ? { ...t, pre: PRE[t.id] } : t));
 
 window.NUZLOCKE_GAMES.diamond = {
   ...WORDING,
-  id: 'diamond', game: 'Pokémon Diamond', theme: 'dialgadiamond',
+  id: 'diamond', reminderFrom: '3', game: 'Pokémon Diamond', theme: 'dialgadiamond',
   blurb: 'The first trip to Sinnoh: snow, old legends, Team Galactic, and Dialga at the top of the world.',
   cover: { color: '#2f5f9e', pattern: 'islands', sticker: 'diamondgem' },
   encSource: WORDING.encSource.replace('Pokémon Platinum’s own', 'Pokémon Diamond’s own').replace('Bulbapedia’s Platinum walkthrough', 'Bulbapedia’s Diamond and Pearl walkthrough'),

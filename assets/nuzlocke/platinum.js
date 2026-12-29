@@ -284,7 +284,7 @@ window.NUZLOCKE_GAMES.platinum = {
   zoneName: '', mergeChips: true, spreadGoals: true, amie: false,
   conds: S.TIME('The time of day changes who turns up here, going by the clock on your DS: morning is 4 to 10, day is 10 to 8 in the evening, then night. '),
   friendTip: 'Friendship grows by walking with it in your party, levelling up and never letting it faint. A Soothe Bell (Eterna Forest, from Cheryl, or the Pokémon Mansion), a Luxury Ball and a massage in Veilstone City all speed it up.',
-  remindTip: 'The Move Tutor’s house in Pastoria City re-teaches missed level-up moves for a Heart Scale each. You can dig Heart Scales up in the Underground.', reminderAt: 'the Move Reminder in Pastoria City, one Heart Scale each',
+  remindTip: 'The Move Tutor’s house in Pastoria City re-teaches missed level-up moves for a Heart Scale each. You can dig Heart Scales up in the Underground.', reminderFrom: '4', reminderAt: 'the Move Reminder in Pastoria City, one Heart Scale each',
   encSource: 'Encounter lists are Pokémon Platinum’s own, split by how you meet them: 🌿 grass and caves by time of day, 🍯 honey trees, 🎣 each fishing rod, 🌊 surfing, 📢 daily swarms and 📻 the Poké Radar. The Pokémon that only appear with a Game Boy Advance cartridge in the DS are left out. The order follows Bulbapedia’s Platinum walkthrough: a few areas can be reached a little sooner if you wander. Rates and sprites come from PokeAPI.',
   battleSource: 'Teams, levels and moves are read from Pokémon Platinum’s own data (the pret decompilation project). Barry’s team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Cynthia',

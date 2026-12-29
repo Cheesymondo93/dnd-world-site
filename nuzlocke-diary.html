@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="81 (low-poly box art)">
+<meta name="diary-version" content="82 (advice by real moves)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -733,7 +733,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <main id="root"></main>
 
 <script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
-<script src="./assets/nuzlocke/games.js?v=81"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/var-moves.js?v=82"></script><!-- level-up moves with no fixed power, like Magnitude -->
+<script src="./assets/nuzlocke/games.js?v=82"></script><!-- the list of games; loads the files of the games you have diaries for -->
 <script src="./assets/nuzlocke/guide.js?v=78"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
@@ -794,6 +795,11 @@ function useGame(g) {
   G = g; WEATHERS = (g.conds || WEATHER_CONDS).list; TYPE_LIST = Object.keys(TYPE_COLORS).filter((t) => !(t === 'fairy' && g.gen < 6) && !((t === 'dark' || t === 'steel') && g.gen < 2));
   ({ DEX, MOVES, CHAPTERS, BATTLES, STARTER_TYPE, STAGES, GATE, KEY_ITEMS, CATCH_LIMIT, RULES, PRESETS, EVO_HOW, EVO_ITEMS, EVO_NOTE, COMMUNITY_PICKS, EXTRA_SPOTS, SHINY_SPOTS, EXTRA_KINDS,
     STATS, LEARN, LMOVES, EVO_LV, LOCKED_LEAGUE, TOWNS, LEGS, MOMENT_IDEAS, TOWN_SCENES, FAREWELLS } = g.data);
+  const vm = window.NUZLOCKE_VAR_MOVES, vg = vm && vm.learn[vm.games[g.id]];
+  if (vg) { // moves with no fixed power, like Magnitude
+    LMOVES = { ...vm.moves, ...LMOVES }; LEARN = { ...LEARN };
+    Object.keys(DEX).forEach((k) => { const x = vg[DEX[k][1]], had = (LEARN[k] || '').split(',').filter(Boolean); if (x) LEARN[k] = [...had, ...x.split(',').filter((m) => !had.some((y) => y.split(':')[0] === m.split(':')[0]))].sort((a, c) => a.split(':')[1] - c.split(':')[1]).join(','); });
+  }
   EVOS = {}; FAMILY_TOP = null;
   Object.keys(DEX).forEach((k) => { const f = DEX[k][4]; if (f) (EVOS[f] = EVOS[f] || []).push(k); });
 }
@@ -1456,7 +1462,27 @@ function tipMode() { const t = D().opts.tips; return t === undefined || t === 'b
 function communityPick(k) {
   const m = mon(k); if (!m) return '';
   const hit = Object.keys(COMMUNITY_PICKS).find((b) => mon(b) && mon(b).family === m.family);
-  return hit ? COMMUNITY_PICKS[hit] : '';
+  return hit ? COMMUNITY_PICKS[hit] + tipCaveat(hit) : '';
+}
+/* Tips that say "great into <boss>": when nothing it learns by levelling hits that boss's team hard by then, and it doesn't resist most of them, say so. */
+const CAVEATS = {};
+function tipCaveat(k) {
+  const id = G.id + ':' + k; if (id in CAVEATS) return CAVEATS[id];
+  const t = COMMUNITY_PICKS[k], into = (t.match(/ into (.*)/) || [])[1]; CAVEATS[id] = '';
+  if (!into) return '';
+  const fam = Object.keys(DEX).filter((x) => mon(x).family === mon(k).family), head = t.split(':')[0], named = fam.filter((x) => new RegExp(`\\b${mon(x).name}\\b`).test(head)), out = [];
+  (named.length ? named : [k]).forEach((sp) => {
+    const line = []; for (let x = sp; x && x in DEX; x = DEX[x][4]) line.unshift(x);
+    const seen = new Set();
+    BATTLES.filter((b) => b.major).forEach((b) => b.who.split(/ & | and |, | or /).map((w) => w.split(' ').pop()).forEach((w) => {
+      if (w.length < 3 || w === 'Titan' || seen.has(w) || !new RegExp(`\\b${w}(?!’s [A-Z])\\b`).test(into)) return;
+      seen.add(w);
+      const e = { species: sp, history: line, level: String(battleTop(b)), metLevel: '5' }, mvs = knownMoves(e, b), rs = battleMons(b).map((om) => rateVs(e, om, b, mvs));
+      if (!rs.some((r) => r.atk >= 2 && !r.weak) && rs.filter((r) => r.danger < 1).length * 2 < rs.length) out.push([sp, w]);
+    }));
+  });
+  if (out.length) CAVEATS[id] = `. ${named.length > 1 && new Set(out.map((x) => x[0])).size === 1 ? mon(out[0][0]).name : 'It'} learns no strong move for ${listOf([...new Set(out.map((x) => x[1]))].map((w) => (w === 'Surge' ? 'Lt. Surge' : w)))} by then, so it would need a TM`;
+  return CAVEATS[id];
 }
 const isNew = (k, fams) => mon(k) && !((rule('dupes') || rule('freeChoice')) && fams.has(mon(k).family));
 const inReach = (g) => g.m === 'gift' || lvMin(g.lv) <= catchLimit();
@@ -1635,7 +1661,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 81 · The games page has low-poly box art on every card.</p>`;
+  html += `<p class="source">Diary version 82 · Battle advice goes by the moves each Pokémon can really have by then, and names them.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -2129,7 +2155,7 @@ function openMatchup(b, om) {
   const moves = om.m.map((mv) => MOVES[mv]).filter(Boolean);
   const hits = moves.filter((x) => x[2] === 'p' || x[3] > 0);
   const capped = rule('hardCap') && b && (b.major || D().opts.rivalCaps);
-  const ranked = livingMons().map((e) => rateVs(planFor(e, capBattle(b)), om)).sort((a, c) => c.score - a.score);
+  const ranked = livingMons().map((e) => rateVs(planFor(e, capBattle(b)), om, b)).sort((a, c) => c.score - a.score);
   const rows = ranked.map((r, i) => {
     const e = r.e, me = mon(e.species), over = overCap(e, b);
     return `<div class="mu-mon ${r.v[0]} ${over && capped ? 'off' : ''}"><span class="mu-rank">${i + 1}</span>${sprite(e.species, '', me.name, e.shiny)}<div><b>${esc(displayName(e))}</b> <span class="note">${e.nick ? esc(me.name) : ''}${e.nick && r.lv ? ' · ' : ''}${r.lv ? 'Lv ' + r.lv : ''}</span> ${me.types.map(tyPill).join(' ')}
@@ -2141,7 +2167,7 @@ function openMatchup(b, om) {
     <h3 class="mu-h">Hit it with</h3>${row('×4', groups[4], 'good')}${row('×2', groups[2], 'good')}${groups[4].length + groups[2].length ? '' : '<p class="note">Nothing is super effective against it.</p>'}
     <h3 class="mu-h">Don’t bother with</h3>${row('½', groups[.5], 'bad')}${row('¼', groups[.25], 'bad')}${row('No effect', groups[0], 'bad')}${abNote}
     <h3 class="mu-h">Its moves</h3><div class="mv">${moves.map((x) => `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>`).join(' ')}</div>
-    <h3 class="mu-h">All your Pokémon against it, best first</h3>${rows.length ? `<div class="mu-team">${rows.join('')}</div><p class="note">Everyone alive is ranked, party and box. The order uses each Pokémon’s best same-type attack, the moves this opponent really has, levels (add “Level now” on a Pokémon’s page) and base stats. No AI, just the type chart.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
+    <h3 class="mu-h">All your Pokémon against it, best first</h3>${rows.length ? `<div class="mu-team">${rows.join('')}</div><p class="note">Everyone alive is ranked, party and box. The order uses the level-up moves each of yours can really have by then, the moves this opponent really has, levels (add “Level now” on a Pokémon’s page) and base stats. TMs and HMs aren’t counted, so one of those can make a pick better than it looks. No AI, just the type chart.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
 }
 
 /* ---------- Team advice (rule-based, no AI) ----------
@@ -2164,34 +2190,71 @@ function planFor(e, b) {
   return { ...e, species: sp, level: String(lv), plan: { sp0: e.species, lv0: now } };
 }
 const learnable = (sp, lv) => (LEARN[sp] || '').split(',').filter(Boolean).map((x) => { const [k, l] = x.split(':'); return { k, l: +l, m: LMOVES[k] }; }).filter((x) => x.m && x.l <= lv);
-/* Attack types it has: its own types plus any level-up move of 60+ power it can know by its level. */
-function attackTypes(sp, lv) { const t = new Set(mon(sp).types); learnable(sp, lv || 100).forEach((x) => { if (x.m[3] >= 60) t.add(x.m[1]); }); return [...t]; }
-/* Without a Move Reminder, a Pokémon that evolved never learns the moves its new form only knows from Lv 1. */
-function lostStart(e, x, lv) {
-  const first = (e.history && e.history[0]) || (e.plan ? e.plan.sp0 : e.species);
-  if (!G.noReminder || x.l !== 1 || first === e.species) return false;
-  for (let k = DEX[e.species][4]; k; k = k === first ? '' : DEX[k][4]) if (learnable(k, lv).some((y) => y.k === x.k)) return false;
-  return true;
+/* Can someone re-teach old moves before battle b? G.reminderFrom = the stage that opens the Move Reminder. */
+function reminderBy(b) {
+  if (G.noReminder) return false;
+  const at = G.reminderFrom || '';
+  if (!at) return true;
+  const i = BATTLES.findIndex((x) => x.id === at), n = b ? BATTLES.findIndex((x) => x.id === b.id) : -1;
+  return stageReached(at) || (i >= 0 && n > i);
 }
-/* Best 4 level-up moves for this battle: damage = power × accuracy × same-type bonus × its attack stat × type effect,
- * picked one at a time so they cover each opponent (the Move Reminder can teach the older ones). */
-function bestMoves(e, foes) {
-  const sp = e.species, lv = myLevel(e) || 100, st = statsOf(sp), types = mon(sp).types;
-  const list = learnable(sp, lv).filter((x) => !lostStart(e, x, lv));
-  const dmg = (x, om) => x.m[3] * (x.m[4] || 100) / 100 * (types.includes(x.m[1]) ? 1.5 : 1) * (x.m[2] === 'p' ? st[1] : st[3]) / 100 * typeEff(x.m[1], foeTypes(om), om.a || '');
-  const pick = [];
+/* The attacking level-up moves this Pokémon can really have for battle b, at its (planned) level: what it learned as each form it has been,
+ * plus what the Move Reminder can give back. TMs, HMs and tutors aren't known to the diary, so they never count. Its own types say nothing about its moves.
+ * how = where the move comes from. A wild Pokémon only knows the last four moves it would have learned, so older ones need the Move Reminder. */
+function knownMoves(e, b) {
+  const sp = e.species, lv = myLevel(e) || (b ? battleTop(b) : 100), now = e.plan ? e.plan.lv0 : myLevel(e), sp0 = e.plan ? e.plan.sp0 : sp;
+  const met = Math.min(lv, parseInt(e.metLevel, 10) || 0), rem = reminderBy(b), out = new Map();
+  const forms = (e.history && e.history.length ? e.history : [sp0]).map((k) => ({ k })), past = forms.length;
+  if (sp !== sp0) { const up = []; for (let k = sp; k && k !== sp0; k = DEX[k][4]) up.unshift({ k }); forms.push(...up); }
+  const evoLv = (a, k) => ((EVO_LV[a] || []).find((x) => x[0] === k) || [])[1] || 0;
+  let from = 0;
+  forms.forEach((f, i) => {
+    if (i) from = Math.max(from, evoLv(forms[i - 1].k, f.k), i >= past ? Math.min(now + 1, lv) : met);
+    f.from = Math.min(from, lv);
+  });
+  forms.forEach((f, i) => {
+    const nx = forms[i + 1], to = nx ? (i + 1 >= past || evoLv(f.k, nx.k) ? nx.from : Math.max(now, met)) : lv; // when it used a stone isn't written down, so it may have learned these first
+    let list = learnable(f.k, to).filter((x) => (i ? x.l === 0 || x.l >= f.from : x.l > 0));
+    if (!i && met) { const early = list.filter((x) => x.l <= met).slice(-4); list = list.filter((x) => x.l > met || early.includes(x)); }
+    list.forEach((x) => {
+      if (out.has(x.k)) return;
+      const later = x.l === 0 ? i >= past : x.l > now, as = f.k !== sp ? ` as ${mon(f.k).name}` : '';
+      out.set(x.k, { ...x, how: later ? (x.l === 0 ? 'learns it on evolving' : `learns at Lv ${x.l}${as}`) : rem && learnable(sp, lv).some((y) => y.k === x.k) ? 'Move Reminder if it forgot' : 'if you kept it' });
+    });
+  });
+  if (rem) learnable(sp, lv).forEach((x) => { if (!out.has(x.k)) out.set(x.k, { ...x, how: 'Move Reminder' }); });
+  return [...out.values()].filter((x) => !NOT_ADVISED.has(x.k));
+}
+/* Moves never to build advice on: they knock out the user, only work once or in special cases, or land turns later. */
+const NOT_ADVISED = new Set(('explosion self-destruct misty-explosion dream-eater focus-punch last-resort fake-out first-impression belch synchronoise future-sight doom-desire snore steel-roller burn-up '
+  + 'shell-trap mind-blown steel-beam feint beat-up ruination comeuppance stored-power power-trip spit-up struggle').split(' '));
+const MOVE_USE = {}; // how much of its listed power a move is worth per turn
+[['hyper-beam giga-impact blast-burn frenzy-plant hydro-cannon rock-wrecker roar-of-time solar-beam solar-blade sky-attack razor-wind skull-bash freeze-shock ice-burn meteor-beam electro-shot prismatic-laser eternabeam meteor-assault', .5],
+  ['fly dig bounce dive phantom-force shadow-force sky-drop', .6],
+  ['double-slap comet-punch fury-attack pin-missile spike-cannon barrage fury-swipes bone-rush arm-thrust bullet-seed icicle-spear rock-blast tail-slap water-shuriken scale-shot', 3],
+  ['double-kick twineedle bonemerang dual-chop gear-grind double-hit dual-wingbeat double-iron-bash dragon-darts twin-beam', 2], ['triple-kick', 5], ['triple-axel', 5], ['surging-strikes triple-dive', 3], ['population-bomb', 6]
+].forEach(([ks, v]) => ks.split(' ').forEach((k) => { MOVE_USE[k] = v; }));
+/* How hard one of its moves hits before the type chart: power × accuracy × same-type bonus × the attack stat it uses. */
+function movePower(sp, x) {
+  const st = statsOf(sp);
+  return x.m[3] * (MOVE_USE[x.k] || 1) * (x.m[4] || 100) / 100 * (mon(sp).types.includes(x.m[1]) ? 1.5 : 1) * (x.m[2] === 'p' ? st[1] : st[3]) / (Math.max(st[1], st[3]) || 1);
+}
+const moveHit = (sp, x, om) => movePower(sp, x) * typeEff(x.m[1], foeTypes(om), om.a || '');
+/* What a decent same-type attack is worth at a level: about 40 power at Lv 10, 60 at Lv 25 and 85 from Lv 45 on. */
+const fairHit = (lv) => Math.max(55, Math.min(130, 38 + 2.1 * lv));
+/* Best 4 of its moves for this battle, picked one at a time so they cover each opponent. first = a move the advice names, so it's always listed. */
+function bestMoves(e, foes, b, first) {
+  const sp = e.species, list = knownMoves(e, b);
+  const pick = list.filter((x) => first && x.k === first.k);
   while (pick.length < 4) {
-    const cur = (om) => Math.max(0, ...pick.map((x) => dmg(x, om)));
+    const cur = (om) => Math.max(0, ...pick.map((x) => moveHit(sp, x, om)));
     let best = null, gain = 0;
-    list.forEach((x) => { if (pick.includes(x) || pick.some((y) => y.m[1] === x.m[1])) return; const g = foes.reduce((s2, om) => s2 + Math.max(0, dmg(x, om) - cur(om)), 0); if (g > gain + 1e-9) { gain = g; best = x; } });
+    list.forEach((x) => { if (pick.includes(x) || pick.some((y) => y.m[1] === x.m[1])) return; const g = foes.reduce((s2, om) => s2 + Math.max(0, moveHit(sp, x, om) - cur(om)), 0); if (g > gain + 1e-9) { gain = g; best = x; } });
     if (!best) break; pick.push(best);
   }
   // Fill the other slots with its strongest moves of new types, so it has a full set.
-  const gen = (x) => x.m[3] * (x.m[4] || 100) / 100 * (types.includes(x.m[1]) ? 1.5 : 1) * (x.m[2] === 'p' ? st[1] : st[3]);
-  list.filter((x) => !pick.includes(x) && x.m[3] >= 50).sort((x, y) => gen(y) - gen(x)).forEach((x) => { if (pick.length < 4 && !pick.some((y) => y.m[1] === x.m[1])) pick.push(x); });
-  const was = e.plan ? e.plan.lv0 : myLevel(e);
-  const old = G.noReminder ? 'if you kept it' : 'Move Reminder';
-  return pick.map((x) => ({ ...x, how: x.l === 0 ? (e.plan && e.plan.sp0 !== sp ? 'learns it on evolving' : old) : was && x.l <= was ? old : `learns at Lv ${x.l}` }));
+  list.filter((x) => !pick.includes(x) && x.m[3] * (MOVE_USE[x.k] || 1) >= 50).sort((x, y) => movePower(sp, y) - movePower(sp, x)).forEach((x) => { if (pick.length < 4 && !pick.some((y) => y.m[1] === x.m[1])) pick.push(x); });
+  return pick;
 }
 const OFF_PTS = (x) => x >= 4 ? 3 : x >= 2 ? 2 : x === 0 ? -2 : x <= .25 ? -1.5 : x < 1 ? -1 : 0;
 const DEF_PTS = (x) => x >= 4 ? -3 : x >= 2 ? -2 : x === 0 ? 2 : x <= .25 ? 1.5 : x < 1 ? 1 : 0;
@@ -2201,20 +2264,20 @@ const battleTop = (b) => Math.max(...battleMons(b).map((m) => m.l));
 /* Over the cap for this battle: only big battles (and rivals when they set caps) have one. */
 const overCap = (e, b) => (b.major || D().opts.rivalCaps) && myLevel(e) > battleTop(b);
 /* How one of your Pokémon does against one opponent Pokémon. */
-function rateVs(e, om) {
-  const me = mon(e.species), p = mon(om.k), foe = foeTypes(om), ab = om.a || '', myT = planOn() ? attackTypes(e.species, myLevel(e)) : me.types;
-  const bestT = myT.reduce((a, t) => (typeEff(t, foe, ab) > typeEff(a, foe, ab) ? t : a), myT[0]);
-  const atk = typeEff(bestT, foe, ab);
+function rateVs(e, om, b, moves = knownMoves(e, b)) {
+  const me = mon(e.species), p = mon(om.k), sp = e.species;
+  const mv = moves.reduce((a, x) => (moveHit(sp, x, om) > (a ? moveHit(sp, a, om) : 0) ? x : a), null); // its hardest-hitting move here; none if nothing it knows can hurt this one
+  const atk = mv ? typeEff(mv.m[1], foeTypes(om), om.a || '') : 0, might = mv ? movePower(sp, mv) / fairHit(myLevel(e) || om.l) : 0, weak = atk > 0 && might < (atk >= 4 ? .3 : .6);
   const all = om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0));
   const hits = all.some((x) => x[3] > 0) ? all.filter((x) => x[3] > 0) : all; // moves like Endeavor (no set power) only count if it has nothing else
   const threats = (hits.length ? hits.map((x) => ({ n: x[0], e: typeEff(x[1], me.types), pw: x[3] })) : p.types.map((t) => ({ n: titleCase(t) + ' moves', e: typeEff(t, me.types), pw: 0 }))).sort((a, c) => c.e - a.e || c.pw - a.pw);
   const top = threats[0], danger = top.e, lv = myLevel(e);
   const gap = lv ? Math.max(-3, Math.min(2, (lv - om.l) / 5)) : -.5;
-  const score = OFF_PTS(atk) + DEF_PTS(danger) + gap + (battleRating(e.species) - 155) / 50;
-  const v = atk >= 2 && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
-  return { e, om, p, bestT, atk, top, danger, lv, score, v };
+  const score = (mv ? OFF_PTS(atk) + Math.max(-2.5, Math.min(.6, 1.3 * Math.log2(might))) : -3) + DEF_PTS(danger) + gap + (battleRating(e.species) - 155) / 50;
+  const v = !mv ? ['bad', 'Can’t hurt it'] : atk >= 2 && weak && danger <= 1 ? ['even', 'Right type, weak move'] : atk >= 2 && !weak && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 && !weak ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
+  return { e, om, p, mv, weak, atk, top, danger, lv, score, v };
 }
-const whyVs = (r) => `${esc(titleCase(r.bestT))} moves${mon(r.e.species).types.includes(r.bestT) ? '' : ' (a level-up move)'} from it do <b>${effTxt(r.atk)}</b> · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it`}`;
+const whyVs = (r) => `${r.mv ? `Its <b>${esc(r.mv.m[0])}</b> (${esc(titleCase(r.mv.m[1]))}${r.mv.m[5] ? '' : ` ${r.mv.m[3]}`}, ${esc(r.mv.how)}) does <b>${effTxt(r.atk)}</b>${r.weak ? ', but it’s a weak move for this level' : ''}` : 'No level-up move it can have by now hurts this one'} · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it`}`;
 /* Up to 6 of your living Pokémon for one battle. Picks one at a time, each time taking whoever adds most:
  * having a strong answer to every opponent counts most, then all-round strength, and three or more
  * Pokémon weak to the same attack type the opponents really use costs points. */
@@ -2228,11 +2291,11 @@ function recommendTeam(b) {
   const foes = locked ? lockedBattles().flatMap(battleMons) : battleMons(b);
   let pool = livingMons().map((e) => planFor(e, pb));
   if (rule('hardCap')) pool = pool.filter((e) => !overCap(e, pb));
-  if (!pool.length || !foes.length) return { picks: [], foes, locked, cap: battleTop(pb) };
+  if (!pool.length || !foes.length) return { picks: [], foes, locked, pb, cap: battleTop(pb) };
   const lo = Math.min(...foes.map((m) => m.l)), hi = Math.max(...foes.map((m) => m.l));
   const w = foes.map((om, i) => 1 + (om.l - lo) / (hi - lo + 1) * .5 + (i === foes.length - 1 ? .3 : 0));
   const ws = w.reduce((s, x) => s + x, 0);
-  const R = new Map(pool.map((e) => [e.k, foes.map((om) => rateVs(e, om))]));
+  const R = new Map(pool.map((e) => [e.k, ((mvs) => foes.map((om) => rateVs(e, om, pb, mvs)))(knownMoves(e, pb))]));
   const avg = new Map(pool.map((e) => [e.k, R.get(e.k).reduce((s, r, i) => s + r.score * w[i], 0) / ws]));
   const atkTypes = [...new Set(foes.flatMap((om) => om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0)).map((x) => x[1])))];
   const value = (set) => {
@@ -2251,15 +2314,16 @@ function recommendTeam(b) {
   /* Reasons: which opponents each pick is the team's best answer to, and what to watch out for. */
   const answer = foes.map((om, i) => picks.reduce((a, e) => (R.get(e.k)[i].score > R.get(a.k)[i].score ? e : a), picks[0]));
   const out = picks.map((e) => {
-    const rs = R.get(e.k), lv = myLevel(e), why = [];
-    const ans = foes.map((om, i) => (answer[i] === e && rs[i].atk >= 1 && rs[i].score > 0 ? rs[i] : null)).filter(Boolean);
+    const rs = R.get(e.k), lv = myLevel(e), why = []; let named = null;
+    const ans = foes.map((om, i) => (answer[i] === e && rs[i].atk >= 1 && !(rs[i].weak && rs[i].danger >= 1) && rs[i].score > 0 ? rs[i] : null)).filter(Boolean);
     if (ans.length) {
       const r = ans.sort((a, c) => c.score - a.score)[0];
-      why.push(`Best answer to ${ans.map((x) => esc(x.p.name)).join(', ')}${r.atk >= 2 ? `: ${esc(titleCase(r.bestT))} hits ${esc(r.p.name)} <b>${effTxt(r.atk)}</b>` : ''}${r.danger < 1 ? `${r.atk >= 2 ? ' and' : ':'} ${r.danger === 0 ? `is <b>immune</b> to its ${esc(r.top.n)}` : `takes <b>${effTxt(r.danger)}</b> from its ${esc(r.top.n)}`}` : ''}`);
+      named = r.mv;
+      why.push(`Best answer to ${ans.map((x) => esc(x.p.name)).join(', ')}${r.atk >= 2 ? `: its ${esc(r.mv.m[0])} hits ${esc(r.p.name)} <b>${effTxt(r.atk)}</b>` : ''}${r.danger < 1 ? `${r.atk >= 2 ? ' and' : ':'} ${r.danger === 0 ? `is <b>immune</b> to its ${esc(r.top.n)}` : `takes <b>${effTxt(r.danger)}</b> from its ${esc(r.top.n)}`}` : ''}`);
     } else {
-      const good = rs.filter((r) => r.atk >= 2).map((r) => esc(r.p.name));
+      const hit = rs.filter((r) => r.atk >= 2 && !r.weak), good = hit.map((r) => esc(r.p.name)); if (hit.length) named = hit[0].mv;
       const safe = rs.filter((r) => r.danger < 1).map((r) => esc(r.p.name));
-      why.push(good.length ? `Backup hitter: super effective on ${[...new Set(good)].join(', ')}` : safe.length ? `Safe switch: resists ${[...new Set(safe)].join(', ')}` : 'Strong all-rounder for the last slot');
+      why.push(good.length ? `Backup hitter: ${[...new Set(hit.map((r) => esc(r.mv.m[0])))].join(' and ')} ${new Set(hit.map((r) => r.mv.k)).size > 1 ? 'are' : 'is'} super effective on ${[...new Set(good)].join(', ')}` : safe.length ? `Safe switch: resists ${[...new Set(safe)].join(', ')}` : 'Strong all-rounder for the last slot');
     }
     const worst = rs.slice().sort((a, c) => c.danger - a.danger)[0];
     if (worst.danger >= 2) why.push(`Careful: ${esc(worst.p.name)}’s ${esc(worst.top.n)} does <b>${effTxt(worst.danger)}</b>`);
@@ -2268,11 +2332,11 @@ function recommendTeam(b) {
       if (evo || up) why.unshift(`<b>Before the battle:</b> ${up ? `train to Lv ${lv}${e.plan.lv0 ? ` (now Lv ${e.plan.lv0})` : ''}` : ''}${up && evo ? ' and ' : ''}${evo ? `evolve into ${esc(mon(e.species).name)}` : ''}`);
     } else if (!lv) why.push('Add its level on its page for a better guess');
     else if (lv < hi - 3) why.push(`Lv ${lv}, their strongest is Lv ${hi}: worth some training`);
-    return { e, why, moves: bestMoves(e, foes), score: avg.get(e.k), over: overCap(e, pb) };
+    return { e, why, moves: bestMoves(e, foes, pb, named), score: avg.get(e.k), over: overCap(e, pb) };
   });
   const lead = answer[0] ? out.find((x) => x.e === answer[0]) : null;
   if (lead) lead.lead = true;
-  return { picks: out, foes, locked, cap: battleTop(pb) };
+  return { picks: out, foes, locked, pb, cap: battleTop(pb) };
 }
 function recHtml(b, rec, open) {
   const party = livingMons().filter((e) => e.state === 'team').map((e) => e.k).sort().join();
@@ -2281,9 +2345,9 @@ function recHtml(b, rec, open) {
       <div class="rec-n"><span class="rec-i">${i + 1}</span><b>${esc(displayName(x.e))}</b>${lv ? ` <span class="note">Lv ${lv}</span>` : ''} ${m.types.map(tyPill).join(' ')}
         ${x.lead ? '<span class="tag good">Lead</span>' : ''}<span class="tag">${x.e.state === 'team' ? 'In party' : 'In box'}</span>${x.over ? '<span class="tag warn">Over cap</span>' : ''}</div>
       <ul class="rec-why">${x.why.map((t) => `<li>${t}</li>`).join('')}</ul>
-      ${x.moves.length ? `<div class="rec-moves">${x.moves.map((mv) => `<span class="move" style="--tyc:${TYPE_COLORS[mv.m[1]]}" title="${esc(titleCase(mv.m[1]))} · ${mv.m[2] === 'p' ? 'Physical' : 'Special'} · ${mv.m[3]} power · ${mv.m[4] || 100}% accuracy">${esc(mv.m[0])}<i>${mv.m[3]}</i></span><span class="mv-how">${esc(mv.how)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div>
+      ${x.moves.length ? `<div class="rec-moves">${x.moves.map((mv) => `<span class="move" style="--tyc:${TYPE_COLORS[mv.m[1]]}" title="${esc(titleCase(mv.m[1]))} · ${mv.m[2] === 'p' ? 'Physical' : 'Special'} · ${mv.m[5] ? 'power varies' : mv.m[3] + ' power'} · ${mv.m[4] || 100}% accuracy">${esc(mv.m[0])}<i>${mv.m[5] ? '?' : mv.m[3]}</i></span><span class="mv-how">${esc(mv.how)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div>
     <div class="toolbar rec-tools">${same ? '<span class="note">✓ This is your party right now.</span>' : `<button class="btn small" data-use-rec>Make this my party</button>`}</div>
-    <p class="note">Picked by fixed rules, no AI: type matchups against each of their Pokémon and the moves they really have, your levels and base stats, and not stacking weaknesses. ${planOn() ? 'Plan ahead is on: everyone is judged as if trained to this battle’s cap and evolved where levelling does it. Moves are the best level-up moves for this fight; ' + (G.noReminder ? 'older ones only count if you kept them, because nobody in this game can re-teach them' : 'older ones come from the Move Reminder (' + esc(G.reminderAt) + ')') + '. TMs aren’t counted. ' : ''}${rule('hardCap') ? 'Hard caps are on, so over-cap Pokémon are left out. ' : ''}Tap any of their Pokémon to see all of yours ranked against it.</p>`;
+    <p class="note">Picked by fixed rules, no AI: the moves yours can really have by then, the moves their Pokémon really have, the type chart, your levels and base stats, and not stacking weaknesses. ${planOn() ? 'Plan ahead is on: everyone is judged as if trained to this battle’s cap and evolved where levelling does it. ' : ''}Moves are level-up moves only: TMs and HMs aren’t counted. ${G.noReminder ? 'Nobody in this game can re-teach a move it forgot. ' : reminderBy(rec.pb) ? 'Older ones come from the Move Reminder (' + esc(G.reminderAt) + '). ' : 'The Move Reminder (' + esc(G.reminderAt) + ') comes after this battle, so moves only it can teach are left out. '}${rule('hardCap') ? 'Hard caps are on, so over-cap Pokémon are left out. ' : ''}Tap any of their Pokémon to see all of yours ranked against it.</p>`;
   const lockNote = rec.locked ? `<p class="note lock-note">🔒 Locked league team is on: these same six face ${lockedBattles().map((x) => esc(x.who.replace(/^(Gym Leaders?|Champion|Elite Four) /, ''))).join(', ').replace(/, ([^,]*)$/, ' and $1')}, picked against all ${rec.foes.length} of their Pokémon. ${G.lock.forced ? `It’s judged at Lv ${rec.cap}, the highest level in the league, because you can’t go back to train between fights.` : `It’s judged at Lv ${rec.cap}, the cap for the first final, because the team is set from then on.`}</p>` : '';
   const sum = rec.picks.map((x) => esc(displayName(x.e))).join(', ');
   return foldSec('rec:' + b.id, open, `<h3 class="rec-h">${rec.locked ? '🔒 Locked league team' : '✿ Recommended team'}</h3>`, sum, lockNote + body, 'rec');

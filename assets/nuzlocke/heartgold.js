@@ -254,7 +254,7 @@ window.NUZLOCKE_GAMES.heartgold = {
   dlcCaps: true, zoneName: '', mergeChips: true, spreadGoals: true, amie: false,
   conds: S.TIME('The time of day changes who turns up here, going by the clock on your DS: morning is 4 to 10, day is 10 to 8 in the evening, then night. '),
   friendTip: 'Friendship grows by walking with it in your party, levelling up and never letting it faint. The Soothe Bell from National Park, a Friend Ball or Luxury Ball, and a haircut in the Goldenrod Tunnel all speed it up. Turn round and talk to the Pokémon at the front of your party to see how it feels.',
-  remindTip: 'The Move Tutor’s house in Blackthorn City re-teaches missed level-up moves for a Heart Scale each.', reminderAt: 'the Move Reminder in Blackthorn City, one Heart Scale each',
+  remindTip: 'The Move Tutor’s house in Blackthorn City re-teaches missed level-up moves for a Heart Scale each.', reminderFrom: '7', reminderAt: 'the Move Reminder in Blackthorn City, one Heart Scale each',
   encSource: 'Encounter lists are Pokémon HeartGold’s own, split by how you meet them: 🌿 grass and caves by time of day, 🌳 headbutted trees, 🎣 each fishing rod, 🌊 surfing, 🪨 smashed rocks, 📢 daily swarms and 🎵 the radio’s Hoenn and Sinnoh Sound. The best trees change with your Trainer ID, so tree Pokémon have no rates. The order follows Bulbapedia’s HeartGold and SoulSilver walkthrough, and a few areas can be reached sooner if you wander. Rates and sprites come from PokeAPI.',
   battleSource: 'Teams, levels and moves are read from Pokémon HeartGold and SoulSilver’s own data (the pret decompilation project). Silver’s team depends on your starter. Move pills are coloured by type, with base power.',
   cupName: 'Elite Four', champion: 'Champion Lance',
