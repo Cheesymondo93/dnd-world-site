@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="plan" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="A guided conveyancing workspace for England and Wales: every step from offer to keys, what to do when one goes wrong, and the dates, tax and letters worked out for you.">
+<title>Offer to Keys</title>
+<link rel="stylesheet" href="assets/offer-to-keys/style.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to the page</a>
+<header id="top">
+  <a class="back" href="./index.html" aria-label="Back to the home page" data-ic="home"></a>
+  <a class="brand" href="#/">Offer to Keys</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav=""><i data-ic="files"></i>Files</a>
+    <a href="#/whatif" data-nav="whatif"><i data-ic="what"></i>What if</a>
+    <a href="#/templates" data-nav="templates"><i data-ic="doc"></i>Templates</a>
+    <a href="#/practise" data-nav="practise"><i data-ic="prac"></i>Practise</a>
+    <a href="#/learn" data-nav="learn"><i data-ic="book"></i>Learn</a>
+  </nav>
+  <button class="ib" data-act="search" aria-label="Search everything" data-ic="search"></button>
+  <a class="ib" href="#/setup" data-nav="setup" aria-label="My setup" data-ic="gear"></a>
+</header>
+<main id="view" tabindex="-1"></main>
+<dialog id="sheet" aria-label="Details"><button class="close" data-act="shut" aria-label="Close">×</button><div id="sheetin"></div></dialog>
+<div id="pop" role="tooltip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="assets/offer-to-keys/steps.js"></script>
+<script src="assets/offer-to-keys/problems.js"></script>
+<script src="assets/offer-to-keys/learn.js"></script>
+<script src="assets/offer-to-keys/templates.js"></script>
+<script src="assets/offer-to-keys/core.js"></script>
+<script src="assets/offer-to-keys/app.js"></script>
+</body>
+</html>
