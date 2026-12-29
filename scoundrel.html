@@ -3,135 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2b5d5b">
+<meta name="theme-color" content="#3d3750">
 <title>Scoundrel</title>
 <style>
-  @font-face { font-family: "Jersey 15"; font-weight: 400; font-display: swap; src: url("assets/scoundrel/jersey-15.woff2") format("woff2"); }
+  @font-face { font-family: "Departure Mono"; font-display: swap; src: url("assets/scoundrel/departure-mono.woff2") format("woff2"); }
   :root {
-    --table: #2b5d5b; --table-dark: #1f4645; --ink: #251a33; --paper: #fff6e6;
+    --stone: #3d3750; --stone-2: #352f47; --ink: #120f1c; --navy: #141d33; --frame: #2d2a40; --slate: #66647f; --slate-lo: #232338;
+    --gold: #f7b538; --gold-lo: #7d4d14; --gold-bg: #45300f; --pale: #fff0a8; --cream: #fff6e6;
+    --red: #e2383a; --red-lo: #7c1f28; --red-bg: #451820; --pink: #ffb3a6; --green: #26a566; --mint: #62e09a; --blue: #7fb2f0;
     --monster: #e6dcf5; --weapon: #d3ebf7; --potion: #ffdce0;
-    --red: #ef5a5f; --yellow: #ffcf4a; --blue: #67b7ec; --mint: #8fdba0; --grey: #b9c4bd;
-    --px: 3px;
-    --pixel: "Jersey 15", "Courier New", monospace;
+    --px: 2px; --card-px: 3px;
+    --pixel: "Departure Mono", "Courier New", monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--table); }
-  body { margin: 0; min-height: 100dvh; color: var(--paper); font: 400 21px/1.2 var(--pixel); touch-action: manipulation; user-select: none; -webkit-user-select: none;
-    background: var(--table) conic-gradient(var(--table-dark) 25%, transparent 0 50%, var(--table-dark) 0 75%, transparent 0) 0 0 / 8px 8px; background-blend-mode: normal; }
-  body::before { content: ""; position: fixed; inset: 0; background: var(--table); opacity: .82; z-index: -1; }
-  body { isolation: isolate; }
+  body { margin: 0; min-height: 100dvh; color: var(--cream); font: 400 16px/1.4 var(--pixel); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    background: var(--stone) conic-gradient(var(--stone-2) 25%, transparent 0 50%, var(--stone-2) 0 75%, transparent 0) 0 0 / 48px 48px; }
   h1, h2, p { margin: 0; font-weight: 400; }
   button { font: inherit; color: inherit; cursor: pointer; }
   svg { display: block; }
-  :focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* Chunky buttons: stepped corners come from four offset shadows, no radius. */
-  .btn { --c: var(--yellow); --hi: #fff0b0; --lo: #d9922b; position: relative; border: 0; border-radius: 0; margin: var(--px); padding: 9px 14px 13px; min-height: 48px;
-    background: var(--c); color: var(--ink); line-height: 1.15; text-decoration: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 calc(-1*var(--px)) var(--ink), 0 var(--px) var(--ink), calc(-1*var(--px)) 0 var(--ink), var(--px) 0 var(--ink),
-      inset 0 calc(-2*var(--px)) var(--lo), inset 0 var(--px) var(--hi), 0 calc(3*var(--px)) rgba(20,14,30,.35); }
-  .btn small { font-size: 18px; font-weight: 400; }
-  .btn:hover { filter: brightness(1.06); }
-  .btn:active:not(:disabled) { transform: translateY(var(--px)); padding: 11px 14px;
-    box-shadow: 0 calc(-1*var(--px)) var(--ink), 0 var(--px) var(--ink), calc(-1*var(--px)) 0 var(--ink), var(--px) 0 var(--ink), inset 0 var(--px) var(--lo); }
-  .btn.red { --c: var(--red); --hi: #ffaba6; --lo: #b5304a; }
-  .btn.blue { --c: var(--blue); --hi: #c5e9ff; --lo: #3b7fc0; }
-  .btn.mint { --c: var(--mint); --hi: #d8ffd9; --lo: #4ea377; }
-  .btn:disabled { --c: var(--grey); --hi: #d6ddd8; --lo: #93a29a; color: #46505a; cursor: default; filter: none; }
-  .btn.sq { padding: 5px 5px 10px; width: 46px; height: 46px; min-height: 0; flex: none; }
-  .btn.sq svg { width: 30px; } #rules { font-size: 32px; line-height: 1; }
-  .btn.sq:active:not(:disabled) { padding: 8px 5px 7px; }
+  /* Everything is a bevelled cell: lit top and left edge, dark bottom and right, inside a stepped ink outline. */
+  .cell, .btn { --bg: var(--navy); --hi: var(--slate); --lo: var(--slate-lo); background: var(--bg); border: 0; border-radius: 0;
+    box-shadow: inset var(--px) var(--px) var(--hi), inset calc(-1*var(--px)) calc(-1*var(--px)) var(--lo), 0 calc(-1*var(--px)) var(--ink), 0 var(--px) var(--ink), calc(-1*var(--px)) 0 var(--ink), var(--px) 0 var(--ink); }
+  .btn { margin: var(--px); min-height: 48px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; text-align: left; text-transform: uppercase; line-height: 1.15; color: var(--cream); }
+  .btn svg { width: 30px; flex: none; }
+  .btn small { display: block; font-size: 14px; }
+  .btn.gold, .cell.gold { --bg: var(--gold-bg); --hi: var(--gold); --lo: var(--gold-lo); color: var(--pale); }
+  .btn.red, .cell.red { --bg: var(--red-bg); --hi: var(--red); --lo: var(--red-lo); color: var(--gold); }
+  .gold small { color: var(--mint); } .red small { color: var(--pink); }
+  .btn:hover:not(:disabled) { filter: brightness(1.2); }
+  .btn:active:not(:disabled) { transform: translate(1px, 2px); --hi: var(--lo); }
+  .btn:disabled { cursor: default; }
+  .btn.off { --bg: #1a1a28; --hi: #3b3a50; --lo: #1c1b2a; color: #a09eb8; }
+  .btn.off small { color: var(--pink); }
+  .btn.sq { padding: 0; width: 44px; height: 44px; min-height: 0; flex: none; } .btn.sq svg { width: 26px; } #rules { font-size: 22px; color: var(--gold); }
 
-  main { max-width: 680px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  main { max-width: 680px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
   header { display: flex; align-items: center; gap: 6px; }
-  header h1 { flex: 1; text-align: center; font-size: 42px; line-height: 1; color: var(--yellow); text-shadow: 3px 3px 0 var(--ink); }
+  header h1 { flex: 1; text-align: center; font-size: 27px; line-height: 1; color: var(--gold); text-transform: uppercase; text-shadow: 2px 2px 0 var(--ink); }
 
-  .hud { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: end; }
-  .hp { display: flex; align-items: center; gap: 8px; }
-  .hp b { font-size: 36px; line-height: .8; min-width: 62px; }
-  .hp b small { font-size: 20px; }
-  .bar { flex: 1; height: 20px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; background: var(--ink); padding: 3px; }
-  .bar i { background: #54405f; }
-  .bar i.on { background: var(--red); box-shadow: inset 0 3px #ff9b98; }
-  .bar i.lose { background: var(--yellow); }
-  .bar i.gain { background: var(--mint); }
-  .left { text-align: right; line-height: .8; font-size: 19px; }
-  .left b { font-size: 36px; }
+  .panel { background: var(--frame); padding: 8px; margin: 4px; box-shadow: inset 3px 3px var(--gold), inset -3px -3px var(--gold-lo), 0 -3px var(--ink), 0 3px var(--ink), -3px 0 var(--ink), 3px 0 var(--ink), 5px 6px rgba(18,15,28,.55); }
+  .hud { display: grid; gap: 8px; line-height: 1.05; text-transform: uppercase; }
+  .hud .row { display: grid; grid-template-columns: 1.12fr 1fr; gap: 8px; }
+  .hud .row + .row { grid-template-columns: 70fr 88fr 56fr 80fr; gap: 6px; font-size: 14px; }
+  .hud .cell { min-width: 0; min-height: 46px; margin: 0; padding: 5px; display: flex; align-items: center; gap: 4px; }
+  .hud .row:first-child .cell { min-height: 52px; padding: 6px 7px; gap: 7px; }
+  .hud svg { width: 22px; flex: none; } .hud .row:first-child svg { width: 30px; }
+  .hud .cell > span { min-width: 0; } .hud small { display: block; font-size: inherit; }
+  .hud .hp > span { flex: 1; }
+  .hud .label { color: #c6d6ea; } .hud .room3 { flex-direction: column; justify-content: center; gap: 4px; }
+  .hud .pips { display: flex; gap: 4px; } .hud .pips svg { width: 14px; }
+  .hud .used { color: #77758f; --bg: #1b1a28; } .hud .used small { color: var(--pink); }
+  .hud .max { color: var(--gold); } .hud .none { color: #9d9bb5; }
+  #flee { text-align: left; text-transform: uppercase; font: inherit; line-height: 1.05; }
+  #flee:not(:disabled):hover { filter: brightness(1.25); } #flee:disabled { cursor: default; }
+  .bar { margin-top: 5px; height: 14px; display: grid; grid-template-columns: repeat(20, 1fr); }
+  .bar i { background: #1d1a2b; } .bar i:nth-child(even) { margin-right: 2px; }
+  .bar i.on { background: var(--green); box-shadow: inset 0 2px #6fd79d; }
+  .bar i.lose { background: var(--red); } .bar i.gain { background: var(--pale); }
 
-  .room { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; padding: 6px 3px 3px; }
-  .card { position: relative; width: 100%; border: 0; border-radius: 0; padding: 4px 5px 5px; background: var(--paper); color: var(--ink); aspect-ratio: 10 / 18; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    box-shadow: 0 calc(-1*var(--px)) var(--ink), 0 var(--px) var(--ink), calc(-1*var(--px)) 0 var(--ink), var(--px) 0 var(--ink), 0 calc(2.5*var(--px)) rgba(20,14,30,.35); }
+  .room { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; padding: 6px 4px 3px; }
+  .card { --p: var(--card-px); position: relative; width: 100%; border: 0; border-radius: 0; padding: 5px 5px 5px; background: var(--cream); color: var(--ink); aspect-ratio: 10 / 18; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    box-shadow: 0 calc(-1*var(--p)) var(--ink), 0 var(--p) var(--ink), calc(-1*var(--p)) 0 var(--ink), var(--p) 0 var(--ink), 0 calc(2.5*var(--p)) rgba(18,15,28,.45); }
   .card.monster { background: var(--monster); } .card.weapon { background: var(--weapon); } .card.potion { background: var(--potion); }
-  .card .top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font-size: 30px; line-height: .8; }
+  .card .top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font-size: 22px; line-height: 1; }
   .card .top svg { width: 17px; height: 17px; }
   .card .art { width: min(100%, 104px); }
-  .card .nm { font-size: 18px; line-height: .9; text-align: center; }
-  .card .nm b { display: block; font-size: 24px; }
+  .card .nm { font-size: 13px; line-height: 1.1; text-align: center; }
+  .card .nm b { display: block; font-size: 18px; font-weight: 400; }
   button.card { transition: transform .1s steps(2); }
   button.card:hover { transform: translateY(-3px); }
-  button.card[aria-pressed="true"] { transform: translateY(-7px); box-shadow: 0 calc(-1*var(--px)) var(--ink), 0 var(--px) var(--ink), calc(-1*var(--px)) 0 var(--ink), var(--px) 0 var(--ink), 0 0 0 calc(2*var(--px)) var(--yellow); }
-  .gap { aspect-ratio: 10 / 18; border: 3px dashed rgba(255,246,230,.28); }
+  button.card[aria-pressed="true"] { transform: translateY(-7px); box-shadow: 0 calc(-1*var(--p)) var(--ink), 0 var(--p) var(--ink), calc(-1*var(--p)) 0 var(--ink), var(--p) 0 var(--ink), 0 0 0 calc(2*var(--p)) var(--gold); }
+  .gap { aspect-ratio: 10 / 18; border: 2px dashed var(--slate); }
   .deal { animation: deal .28s steps(5) backwards; }
   @keyframes deal { from { transform: translateY(-40px) scaleX(0); } }
 
-  .tray { min-height: 124px; display: grid; align-content: start; gap: 10px; }
-  .tray p { min-height: 50px; display: grid; place-content: center; text-align: center; text-wrap: balance; }
+  .tray { min-height: 126px; display: grid; align-content: center; gap: 10px; }
+  .tray p { text-align: center; text-wrap: balance; }
   .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .acts .btn { flex: 1 1 0; min-width: 132px; max-width: 260px; min-height: 60px; }
+  .acts .btn { flex: 1 1 0; min-width: 150px; max-width: 290px; min-height: 64px; }
 
-  .hand { display: grid; grid-template-columns: 82px 1fr; gap: 14px; align-items: start; padding: 12px; background: var(--table-dark); min-height: 154px; }
-  .hand .gap { display: grid; place-items: center; text-align: center; font-size: 19px; line-height: 1; }
-  .hand .info { min-width: 0; display: grid; gap: 8px; }
+  .hand { display: grid; grid-template-columns: 78px 1fr; gap: 14px; align-items: start; padding: 12px 14px; min-height: 160px; }
+  .hand .gap { display: grid; place-items: center; text-align: center; font-size: 14px; }
+  .hand .info { min-width: 0; display: grid; gap: 10px; }
   .slain { display: flex; flex-wrap: wrap; gap: 9px; padding: 3px; }
   .slain span { background: var(--monster); color: var(--ink); padding: 2px 6px; display: flex; gap: 4px; align-items: center; box-shadow: 0 -2px var(--ink), 0 2px var(--ink), -2px 0 var(--ink), 2px 0 var(--ink); }
   .slain svg { width: 22px; height: 22px; }
-  .slain span:last-child { background: var(--yellow); }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 20px; }
+  .slain span:last-child { background: var(--gold); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
   .foot .btn { flex: none; }
 
-  dialog { border: 0; padding: 20px; width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; background: var(--paper); color: var(--ink);
-    box-shadow: 0 0 0 4px var(--ink); }
-  dialog::backdrop { background: rgba(25,16,36,.72); }
-  dialog h2 { font-size: 36px; line-height: 1; margin-bottom: 10px; }
-  dialog .body { display: grid; gap: 10px; }
-  dialog .score { font-size: 84px; line-height: .8; }
+  dialog { border: 0; padding: 22px; width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); overflow: auto; background: var(--navy); color: var(--cream); font-size: 15px; box-shadow: none; outline: 3px solid var(--ink); border: 3px solid var(--gold); border-right-color: var(--gold-lo); border-bottom-color: var(--gold-lo); }
+  dialog::backdrop { background: rgba(18,15,28,.78); }
+  dialog h2 { font-size: 24px; line-height: 1.15; margin-bottom: 12px; color: var(--gold); text-transform: uppercase; }
+  dialog .body { display: grid; gap: 12px; }
+  dialog .score { font-size: 66px; line-height: 1; }
   dialog .acts { margin-top: 18px; }
+  dialog .acts .btn { min-height: 48px; }
   dialog dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
   dialog dd { margin: 0; text-align: right; }
-  dialog .rule { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
-  dialog :focus-visible { outline-color: #3b7fc0; }
+  dialog .rule { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
   .hurt { animation: hurt .3s steps(4); }
   @keyframes hurt { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
   @media (min-width: 640px) {
-    :root { --px: 4px; }
-    body { font-size: 24px; } .btn small { font-size: 20px; }
+    :root { --px: 3px; --card-px: 4px; }
+    body { font-size: 20px; } .btn small, .foot { font-size: 17px; } dialog { font-size: 17px; }
+    header h1 { font-size: 44px; }
+    .panel { padding: 12px; } .hud .row, .hud .row + .row { gap: 12px; } .hud .row + .row { font-size: 20px; }
+    .hud .cell { padding: 9px 12px; gap: 12px; min-height: 64px; } .hud .row:first-child .cell { padding: 10px 14px; min-height: 74px; gap: 14px; }
+    .hud svg { width: 34px; } .hud .row:first-child svg { width: 46px; } .hud .pips { gap: 7px; } .hud .pips svg { width: 20px; } .bar { height: 20px; }
     .room { gap: 20px; }
-    .card { padding: 8px 10px 9px; }
-    .room .card .top { font-size: 42px; } .room .card .top svg { width: 24px; height: 24px; }
-    .room .card .nm { font-size: 24px; } .room .card .nm b { font-size: 34px; }
-    .tray p { min-height: 28px; } header h1 { font-size: 60px; }
-    .bar { height: 26px; }
+    .card { padding: 9px 10px; }
+    .room .card { aspect-ratio: 10 / 16; }
+    .room .card .top { font-size: 33px; } .room .card .top svg { width: 24px; height: 24px; }
+    .room .card .nm { font-size: 18px; } .room .card .nm b { font-size: 26px; }
+    .acts .btn svg { width: 40px; }
   }
+  @media (max-width: 345px) { .hud .row + .row { grid-template-columns: 1fr 1fr; } }
   @media (prefers-reduced-motion: reduce) { .deal, .hurt { animation: none; } button.card { transition: none; } }
 </style>
 </head>
 <body>
 <main id="main">
   <header>
-    <a class="btn sq blue" href="./index.html#games" aria-label="Back to games" id="home"></a>
+    <a class="btn sq" href="./index.html#games" aria-label="Back to games" id="home"></a>
     <h1>Scoundrel</h1>
-    <button class="btn sq blue" id="sound"></button>
+    <button class="btn sq" id="sound"></button>
     <button class="btn sq" id="rules" aria-label="How to play">?</button>
   </header>
-  <section class="hud" aria-label="Status">
-    <div class="hp"><b id="hpn"></b><div class="bar" id="bar" aria-hidden="true"></div></div>
-    <div class="left"><b id="left"></b> left</div>
+  <section class="hud panel" aria-label="Status">
+    <div class="row">
+      <div class="cell hp"><span class="ico" id="heart" style="flex:none"></span><span><span id="hpn"></span><div class="bar" id="bar" aria-hidden="true"></div></span></div>
+      <div class="cell" id="wcell"></div>
+    </div>
+    <div class="row">
+      <div class="cell" id="deck"></div>
+      <button class="cell" id="flee"></button>
+      <div class="cell room3" id="turns"></div>
+      <div class="cell" id="heal"></div>
+    </div>
   </section>
   <section class="room" id="room" aria-label="Room"></section>
   <section class="tray"><p id="msg" aria-live="polite"></p><div class="acts" id="acts"></div></section>
-  <section class="hand" id="hand" aria-label="Your weapon"></section>
-  <div class="foot"><span id="stats"></span><button class="btn red" id="new">New game</button></div>
+  <section class="hand panel" id="hand" aria-label="Your weapon"></section>
+  <div class="foot"><span id="stats"></span><button class="btn" id="new">New game</button></div>
 </main>
 <dialog id="dlg"></dialog>
 
@@ -152,6 +169,7 @@ const HALF = {
   sword: '.......k|......kw|......kw|......kw|......ks|......ks|......ks|......ks|..kkkkks|..kyyyyy|..kkkkkk|......ko|......ko|.....kyy|......kk',
   axe: '..kk..kk|.kwskkko|kwssssso|kwssssso|kwssssso|.kwskkko|..kk..ko|......ko|......ko|......ko|......ko|......ko|......ko|......ky|......kk',
   potion: '.....kkk|.....koo|.....kkk|.....kww|.....kww|....kwww|...kwwww|..kaaaaa|..kawaaa|..kawaaa|..kaaaaa|..kaaaaa|...kbbbb|....kkkk',
+  pip: '....k|...ka|..kaw|.kaaa|kaaaa|.kaab|..kab|...kb|....k',
   S: '.......k|......kk|.....kkk|....kkkk|...kkkkk|..kkkkkk|.kkkkkkk|.kkkkkkk|.kkkkkkk|..kkkk.k|.......k|......kk|.....kkk',
   C: '.....kkk|....kkkk|....kkkk|....kkkk|.....kkk|.kkk.kkk|kkkkkkkk|kkkkkkkk|kkkkkkkk|.kkk...k|.......k|......kk|.....kkk',
   D: '.......r|......rr|.....rrr|....rrrr|...rrrrr|..rrrrrr|.rrrrrrr|..rrrrrr|...rrrrr|....rrrr|.....rrr|......rr|.......r',
@@ -159,7 +177,10 @@ const HALF = {
 };
 const FULL = {
   cards: '...kkkkkkkk...|...kwwwwwwk...|.kkkwwwwwwkkk.|.kwkwwrrwwkwk.|.kwkwrrrrwkwk.|.kwkrrrrrrkwk.|.kwkwrrrrwkwk.|.kwkwwrrwwkwk.|.kwkwwwwwwkwk.|.kkkwwwwwwkkk.|...kwwwwwwk...|...kkkkkkkk...',
-  skip: '.......kk.....|.......kkk....|.......kckk...|kkkkkkkkcckk..|kcccccccccckk.|kccccccccccckk|kccccccccccckk|kcccccccccckk.|kkkkkkkkcckk..|.......kckk...|.......kkk....|.......kk.....',
+  boot: '..........kkkkk.|.kkkk.....kaaak.|kwwwwkkkkkkaaak.|.kkwwwwwwwkaaak.|..kwwwwwwkkaaak.|...kkwwwkkaaaak.|.y...kkk.kaaaak.|........kaaaaak.|y.....kkaaaaaakk|....kkaaaaaaaaak|.y..kaaaaaaaaaak|....kbbbbbbbbbbk|....kkkkkkkkkkkk',
+  deckico: '....kkkkkkkk|....kwwwwwwk|..kkkkkkkkwk|..kwwwwwwkwk|kkkkkkkkwkwk|kwwwwwwkwkwk|kwaaaawkwkwk|kwayyawkwkwk|kwayyawkwkkk|kwaaaawkwk..|kwayyawkkk..|kwaaaawk....|kwwwwwwk....|kkkkkkkk....',
+  blade: '............kkk|...........kwwk|..........kwwsk|.........kwwsk.|........kwwsk..|.......kwwsk...|..k...kwwsk....|.kyk.kwwsk.....|.kyykwwsk......|..kyyksk.......|...kyyk........|..kokyyk.......|.kok.kkk.......|kok............|kk.............',
+  fist: '...kkkkkkkk...|..kaakaakaak..|.kaaakaakaaak.|.kaaakaakaaakk|.kaaakaakaaaak|.kaaaaaaaaaaak|kkkkkkkaaaaaak|kaaaaaakaaaaak|kaaaaaakaaaabk|.kkkkkkaaaaabk|..kaaaaaaaabk.|..kbbbbbbbbbk.|...kkkkkkkkk..',
   home: '......kk......|.....kkkk.....|....kkkkkk....|...kkkkkkkk...|..kkkkkkkkkk..|.kkkkkkkkkkkk.|..kkkkkkkkkk..|..kkkkkkkkkk..|..kkkk..kkkk..|..kkkk..kkkk..|..kkkk..kkkk..',
   on: '....kk........|...kkk...k....|kkkkkk....k...|kkkkkk.k...k..|kkkkkk..k..k..|kkkkkk..k..k..|kkkkkk.k...k..|kkkkkk....k...|...kkk...k....|....kk........',
   off: '....kk........|...kkk........|kkkkkk.k...k..|kkkkkk..k.k...|kkkkkk...k....|kkkkkk...k....|kkkkkk..k.k...|kkkkkk.k...k..|...kkk........|....kk........'
@@ -220,7 +241,7 @@ function freshGame() {
   for (let v = 2; v <= 14; v++) deck.push('S' + v, 'C' + v);
   for (let v = 2; v <= 10; v++) deck.push('D' + v, 'H' + v);
   // deck[0] is the top. acted: cards played this room. skipped: the room before this one was skipped.
-  G = db.game = { deck: shuffle(deck), room: [null, null, null, null], hp: MAX, weapon: null, slain: [], acted: 0, drank: false, skipped: false, over: null, msg: 'Pick a card to start.' };
+  G = db.game = { deck: shuffle(deck), room: [null, null, null, null], hp: MAX, weapon: null, slain: [], acted: 0, drank: false, skipped: false, over: null, msg: 'Pick a card, or flee the room.' };
   deal(); 
 }
 function deal() {
@@ -264,7 +285,7 @@ function play(i, how) {
 function skipRoom() {
   if (!canSkip()) return;
   G.deck.push(...G.room.filter(Boolean)); G.room = [null, null, null, null];
-  deal(); G.skipped = true; G.msg = 'You slipped past. Those cards went under the deck.';
+  deal(); G.skipped = true; G.msg = 'You fled. Those cards went under the deck.';
   beep('skip'); save(); render(true);
 }
 function finish(won, last) {
@@ -283,8 +304,15 @@ function render(moveFocus) {
   const refocus = moveFocus && document.activeElement && $('acts').contains(document.activeElement);
   const c = sel !== null && G.room[sel] ? info(G.room[sel]) : null;
   const hp = Math.max(0, G.hp);
-  $('hpn').innerHTML = `<span class="sr">Health </span>${hp}<small>/20</small>`;
-  $('left').textContent = G.deck.length;
+  $('hpn').innerHTML = `<span class="sr">Health </span>${hp}/20`;
+  const w = G.weapon && info(G.weapon), n = inRoom().length, need = G.deck.length ? 3 : G.acted + n;
+  $('wcell').innerHTML = art('blade', '#aaa') + (w ? `<span>${w.v} ${w.name}<small class="max">${G.slain.length ? weaponLimit() === 2 ? 'Worn out' : 'Max ' + (weaponLimit() - 1) : 'Unused'}</small></span>` : '<span class="none">No<small>weapon</small></span>');
+  $('deck').innerHTML = art('deckico', '#4a6fb5') + `<span><span class="label">Deck</span><small>${G.deck.length}</small></span>`;
+  $('flee').disabled = !canSkip(); $('flee').className = 'cell ' + (canSkip() ? 'gold' : 'red');
+  $('flee').innerHTML = art('boot', '#a5613a', '#5f3420') + `<span>Flee<small>${canSkip() ? 'Ready' : 'Locked'}</small></span>`;
+  $('turns').innerHTML = `<span>Room</span><span class="pips" role="img" aria-label="${Math.max(0, need - G.acted)} cards to play">${Array.from({ length: need }, (_, i) => i < G.acted ? art('pip', '#5b5870', '#3e3b52') : art('pip', '#f7b538', '#b8741d')).join('')}</span>`;
+  $('heal').className = 'cell' + (G.drank ? ' used' : '');
+  $('heal').innerHTML = art('potion', '#5b95e0', '#345fa5') + `<span>Heal<small${G.drank ? '' : ' style="color:var(--mint)"'}>${G.drank ? 'Used' : 'Ready'}</small></span>`;
   bar(hp);
   $('room').innerHTML = G.room.map((id, i) => {
     if (!id) return '<div class="gap"></div>';
@@ -294,31 +322,29 @@ function render(moveFocus) {
   dealt = [];
 
   let msg = G.msg, acts = '';
-  const b = (act, cls, label, sub, off) => `<button class="btn ${cls}" data-act="${act}" ${off ? 'disabled' : ''}>${label}<small>${sub}</small></button>`;
-  const cost = n => !n ? 'No damage' : n >= G.hp ? `Lose ${n}, you die` : `Lose ${n} health`;
-  if (G.over) acts = b('end', '', 'See score', G.over.won ? 'You made it out' : 'You fell');
-  else if (!c) acts = b('skip', 'blue', 'Skip room', G.skipped ? 'Not twice in a row' : G.acted ? 'Too late, room started' : !G.deck.length ? 'This is the last room' : 'Put all 4 under the deck', !canSkip());
+  const b = (act, cls, icon, label, sub, off) => `<button class="btn ${off ? 'off' : cls}" data-act="${act}" ${off ? 'disabled' : ''}>${icon}<span>${label}<small>${sub}</small></span></button>`;
+  const cost = n => !n ? 'No damage' : n >= G.hp ? `-${n} HP, dead` : `-${n} HP`;
+  if (G.over) acts = b('end', 'gold', art(G.over.won ? 'pip' : 'skull', G.over.won ? '#f7b538' : '#fbf3df', '#b8741d'), 'See score', G.over.won ? 'You made it out' : 'You fell');
+  else if (!c) acts = '';
   else if (c.type === 'monster') {
     msg = `${c.name}, strength ${c.v}.`;
-    const w = G.weapon && info(G.weapon);
-    acts = b('weapon', 'mint', w ? `Use ${w.name}` : 'Use weapon', !w ? 'You have none' : canUseWeapon(c.v) ? cost(Math.max(0, c.v - w.v)) : `Only beats under ${weaponLimit()}`, !canUseWeapon(c.v)) + b('bare', 'red', 'Bare hands', cost(c.v));
+    acts = b('weapon', 'gold', w ? w.art : art('blade'), w ? `Use ${w.name}` : 'Use weapon', !w ? 'You have none' : canUseWeapon(c.v) ? cost(Math.max(0, c.v - w.v)) : weaponLimit() === 2 ? 'Worn out' : `Max is ${weaponLimit() - 1}`, !canUseWeapon(c.v)) + b('bare', 'red', art('fist', '#f0b48a', '#c07f58'), 'Fists', cost(c.v));
   } else if (c.type === 'weapon') {
     msg = `${c.name}, blocks ${c.v} damage.`;
-    acts = b('take', 'mint', 'Pick up', G.weapon ? `Drops your ${info(G.weapon).name} (${info(G.weapon).v})` : 'You have no weapon');
+    acts = b('take', 'gold', c.art, 'Pick up', w ? `Drops ${w.v} ${w.name}` : 'First weapon');
   } else {
     const gain = Math.min(MAX, G.hp + c.v) - G.hp;
     msg = G.drank ? 'You already drank a potion in this room.' : `Potion, heals up to ${c.v}.`;
-    acts = b('take', G.drank ? 'red' : 'mint', G.drank ? 'Throw away' : 'Drink', G.drank ? 'No healing' : gain ? `Heal ${gain}` : 'Already at full health');
+    acts = b('take', G.drank ? 'red' : 'gold', c.art, G.drank ? 'Throw away' : 'Drink', G.drank ? 'No healing' : gain ? `+${gain} HP` : 'Already full');
   }
   $('msg').textContent = msg; $('acts').innerHTML = acts;
 
-  if (G.weapon) {
-    const w = info(G.weapon);
-    $('hand').innerHTML = `<div class="card weapon">${face(w)}</div><div class="info"><p>${G.slain.length ? `Beats monsters under ${weaponLimit()}` : 'Unused, so it can beat any monster'}</p><div class="slain">${G.slain.map(id => { const m = info(id); return `<span>${m.art}${m.v}</span>`; }).join('')}</div></div>`;
+  if (w) {
+    $('hand').innerHTML = `<div class="card weapon">${face(w)}</div><div class="info"><p>${G.slain.length ? weaponLimit() > 2 ? `Beats up to ${weaponLimit() - 1}` : 'Worn out, nothing is weaker than a 2' : 'Unused, so it can beat any monster'}</p><div class="slain">${G.slain.map(id => { const m = info(id); return `<span>${m.art}${m.v}</span>`; }).join('')}</div></div>`;
   } else $('hand').innerHTML = '<div class="gap">No weapon</div><div class="info"><p>Diamonds are weapons. Pick one up to take less damage.</p></div>';
   const st = db.stats;
   $('stats').textContent = st.played ? `Won ${st.won} of ${st.played}. Best score ${st.best}.` : 'No games finished yet.';
-  $('sound').innerHTML = art(db.sound ? 'on' : 'off'); $('sound').setAttribute('aria-label', db.sound ? 'Turn sound off' : 'Turn sound on');
+  $('sound').innerHTML = art(db.sound ? 'on' : 'off').replace(/#251a33/g, '#f7b538'); $('sound').setAttribute('aria-label', db.sound ? 'Turn sound off' : 'Turn sound on');
   if (refocus) { const n = document.querySelector('#room button:not(:disabled)') || document.querySelector('#acts button:not(:disabled)'); if (n) n.focus({ preventScroll: true }); }
 }
 // `to` previews the health a button would leave you with.
@@ -342,9 +368,9 @@ function showEnd() {
   const o = G.over, st = db.stats;
   open(`<h2>${o.won ? 'You cleared the dungeon!' : `The ${o.by} got you`}</h2><div class="body">
     <p class="score" aria-label="Score ${o.score}">${o.score}</p>
-    <p>${o.best ? 'That is your best score yet. ' : ''}${o.won ? 'Your score is the health you had left' + (o.score > MAX ? ', plus the potion you finished on.' : '.') : `Your score is minus the strength of every monster you left behind, with ${G.deck.length} cards still in the deck.`}</p>
+    <p>${o.best ? 'That is your best score yet. ' : ''}${o.won ? 'Your score is the health you had left' + (o.score > MAX ? ', plus the potion you finished on.' : '.') : `Your score is minus the strength of every monster you left behind, with ${G.deck.length} card${G.deck.length === 1 ? '' : 's'} still in the deck.`}</p>
     <dl><dt>Games won</dt><dd>${st.won} of ${st.played}</dd><dt>Best score</dt><dd>${st.best}</dd></dl></div>
-    <div class="acts"><button class="btn mint" data-dlg="new">Play again</button><button class="btn blue" data-dlg="close">Look at the table</button></div>`);
+    <div class="acts"><button class="btn gold" data-dlg="new">Play again</button><button class="btn" data-dlg="close">Look at the table</button></div>`);
 }
 function showRules() {
   const r = (a, t) => `<div class="rule">${a}<p>${t}</p></div>`;
@@ -354,14 +380,14 @@ function showRules() {
     ${r(info('S14').art, 'Spades and clubs are monsters. Bare hands cost you their full strength. J is 11, Q is 12, K is 13, A is 14.')}
     ${r(info('D7').art, 'Diamonds are weapons. A weapon takes its number off the damage. After it beats a monster, it only works on weaker ones than that. A new weapon replaces the old one.')}
     ${r(info('H5').art, 'Hearts are potions. Only the first one you drink in each room heals you.')}
-    ${r(art('skip'), 'You can skip a room before you play any card from it, but never two rooms in a row.')}
+    ${r(art('boot', '#a5613a', '#5f3420'), 'Flee puts a whole room under the deck. You can only do it before playing a card, and never two rooms in a row.')}
     <p>If you win, your score is your health. Finish on a potion at full health and its number is added. If you die, every monster left counts against you.</p></div>
-    <div class="acts"><button class="btn mint" data-dlg="close">Got it</button></div>`);
+    <div class="acts"><button class="btn gold" data-dlg="close">Got it</button></div>`);
 }
 function askNew() {
   if (G.over || (G.deck.length === 40 && !G.acted)) return startNew();
   open(`<h2>Start a new game?</h2><div class="body"><p>This run will be lost. It won't count in your games played.</p></div>
-    <div class="acts"><button class="btn red" data-dlg="new">New game</button><button class="btn blue" data-dlg="close">Keep playing</button></div>`);
+    <div class="acts"><button class="btn red" data-dlg="new">New game</button><button class="btn" data-dlg="close">Keep playing</button></div>`);
 }
 function startNew() { if (dlg.open) dlg.close(); freshGame(); beep('skip'); save(); render(); }
 
@@ -389,7 +415,7 @@ function pick(i) {
   const el = document.querySelector(`#room [data-i="${i}"]`); if (el) el.focus({ preventScroll: true });
 }
 function act(a) {
-  if (a === 'skip') skipRoom(); else if (a === 'end') showEnd(); else if (sel !== null) play(sel, a);
+  if (a === 'end') showEnd(); else if (sel !== null) play(sel, a);
 }
 $('room').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
 $('acts').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act); });
@@ -399,6 +425,7 @@ for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]
 }
 dlg.addEventListener('click', e => { const b = e.target.closest('[data-dlg]'); if (b) b.dataset.dlg === 'new' ? startNew() : dlg.close(); });
 $('new').onclick = askNew;
+$('flee').onclick = () => { skipRoom(); const n = document.querySelector('#room button'); if (n) n.focus({ preventScroll: true }); };
 $('rules').onclick = showRules;
 $('sound').onclick = () => { db.sound = !db.sound; save(); render(); beep('tap'); };
 document.addEventListener('keydown', e => {
@@ -406,7 +433,8 @@ document.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(e.key)) pick(+e.key - 1);
 });
 
-$('home').innerHTML = art('home');
+$('home').innerHTML = art('home').replace(/#251a33/g, '#f7b538');
+$('heart').innerHTML = art('H');
 if (db.game && Array.isArray(db.game.deck)) G = db.game; else { freshGame(); save(); }
 render();
 if (!db.seen) { db.seen = true; save(); showRules(); }
