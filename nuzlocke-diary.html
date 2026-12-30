@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="83 (randomised encounters)">
+<meta name="diary-version" content="84 (fairer random rolls)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -737,7 +737,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/var-moves.js?v=82"></script><!-- level-up moves with no fixed power, like Magnitude -->
 <script src="./assets/nuzlocke/games.js?v=82"></script><!-- the list of games; loads the files of the games you have diaries for -->
 <script src="./assets/nuzlocke/guide.js?v=83"></script><!-- next on your journey, search, undo, backup -->
-<script src="./assets/nuzlocke/random.js?v=83"></script><!-- randomised encounters -->
+<script src="./assets/nuzlocke/random.js?v=84"></script><!-- randomised encounters -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
@@ -1617,7 +1617,7 @@ function encRow(a) {
   const e = encOf(a.k) || {};
   const m = e.species ? mon(e.species) : null;
   const dupe = m && e.status === 'caught' && familiesCaught(a.k).has(m.family) ? '<span class="tag warn">dupe</span>' : '';
-  const off = m && rule('mono') && !m.types.includes(D().monoType) ? `<span class="tag warn">not ${esc(D().monoType)}</span>` : '';
+  const off = m && !RANDOM.typeOk(m.key) ? `<span class="tag warn">not ${esc(D().monoType)}</span>` : '';
   const state = e.status === 'caught' ? (e.state === 'dead' ? '<span class="tag bad">lost</span>' : e.state === 'team' ? '<span class="tag good">in party</span>' : '<span class="tag">boxed</span>') : '';
   let sub = a.custom ? esc(a.kind || 'Extra page') : a.slot === 2 ? 'Second encounter' : a.w ? G.zoneName : '';
   if (a.g) {
@@ -1664,7 +1664,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 83 · New: randomised encounters. Switch them on at the top of this page or in your Rules.</p>`;
+  html += `<p class="source">Diary version 84 · Random rolls now match each area’s level, give you a first partner with two evolutions, and follow a one-type run.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1858,7 +1858,7 @@ function openPicker(area) {
       const match = (k) => !term || DEX[k][0].toLowerCase().includes(term) || DEX[k][2].includes(term) || String(DEX[k][5]) === term;
       const limit = catchLimit();
       const card = (k, lv, locked, wxs, rate) => {
-        const m = mon(k), dupe = fams.has(m.family), barred = dupe && rule('dupes'), off = rule('mono') && !m.types.includes(d.monoType);
+        const m = mon(k), dupe = fams.has(m.family), barred = dupe && rule('dupes'), off = !RANDOM.typeOk(k);
         const tooHigh = lv && lv > limit;
         const fav = tipMode() === 'community' && !barred && communityPick(k), isGoal = goal === k;
         return `<button class="pk ${barred || off || locked ? 'dim' : ''} ${fav ? 'fav' : ''} ${isGoal ? 'goal' : ''}" data-k="${k}" aria-current="${k === cur}" ${fav ? `title="${esc(fav)}"` : ''}>
@@ -2389,7 +2389,7 @@ function renderRules(page) {
     d.preset = match ? match.id : 'custom'; save(); renderPage();
   }));
   page.querySelector('#mono-type')?.addEventListener('click', (ev) => ev.preventDefault());
-  page.querySelector('#mono-type')?.addEventListener('change', (ev) => { d.monoType = ev.target.value; save(); });
+  page.querySelector('#mono-type')?.addEventListener('change', (ev) => { d.monoType = ev.target.value; save(); if (RANDOM.on()) renderPage(); });
   page.querySelector('#begin')?.addEventListener('click', () => { d.setupDone = true; save(); tab = 'next'; syncTabs(); renderPage(); confetti(); });
 }
 
