@@ -63,7 +63,7 @@ const Guide = (() => {
     if (enc.length) { const p = enc[0][0], nm = encName(now(p[1])); return [{ level: `${nm}’s level`, nick: 'A nickname', death: `${nm}’s goodbye`, card: `${nm}’s card` }[p[2]] || `${nm}’s page`, false]; }
     const top = changes[0][0][0];
     if (changes.some(([p]) => p[0] === 'preset' || p[0] === 'rules')) return ['Rules changed', true];
-    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', deck: 'Card settings', monoType: 'Your type' }[top] || 'Last change', false];
+    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', rand: 'Random encounters', deck: 'Card settings', monoType: 'Your type' }[top] || 'Last change', false];
   }
   const sessionKey = 'nuzlocke-undo';
   const history = (id) => hist[id] || (hist[id] = { undo: [], redo: [] });
@@ -165,6 +165,7 @@ const Guide = (() => {
     while (DEX[out[0]][4] && DEX[DEX[out[0]][4]] && EVO_HOW[out[0]] && !EVO_HOW[out[0]].x) out.unshift(DEX[out[0]][4]);
     return out.reverse();
   }
+  const obtainable = (k) => chainOf(k).some((sp) => spotsOf(sp).length); // can be caught here, or evolved from someone who can
   const rank = (p, q) => isFree(q) - isFree(p) || isOpen(q) - isOpen(p) || order(p.when) - order(q.when) || p.step - q.step || p.n - q.n;
   /* The soonest place for it (or an earlier form), preferring places whose encounter isn't used up. */
   function soonest(k) {
@@ -203,7 +204,7 @@ const Guide = (() => {
   }
   /* On an encounter row: "Vulpix lives here", for Pokémon you're hoping for. */
   function wishTip(a) {
-    const list = wishes(); if (!list.length || a.custom || (encOf(a.k) || {}).status) return '';
+    const list = wishes(); if (!list.length || a.custom || RANDOM.on() || (encOf(a.k) || {}).status) return '';
     return list.filter((k) => !familyOwned(k)).map((k) => {
       const hit = chainOf(k).flatMap((sp) => (spotIndex()[sp] || []).filter((s) => s.a && s.a.k === (a.base || a.k)).map((s) => ({ ...s, sp })))[0];
       return hit ? `<div><span class="wish-tip">♡ <b>${esc(mon(hit.sp).name)}</b> ${isOpen(hit) ? 'is here' : `is here ${lower(whenText(hit.when))}`}${hit.sp !== k ? `, and can become ${esc(mon(k).name)}` : ''}</span></div>` : '';
@@ -247,12 +248,12 @@ const Guide = (() => {
   const sprites = (ks, max = 14) => `<div class="mini-sprites">${ks.slice(0, max).map((k) => sprite(k, '', mon(k).name).replace('<img', `<img title="${esc(mon(k).name)}"`)).join('')}${ks.length > max ? `<span class="note">+${ks.length - max} more</span>` : ''}</div>`;
   function catchCard() {
     if (!(encOf('starter') || {}).species) return `<section class="nx main"><span class="nx-k">Start here</span><h2>Choose your first partner</h2><p>${esc(G.data.STAGES[0].s)}</p>
-      ${sprites(Object.keys(STARTER_TYPE))}<div class="toolbar"><button class="btn primary" data-guide="pick" data-v="starter">Choose my partner</button></div></section>`;
+      ${RANDOM.on() ? RANDOM.tip({ k: 'starter' }) : sprites(Object.keys(STARTER_TYPE))}<div class="toolbar"><button class="btn primary" data-guide="pick" data-v="starter">Choose my partner</button></div></section>`;
     if (tipMode() !== 'off') allAreas().forEach((x) => { if (!x.custom) areaGoal(x); }); // goals depend on earlier areas' goals
     const all = freeAreas(), W = waitingAreas(), free = all.filter((x) => !W.has(x.k)), a = free[0], wait = all.map((x) => [x, W.get(x.k)]).filter((x) => x[1] && x[1].k.length && !x[1].at);
     const later = wait.length ? `<p class="note" style="margin-top:12px">Come back later:</p><ul class="nx-list">${wait.slice(0, 4).map(([x, w]) => `<li><div><b>${esc(x.n)}${x.slot === 2 ? ' (2nd)' : ''}</b><span class="note">${esc(waitNames(w))} · ${esc(w.how)}</span></div><button class="btn small" data-guide="area" data-v="${esc(x.k)}">See it</button></li>`).join('')}</ul>${wait.length > 4 ? `<p class="note">and ${wait.length - 4} more</p>` : ''}` : '';
     if (!a) return `<section class="nx main"><span class="nx-k">Next catch</span><h2>${all.length ? 'Nobody new to catch right now' : 'Every open area is written up ✿'}</h2><p>Win your next battle to open more of the map.</p>${later}</section>`;
-    const ks = livesHere(a), more = free.slice(1), tip = tipHtml(a);
+    const ks = RANDOM.on() ? [] : livesHere(a), more = free.slice(1), tip = tipHtml(a);
     return `<section class="nx main"><span class="nx-k">Next catch</span><h2>${esc(a.n)}${a.slot === 2 ? ' (second encounter)' : ''}</h2>
       ${ks.length ? `<p class="note">Living here right now:</p>${sprites(ks)}` : ''}${tip || wishTip(a)}
       <div class="toolbar"><button class="btn primary" data-guide="pick" data-v="${esc(a.k)}">Write up this encounter</button><button class="btn" data-guide="area" data-v="${esc(a.k)}">See it on Encounters</button></div>
@@ -513,5 +514,5 @@ const Guide = (() => {
     ev.preventDefault(); if (ev.shiftKey) redo(); else undo();
   });
 
-  return { changed, opened, closed, renderNext, wishTip, coverTools: () => '<div class="cover-tools"><button data-guide="backup">📦 Back up or move</button></div>' };
+  return { changed, opened, closed, renderNext, wishTip, obtainable, coverTools: () => '<div class="cover-tools"><button data-guide="backup">📦 Back up or move</button></div>' };
 })();

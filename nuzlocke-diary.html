@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="82 (advice by real moves)">
+<meta name="diary-version" content="83 (randomised encounters)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -719,6 +719,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=53">
 <link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
+<link rel="stylesheet" href="./assets/nuzlocke/random.css?v=83">
 </head>
 <body>
 <nav class="desk-bar" aria-label="Site">
@@ -735,7 +736,8 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
 <script src="./assets/nuzlocke/var-moves.js?v=82"></script><!-- level-up moves with no fixed power, like Magnitude -->
 <script src="./assets/nuzlocke/games.js?v=82"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=78"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/guide.js?v=83"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/random.js?v=83"></script><!-- randomised encounters -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
@@ -1458,7 +1460,7 @@ function renderPage() {
  * Random: a random goal you can reroll. In both, a goal that becomes a dupe hands over to the next one by itself.
  * COMMUNITY_PICKS (one list per game): families Nuzlocke players often rate highly, picked by hand from community guides and tier lists
  * (not a live poll). Keyed by any member; the whole family is highlighted. */
-function tipMode() { const t = D().opts.tips; return t === undefined || t === 'best' ? 'community' : t === '' ? 'off' : t; }
+function tipMode() { if (RANDOM.on()) return 'off'; const t = D().opts.tips; return t === undefined || t === 'best' ? 'community' : t === '' ? 'off' : t; }
 function communityPick(k) {
   const m = mon(k); if (!m) return '';
   const hit = Object.keys(COMMUNITY_PICKS).find((b) => mon(b) && mon(b).family === m.family);
@@ -1504,7 +1506,7 @@ function goalChoices(a) {
 /* Open areas where everyone you can reach is a dupe: Map of area key → who to come back for (k) and what it takes (how).
  * k is empty when nobody new will ever turn up. Two places don't wait for the same family unless there's nobody else; then `at` is the other place. */
 function waitingAreas() {
-  const out = new Map(), taken = {};
+  const out = new Map(), taken = {}; if (RANDOM.on()) return out;
   allAreas().filter((a) => areaOpen(a) && !(encOf(a.k) || {}).status).sort((a, b) => a.c - b.c).forEach((a) => {
     const fams = familiesCaught(a.k), fresh = (ks) => [...new Set(ks)].filter((k) => isNew(k, fams));
     const kept = savedFor(a); if (kept) return out.set(a.k, { k: [kept.k], how: GATE[lockOf(kept.g)].text });
@@ -1597,6 +1599,7 @@ document.addEventListener('click', (ev) => {
 });
 function tipHtml(a) {
   if (a.custom) return '';
+  if (RANDOM.on()) return RANDOM.tip(a);
   const tips = tipMode(), e = encOf(a.k) || {};
   if (tips === 'off') return '';
   const s = !e.status && savedFor(a);
@@ -1645,9 +1648,9 @@ function renderEncounters(page) {
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="only-open" ${ui.onlyOpen ? 'checked' : ''}> Hide areas I’ve finished</label>
     <label class="toggle"><input type="checkbox" id="dlc" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.include)}</label>
     <label class="toggle">Order: <select class="line" id="order" style="width:auto"><option value="story" ${d.opts.order !== 'catch' ? 'selected' : ''}>Story chapters</option><option value="catch" ${d.opts.order === 'catch' ? 'selected' : ''}>When I can first catch there</option></select></label>
-    <label class="toggle">Wild tips: <select class="line" id="tips" style="width:auto"><option value="community" ${tipMode() === 'community' ? 'selected' : ''}>⭐ Community pick goal</option><option value="goal" ${tipMode() === 'goal' ? 'selected' : ''}>🎯 Random goal</option><option value="off" ${tipMode() === 'off' ? 'selected' : ''}>Off</option></select></label>
+    <label class="toggle" ${RANDOM.on() ? 'hidden style="display:none"' : ''}>Wild tips: <select class="line" id="tips" style="width:auto"><option value="community" ${tipMode() === 'community' ? 'selected' : ''}>⭐ Community pick goal</option><option value="goal" ${tipMode() === 'goal' ? 'selected' : ''}>🎯 Random goal</option><option value="off" ${tipMode() === 'off' ? 'selected' : ''}>Off</option></select></label>
     <button class="btn small" id="go-extras">🎁 ${G.gen < 2 ? 'Gifts & extras' : 'Gifts & shinies'}${D().extra.length ? ` (${D().extra.length})` : ''}</button></div>
-    <div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every chapter</button><button class="btn small ghost" data-fold-all="open">▾ Open every chapter</button></div>`;
+    ${RANDOM.panel()}<div class="fold-tools"><button class="btn small ghost" data-fold-all="shut">▸ Fold every chapter</button><button class="btn small ghost" data-fold-all="open">▾ Open every chapter</button></div>`;
   if (d.opts.order === 'catch') html += catchOrderHtml(areas);
   else CHAPTERS.forEach((ch, ci) => {
     if (ch.dlc && !d.opts.dlc) return;
@@ -1661,7 +1664,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 82 · Battle advice goes by the moves each Pokémon can really have by then, and names them.</p>`;
+  html += `<p class="source">Diary version 83 · New: randomised encounters. Switch them on at the top of this page or in your Rules.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -1690,7 +1693,7 @@ function catchOrderHtml(areas) {
     const list = areas.filter((a) => a.ch !== 'extra' && a.o === st.id).sort((a, b) => a.c - b.c);
     // spots inside areas you could already visit, that only open at this stage (surfing, post-game)
     const revisits = [];
-    areas.forEach((a) => { if (a.slot !== 2 && a.g && a.o !== st.id) { const gs = a.g.filter((g) => g.gate && !GATE[g.gate].quiet && GATE[g.gate].stage === st.id && stageAt(a.o) < stageAt(st.id));
+    areas.forEach((a) => { if (!RANDOM.on() && a.slot !== 2 && a.g && a.o !== st.id) { const gs = a.g.filter((g) => g.gate && !GATE[g.gate].quiet && GATE[g.gate].stage === st.id && stageAt(a.o) < stageAt(st.id));
       if (G.mergeChips) { if (gs.length) revisits.push({ a, g: mergeGroups(gs) }); } else gs.forEach((g) => revisits.push({ a, g })); } });
     if (!list.length && !revisits.length) return;
     const reached = stageReached(st.id), here = st === cur;
@@ -1723,7 +1726,7 @@ function wireEncRows(scope) {
       if (st === 'caught' && !e.state) patch.state = partyCount() < 6 ? 'team' : 'box';
       if (st === 'caught' && !e.met) patch.met = Date.now();
       setEnc(k, patch);
-      if (st === 'caught' && !e.species) openPicker(area); else renderPage();
+      if (st === 'caught' && !e.species) { const r = RANDOM.on() && RANDOM.rollOf(k); if (r) catchAs(k, r); else openPicker(area); } else renderPage();
     });
     row.querySelector('[data-act="open"]').addEventListener('click', () => openMonPage(k));
   });
@@ -1819,10 +1822,20 @@ function rateText(g, k, wsel) {
   return lo === hi ? lo + '%' : `${lo}–${hi}%`;
 }
 function weathersFor(g, k) { return WEATHERS.filter(([c]) => (g.wx[c] || []).includes(k)); }
+/* Writes a Pokémon into an area: caught, unless you've already said something else happened. */
+function catchAs(k, species) {
+  const e = encOf(k) || {}, patch = { species };
+  if (!e.status) { patch.status = 'caught'; patch.met = Date.now(); }
+  if ((patch.status || e.status) === 'caught' && !e.state) patch.state = partyCount() < 6 ? 'team' : 'box';
+  if (!e.species) patch.history = [species]; else if (e.history) patch.history = [...e.history.slice(0, -1), species];
+  setEnc(k, patch); renderPage();
+  if (rule('nickname') && !e.nick) setTimeout(() => { const inp = document.querySelector(`.enc[data-k="${CSS.escape(k)}"] .nick`); if (inp) inp.focus(); }, 50);
+}
 function openPicker(area) {
   const d = D(), cur = (encOf(area.k) || {}).species;
   const routeMons = area.m || [];
-  let showAll = !routeMons.length;
+  const rolled = RANDOM.on() && !area.custom ? RANDOM.rollOf(area.k) : null;
+  let showAll = !routeMons.length || (RANDOM.on() && !area.custom);
   const fams = familiesCaught(area.k); // dupes are always marked; only the dupes clause fades them
   const hasWx = !!(area.g && area.g.some((g) => g.wx));
   let wsel = hasWx && d.wx && d.wx[area.k] || 'all';
@@ -1830,12 +1843,13 @@ function openPicker(area) {
   let goal = goalOn ? areaGoal(area) : null;
   modal(`<h2>${rule('freeChoice') ? `Who will you choose${area.n ? ' from ' + esc(area.n) : ''}?` : `Who did you meet${area.n ? ' at ' + esc(area.n) : ''}?`}</h2>
     <div class="toolbar">
-      ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all"> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
+      ${routeMons.length ? `<label class="toggle"><input type="checkbox" id="pk-all" ${showAll ? 'checked' : ''}> Show every Pokémon</label>` : '<span class="note">Showing every Pokémon.</span>'}
       <input class="line" id="pk-q" type="search" placeholder="Search by name or type…" style="max-width:260px" autocomplete="off">
       ${cur ? '<button class="btn small ghost" id="pk-clear">Clear choice</button>' : ''}
     </div>
     ${hasWx ? `<div class="wx-bar" id="pk-wx" role="group" aria-label="${conds().label}"><button data-wx="all">${conds().any}</button>${WEATHERS.map(([c, i, n]) => `<button data-wx="${c}" title="${n}">${i} ${n}</button>`).join('')}</div>` : ''}
     <p class="note" style="margin:4px 0 0">${hasWx ? conds().intro : ''}${area.g && CATCH_LIMIT ? `With ${badges()} badge${badges() === 1 ? '' : 's'} you can catch up to Lv ${catchLimit() > 99 ? 100 : catchLimit()}. ` : ''}${area.g && G.obey && G.obey[badges()] ? `${G.obeyWhen ? G.obeyWhen(badges()) : `With ${badges()} badge${badges() === 1 ? '' : 's'}`}, anyone you catch above Lv ${G.obey[badges()]} won’t always listen. ` : ''}${area.g && area.g.some((g) => g.r || g.wr || g.wx) ? 'The % is how often each one turns up in that spot. ' : ''}${rule('dupes') ? 'Faded ones are dupes: you already have someone from that family.' : fams.size ? '“Dupe” means you already have someone from that family. Your rules still let you choose them.' : ''}<span id="pk-goal">${goal ? ` 🎯 Your goal here is <b>${esc(mon(goal).name)}</b>.` : ''}</span>${tipMode() === 'community' ? ' ⭐ marks community favourites you can still use here (hover or long-press for why).' : ''}</p>
+    ${rolled ? `<button class="btn primary" id="pk-roll" style="margin-top:8px">🎲 Choose your roll: ${RANDOM.no(rolled)} ${esc(mon(rolled).name)}</button>` : ''}
     <div class="picker-grid" id="pk-grid"></div>`, (box, close) => {
     const grid = box.querySelector('#pk-grid'), q = box.querySelector('#pk-q');
     const draw = () => {
@@ -1886,14 +1900,9 @@ function openPicker(area) {
     const clr = box.querySelector('#pk-clear'); if (clr) clr.addEventListener('click', () => { setEnc(area.k, { species: null }); close(); renderPage(); });
     grid.addEventListener('click', (ev) => {
       const b = ev.target.closest('.pk'); if (!b) return;
-      const e = encOf(area.k) || {};
-      const patch = { species: b.dataset.k };
-      if (!e.status) { patch.status = 'caught'; patch.met = Date.now(); }
-      if ((patch.status || e.status) === 'caught' && !e.state) patch.state = partyCount() < 6 ? 'team' : 'box';
-      if (!e.species) patch.history = [b.dataset.k]; else if (e.history) patch.history = [...e.history.slice(0, -1), b.dataset.k];
-      setEnc(area.k, patch); close(); renderPage();
-      if (rule('nickname') && !e.nick) setTimeout(() => { const inp = document.querySelector(`.enc[data-k="${CSS.escape(area.k)}"] .nick`); if (inp) inp.focus(); }, 50);
+      close(); catchAs(area.k, b.dataset.k);
     });
+    box.querySelector('#pk-roll')?.addEventListener('click', () => { close(); catchAs(area.k, rolled); });
     setTimeout(() => q.focus(), 30);
   });
 }
@@ -2085,7 +2094,7 @@ function confirmFaint(k) {
 function renderChallenges(page) {
   const d = D(), list = visibleBattles(), cap = levelCap(), st = rivalKey();
   const nextIdx = list.findIndex((b) => !d.defeated[b.id]);
-  let html = headHtml('Upcoming challenges', G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : 'Pick your starter on the Encounters page to hide the other rival variants.');
+  let html = headHtml('Upcoming challenges', G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : (encOf('starter') || {}).species ? 'Your first partner isn’t one of this game’s usual ones, so every version of your rival’s team is shown.' : 'Pick your starter on the Encounters page to hide the other rival variants.');
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="rival-caps" ${d.opts.rivalCaps ? 'checked' : ''}> Rival battles set the level cap too</label>
     <label class="toggle"><input type="checkbox" id="dlc2" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.show)}</label>
     <label class="toggle"><input type="checkbox" id="plan" ${planOn() ? 'checked' : ''}> Plan ahead: assume I train everyone to the cap and evolve them</label>
@@ -2359,6 +2368,7 @@ function renderRules(page) {
   let html = headHtml(d.setupDone ? 'House rules' : 'Before we begin…', d.setupDone ? 'Change these whenever you like. Your choices save straight away.' : 'Choose a challenge, then tweak any rule you like.');
   html += `<h2 class="ch"><small>Pick a starting point</small>Challenge modes</h2><div class="preset-grid">${PRESETS.map((p) =>
     `<button class="preset" data-preset="${p.id}" aria-pressed="${d.preset === p.id}"><span class="tag lvl-badge ${['Easy', 'Easier'].includes(p.level) ? 'good' : p.level === 'Standard' ? '' : 'bad'}">${p.level}</span><span class="pt">${esc(p.name)}</span><span class="pd">${esc(p.desc)}</span>${p.quote ? `<span class="pd pq">“${esc(p.quote)}”<br>${esc(p.by)}</span>` : ''}</button>`).join('')}</div>`;
+  html += RANDOM.panel();
   RULE_GROUPS.forEach((g) => {
     html += `<div class="rule-group"><h3>${esc(g.title)}</h3><p class="note" style="margin:0 0 4px">${esc(g.blurb)}</p>${RULES.filter((r) => r.g === g.id).map((r) =>
       `<label class="rule"><input type="checkbox" data-rule="${r.id}" ${d.rules[r.id] ? 'checked' : ''}><span class="rn">${esc(r.name)}</span><span class="rd">${esc(r.desc)}${r.mono ? ` <select class="line" id="mono-type" style="width:auto;display:inline-block">${TYPE_LIST.map((t) => `<option value="${t}" ${d.monoType === t ? 'selected' : ''}>${titleCase(t)}</option>`).join('')}</select>` : ''}</span></label>`).join('')}</div>`;
