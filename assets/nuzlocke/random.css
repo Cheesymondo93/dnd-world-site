@@ -1,0 +1,15 @@
+.rand-panel { margin: 12px 0; padding: 10px 14px; border: 1.5px dashed var(--rule); border-radius: 10px; background: var(--card-2); }
+.rand-panel.on { border-style: solid; border-color: var(--accent); }
+.rand-panel .note { margin: 2px 0 0; }
+.rand-panel select { max-width: 100%; }
+.rand-panel .toggle:has(select) { flex-wrap: wrap; }
+.rand-panel .toggle input { flex: none; }
+.rand-roll { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding: 6px 10px; border: 1.5px solid var(--accent); border-radius: 10px; background: var(--card); max-width: 420px; }
+.rand-roll > img { width: 64px; height: 64px; image-rendering: pixelated; }
+.rand-roll b { display: block; font-size: 1.15rem; line-height: 1.1; }
+.enc-place .rand-roll small, .rand-roll small { display: block; color: var(--ink-2); font-size: .9rem; }
+.rand-roll .tys { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.rand-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.rand-roll.fresh > img { animation: rand-in .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rand-in { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rand-roll.fresh > img { animation: none; } }
