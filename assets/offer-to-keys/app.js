@@ -14,14 +14,14 @@ const freshSettings = () => ({ look: { theme: 'plan', size: 'm', dense: false },
 const sideNew = o => Object.assign({ addr: '', price: '', ten: 'F', reg: true, wales: false, x: [], client: '', other: '', firm: '', person: '', title: '', lender: '', ac: '', dates: {}, money: {} }, o || {});
 const fileNew = o => Object.assign({ id: uid(), name: '', ref: '', seat: 'pro', role: 'buy', made: O.today(), sell: sideNew(), buy: sideNew(), st: {}, enq: [], titles: {}, docs: [], own: [], notes: '' }, o || {});
 function tidySettings(s) { const f = Object.assign(freshSettings(), s || {}); f.look = Object.assign(freshSettings().look, f.look); PANELS.forEach(p => f.panels.includes(p[0]) || f.panels.push(p[0])); return f; }
-const tidy = d => ({ v: 1, settings: tidySettings(d.settings), files: d.files.map(m => Object.assign(fileNew(m), { sell: sideNew(m.sell), buy: sideNew(m.buy) })) });
-let db = { v: 1, settings: freshSettings(), files: [] }, warned = false;
+const tidy = d => ({ v: 1, settings: tidySettings(d.settings), course: d.course && typeof d.course === 'object' ? d.course : {}, files: d.files.map(m => Object.assign(fileNew(m), { sell: sideNew(m.sell), buy: sideNew(m.buy) })) });
+let db = { v: 1, settings: freshSettings(), course: {}, files: [] }, warned = false;
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.files)) db = tidy(d); } catch (e) { console.warn('Saved files could not be read', e); }
 const S = () => db.settings;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { if (!warned) { warned = true; toast('This browser would not save. Download a backup from My setup.'); } } };
 
 /* ---------- small screen state, not saved ---------- */
-const ui = { open: null, stage: {}, side: {}, tpl: null, doc: null, docText: null, vals: {}, q: '', drill: null, chain: null, draft: null, tplQ: '', tplCat: '', undo: null };
+const ui = { open: null, stage: {}, side: {}, tpl: null, doc: null, docText: null, vals: {}, q: '', drill: null, chain: null, work: {}, caseAt: {}, draft: null, tplQ: '', tplCat: '', undo: null };
 let toastT;
 function toast(m, undo) { const t = $('#toast'); t.innerHTML = esc(m) + (undo ? ' <button data-act="undo">Undo</button>' : ''); ui.undo = undo || null; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 7000 : 3500); }
 const file = id => db.files.find(f => f.id === id);
@@ -92,7 +92,7 @@ const foot = () => '<footer><p>Written for England and Wales. Rates and rules ch
 function pageHome() {
   if (!db.files.length) {
     const n = ui.stage.home || 1, st = O.STAGES[n - 1], col = sd => '<ul>' + O.STEPS.filter(s => s.side === sd && s.st === n && !s.if).map(s => '<li>' + s.t + '</li>').join('') + '</ul>', more = O.STEPS.filter(s => s.st === n && s.if).length;
-    return '<section class="hero"><h1>Every step from offer to keys, and what to do when one goes wrong.</h1><p>Tell it about a sale or purchase in England or Wales. It builds the route for that property, explains each step in plain English, and works out the dates, the tax and the letters.</p><div class="row">' + link('#/new', 'Start a file', 'main') + btn('Look round an example', 'example') + '</div></section>' + street({ cur: n }) +
+    return '<section class="hero"><h1>Every step from offer to keys, and what to do when one goes wrong.</h1><p>Tell it about a sale or purchase in England or Wales. It builds the route for that property, explains each step in plain English, and works out the dates, the tax and the letters.</p><div class="row">' + link('#/new', 'Start a file', 'main') + link('#/course', 'Take the course') + btn('Look round an example', 'example') + '</div></section>' + street({ cur: n }) +
       '<section class="stagepeek"><h2>' + n + '. ' + st.t + '</h2><p>' + st.s + '</p><div class="two"><div><h3>Seller\'s side</h3>' + col('sell') + '</div><div><h3>Buyer\'s side</h3>' + col('buy') + '</div></div><p class="dim">' + (more ? 'Up to ' + more + ' more steps join this stage, depending on the property and the people.' : '') + '</p></section>' + foot();
   }
   const jump = (m, x, chip, small) => '<li><a href="#/f/' + m.id + '" data-act="jump" data-f="' + m.id + '" data-id="' + x.id + '" data-side="' + x.side + '">' + chip + '<span>' + esc(x.t) + '<small>' + esc(small) + '</small></span></a></li>';
@@ -308,7 +308,59 @@ function drillHtml() {
   const q = O.DRILLS[d.i], got = d.a !== null && q[1][d.a];
   return panel('What would you do?', '<p class="dim">Question ' + (d.i + 1) + ' of ' + n + '</p><p class="q">' + g(q[0]) + '</p><div class="choices">' + d.mix[d.i].map(i => { const a = q[1][i]; return '<button class="btn ans' + (d.a === null ? '' : a[1] ? ' right' : d.a === i ? ' wrong' : ' off') + '" data-act="ans" data-i="' + i + '"' + (d.a === null ? '' : ' disabled') + '>' + esc(a[0]) + '</button>'; }).join('') + '</div>' + (got ? '<div class="verdict ' + (got[1] ? 'good' : 'bad') + '"><b>' + (got[1] ? 'Right' : 'Not this one') + '</b><p>' + g(got[2]) + '</p>' + (got[1] ? '' : '<p>' + g(q[1].find(a => a[1])[2]) + '</p>') + '<div class="row">' + btn(d.i === n - 1 ? 'See your score' : 'Next', 'dnext', {}, 'main') + btn('See all the options', 'prob', { id: q[2] }) + '</div></div>' : ''), 'drill');
 }
-const pagePractise = () => '<div class="head"><h1>Practise</h1></div><p class="lead">Make the mistakes here, where they cost nothing.</p>' + chainHtml() + drillHtml() + foot();
+const COURSETABS = [['cases', 'Cases'], ['quick', 'Quick practice']];
+const pagePractise = () => '<div class="head"><h1>Course</h1></div>' + tabsNav('course', COURSETABS, 'quick') + '<p class="lead">Make the mistakes here, where they cost nothing.</p>' + chainHtml() + drillHtml() + foot();
+
+/* ================= the course: whole cases from offer to completion ================= */
+/* db.course[id] = { run, ans: { 'stage-task': { ok, v } } }. Everything else is worked out from the answers. */
+const course = id => O.COURSE.find(c => c.id === id);
+const run = id => db.course[id] || (db.course[id] = { run: 1, ans: {} });
+const answered = id => (db.course[id] || { ans: {} }).ans;
+const tasksOf = c => c.stages.flatMap((st, i) => st.tasks.map((t, j) => ({ t, key: (i + 1) + '-' + j, n: i + 1 })));
+const casesProg = c => c.stages.map((st, i) => ({ n: i + 1, all: st.tasks.length, done: st.tasks.filter((_, j) => answered(c.id)[(i + 1) + '-' + j]).length }));
+const caseNow = c => { const p = casesProg(c).find(x => x.done < x.all); return p ? p.n : 9; };
+const caseScore = c => tasksOf(c).filter(x => (answered(c.id)[x.key] || {}).ok).length;
+/* The same order every time you look, but a new one when you start the case again. */
+const mixed = (n, seed) => { let h = 7; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } if (n > 2 && a.every((x, i) => x === i)) a.push(a.shift()); return a; };
+function pageCourse(id) {
+  if (id === 'quick') return pagePractise();
+  const c = course(id); if (c) return pageCase(c);
+  const next = O.COURSE.find(x => caseNow(x) < 9), got = O.COURSE.filter(x => caseNow(x) === 9).length;
+  return '<div class="head"><h1>Course</h1></div>' + tabsNav('course', COURSETABS, 'cases') + '<p class="lead">Five made-up cases, each worked from the accepted offer to the finished register. You read the papers, make the decisions and do the sums. No experience needed: start with Maya, and each case adds something new.' + (got ? ' You have finished ' + got + ' of ' + O.COURSE.length + '.' : '') + '</p><ol class="cases">' + O.COURSE.map(x => {
+    const n = caseNow(x), begun = Object.keys(answered(x.id)).length, total = tasksOf(x).length;
+    return '<li' + (x === next ? ' class="next"' : '') + '><a href="#/course/' + x.id + '"><div><small>' + x.lvl + '. ' + { buy: 'You act for the buyer', sell: 'You act for the sellers', both: 'You act on both sides of a move' }[x.side] + '</small><h2>' + x.t + '</h2><p>' + x.learn + '</p></div><div class="cprog">' + street({ mini: 1, prog: casesProg(x), cur: n }) + '<b>' + (n === 9 ? caseScore(x) + ' of ' + total + ' right first time' : begun ? 'Carry on: ' + O.STAGES[n - 1].t.toLowerCase() : 'Start') + '</b></div></a></li>'; }).join('') + '</ol>' + foot();
+}
+function taskHtml(c, x) {
+  const { t, key } = x, a = answered(c.id)[key], w = ui.work[c.id + key] || (ui.work[c.id + key] = []), seed = c.id + key + run(c.id).run, at = { c: c.id, key }; let body = '', after = '';
+  if (t.k === 'pick') {
+    body = '<div class="choices">' + mixed(t.a.length, seed).map(i => '<button class="btn ans' + (!a ? '' : t.a[i][1] ? ' right' : a.v === i ? ' wrong' : ' off') + '" data-act="cpick"' + attrs(Object.assign({ i }, at)) + (a ? ' disabled' : '') + '>' + esc(t.a[i][0]) + '</button>').join('') + '</div>';
+    if (a) after = '<p>' + g(t.a[a.v][2]) + '</p>' + (a.ok ? '' : '<p><b>What it could have cost.</b> ' + esc(t.a[a.v][3]) + '</p><p><b>What to do instead.</b> ' + g(t.a.find(o => o[1])[2]) + '</p>');
+  } else if (t.k === 'spot') {
+    const hits = t.l.filter(l => l[1]).length, sel = a ? a.v : w, found = sel.filter(i => t.l[i][1]).length, extra = sel.length - found;
+    body = '<div class="doc-card"><h4>' + esc(t.h) + '</h4>' + t.l.map((l, i) => { const on = sel.includes(i); return a ? '<div class="ln ' + (l[1] ? 'hit' : on ? 'extra' : '') + '"><span>' + esc(l[0]) + '</span><small>' + (l[1] ? (on ? '<b>Found.</b> ' : '<b>Missed.</b> ') : on ? '<b>Nothing wrong here.</b> ' : '') + g(l[2]) + '</small></div>' : '<button class="ln" data-act="cline"' + attrs(Object.assign({ i }, at)) + ' aria-pressed="' + on + '"><span>' + esc(l[0]) + '</span></button>'; }).join('') + '</div>' + (a ? '' : '<div class="row">' + btn('Check my reading', 'cspot', at, 'main') + '<span class="dim">' + (w.length ? w.length + ' tapped' : 'Tap the lines, then check') + '</span></div>');
+    if (a) after = '<p>You found ' + found + ' of ' + hits + (extra ? ', and picked ' + extra + ' that ' + (extra === 1 ? 'was' : 'were') + ' fine' : '') + '. The notes under each line say why.</p>';
+  } else if (t.k === 'sum') {
+    const shown = v => t.unit === '£' ? gbp(v) : v + ' ' + t.unit;
+    if (a) after = '<p>' + (a.ok ? '' : 'You put ' + shown(a.v) + '. ') + 'The answer is <b>' + shown(t.ans) + '</b>. ' + esc(t.work) + '</p>';
+    else body = '<form class="csum" data-c="' + c.id + '" data-key="' + key + '"><label class="f"><span>Your answer (' + t.unit + ')</span><input name="v" inputmode="decimal" autocomplete="off" required></label><button class="btn main">Check</button></form>';
+  } else {
+    const seq = a ? a.v : w, m = mixed(t.l.length, seed);
+    body = a ? '<ol class="ordered">' + t.l.map((l, i) => '<li class="' + (seq[i] === i ? 'good' : 'bad') + '">' + esc(l) + (seq[i] === i ? '' : ' <small>You put this ' + ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][seq.indexOf(i)] + '.</small>') + '</li>').join('') + '</ol>'
+      : '<div class="choices">' + m.map(i => { const n = seq.indexOf(i); return '<button class="btn ord" data-act="cord"' + attrs(Object.assign({ i }, at)) + ' aria-pressed="' + (n >= 0) + '"><b>' + (n >= 0 ? n + 1 : '') + '</b><span>' + esc(t.l[i]) + '</span></button>'; }).join('') + '</div><div class="row">' + (seq.length === t.l.length ? btn('Check the order', 'corder', at, 'main') : '<span class="dim">Tap them in the order you would do them. Tap again to undo.</span>') + '</div>';
+    if (a) after = '<p>' + esc(t.why) + '</p>';
+  }
+  return '<section class="panel task" id="t-' + key + '"><p class="q">' + g(t.q) + '</p>' + body + (a ? '<div class="verdict ' + (a.ok ? 'good' : 'bad') + '"><b>' + (a.ok ? 'Right' : 'Not quite') + '</b>' + after + (t.p ? '<button class="txt" data-act="prob" data-id="' + t.p + '">See every way out of this</button>' : '') + '</div>' : '') + '</section>';
+}
+function pageCase(c) {
+  const now = caseNow(c), n = Math.min(ui.caseAt[c.id] || now, now), head = '<a class="txt" href="#/course">All cases</a><div class="head"><h1>' + c.t + '</h1></div>', st = street({ prog: casesProg(c), cur: n, road: shortAddr((c.file.buy || c.file.sell).addr) });
+  if (n === 9) return head + st + caseReport(c) + foot();
+  const S1 = c.stages[n - 1], ts = tasksOf(c).filter(x => x.n === n), open = ts.findIndex(x => !answered(c.id)[x.key]), shown = open < 0 ? ts : ts.slice(0, open + 1);
+  return head + st + '<div class="cols"><div class="maincol">' + (n === 1 ? '<section class="lesson"><h2>The case</h2><p>' + esc(c.brief) + '</p></section>' : '') + '<section class="lesson"><h2>' + n + '. ' + O.STAGES[n - 1].t + '</h2><p>' + g(S1.teach) + '</p></section>' + shown.map(x => taskHtml(c, x)).join('') + (open < 0 ? '<div class="row between"><span></span>' + btn(n === 8 ? 'See how you did' : 'Next: ' + O.STAGES[n].t, 'cnext', { c: c.id, n: n + 1 }, 'main') + '</div>' : '') + '</div><aside>' + (now === 9 ? panel('Finished', '<p>You are looking back at a case you have finished.</p>' + btn('Back to your report', 'cnext', { c: c.id, n: 9 })) : '') + (n > 1 ? panel('The case', '<p>' + esc(c.brief) + '</p>') : '') + '</aside></div>' + foot();
+}
+function caseReport(c) {
+  const all = tasksOf(c), miss = all.filter(x => !answered(c.id)[x.key].ok), i = O.COURSE.indexOf(c), nx = O.COURSE[i + 1], cost = x => { const a = answered(c.id)[x.key]; return x.t.k === 'pick' ? x.t.a[a.v][3] : ''; };
+  return '<section class="creport"><h2>' + (miss.length ? caseScore(c) + ' of ' + all.length + ' right first time' : 'All ' + all.length + ' right first time') + '</h2><p>' + (!miss.length ? 'A clean file. Everyone got home and nobody lost a penny.' : 'The case completed, because somebody checked your work. Here is what they would have caught.') + '</p>' + (miss.length ? '<ul class="law next">' + miss.map(x => '<li><b>' + O.STAGES[x.n - 1].t + '.</b> ' + esc(x.t.q) + (cost(x) ? '<p>' + esc(cost(x)) + '</p>' : '') + '<div class="row"><button class="txt" data-act="crevisit"' + attrs({ c: c.id, n: x.n, key: x.key }) + '>Read the answer again</button></div></li>').join('') + '</ul>' : '') + '<div class="row">' + (nx ? link('#/course/' + nx.id, 'Next case: ' + nx.t, 'main') : link('#/new', 'Start a file of your own', 'main')) + btn('Open this case as a file', 'cfile', { c: c.id }) + btn('Do it again', 'cagain', { c: c.id }) + '</div><p class="dim">Opening it as a file shows the same case in the real checklist, with its dates, money and letters filled in.</p></section>';
+}
 
 /* ================= learn ================= */
 const tabsNav = (base, tabs, tab) => '<nav class="tabs">' + tabs.map(t => '<a href="#/' + base + '/' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</a>').join('') + '</nav>';
@@ -354,13 +406,13 @@ const EXWAIT = {
 /* ================= drawing ================= */
 const parts = () => (location.hash || '#/').slice(2).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
 let lastPath = null;
-const PAGES = { new: ['New file', pageNew], whatif: ['What if', pageWhat], templates: ['Templates', pageTemplates], practise: ['Practise', pagePractise], learn: ['Learn', pageLearn], setup: ['My setup', pageSetup] };
+const PAGES = { new: ['New file', pageNew], whatif: ['What if', pageWhat], templates: ['Templates', pageTemplates], course: ['Course', pageCourse], practise: ['Course', pagePractise], learn: ['Learn', pageLearn], setup: ['My setup', pageSetup] };
 function draw() {
   const [a, b, c] = parts(), y = window.scrollY, L = S().look, root = document.documentElement, m = a === 'f' && file(b); let h;
   root.dataset.theme = L.theme; root.dataset.size = L.size; root.classList.toggle('dense', !!L.dense);
   if (a === 'f') h = m ? pageFile(m, c || 'route') : '<h1>That file is not in this browser.</h1><p>Files are kept on the device they were made on.</p><p>' + link('#/', 'All files') + '</p>'; else h = PAGES[a] ? PAGES[a][1](b) : pageHome();
   $('#view').innerHTML = h;
-  $$('[data-nav]').forEach(n => n.dataset.nav === (a === 'f' || a === 'new' ? '' : a) ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
+  $$('[data-nav]').forEach(n => n.dataset.nav === (a === 'f' || a === 'new' ? '' : a === 'practise' ? 'course' : a) ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
   document.title = (m ? m.name : PAGES[a] ? PAGES[a][0] : 'Files') + ' · Offer to Keys';
   const cur = $('.tabs [aria-current]'); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - 40;
   window.scrollTo(0, location.hash === lastPath ? y : 0); lastPath = location.hash;
@@ -400,12 +452,15 @@ function results(q) {
   if (m) add('Steps on this file', first(s => s.t, allSteps(m).filter(s => hit(s.t + ' ' + s.p))).map(s => '<li><button data-act="goto" data-id="' + s.id + '">' + esc(s.t) + '<small>' + sideWord(s.side) + ', ' + O.STAGES[s.st - 1].t.toLowerCase() + '</small></button></li>'));
   add('What if', first(p => p.t + p.kw, O.PROBLEMS.filter(p => hit(p.t + ' ' + p.kw + ' ' + p.w))).map(p => '<li><button data-act="prob" data-id="' + p.id + '">' + p.t + '</button></li>'));
   add('Words', first(t => t[0], O.TERMS.filter(t => hit(t[0] + ' ' + t[1]))).map(t => '<li class="def"><b>' + cap(t[0]) + '.</b> ' + esc(t[1]) + '</li>'));
+  add('Course', O.COURSE.filter(c => hit(c.t + ' ' + c.learn + ' ' + c.brief)).map(c => '<li><a href="#/course/' + c.id + '" data-act="shut">' + c.t + '</a></li>'));
   add('Forms', O.FORMS.filter(f => hit(f.join(' '))).map(f => '<li class="def"><b>' + f[0] + '.</b> ' + f[1] + '. ' + f[3] + '</li>'));
   add('Templates', tplAll().filter(t => hit(t.name)).map(t => '<li><a href="#/templates/' + t.id + '" data-act="shut">' + esc(t.name) + '</a></li>'));
   return out.join('') || '<p class="dim">Nothing found. Try a single word.</p>';
 }
 
 /* ================= what the buttons do ================= */
+const taskAt = b => tasksOf(course(b.dataset.c)).find(x => x.key === b.dataset.key).t, workAt = b => ui.work[b.dataset.c + b.dataset.key];
+function settle(d, a) { ui.caseAt[d.c] = +d.key.split('-')[0]; run(d.c).ans[d.key] = a; update(); const e = $('#t-' + d.key + ' .verdict'); if (e) { e.tabIndex = -1; e.focus({ preventScroll: true }); if (e.getBoundingClientRect().bottom > innerHeight - 80 || e.getBoundingClientRect().top < 60) e.scrollIntoView({ block: 'center' }); } }
 const readTitle = t => { const m = cf(), r = O.readTitle(t); m.titles[curSide(m)] = { text: t, found: r.found, facts: r.facts }; update(); };
 const addEnq = (m, t) => { const e = { id: uid(), t, done: false, side: curSide(m) }; m.enq.push(e); return e; };
 const oldCopy = (t, ok) => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy') ? ok() : toast('Copying is blocked here. Select the text instead.'); a.remove(); };
@@ -415,7 +470,7 @@ const resetDoc = () => { ui.docText = null; ui.doc = null; ui.vals = {}; };
 const A = {
   shut, undo() { if (ui.undo) ui.undo(); ui.undo = null; $('#toast').classList.remove('on'); update(); },
   example() { if (!file('example')) db.files.push(example()); save(); location.hash = '#/f/example'; },
-  stage(b) { const m = cf(), n = +b.dataset.n, plot = b.classList.contains('plot'); if (m) { ui.stage[m.id + curSide(m)] = n; S().view = 'stage'; } else ui.stage.home = n; update(plot ? '.plot[data-n="' + n + '"]' : ''); if (m && !plot) $('.routebar').scrollIntoView(); },
+  stage(b) { const cs = parts()[0] === 'course' && course(parts()[1]); if (cs) { const want = +b.dataset.n, now = caseNow(cs); if (want > now) return toast('Finish ' + O.STAGES[now - 1].t.toLowerCase() + ' first.'); ui.caseAt[cs.id] = want; draw(); return refocus('.plot[data-n="' + want + '"]'); } const m = cf(), n = +b.dataset.n, plot = b.classList.contains('plot'); if (m) { ui.stage[m.id + curSide(m)] = n; S().view = 'stage'; } else ui.stage.home = n; update(plot ? '.plot[data-n="' + n + '"]' : ''); if (m && !plot) $('.routebar').scrollIntoView(); },
   seg(b) { const k = b.dataset.k, v = b.dataset.v, val = v === 'true' ? true : v === 'false' ? false : v, p = k.split('.'), m = cf(); if (k === 'side') { ui.side[m.id] = v; ui.open = null; resetDoc(); } else if (k === 'stepSide') ui.stepSide = v; else if (k === 'view') S().view = v; else if (p[0] === 'look') S().look[p[1]] = val; else if (p[1]) m[p[0]][p[1]] = val; else m[k] = val; update('[data-act=seg][data-k="' + k + '"][data-v="' + v + '"]'); },
   create() { const m = ui.draft, fe = S().fees; m.name = m.name.trim() || autoName(m) || 'Untitled ' + { sell: 'sale', buy: 'purchase', both: 'move' }[m.role]; if (m.role === 'both') m.buy.client = m.buy.client || m.sell.client; m.sell.money.legal = fe.sell || ''; m.buy.money.legal = fe.buy || ''; m.buy.money.searches = fe.searches || ''; db.files.unshift(m); ui.draft = null; save(); location.hash = '#/f/' + m.id; },
   usestart(b) { const s = clone(S().starts[b.dataset.i]), m = ui.draft; m.role = s.role; m.seat = s.seat; ['sell', 'buy'].forEach(k => Object.assign(m[k], s[k])); m.own = (s.own || []).map(o => Object.assign(o, { id: 'l-' + uid() })); update(); toast('Started from ' + s.name + '.'); },
@@ -453,6 +508,14 @@ const A = {
   delstart(b) { cutFrom(S().starts, +b.dataset.i, 'Starting point deleted.'); }, theme(b) { S().look.theme = b.dataset.v; update('[data-act=theme][data-v=' + b.dataset.v + ']'); },
   ch(b) { const c = ui.chain; CHAIN[b.dataset.v][2](c, s => c.log.unshift([c.t, s])); draw(); }, chreset() { ui.chain = null; draw(); },
   ans(b) { const d = ui.drill; d.a = +b.dataset.i; if (O.DRILLS[d.i][1][d.a][1]) d.right++; draw(); refocus('[data-act=dnext]'); }, dnext() { const d = ui.drill; d.a = null; if (d.i === O.DRILLS.length - 1) d.over = true; else d.i++; draw(); }, dreset() { ui.drill = null; draw(); },
+  cpick(b) { const t = taskAt(b); settle(b.dataset, { ok: !!t.a[b.dataset.i][1], v: +b.dataset.i }); },
+  cline(b) { const w = workAt(b), i = +b.dataset.i, k = w.indexOf(i); k < 0 ? w.push(i) : w.splice(k, 1); draw(); refocus('[data-act=cline][data-key="' + b.dataset.key + '"][data-i="' + i + '"]'); },
+  cspot(b) { const t = taskAt(b), w = workAt(b); if (!w.length) return toast('Tap at least one line first.'); settle(b.dataset, { ok: t.l.every((l, i) => !!l[1] === w.includes(i)), v: w.slice() }); },
+  cord(b) { const w = workAt(b), i = +b.dataset.i, k = w.indexOf(i); k < 0 ? w.push(i) : w.splice(k, 1); draw(); refocus('[data-act=cord][data-key="' + b.dataset.key + '"][data-i="' + i + '"]'); },
+  corder(b) { const w = workAt(b); settle(b.dataset, { ok: w.every((x, i) => x === i), v: w.slice() }); },
+  cnext(b) { ui.caseAt[b.dataset.c] = +b.dataset.n; draw(); scrollTo(0, 0); }, crevisit(b) { ui.caseAt[b.dataset.c] = +b.dataset.n; draw(); $('#t-' + b.dataset.key).scrollIntoView(); },
+  cagain(b) { const id = b.dataset.c, old = db.course[id]; db.course[id] = { run: old.run + 1, ans: {} }; delete ui.caseAt[id]; Object.keys(ui.work).forEach(k => k.startsWith(id) && delete ui.work[k]); update(); scrollTo(0, 0); toast('Started again.', () => { db.course[id] = old; }); },
+  cfile(b) { const c = course(b.dataset.c), f = clone(c.file), m = fileNew({ name: 'Practice: ' + c.t, ref: 'COURSE', role: f.role }); ['sell', 'buy'].forEach(k => { if (f[k]) m[k] = sideNew(f[k]); }); db.files.unshift(m); save(); location.hash = '#/f/' + m.id; },
   backup() { down('offer-to-keys-backup-' + O.today() + '.json', JSON.stringify(db), 'application/json'); }, sharesetup() { const s = clone(S()); s.firm = { firm: s.firm.firm }; down('offer-to-keys-setup.json', JSON.stringify({ kind: 'otk-setup', settings: s }), 'application/json'); }
 };
 
@@ -481,10 +544,11 @@ document.addEventListener('change', async e => {
   else if ('view' in d) { S().view = t.value; update('[data-view]'); } else if (d.approved) { S().approvedOnly = t.checked; update('[data-approved]'); } else if (d.panel) { S().off = S().off.filter(x => x !== d.panel).concat(t.checked ? [] : d.panel); update('[data-panel=' + d.panel + ']'); }
   else if (d.ins && t.value) { const a = $('#tbody'), s = a.selectionStart, n = a.selectionEnd, sel = a.value.slice(s, n); a.setRangeText(d.ins === 'field' ? '{{' + t.value + '}}' : '{{#' + t.value + '}}' + (sel || 'Text for this case only.') + '{{/' + t.value + '}}', s, n, 'end'); t.value = ''; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); }
   else if ('import' in d) { const f = t.files[0]; if (!f) return; try { newTpl({ name: f.name.replace(/\.\w+$/, ''), body: /\.docx$/i.test(f.name) ? await O.readDocx(await f.arrayBuffer()) : await f.text() }); toast('Brought in. Now swap the names and dates for details from the file.'); } catch (x) { toast('That file could not be read. It needs to be .docx or .txt.'); } }
-  else if ('restore' in d || 'loadsetup' in d) { const old = db; try { const j = JSON.parse(await t.files[0].text()); if ('restore' in d) { if (!Array.isArray(j.files) || !j.settings) throw 0; db = tidy(j); } else { if (j.kind !== 'otk-setup') throw 0; db = { v: 1, files: old.files, settings: Object.assign(tidySettings(j.settings), old.settings.firm.name ? { firm: old.settings.firm } : {}) }; } update(); toast('Loaded.', () => { db = old; }); } catch (x) { db = old; t.value = ''; toast('That is not a file from Offer to Keys.'); } }
+  else if ('restore' in d || 'loadsetup' in d) { const old = db; try { const j = JSON.parse(await t.files[0].text()); if ('restore' in d) { if (!Array.isArray(j.files) || !j.settings) throw 0; db = tidy(j); } else { if (j.kind !== 'otk-setup') throw 0; db = { v: 1, course: old.course, files: old.files, settings: Object.assign(tidySettings(j.settings), old.settings.firm.name ? { firm: old.settings.firm } : {}) }; } update(); toast('Loaded.', () => { db = old; }); } catch (x) { db = old; t.value = ''; toast('That is not a file from Offer to Keys.'); } }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), m = cf(), id = f.dataset.id; let msg = '';
+  if (f.classList.contains('csum')) { const t = taskAt(f), n = num(v.v); if (n === '' || isNaN(n)) return toast('Type a number. If you think it is nothing, type 0.'); return settle(f.dataset, { ok: Math.abs(+n - t.ans) < 1, v: +n }); }
   if (f.id === 'startform') { const only = s => ({ ten: s.ten, reg: s.reg, wales: s.wales, x: s.x }); S().starts.push(clone({ name: v.n, role: m.role, seat: m.seat, sell: only(m.sell), buy: only(m.buy), own: m.own })); msg = 'Saved. Every new file will offer it.'; }
   if (f.id === 'houseform') { const s = O.STEPS.find(x => x.id === id), o = {}; if (v.t.trim() && v.t.trim() !== s.t) o.t = v.t.trim(); if (v.note.trim()) o.note = v.note.trim(); if (v.letter) o.letter = v.letter; if (v.hide) o.hide = true; if (Object.keys(o).length) S().edits[id] = o; else delete S().edits[id]; if (v.hide) msg = 'Hidden. Bring it back from My setup, Steps.'; }
   if (f.id === 'stepform') { const scope = v.scope || f.dataset.scope, o = { id: id || (scope === 'all' ? 'o-' : 'l-') + uid(), t: v.t.trim(), st: +v.st, side: v.side, d: v.d, y: v.y, letter: v.letter, flag: scope === 'all' ? v.flag || '' : '' }, l = scope === 'all' ? S().own : m.own, i = l.findIndex(x => x.id === id); if (i < 0) l.push(o); else l[i] = o; if (m) ui.stage[m.id + o.side] = o.st; msg = 'Step saved.'; }

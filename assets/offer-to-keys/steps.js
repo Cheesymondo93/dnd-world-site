@@ -145,7 +145,7 @@ S('solS', 2, 'Find out who owns the solar panels',
   'Find the installation paperwork and tariff details.', { if: has('solar'), prob: ['solar'] });
 S('sepS', 2, 'Check the private drainage is legal',
   'Septic tanks may no longer empty into a ditch or stream. A system that does has to be replaced or upgraded, and buyers will want to know who pays.',
-  ['Find out where it drains, when it was last emptied and whether it is shared.', 'Check whether it meets the general binding rules or needs a permit.', 'Make sure there are rights to use and repair any pipes on other land.'],
+  ['Find out where it drains, when it was last emptied and whether it is shared.', 'Check whether it meets the general binding rules (England) or needs a permit. In Wales it must be registered with Natural Resources Wales instead.', 'Make sure there are rights to use and repair any pipes on other land.'],
   'Find the last emptying receipt and any installation papers.', { if: has('septic'), prob: ['septic'] });
 S('occS', 2, 'Get other adults to agree to leave',
   'Someone who lives in a home and has paid towards it can have a right to stay, even though their name is nowhere on the deeds. So they sign too.',
@@ -340,7 +340,7 @@ S('listB', 3, 'Check listed building consent',
   'Assume you cannot change windows, doors or layout without permission.', { if: has('listed'), prob: ['listed'] });
 S('septB', 3, 'Check the private drainage',
   'A private system can be the buyer\'s problem from day one, including replacing one that empties into a stream.',
-  ['Ask where it is, where it drains, who shares it and when it was emptied.', 'Ask for proof it meets the general binding rules, or for the permit.', 'Check for rights over neighbouring land.'],
+  ['Ask where it is, where it drains, who shares it and when it was emptied.', 'Ask for proof it meets the general binding rules (England), or for the permit. In Wales it must be registered with Natural Resources Wales instead.', 'Check for rights over neighbouring land.'],
   'Pay for a drainage survey.', { if: has('septic'), prob: ['septic'] });
 S('tenB', 3, 'Decide what happens to the tenants',
   'If the home is sold empty, the tenants must be out before exchange. If it is sold with them in, the buyer becomes their landlord with all the duties that go with it.',
