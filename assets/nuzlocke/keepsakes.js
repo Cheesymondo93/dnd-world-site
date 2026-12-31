@@ -48,16 +48,26 @@ window.KEEP = (() => {
     });
     return out;
   }
+  /* Every name this Pokémon could still have: not used in any diary, right for its sex, and short enough (10 letters before generation 6, then 12). */
+  function namesLeft(e) {
+    const used = usedNames(), max = G.gen < 6 ? 10 : 12;
+    return namePool().filter((x) => x.n.length <= max && !used.has(x.n.toLowerCase()) && !(nick.sex && e.gender && x.sex && x.sex !== e.gender));
+  }
   function suggest(e, count, skip) {
-    const m = mon(e.species), mood = nick.nature && e.nature ? NAMES.MOOD_OF[e.nature] : '', used = usedNames(), seen = new Set(), res = [];
-    const scored = namePool().filter((x) => !used.has(x.n.toLowerCase()) && !skip.has(x.n) && !(nick.sex && e.gender && x.sex && x.sex !== e.gender)).map((x) => {
+    const m = mon(e.species), mood = nick.nature && e.nature ? NAMES.MOOD_OF[e.nature] : '', seen = new Set(), res = [];
+    const scored = namesLeft(e).filter((x) => !skip.has(x.n)).map((x) => {
       const type = m.types.find((t) => x.tags.includes(t)), md = mood && x.tags.includes(mood);
+      // names for its type always come first, with its nature deciding which of those lead;
       // whole-language lists only make sense when the word fits; themed lists can surprise you
-      return { ...x, type, md, score: Math.random() * 2.2 + (type ? 2 : 0) + (md ? 2 : 0) + (nick.sex && e.gender && x.sex === e.gender ? .7 : 0) - (x.word ? (type || md ? (nick.theme === 'any' ? .5 : 0) : 9) : 0) };
+      return { ...x, type, md, score: Math.random() * 2.2 + (type ? 4.5 : 0) + (md ? 2 : 0) + (nick.sex && e.gender && x.sex === e.gender ? .7 : 0) - (x.word ? (type || md ? (nick.theme === 'any' ? .5 : 0) : 9) : 0) };
     }).sort((a, b) => b.score - a.score);
     for (const x of scored) { const id = x.n.toLowerCase(); if (seen.has(id)) continue; seen.add(id); res.push(x); if (res.length >= count) break; }
     return res;
   }
+  const leftText = (e, m) => {
+    const left = namesLeft(e), n = (t) => new Set(left.filter((x) => x.tags.includes(t)).map((x) => x.n.toLowerCase())).size;
+    return `Still to use here: ${m.types.map((t) => `<b>${n(t)}</b> ${titleCase(t)}`).join(' and ')} names.`;
+  };
   function openNames(k, after) {
     const e0 = encOf(k); if (!e0 || !e0.species) return;
     const skip = new Set();
@@ -75,6 +85,7 @@ window.KEEP = (() => {
             <span><label class="toggle"><input type="checkbox" data-use="sex" ${nick.sex ? 'checked' : ''}> Suit their sex</label> <select class="line" data-set="gender" aria-label="Sex"><option value="">Not set</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></span>
             <span><label class="toggle"><input type="checkbox" data-use="nature" ${nick.nature ? 'checked' : ''}> Suit their nature</label> <select class="line" data-set="nature" aria-label="Nature"><option value="">Not set</option>${NATURES.map((n) => `<option ${e.nature === n ? 'selected' : ''}>${n}</option>`).join('')}</select></span>
           </div>
+          <p class="note nh-left">${leftText(e, m)}</p>
           <div class="nh-list">${list.map((x) => `<button class="nh-name" data-name="${esc(x.n)}"><b>${esc(x.n)}</b><span>${esc(x.about)}</span>${x.md || x.type ? `<i>${[x.type ? titleCase(x.type) + ' type' : '', x.md ? e.nature + ' nature' : ''].filter(Boolean).join(' · ')}</i>` : ''}</button>`).join('')}</div>
           <div class="toolbar"><button class="btn primary" data-more>🎲 More names</button><label class="nh-own">Or your own: <input class="line" maxlength="24" value="${esc(e.nick || '')}" data-own></label></div>`;
         el.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click', () => { nick.theme = b.dataset.th; skip.clear(); draw(); }));
