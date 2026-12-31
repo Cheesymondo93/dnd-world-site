@@ -14,6 +14,7 @@
 .nh-top img { width: 84px; height: 84px; image-rendering: pixelated; flex: none; }
 .nh-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .nh-suit { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 12px 0; } .nh-suit > span { display: inline-flex; align-items: center; gap: 8px; } .nh-suit select.line { width: auto; }
+.nh-left { margin: 0 0 8px; }
 .nh-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 9px; margin-bottom: 14px; }
 .nh-name { text-align: left; display: flex; flex-direction: column; padding: 9px 13px 10px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--card); line-height: 1.25; }
 .nh-name:hover { border-color: var(--accent); }

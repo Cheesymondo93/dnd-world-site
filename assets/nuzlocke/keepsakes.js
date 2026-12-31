@@ -78,13 +78,14 @@ window.KEEP = (() => {
         if (list.length < 8) { skip.clear(); list = suggest(e, 8, skip); }
         list.forEach((x) => skip.add(x.n));
         const th = [['any', '🎲', 'Anything'], ...Object.entries(NAMES.LISTS).map(([id, t]) => [id, t.ic, t.n]), ['words', '🌍', 'Other languages']];
-        el.innerHTML = `<div class="nh-top">${sprite(e.species, '', m.name, e.shiny)}<div><h2>Name this ${esc(m.name)}</h2><p class="note">Tap a name you like. Ones you’ve used in any diary are left out.</p><p class="note">${leftText(e, m)}</p></div></div>
+        el.innerHTML = `<div class="nh-top">${sprite(e.species, '', m.name, e.shiny)}<div><h2>Name this ${esc(m.name)}</h2><p class="note">Tap a name you like. Ones you’ve used in any diary are left out.</p></div></div>
           <div class="nh-themes" role="group" aria-label="Theme">${th.map(([id, ic, n]) => `<button class="kp-chip" data-th="${id}" aria-pressed="${nick.theme === id}">${ic} ${esc(n)}</button>`).join('')}</div>
           ${nick.theme === 'words' ? `<div class="nh-themes langs" role="group" aria-label="Language"><button class="kp-chip sm" data-lang="any" aria-pressed="${nick.lang === 'any'}">All ten</button>${NAMES.LANGS.map(([c, n]) => `<button class="kp-chip sm" data-lang="${c}" aria-pressed="${nick.lang === c}">${n}</button>`).join('')}</div>` : ''}
           <div class="nh-suit">
             <span><label class="toggle"><input type="checkbox" data-use="sex" ${nick.sex ? 'checked' : ''}> Suit their sex</label> <select class="line" data-set="gender" aria-label="Sex"><option value="">Not set</option><option value="m" ${e.gender === 'm' ? 'selected' : ''}>♂ Male</option><option value="f" ${e.gender === 'f' ? 'selected' : ''}>♀ Female</option></select></span>
             <span><label class="toggle"><input type="checkbox" data-use="nature" ${nick.nature ? 'checked' : ''}> Suit their nature</label> <select class="line" data-set="nature" aria-label="Nature"><option value="">Not set</option>${NATURES.map((n) => `<option ${e.nature === n ? 'selected' : ''}>${n}</option>`).join('')}</select></span>
           </div>
+          <p class="note nh-left">${leftText(e, m)}</p>
           <div class="nh-list">${list.map((x) => `<button class="nh-name" data-name="${esc(x.n)}"><b>${esc(x.n)}</b><span>${esc(x.about)}</span>${x.md || x.type ? `<i>${[x.type ? titleCase(x.type) + ' type' : '', x.md ? e.nature + ' nature' : ''].filter(Boolean).join(' · ')}</i>` : ''}</button>`).join('')}</div>
           <div class="toolbar"><button class="btn primary" data-more>🎲 More names</button><label class="nh-own">Or your own: <input class="line" maxlength="24" value="${esc(e.nick || '')}" data-own></label></div>`;
         el.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click', () => { nick.theme = b.dataset.th; skip.clear(); draw(); }));
