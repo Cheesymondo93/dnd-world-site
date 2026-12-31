@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="86 (trainer rematches)">
+<meta name="diary-version" content="87 (rival teams by hand)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -721,6 +721,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
 <link rel="stylesheet" href="./assets/nuzlocke/rematch.css?v=86">
 <link rel="stylesheet" href="./assets/nuzlocke/random.css?v=83">
+<link rel="stylesheet" href="./assets/nuzlocke/foes.css?v=87">
 </head>
 <body>
 <nav class="desk-bar" aria-label="Site">
@@ -737,8 +738,9 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
 <script src="./assets/nuzlocke/var-moves.js?v=82"></script><!-- level-up moves with no fixed power, like Magnitude -->
 <script src="./assets/nuzlocke/games.js?v=86"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=86"></script><!-- next on your journey, search, undo, backup -->
-<script src="./assets/nuzlocke/random.js?v=84"></script><!-- randomised encounters -->
+<script src="./assets/nuzlocke/guide.js?v=87"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/random.js?v=87"></script><!-- randomised encounters -->
+<script src="./assets/nuzlocke/foes.js?v=87"></script><!-- opponents' teams set by hand -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
 <script src="./assets/nuzlocke/rematch.js?v=86"></script><!-- trainers who battle you again, for games with a rematches list -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
@@ -806,6 +808,7 @@ function useGame(g) {
     LMOVES = { ...vm.moves, ...LMOVES }; LEARN = { ...LEARN };
     Object.keys(DEX).forEach((k) => { const x = vg[DEX[k][1]], had = (LEARN[k] || '').split(',').filter(Boolean); if (x) LEARN[k] = [...had, ...x.split(',').filter((m) => !had.some((y) => y.split(':')[0] === m.split(':')[0]))].sort((a, c) => a.split(':')[1] - c.split(':')[1]).join(','); });
   }
+  MOVES = { ...LMOVES, ...MOVES }; // opponents set by hand know level-up moves
   EVOS = {}; FAMILY_TOP = null;
   Object.keys(DEX).forEach((k) => { const f = DEX[k][4]; if (f) (EVOS[f] = EVOS[f] || []).push(k); });
 }
@@ -1188,10 +1191,10 @@ function playerStarterType() {
   return null;
 }
 /* Which version of the rival's team to show: by your first partner, or in Yellow by how the early battles went. */
-const rivalKey = () => (G.rivalPath ? G.rivalPath.key(D().defeated) : playerStarterType());
+const rivalKey = () => FOES.vs() || (G.rivalPath ? G.rivalPath.key(D().defeated) : playerStarterType());
 function battleMons(b) {
   const st = rivalKey();
-  return b.mons.filter((m) => !m.vs || !st || m.vs === st);
+  return FOES.apply(b, b.mons.filter((m) => !m.vs || !st || m.vs === st));
 }
 const isDlcBattle = (b) => !!(CHAPTERS.find((c) => c.id === b.ch) || {}).dlc;
 function visibleBattles() { return BATTLES.filter((b) => D().opts.dlc || !isDlcBattle(b)); }
@@ -1668,7 +1671,7 @@ function renderEncounters(page) {
       `<div class="enc-list">${shown.map(encRow).join('') || '<p class="note">All written up! ✿</p>'}</div>`);
   });
   if (d.extra.length) html += `<p class="note" style="margin-top:18px">🎁 ${d.extra.length} gift${d.extra.length === 1 ? '' : 's'} and shin${d.extra.length === 1 ? 'y' : 'ies'} live on the <button class="link-btn" id="go-extras2">Extras tab</button>.</p>`;
-  html += `<p class="source">Diary version 84 · Random rolls now match each area’s level, give you a first partner with two evolutions, and follow a one-type run.</p>`;
+  html += `<p class="source">Diary version 87 · Choose what your rival has, or change their whole team, on the Challenges tab.</p>`;
   html += `<p class="source">${esc(G.encSource)}</p>`;
   page.innerHTML = html;
   page.querySelector('#only-open').addEventListener('change', (ev) => { ui.onlyOpen = ev.target.checked; renderPage(); });
@@ -2099,11 +2102,11 @@ function renderChallenges(page) {
   if (ui.rematch && REMATCH.has()) return REMATCH.render(page);
   const d = D(), list = visibleBattles(), cap = levelCap(), st = rivalKey();
   const nextIdx = list.findIndex((b) => !d.defeated[b.id]);
-  let html = headHtml('Upcoming challenges', G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : (encOf('starter') || {}).species ? 'Your first partner isn’t one of this game’s usual ones, so every version of your rival’s team is shown.' : 'Pick your starter on the Encounters page to hide the other rival variants.');
+  let html = headHtml('Upcoming challenges', FOES.vs() ? 'Showing the rival team you chose.' : G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : (encOf('starter') || {}).species ? 'Your first partner isn’t one of this game’s usual ones, so every version of your rival’s team is shown.' : 'Pick your starter on the Encounters page to hide the other rival variants.');
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="rival-caps" ${d.opts.rivalCaps ? 'checked' : ''}> Rival battles set the level cap too</label>
     <label class="toggle"><input type="checkbox" id="dlc2" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.show)}</label>
     <label class="toggle"><input type="checkbox" id="plan" ${planOn() ? 'checked' : ''}> Plan ahead: assume I train everyone to the cap and evolve them</label>
-    ${LOCKED_LEAGUE.length ? `<label class="toggle" title="${esc(G.lock.title)}"><input type="checkbox" id="lock-league" ${lockOn() ? 'checked' : ''}> ${esc(G.lock.label)}</label>` : ''}</div>${REMATCH.cardHtml()}`;
+    ${LOCKED_LEAGUE.length ? `<label class="toggle" title="${esc(G.lock.title)}"><input type="checkbox" id="lock-league" ${lockOn() ? 'checked' : ''}> ${esc(G.lock.label)}</label>` : ''}</div>${FOES.panel()}${REMATCH.cardHtml()}`;
   let lastCh = null;
   list.forEach((b, i) => {
     if (b.ch !== lastCh) { const ch = CHAPTERS.find((c) => c.id === b.ch); html += `<h2 class="ch"><small>${esc(ch.s)}</small>${esc(ch.t)}</h2>`; lastCh = b.ch; }
@@ -2123,7 +2126,7 @@ function renderChallenges(page) {
           <div class="ab">${m.a ? esc(titleCase(m.a)) : ''}${m.i ? ' · holds ' + esc(titleCase(m.i)) : ''}</div>
           <div class="mv">${m.m.map((mv) => { const x = MOVES[mv]; return x ? `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}" title="${esc(titleCase(x[1]))} · ${x[2] === 'p' ? 'Physical' : x[2] === 's' && x[3] ? 'Special' : x[3] ? 'Special' : 'Status'}${x[3] ? ' · ' + x[3] + ' power' : ''}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>` : ''; }).join('')}</div>
           ${teraTag(m)}${m.note ? `<span class="if">${esc(m.note)}</span>` : ''}${ifStarter}<span class="mu-hint">⚔ Tap for matchups</span></div>`;
-      }).join('')}</div>${done ? '' : (() => { const rec = recommendTeam(b); return rec.picks.length ? recHtml(b, rec, foldOpen('rec:' + b.id, isNext)) : ''; })()}</article>`;
+      }).join('')}${FOES.button(b)}</div>${done ? '' : (() => { const rec = recommendTeam(b); return rec.picks.length ? recHtml(b, rec, foldOpen('rec:' + b.id, isNext)) : ''; })()}</article>`;
   });
   html += `<p class="source">${esc(G.battleSource)}</p>`;
   page.innerHTML = html;
