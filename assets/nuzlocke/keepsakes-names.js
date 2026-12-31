@@ -1,4 +1,4 @@
-/* Names for the diary's nickname helper (nuzlocke-diary.html). Every name is 12 letters or fewer, so it fits in the games.
+/* Names for the diary's nickname helper (nuzlocke-diary.html), topped up by keepsakes-names-food.js and keepsakes-names-more.js. Every name is 12 letters or fewer, so it fits in the games.
  * LISTS   'Name|sex|suits|about': sex is m, f or blank for any. suits = types and moods it goes with.
  * WORDS   the same idea in ten languages: type or mood → [English meaning, then one word per language in LANGS order].
  * MOOD_OF nature → mood. Moods: brave gentle cheeky happy sleepy shy strong. */
