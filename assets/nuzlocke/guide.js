@@ -65,7 +65,7 @@ const Guide = (() => {
     if (enc.length) { const p = enc[0][0], nm = encName(now(p[1])); return [{ level: `${nm}’s level`, nick: 'A nickname', death: `${nm}’s goodbye`, card: `${nm}’s card` }[p[2]] || `${nm}’s page`, false]; }
     const top = changes[0][0][0];
     if (changes.some(([p]) => p[0] === 'preset' || p[0] === 'rules')) return ['Rules changed', true];
-    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', rand: 'Random encounters', deck: 'Card settings', monoType: 'Your type' }[top] || 'Last change', false];
+    return [{ bag: 'Bag changed', opts: 'A setting', cover: 'Your cover', title: 'Diary title', trainer: 'Trainer name', theme: 'Theme', wish: 'Wishlist changed', journey: 'Journey tab', rand: 'Random encounters', foes: 'Opponent’s team', deck: 'Card settings', monoType: 'Your type' }[top] || 'Last change', false];
   }
   const sessionKey = 'nuzlocke-undo';
   const history = (id) => hist[id] || (hist[id] = { undo: [], redo: [] });
@@ -264,7 +264,7 @@ const Guide = (() => {
   function battleCard(b) {
     const cap = levelCap(), big = cap && cap.battle.id !== b.id ? cap.battle : null, ms = battleMons(b);
     return `<section class="nx"><span class="nx-k">Next battle</span><h2>${esc(b.who)}</h2><p>${esc(b.at)} · strongest is Lv ${battleTop(b)}</p>
-      ${sprites([...new Set(ms.map((m) => m.k))])}${!rivalKey() && ms.some((m) => m.vs) ? `<p class="note">${G.rivalPath ? G.rivalPath.head(null) : 'The team depends on your first partner.'}</p>` : ''}
+      ${sprites([...new Set(ms.map((m) => m.k))])}${!rivalKey() && ms.some((m) => m.vs) ? `<p class="note">${G.rivalPath ? G.rivalPath.head(null) : 'The team depends on your first partner. You can choose it on the Challenges tab.'}</p>` : ''}
       ${big ? `<p class="note">Next big one: <b>${esc(big.who)}</b>, ${esc(big.at)}.</p>` : ''}
       <div class="toolbar"><button class="btn primary" data-guide="battle" data-v="${b.id}">Plan this battle</button><button class="btn" data-guide="won" data-v="${b.id}">I won!</button></div></section>`;
   }

@@ -1,0 +1,17 @@
+.foe-panel { margin: 12px 0; padding: 10px 14px; border: 1.5px dashed var(--rule); border-radius: 10px; background: var(--card-2); }
+.foe-panel.ask { border: 1.5px solid var(--accent); }
+.foe-panel .toggle { flex-wrap: wrap; }
+.foe-panel select { max-width: 100%; }
+.foe-panel .note { margin: 2px 0 0; }
+.foe-edit { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.foe-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0; border-bottom: 1px dashed var(--rule); }
+.foe-who { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-items: center; flex: 1 1 170px; text-align: left; background: none; border: 0; padding: 2px; color: var(--ink); cursor: pointer; font: inherit; }
+.foe-who img { width: 52px; height: 52px; image-rendering: pixelated; grid-row: span 2; }
+.foe-who b { align-self: end; line-height: 1.1; }
+.foe-who small { align-self: start; color: var(--accent); text-decoration: underline; }
+.foe-row input { width: 64px; }
+.foe-find { padding: 8px 0; }
+.foe-find .picker-grid { max-height: 300px; overflow: auto; margin-top: 8px; }
+#foe-rows > .btn { margin-top: 10px; }
+.foe-carry { margin: 12px 0 4px; }
+.foe-carry input { flex: none; }

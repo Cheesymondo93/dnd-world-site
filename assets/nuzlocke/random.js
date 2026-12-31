@@ -122,5 +122,5 @@ const RANDOM = (() => {
     change({ [f]: f === 'gen' ? +ev.target.value : ev.target.checked }); renderPage();
     document.querySelector(`[data-rand="${f}"]`)?.focus({ preventScroll: true });
   });
-  return { on, rollOf, roll, tip, panel, pool, no, typeOk, levels, fromLv, evosAhead, typedAs };
+  return { on, exists, rollOf, roll, tip, panel, pool, no, typeOk, levels, fromLv, evosAhead, typedAs };
 })();
