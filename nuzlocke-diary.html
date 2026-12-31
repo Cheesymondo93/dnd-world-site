@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuzlocke Diary</title>
-<meta name="diary-version" content="84 (fairer random rolls)">
+<meta name="diary-version" content="86 (trainer rematches)">
 <meta name="description" content="A diary-style Nuzlocke tracker for Pokémon Sword, Omega Ruby and Alpha Sapphire: route encounters, team, upcoming battles, level caps, rules and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -719,6 +719,7 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 <link rel="stylesheet" href="./assets/nuzlocke/keepsakes.css?v=85">
 <link rel="stylesheet" href="./assets/nuzlocke/cards.css?v=54">
 <link rel="stylesheet" href="./assets/nuzlocke/guide.css?v=49">
+<link rel="stylesheet" href="./assets/nuzlocke/rematch.css?v=86">
 <link rel="stylesheet" href="./assets/nuzlocke/random.css?v=83">
 </head>
 <body>
@@ -735,10 +736,11 @@ html[data-theme="heraldry"] .modal { background-image: linear-gradient(#b98a2a, 
 
 <script src="./assets/nuzlocke/catch-order.js?v=78"></script><!-- when each area can first give you an encounter: the rods, Surf and other way-openers -->
 <script src="./assets/nuzlocke/var-moves.js?v=82"></script><!-- level-up moves with no fixed power, like Magnitude -->
-<script src="./assets/nuzlocke/games.js?v=82"></script><!-- the list of games; loads the files of the games you have diaries for -->
-<script src="./assets/nuzlocke/guide.js?v=83"></script><!-- next on your journey, search, undo, backup -->
+<script src="./assets/nuzlocke/games.js?v=86"></script><!-- the list of games; loads the files of the games you have diaries for -->
+<script src="./assets/nuzlocke/guide.js?v=86"></script><!-- next on your journey, search, undo, backup -->
 <script src="./assets/nuzlocke/random.js?v=84"></script><!-- randomised encounters -->
 <script src="./assets/nuzlocke/amie-training.js?v=75"></script><!-- the Pokémon-Amie & Super Training page, for games with amie: true -->
+<script src="./assets/nuzlocke/rematch.js?v=86"></script><!-- trainers who battle you again, for games with a rematches list -->
 <script src="./assets/nuzlocke/looks.js?v=54"></script><!-- special looks for AI pictures -->
 <script src="./assets/nuzlocke/keepsakes-marks.js?v=73"></script>
 <script src="./assets/nuzlocke/keepsakes-names.js?v=85"></script>
@@ -1411,7 +1413,7 @@ function openDiary(t) {
       `<button class="tab" role="tab" style="--tc:${x.color};background:${x.color}" data-tab="${x.id}" aria-selected="${x.id === tab}" aria-label="${x.label}">${ICONS[x.icon]}<span>${x.label}</span></button>`).join('')}</div>
     <div class="page" id="page"></div>
   </div></div>`;
-  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; ui.care = false; syncTabs(); renderPage(); }));
+  root.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; ui.care = ui.rematch = false; syncTabs(); renderPage(); }));
   renderPage();
 }
 function syncTabs() { root.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); }
@@ -2094,13 +2096,14 @@ function confirmFaint(k) {
 
 /* ---------- Challenges ---------- */
 function renderChallenges(page) {
+  if (ui.rematch && REMATCH.has()) return REMATCH.render(page);
   const d = D(), list = visibleBattles(), cap = levelCap(), st = rivalKey();
   const nextIdx = list.findIndex((b) => !d.defeated[b.id]);
   let html = headHtml('Upcoming challenges', G.rivalPath ? G.rivalPath.head(st) : st ? `Showing teams for your ${titleCase(Object.keys(STARTER_TYPE).find((k) => STARTER_TYPE[k] === st))} start.` : (encOf('starter') || {}).species ? 'Your first partner isn’t one of this game’s usual ones, so every version of your rival’s team is shown.' : 'Pick your starter on the Encounters page to hide the other rival variants.');
   html += `<div class="toolbar"><label class="toggle"><input type="checkbox" id="rival-caps" ${d.opts.rivalCaps ? 'checked' : ''}> Rival battles set the level cap too</label>
     <label class="toggle"><input type="checkbox" id="dlc2" ${d.opts.dlc ? 'checked' : ''}> ${esc(G.dlc.show)}</label>
     <label class="toggle"><input type="checkbox" id="plan" ${planOn() ? 'checked' : ''}> Plan ahead: assume I train everyone to the cap and evolve them</label>
-    ${LOCKED_LEAGUE.length ? `<label class="toggle" title="${esc(G.lock.title)}"><input type="checkbox" id="lock-league" ${lockOn() ? 'checked' : ''}> ${esc(G.lock.label)}</label>` : ''}</div>`;
+    ${LOCKED_LEAGUE.length ? `<label class="toggle" title="${esc(G.lock.title)}"><input type="checkbox" id="lock-league" ${lockOn() ? 'checked' : ''}> ${esc(G.lock.label)}</label>` : ''}</div>${REMATCH.cardHtml()}`;
   let lastCh = null;
   list.forEach((b, i) => {
     if (b.ch !== lastCh) { const ch = CHAPTERS.find((c) => c.id === b.ch); html += `<h2 class="ch"><small>${esc(ch.s)}</small>${esc(ch.t)}</h2>`; lastCh = b.ch; }
@@ -2124,6 +2127,7 @@ function renderChallenges(page) {
   });
   html += `<p class="source">${esc(G.battleSource)}</p>`;
   page.innerHTML = html;
+  REMATCH.wireCard(page);
   page.querySelector('#rival-caps').addEventListener('change', (ev) => { d.opts.rivalCaps = ev.target.checked; save(); renderPage(); });
   page.querySelector('#dlc2').addEventListener('change', (ev) => { d.opts.dlc = ev.target.checked; save(); renderPage(); });
   page.querySelector('#plan').addEventListener('change', (ev) => { d.opts.plan = ev.target.checked; save(); renderPage(); });
@@ -3588,7 +3592,7 @@ function modal(html, wire, onClose) {
 }
 
 /* ---------- Boot ---------- */
-function closeDiary() { ui.care = false; Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
+function closeDiary() { ui.care = ui.rematch = false; Guide.closed(); document.querySelectorAll('.modal-back, #sp-mini').forEach((m) => m.remove()); save(true); renderCoverScreen(true); window.scrollTo(0, 0); }
 document.getElementById('close-diary').addEventListener('click', closeDiary);
 /* Game Guides links to #games: choose which game to play. A game's own link (#sword, #omega-ruby…) goes straight to its diary. */
 const missing = Object.values(store.diaries).find((x) => !GAMES[x.game || 'sword']); // its file didn't arrive: show nothing rather than the wrong game
