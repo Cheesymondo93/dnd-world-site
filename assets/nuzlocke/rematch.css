@@ -1,0 +1,31 @@
+/* Trainer rematches page of the Nuzlocke diary (see rematch.js). Colours come from the diary's themes. */
+.rm-card { margin: 0 0 14px; }
+.rm-how { margin: 8px 0 12px; padding-left: 22px; }
+.rm-how li { margin: 4px 0; }
+.rm { display: grid; grid-template-columns: 44px minmax(0, 1fr); margin: 10px 0; border-radius: 14px; background: var(--card-2); border: 2px solid var(--rule); }
+.rm.done { opacity: .72; }
+.rm.done .rm-who { text-decoration: line-through; }
+.rm-tick { display: grid; place-items: start center; padding-top: 14px; cursor: pointer; }
+.rm-tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.rm .fold { margin: 0; min-width: 0; }
+.rm .fold-h { padding: 10px 52px 8px 0; }
+.rm .fold-body { padding: 0 12px 12px 0; }
+.rm-who { font-family: var(--hand); font-weight: 400; font-size: calc(1.6rem * var(--hs)); line-height: 1.1; margin-right: 4px; }
+.rm-mini { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 2px; }
+.rm-mini img { width: 40px; height: 40px; image-rendering: pixelated; }
+.rm-mini .note { margin-left: 6px; }
+.rm-when { margin: 0; }
+.rm-h { margin: 12px 0 0; font-size: 1.08rem; }
+.rm-watch, .rm-all, .rm-later { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rm-watch li { line-height: 1.35; }
+.rm-next { margin: 12px 0 0; }
+.rm-all li { padding: 4px 8px; border-radius: 8px; }
+.rm-all li.on { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.rm-later li { padding: 6px 0; border-bottom: 1px dashed var(--rule); }
+@media (max-width: 700px) {
+  .rm { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .rm-tick { position: absolute; left: 0; top: 0; width: 44px; height: 48px; z-index: 1; }
+  .rm .fold-h { padding-left: 44px; }
+  .rm .fold-body { padding: 0 10px 12px; }
+}
+.rm-head .tag { display: inline-block; white-space: nowrap; }

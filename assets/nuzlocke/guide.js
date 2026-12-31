@@ -56,6 +56,8 @@ const Guide = (() => {
     if (changes.some(([p]) => p[0] === 'extra')) return ['Bonus Pokémon list changed', true];
     const won = changes.find(([p]) => p[0] === 'defeated');
     if (won) { const b = BATTLES.find((x) => x.id === won[0][1]); return [`${valueAt(d, won[0]) ? 'Won against' : 'Unticked'} ${b ? b.who : 'a battle'}`, true]; }
+    const re = changes.filter(([p]) => p[0] === 'rematch');
+    if (re.length) return [re.some(([p]) => p.length === 1) || new Set(re.map(([p]) => p[1])).size > 1 ? 'Rematch ticks changed' : `${((d.rematch || {})[re[0][0][1]] || {}).at ? 'Beat' : 'Unticked'} ${REMATCH.nameOf(re[0][0][1])}`, true];
     const spot = enc.find(([p]) => p.length === 2 || ['species', 'status'].includes(p[2]));
     if (spot) { const e = now(spot[0][1]); return [`${areaName(spot[0][1])}: ${e && e.status === 'caught' && e.species ? encName(e) : 'entry changed'}`, true]; }
     if (changes.some(([p]) => p[0] === 'keep' && p[1] === 'st')) return ['Stickers changed', false];
@@ -214,7 +216,7 @@ const Guide = (() => {
   /* ==========================================================================
    * GOING TO THINGS
    * ========================================================================*/
-  function go(t) { tab = t; ui.care = false; syncTabs(); renderPage(); }
+  function go(t) { tab = t; ui.care = ui.rematch = false; syncTabs(); renderPage(); }
   function show(el) {
     if (!el) return;
     el.scrollIntoView({ block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
@@ -270,6 +272,7 @@ const Guide = (() => {
     const party = livingMons().filter((e) => e.state === 'team'), cap = levelCap(); if (!party.length) return '';
     return `<section class="nx"><span class="nx-k">Your party</span><h2>${cap ? `Train up to Lv ${cap.level}` : 'No level cap now'}</h2>
       ${cap ? `<p class="note">${esc(cap.who)} sets the level cap.</p>` : ''}
+      ${REMATCH.has() ? '<p><button class="link-btn" data-guide="rematches">🔁 See trainers you can battle again</button></p>' : ''}
       <ul class="nx-list">${party.map((e) => {
         const lv = +e.level || 0, evo = (EVO_LV[e.species] || []).filter(([k]) => mon(k)).sort((x, y) => x[1] - y[1])[0];
         const say = !lv ? 'Add its level on the Team tab' : !cap ? `Lv ${lv}` : lv > cap.level ? `Lv ${lv}, over the cap by ${lv - cap.level}` : lv === cap.level ? `Lv ${lv}, ready!` : `Lv ${lv}, ${cap.level - lv} to go`;
@@ -354,6 +357,7 @@ const Guide = (() => {
       + group(type ? `${titleCase(type)} types, soonest first` : 'Pokémon', (type ? ofType : mons).map(monRow), type ? 10 : 6)
       + group('Places', areas.map((a) => { const e = encOf(a.k) || {}, open = stageReached(a.o || ''); return rowHtml('area', a.k, ic('📍'), esc(a.n), e.status ? (e.status === 'caught' && e.species ? `You met ${esc(displayName(e))} here` : 'Encounter used') : a.custom ? 'Bonus page' : open ? 'Encounter still free' : esc(whenText(a.o))); }))
       + group('Trainers', fights.map((b) => rowHtml('battle', b.id, sprite(battleMons(b).reduce((x, y) => (y.l > x.l ? y : x)).k, '', ''), esc(b.who), `${esc(b.at)} · Lv ${battleTop(b)}${D().defeated[b.id] ? ' · beaten ✓' : ''}`)))
+      + group('Trainers who battle again', REMATCH.has() ? best(REMATCH.all(), q, (t) => [t.who, t.at]).map((t) => rowHtml('rematch', t.id, sprite(REMATCH.teamOf(t).mons[0].k, '', ''), esc(t.who), `${esc(t.at)} · Lv ${REMATCH.top(REMATCH.teamOf(t))}${REMATCH.open(t) ? '' : ' · later'}${REMATCH.beaten(t) ? ' · ticked ✓' : ''}`)) : [])
       + group('Key items', items.map((it) => rowHtml('item', it.id, ic(it.icon), esc(it.name), `${esc(it.where)}${hasItem(it.id) ? ' · in your Bag ✓' : ` · ${esc(whenText(it.when))}`}`)));
     if (!html) {
       const near = q.length > 3 ? dex.map((k) => [k, typos(q, norm(DEX[k][0]))]).filter((x) => x[1] <= (q.length > 6 ? 3 : 2)).sort((a, b) => a[1] - b[1]).slice(0, 5) : [];
@@ -498,6 +502,8 @@ const Guide = (() => {
     tab: (v) => { go(v); window.scrollTo(0, 0); },
     area: (v) => { closeModals(); goArea(v); },
     battle: (v) => { closeModals(); goBattle(v); },
+    rematches: () => { closeModals(); REMATCH.show(); },
+    rematch: (v) => { closeModals(); REMATCH.openTrainer(v); },
     pick: (v) => openPicker(allAreas().find((a) => a.k === v)),
     mon: (v) => { closeModals(); openMonPage(v); },
     item: (v) => openItem(v),

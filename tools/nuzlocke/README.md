@@ -25,3 +25,6 @@ Lumiose (Legends: Z-A) comes from `kwsch/PKHeX` alone, read by `lumiose.py`: eac
 Pokémon Shield is the exception: `sword.js` is older than these scripts, so `shield.py` makes Shield's tables from it (see the note at its top).
 
 Battle advice (`knownMoves` in the page) only counts level-up moves. Set `reminderFrom` in a game's config to the stage that opens its Move Reminder (leave it out if it's there from the start). `var_moves.py` makes `assets/nuzlocke/var-moves.js`: moves with no fixed power, like Magnitude, which PokeAPI lists without one.
+
+`rematches.py` writes `assets/nuzlocke/hoenn-rematches.js`, the trainers of Omega Ruby and Alpha Sapphire who battle again and their team after each badge:
+`python3 rematches.py --pokeapi <pokeapi clone>/data/v2/csv`
