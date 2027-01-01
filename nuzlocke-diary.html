@@ -2185,7 +2185,7 @@ function openMatchup(b, om) {
     <h3 class="mu-h">Hit it with</h3>${row('×4', groups[4], 'good')}${row('×2', groups[2], 'good')}${groups[4].length + groups[2].length ? '' : '<p class="note">Nothing is super effective against it.</p>'}
     <h3 class="mu-h">Don’t bother with</h3>${row('½', groups[.5], 'bad')}${row('¼', groups[.25], 'bad')}${row('No effect', groups[0], 'bad')}${abNote}
     <h3 class="mu-h">Its moves</h3><div class="mv">${moves.map((x) => `<span class="move" style="--tyc:${TYPE_COLORS[x[1]]}">${esc(x[0])}${x[3] ? `<i>${x[3]}</i>` : ''}</span>`).join(' ')}</div>
-    <h3 class="mu-h">All your Pokémon against it, best first</h3>${rows.length ? `<div class="mu-team">${rows.join('')}</div><p class="note">Everyone alive is ranked, party and box. The order uses the level-up moves each of yours can really have by then, the moves this opponent really has, levels (add “Level now” on a Pokémon’s page) and base stats. TMs and HMs aren’t counted, so one of those can make a pick better than it looks. No AI, just the type chart.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
+    <h3 class="mu-h">All your Pokémon against it, best first</h3>${rows.length ? `<div class="mu-team">${rows.join('')}</div><p class="note">Everyone alive is ranked, party and box. The order uses the level-up moves each of yours can really have by then, the moves this opponent really has, levels (add “Level now” on a Pokémon’s page) and base stats, to work out how much HP each hit is likely to take. Natures, training and held items aren’t known, so treat the percentages as a guide. TMs and HMs aren’t counted, so one of those can make a pick better than it looks. No AI, just the type chart.</p>` : '<p class="note">Catch some Pokémon on the Encounters page and they’ll show up here.</p>'}`, () => {});
 }
 
 /* ---------- Team advice (rule-based, no AI) ----------
@@ -2231,18 +2231,21 @@ function knownMoves(e, b) {
     f.from = Math.min(from, lv);
   });
   forms.forEach((f, i) => {
-    const nx = forms[i + 1], to = nx ? (i + 1 >= past || evoLv(f.k, nx.k) ? nx.from : Math.max(now, met)) : lv; // when it used a stone isn't written down, so it may have learned these first
-    let list = learnable(f.k, to).filter((x) => (i ? x.l === 0 || x.l >= f.from : x.l > 0));
+    const nx = forms[i + 1], to = nx ? (i + 1 >= past || evoLv(f.k, nx.k) ? nx.from : Math.max(now, met) || lv) : lv; // when it used a stone isn't written down, so it may have learned these first
+    // Evolving never teaches the new form's Lv 1 moves: a Jigglypuff given a Moon Stone doesn't get Wigglytuff's Double-Edge (only the Move Reminder can)
+    let list = learnable(f.k, to).map((x) => (i && x.l === 1 && (EVO_TEACH[f.k] || '').split(' ').includes(x.k) ? { ...x, l: 0 } : x)).filter((x) => (i ? x.l === 0 || (x.l > 1 && x.l >= f.from) : x.l > 0));
     if (!i && met) { const early = list.filter((x) => x.l <= met).slice(-4); list = list.filter((x) => x.l > met || early.includes(x)); }
     list.forEach((x) => {
       if (out.has(x.k)) return;
-      const later = x.l === 0 ? i >= past : x.l > now, as = f.k !== sp ? ` as ${mon(f.k).name}` : '';
+      const later = x.l === 0 ? i >= past : x.l > Math.max(now, 1), as = f.k !== sp ? ` as ${mon(f.k).name}` : '';
       out.set(x.k, { ...x, how: later ? (x.l === 0 ? 'learns it on evolving' : `learns at Lv ${x.l}${as}`) : rem && learnable(sp, lv).some((y) => y.k === x.k) ? 'Move Reminder if it forgot' : 'if you kept it' });
     });
   });
   if (rem) learnable(sp, lv).forEach((x) => { if (!out.has(x.k)) out.set(x.k, { ...x, how: 'Move Reminder' }); });
   return [...out.values()].filter((x) => !NOT_ADVISED.has(x.k));
 }
+/* Older games list these at Lv 1 and again at the level they evolve, and LEARN only keeps the Lv 1 entry, so they really are learned on evolving. */
+const EVO_TEACH = { kadabra: 'confusion', butterfree: 'confusion', dustox: 'confusion gust', beautifly: 'absorb gust', beedrill: 'fury-attack', metang: 'confusion metal-claw', primeape: 'rage' };
 /* Moves never to build advice on: they knock out the user, only work once or in special cases, or land turns later. */
 const NOT_ADVISED = new Set(('explosion self-destruct misty-explosion dream-eater focus-punch last-resort fake-out first-impression belch synchronoise future-sight doom-desire snore steel-roller burn-up '
   + 'shell-trap mind-blown steel-beam feint beat-up ruination comeuppance stored-power power-trip spit-up struggle').split(' '));
@@ -2274,28 +2277,49 @@ function bestMoves(e, foes, b, first) {
   list.filter((x) => !pick.includes(x) && x.m[3] * (MOVE_USE[x.k] || 1) >= 50).sort((x, y) => movePower(sp, y) - movePower(sp, x)).forEach((x) => { if (pick.length < 4 && !pick.some((y) => y.m[1] === x.m[1])) pick.push(x); });
   return pick;
 }
-const OFF_PTS = (x) => x >= 4 ? 3 : x >= 2 ? 2 : x === 0 ? -2 : x <= .25 ? -1.5 : x < 1 ? -1 : 0;
-const DEF_PTS = (x) => x >= 4 ? -3 : x >= 2 ? -2 : x === 0 ? 2 : x <= .25 ? 1.5 : x < 1 ? 1 : 0;
 const myLevel = (e) => parseInt(e.level, 10) || parseInt(e.metLevel, 10) || 0;
 const livingMons = () => caughtList().filter((e) => e.state !== 'dead' && mon(e.species));
 const battleTop = (b) => Math.max(...battleMons(b).map((m) => m.l));
 /* Over the cap for this battle: only big battles (and rivals when they set caps) have one. */
 const overCap = (e, b) => (b.major || D().opts.rivalCaps) && myLevel(e) > battleTop(b);
-/* How one of your Pokémon does against one opponent Pokémon. */
-function rateVs(e, om, b, moves = knownMoves(e, b)) {
-  const me = mon(e.species), p = mon(om.k), sp = e.species;
-  const mv = moves.reduce((a, x) => (moveHit(sp, x, om) > (a ? moveHit(sp, a, om) : 0) ? x : a), null); // its hardest-hitting move here; none if nothing it knows can hurt this one
-  const atk = mv ? typeEff(mv.m[1], foeTypes(om), om.a || '') : 0, might = mv ? movePower(sp, mv) / fairHit(myLevel(e) || om.l) : 0, weak = atk > 0 && might < (atk >= 4 ? .3 : .6);
-  const all = om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0));
-  const hits = all.some((x) => x[3] > 0) ? all.filter((x) => x[3] > 0) : all; // moves like Endeavor (no set power) only count if it has nothing else
-  const threats = (hits.length ? hits.map((x) => ({ n: x[0], e: typeEff(x[1], me.types), pw: x[3] })) : p.types.map((t) => ({ n: titleCase(t) + ' moves', e: typeEff(t, me.types), pw: 0 }))).sort((a, c) => c.e - a.e || c.pw - a.pw);
-  const top = threats[0], danger = top.e, lv = myLevel(e);
-  const gap = lv ? Math.max(-3, Math.min(2, (lv - om.l) / 5)) : -.5;
-  const score = (mv ? OFF_PTS(atk) + Math.max(-2.5, Math.min(.6, 1.3 * Math.log2(might))) : -3) + DEF_PTS(danger) + gap + (battleRating(e.species) - 155) / 50;
-  const v = !mv ? ['bad', 'Can’t hurt it'] : atk >= 2 && weak && danger <= 1 ? ['even', 'Right type, weak move'] : atk >= 2 && !weak && danger <= 1 ? ['good', 'Great pick'] : atk >= 2 && !weak ? ['mid', 'Hits hard, gets hit hard'] : danger >= 2 || atk <= .5 ? ['bad', 'Risky'] : ['even', 'Even match'];
-  return { e, om, p, mv, weak, atk, top, danger, lv, score, v };
+/* About how much of the target's HP one hit takes, in %: the games' own damage formula with average IVs, no EVs and an average roll.
+ * x = [name, type, p/s, power], eff = what the type chart says. */
+function hitPct(atkSp, atkTypes, atkLv, x, pw, defSp, defLv, eff) {
+  if (!eff || !pw) return 0;
+  const A = statsOf(atkSp), T = statsOf(defSp), at = (base, lv) => (2 * base + 15) * lv / 100 + 5, phys = x[2] === 'p';
+  const dmg = ((2 * atkLv / 5 + 2) * pw * at(A[phys ? 1 : 3], atkLv) / at(T[phys ? 2 : 4], defLv) / 50 + 2) * (atkTypes.includes(x[1]) ? 1.5 : 1) * eff * .925;
+  return 100 * dmg / (at(T[0], defLv) + defLv + 5);
 }
-const whyVs = (r) => `${r.mv ? `Its <b>${esc(r.mv.m[0])}</b> (${esc(titleCase(r.mv.m[1]))}${r.mv.m[5] ? '' : ` ${r.mv.m[3]}`}, ${esc(r.mv.how)}) does <b>${effTxt(r.atk)}</b>${r.weak ? ', but it’s a weak move for this level' : ''}` : 'No level-up move it can have by now hurts this one'} · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it`}`;
+const BOOM = new Set(['explosion', 'self-destruct', 'misty-explosion']); // they can only do it once, so it counts for half
+/* How one of your Pokémon does against one opponent Pokémon.
+ * hurt = % of its HP their hardest hit takes, hit = % of theirs its best move takes per turn, cost = % of its HP the whole fight is likely to take.
+ * The score comes from cost, so a type weakness, a frail Pokémon and a weak move all count for what they really do. */
+function rateVs(e, om, b, moves = knownMoves(e, b)) {
+  const me = mon(e.species), p = mon(om.k), sp = e.species, lv = myLevel(e), L = lv || om.l, ft = foeTypes(om);
+  const eff = (x) => typeEff(x.m[1], ft, om.a || ''), dmg = (x) => hitPct(sp, me.types, L, x.m, x.m[3] * (MOVE_USE[x.k] || 1) * (x.m[4] || 100) / 100, om.k, om.l, eff(x));
+  const mv = moves.reduce((a, x) => (dmg(x) > (a ? dmg(a) : 0) ? x : a), null); // its hardest-hitting move here; none if nothing it knows can hurt this one
+  const atk = mv ? eff(mv) : 0, hit = mv ? dmg(mv) : 0, might = mv ? movePower(sp, mv) / fairHit(L) : 0, weak = atk > 0 && might < (atk >= 4 ? .3 : .6);
+  const all = om.m.map((k) => ({ k, x: MOVES[k] })).filter(({ x }) => x && (x[2] === 'p' || x[3] > 0));
+  const hits = all.some(({ x }) => x[3] > 0) ? all.filter(({ x }) => x[3] > 0) : all; // moves like Endeavor (no set power) only count if it has nothing else
+  const threat = (n, x, pw) => { const ef = typeEff(x[1], me.types); return { n, e: ef, hurt: hitPct(om.k, [...p.types, ...ft], om.l, x, pw, sp, L, ef) }; };
+  const st = statsOf(om.k), cat = st[1] > st[3] ? 'p' : 's';
+  const threats = (hits.length ? hits.map(({ k, x }) => threat(x[0], x, (x[3] || 50) * (BOOM.has(k) ? .5 : MOVE_USE[k] || 1))) : ft.map((t) => threat(titleCase(t) + ' moves', ['', t, cat], 60))).sort((a, c) => c.hurt - a.hurt || c.e - a.e);
+  const top = threats[0], danger = top.e, hurt = top.hurt;
+  const spd = (k, l) => (2 * statsOf(k)[5] + 15) * l / 100, first = spd(sp, L) > 1.1 * spd(om.k, om.l); // too close to call counts as slower
+  const need = hit ? Math.max(1, 100 / hit) : 0, turns = (need + Math.ceil(need - .05)) / 2, // part-way to the next whole turn, as rolls vary
+     cost = mv ? hurt * (first ? turns - 1 : turns) : 999;
+  let score = mv ? 3 - 2 * Math.log2(1 + cost / 33) - hurt / 100 - Math.max(0, Math.min(2, (hurt - 40) / 30)) - (lv ? 0 : .5) : 0;
+  if (danger >= 2 && hurt >= 15) score -= 1; // a weakness its opponent can really use is how Nuzlocke runs end, critical hits most of all
+  if ((danger >= 2 && hurt >= 15) || hurt >= 50) score = Math.min(score, GOOD_PICK - .01 - hurt / 1000); // two hits from fainting is never a great pick
+  if (hurt >= 100) score = Math.min(score, -1.2);
+  if (score < -1) score = -1 - 3 * (1 - Math.exp((score + 1) / 3)); // losing badly and losing very badly are much the same
+  if (!mv) score = -4 - hurt / 100;
+  const v = !mv ? ['bad', 'Can’t hurt it'] : score >= GOOD_PICK ? ['good', 'Great pick'] : score <= -1.2 ? ['bad', 'Risky'] : hurt >= 40 || (danger >= 2 && hurt >= 15) ? ['mid', turns <= 3 ? 'Hits hard, gets hit hard' : 'Gets hit hard'] : atk >= 2 && weak ? ['even', 'Right type, weak move'] : ['even', 'Even match'];
+  return { e, om, p, mv, weak, atk, hit, top, danger, hurt, cost, lv, score, v };
+}
+const GOOD_PICK = 1;
+const pctTxt = (x) => (x >= 100 ? 'enough to knock it out' : `about ${Math.max(1, Math.round(x))}% of its HP`);
+const whyVs = (r) => `${r.mv ? `Its <b>${esc(r.mv.m[0])}</b> (${esc(titleCase(r.mv.m[1]))}${r.mv.m[5] ? '' : ` ${r.mv.m[3]}`}, ${esc(r.mv.how)}) does <b>${effTxt(r.atk)}</b>${r.weak ? ', but it’s a weak move for this level' : ''}` : 'No level-up move it can have by now hurts this one'} · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it, ${pctTxt(r.hurt)}`}`;
 /* Up to 6 of your living Pokémon for one battle. Picks one at a time, each time taking whoever adds most:
  * having a strong answer to every opponent counts most, then all-round strength, and three or more
  * Pokémon weak to the same attack type the opponents really use costs points. */
@@ -2316,10 +2340,12 @@ function recommendTeam(b) {
   const R = new Map(pool.map((e) => [e.k, ((mvs) => foes.map((om) => rateVs(e, om, pb, mvs)))(knownMoves(e, pb))]));
   const avg = new Map(pool.map((e) => [e.k, R.get(e.k).reduce((s, r, i) => s + r.score * w[i], 0) / ws]));
   const atkTypes = [...new Set(foes.flatMap((om) => om.m.map((mv) => MOVES[mv]).filter((x) => x && (x[2] === 'p' || x[3] > 0)).map((x) => x[1])))];
+  const training = (e) => (e.plan && e.plan.lv0 ? Math.max(0, myLevel(e) - e.plan.lv0 - 5) * .015 : 0); // lots of levels to catch up is a cost, when someone else would do as well
+  const exposed = (e) => (R.get(e.k).filter((r) => r.danger >= 2 && r.hurt >= 15).length * 2 >= foes.length ? .4 : 0); // weak to half their team or more: last choice for a spare slot
   const value = (set) => {
     let v = 0;
     foes.forEach((om, i) => { v += w[i] * Math.max(...set.map((e) => R.get(e.k)[i].score)); });
-    set.forEach((e) => { v += .35 * avg.get(e.k); });
+    set.forEach((e) => { v += .35 * avg.get(e.k) - training(e) - exposed(e); });
     atkTypes.forEach((t) => { const n = set.filter((e) => typeEff(t, mon(e.species).types) >= 2).length; if (n >= 3) v -= (n - 2) * 1.5; });
     return v;
   };
@@ -2333,18 +2359,18 @@ function recommendTeam(b) {
   const answer = foes.map((om, i) => picks.reduce((a, e) => (R.get(e.k)[i].score > R.get(a.k)[i].score ? e : a), picks[0]));
   const out = picks.map((e) => {
     const rs = R.get(e.k), lv = myLevel(e), why = []; let named = null;
-    const ans = foes.map((om, i) => (answer[i] === e && rs[i].atk >= 1 && !(rs[i].weak && rs[i].danger >= 1) && rs[i].score > 0 ? rs[i] : null)).filter(Boolean);
+    const ans = foes.map((om, i) => (answer[i] === e && rs[i].atk >= 1 && !(rs[i].weak && rs[i].danger >= 1) && rs[i].score > -1.2 ? rs[i] : null)).filter(Boolean);
     if (ans.length) {
       const r = ans.sort((a, c) => c.score - a.score)[0];
       named = r.mv;
       why.push(`Best answer to ${ans.map((x) => esc(x.p.name)).join(', ')}${r.atk >= 2 ? `: its ${esc(r.mv.m[0])} hits ${esc(r.p.name)} <b>${effTxt(r.atk)}</b>` : ''}${r.danger < 1 ? `${r.atk >= 2 ? ' and' : ':'} ${r.danger === 0 ? `is <b>immune</b> to its ${esc(r.top.n)}` : `takes <b>${effTxt(r.danger)}</b> from its ${esc(r.top.n)}`}` : ''}`);
     } else {
       const hit = rs.filter((r) => r.atk >= 2 && !r.weak), good = hit.map((r) => esc(r.p.name)); if (hit.length) named = hit[0].mv;
-      const safe = rs.filter((r) => r.danger < 1).map((r) => esc(r.p.name));
-      why.push(good.length ? `Backup hitter: ${[...new Set(hit.map((r) => esc(r.mv.m[0])))].join(' and ')} ${new Set(hit.map((r) => r.mv.k)).size > 1 ? 'are' : 'is'} super effective on ${[...new Set(good)].join(', ')}` : safe.length ? `Safe switch: resists ${[...new Set(safe)].join(', ')}` : 'Strong all-rounder for the last slot');
+      const safe = rs.filter((r) => r.danger < 1 && r.hurt <= 25).map((r) => esc(r.p.name));
+      why.push(good.length ? `Backup hitter: ${[...new Set(hit.map((r) => esc(r.mv.m[0])))].join(' and ')} ${new Set(hit.map((r) => r.mv.k)).size > 1 ? 'are' : 'is'} super effective on ${[...new Set(good)].join(', ')}` : safe.length ? `Safe switch: resists ${[...new Set(safe)].join(', ')}` : avg.get(e.k) >= 0 ? 'No type advantage, but it holds its own here' : 'Only here to fill the slot: keep it back unless you need it');
     }
-    const worst = rs.slice().sort((a, c) => c.danger - a.danger)[0];
-    if (worst.danger >= 2) why.push(`Careful: ${esc(worst.p.name)}’s ${esc(worst.top.n)} does <b>${effTxt(worst.danger)}</b>`);
+    const worst = rs.slice().sort((a, c) => c.hurt - a.hurt)[0];
+    if (worst.hurt >= 40 || (worst.danger >= 2 && worst.hurt >= 15)) why.push(`Careful: ${esc(worst.p.name)}’s ${esc(worst.top.n)} does <b>${effTxt(worst.danger)}</b>, ${pctTxt(worst.hurt)}`);
     if (e.plan) {
       const evo = e.plan.sp0 !== e.species, up = !e.plan.lv0 || e.plan.lv0 < lv;
       if (evo || up) why.unshift(`<b>Before the battle:</b> ${up ? `train to Lv ${lv}${e.plan.lv0 ? ` (now Lv ${e.plan.lv0})` : ''}` : ''}${up && evo ? ' and ' : ''}${evo ? `evolve into ${esc(mon(e.species).name)}` : ''}`);
