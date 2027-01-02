@@ -2290,7 +2290,7 @@ function hitPct(atkSp, atkTypes, atkLv, x, pw, defSp, defLv, eff) {
   const dmg = ((2 * atkLv / 5 + 2) * pw * at(A[phys ? 1 : 3], atkLv) / at(T[phys ? 2 : 4], defLv) / 50 + 2) * (atkTypes.includes(x[1]) ? 1.5 : 1) * eff * .925;
   return 100 * dmg / (at(T[0], defLv) + defLv + 5);
 }
-const BOOM = new Set(['explosion', 'self-destruct', 'misty-explosion']); // they can only do it once, so it counts for half
+const BOOM = new Set(['explosion', 'self-destruct', 'misty-explosion']); // these take out the user too, so they're a one-off danger, not something to add up turn after turn
 /* How one of your Pokémon does against one opponent Pokémon.
  * hurt = % of its HP their hardest hit takes, hit = % of theirs its best move takes per turn, cost = % of its HP the whole fight is likely to take.
  * The score comes from cost, so a type weakness, a frail Pokémon and a weak move all count for what they really do. */
@@ -2298,28 +2298,35 @@ function rateVs(e, om, b, moves = knownMoves(e, b)) {
   const me = mon(e.species), p = mon(om.k), sp = e.species, lv = myLevel(e), L = lv || om.l, ft = foeTypes(om);
   const eff = (x) => typeEff(x.m[1], ft, om.a || ''), dmg = (x) => hitPct(sp, me.types, L, x.m, x.m[3] * (MOVE_USE[x.k] || 1) * (x.m[4] || 100) / 100, om.k, om.l, eff(x));
   const mv = moves.reduce((a, x) => (dmg(x) > (a ? dmg(a) : 0) ? x : a), null); // its hardest-hitting move here; none if nothing it knows can hurt this one
-  const atk = mv ? eff(mv) : 0, hit = mv ? dmg(mv) : 0, might = mv ? movePower(sp, mv) / fairHit(L) : 0, weak = atk > 0 && might < (atk >= 4 ? .3 : .6);
+  const atk = mv ? eff(mv) : 0, hit = mv ? dmg(mv) : 0, might = mv ? movePower(sp, mv) / fairHit(L) : 0, weak = atk > 0 && might < (atk >= 4 ? .3 : .6) && hit < 45; // taking half its HP in one go is never weak
   const all = om.m.map((k) => ({ k, x: MOVES[k] })).filter(({ x }) => x && (x[2] === 'p' || x[3] > 0));
   const hits = all.some(({ x }) => x[3] > 0) ? all.filter(({ x }) => x[3] > 0) : all; // moves like Endeavor (no set power) only count if it has nothing else
   const threat = (n, x, pw) => { const ef = typeEff(x[1], me.types); return { n, e: ef, hurt: hitPct(om.k, [...p.types, ...ft], om.l, x, pw, sp, L, ef) }; };
   const st = statsOf(om.k), cat = st[1] > st[3] ? 'p' : 's';
-  const threats = (hits.length ? hits.map(({ k, x }) => threat(x[0], x, (x[3] || 50) * (BOOM.has(k) ? .5 : MOVE_USE[k] || 1))) : ft.map((t) => threat(titleCase(t) + ' moves', ['', t, cat], 60))).sort((a, c) => c.hurt - a.hurt || c.e - a.e);
-  const top = threats[0], danger = top.e, hurt = top.hurt;
+  const worstOf = (list) => list.sort((a, c) => c.hurt - a.hurt || c.e - a.e);
+  const boom = worstOf(hits.filter(({ k }) => BOOM.has(k)).map(({ k, x }) => threat(x[0], x, x[3] * (G.gen < 5 && k !== 'misty-explosion' ? 2 : 1))))[0] || null; // before Gen 5 they halved Defense too
+  const steady = hits.filter(({ k }) => !BOOM.has(k));
+  const threats = worstOf(steady.length ? steady.map(({ k, x }) => threat(x[0], x, (x[3] || 50) * (MOVE_USE[k] || 1))) : boom ? [boom] : ft.map((t) => threat(titleCase(t) + ' moves', ['', t, cat], 60)));
+  const top = threats[0], danger = top.e, hurt = top.hurt, bang = boom ? boom.hurt : 0;
   const spd = (k, l) => (2 * statsOf(k)[5] + 15) * l / 100, first = spd(sp, L) > 1.1 * spd(om.k, om.l); // too close to call counts as slower
   const need = hit ? Math.max(1, 100 / hit) : 0, turns = (need + Math.ceil(need - .05)) / 2, // part-way to the next whole turn, as rolls vary
-     cost = mv ? hurt * (first ? turns - 1 : turns) : 999;
+     cost = mv ? (top === boom ? bang / 2 : Math.max(hurt * (first ? turns - 1 : turns), need > 1 || !first ? bang / 2 : 0)) : 999;
   let score = mv ? 3 - 2 * Math.log2(1 + cost / 33) - hurt / 100 - Math.max(0, Math.min(2, (hurt - 40) / 30)) - (lv ? 0 : .5) : 0;
   if (danger >= 2 && hurt >= 15) score -= 1; // a weakness its opponent can really use is how Nuzlocke runs end, critical hits most of all
   if ((danger >= 2 && hurt >= 15) || hurt >= 50) score = Math.min(score, GOOD_PICK - .01 - hurt / 1000); // two hits from fainting is never a great pick
-  if (hurt >= 100) score = Math.min(score, -1.2);
+  /* Great picks need the type chart on their side. Two neutral Pokémon trading hits can be solid, never better than one with a real advantage. */
+  if (atk >= 2 && !weak && danger < 2) score += .5;
+  if (!(atk >= 2 || (atk >= 1 && danger < 1)) && score > 0) score *= .3;
+  if (bang >= 50) score = Math.min(score, GOOD_PICK - .01 - bang / 1000);
+  if (hurt >= 100 || bang >= 100) score = Math.min(score, -1.2);
   if (score < -1) score = -1 - 3 * (1 - Math.exp((score + 1) / 3)); // losing badly and losing very badly are much the same
   if (!mv) score = -4 - hurt / 100;
-  const v = !mv ? ['bad', 'Can’t hurt it'] : score >= GOOD_PICK ? ['good', 'Great pick'] : score <= -1.2 ? ['bad', 'Risky'] : hurt >= 40 || (danger >= 2 && hurt >= 15) ? ['mid', turns <= 3 ? 'Hits hard, gets hit hard' : 'Gets hit hard'] : atk >= 2 && weak ? ['even', 'Right type, weak move'] : ['even', 'Even match'];
-  return { e, om, p, mv, weak, atk, hit, top, danger, hurt, cost, lv, score, v };
+  const v = !mv ? ['bad', 'Can’t hurt it'] : score >= GOOD_PICK ? ['good', 'Great pick'] : score <= -1.2 ? ['bad', 'Risky'] : hurt >= 40 || (danger >= 2 && hurt >= 15) ? ['mid', turns <= 3 ? 'Hits hard, gets hit hard' : 'Gets hit hard'] : bang >= 50 ? ['mid', `Watch for ${boom.n}`] : atk >= 2 && weak ? ['even', 'Right type, weak move'] : score >= .3 ? ['even', 'Solid pick'] : ['even', 'Even match'];
+  return { e, om, p, mv, weak, atk, hit, top, boom, danger, hurt, cost, lv, score, v };
 }
 const GOOD_PICK = 1;
 const pctTxt = (x) => (x >= 100 ? 'enough to knock it out' : `about ${Math.max(1, Math.round(x))}% of its HP`);
-const whyVs = (r) => `${r.mv ? `Its <b>${esc(r.mv.m[0])}</b> (${esc(titleCase(r.mv.m[1]))}${r.mv.m[5] ? '' : ` ${r.mv.m[3]}`}, ${esc(r.mv.how)}) does <b>${effTxt(r.atk)}</b>${r.weak ? ', but it’s a weak move for this level' : ''}` : 'No level-up move it can have by now hurts this one'} · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it, ${pctTxt(r.hurt)}`}`;
+const whyVs = (r) => `${r.mv ? `Its <b>${esc(r.mv.m[0])}</b> (${esc(titleCase(r.mv.m[1]))}${r.mv.m[5] ? '' : ` ${r.mv.m[3]}`}, ${esc(r.mv.how)}) does <b>${effTxt(r.atk)}</b>${r.weak ? ', but it’s a weak move for this level' : ''}` : 'No level-up move it can have by now hurts this one'} · ${esc(r.p.name)}’s ${esc(r.top.n)} ${r.danger === 0 ? '<b>can’t touch it</b>' : `does <b>${effTxt(r.danger)}</b> to it, ${pctTxt(r.hurt)}`}${r.boom && r.boom !== r.top && r.boom.e ? ` · ${esc(r.p.name)}’s ${esc(r.boom.n)} would take ${pctTxt(r.boom.hurt).replace('enough to knock it out', 'all of its HP')}` : ''}`;
 /* Up to 6 of your living Pokémon for one battle. Picks one at a time, each time taking whoever adds most:
  * having a strong answer to every opponent counts most, then all-round strength, and three or more
  * Pokémon weak to the same attack type the opponents really use costs points. */
@@ -2371,6 +2378,8 @@ function recommendTeam(b) {
     }
     const worst = rs.slice().sort((a, c) => c.hurt - a.hurt)[0];
     if (worst.hurt >= 40 || (worst.danger >= 2 && worst.hurt >= 15)) why.push(`Careful: ${esc(worst.p.name)}’s ${esc(worst.top.n)} does <b>${effTxt(worst.danger)}</b>, ${pctTxt(worst.hurt)}`);
+    const bang = rs.filter((r) => r.boom && r.boom !== worst.top && r.boom.hurt >= 50).sort((a, c) => c.boom.hurt - a.boom.hurt)[0];
+    if (bang) why.push(`Careful: ${esc(bang.p.name)} can use ${esc(bang.boom.n)}, ${pctTxt(bang.boom.hurt)}`);
     if (e.plan) {
       const evo = e.plan.sp0 !== e.species, up = !e.plan.lv0 || e.plan.lv0 < lv;
       if (evo || up) why.unshift(`<b>Before the battle:</b> ${up ? `train to Lv ${lv}${e.plan.lv0 ? ` (now Lv ${e.plan.lv0})` : ''}` : ''}${up && evo ? ' and ' : ''}${evo ? `evolve into ${esc(mon(e.species).name)}` : ''}`);
